@@ -26,14 +26,14 @@ h1{font-family:'Noto Serif TC',serif;font-size:27.5px;letter-spacing:.15em;margi
 #rh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #chips{position:absolute;inset:0;z-index:3}
 #inv{position:absolute;left:12px;top:46px;z-index:3;pointer-events:none;display:none}#inv .t{font-size:15px;color:rgba(242,236,224,.92);margin-bottom:4px;text-shadow:0 1px 3px #000}#inv .r{display:flex;gap:6px}#inv .sl{width:clamp(46px,6.2vw,80px);aspect-ratio:1;background:rgba(11,9,8,.62);border:1px solid rgba(232,226,214,.5);display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3.2vw,40px);overflow:hidden;position:relative}#inv .sl img{width:92%;height:92%;object-fit:contain}#inv .sl.lk{opacity:.35;border-style:dashed}#inv .sl.pop{animation:invpop .6s}@keyframes invpop{0%{transform:scale(1);box-shadow:0 0 0 rgba(255,220,120,0)}40%{transform:scale(1.18);box-shadow:0 0 18px rgba(255,220,120,.9)}100%{transform:scale(1)}}
-#face{position:absolute;left:1%;bottom:0;height:46%;z-index:2;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#face{position:absolute;left:1%;bottom:0;height:32%;z-index:2;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 #face img{height:100%;display:block;transition:opacity .18s}
-#stage.hf #scap{padding-left:40%}
+#stage.hf #scap{padding-left:calc(40% - 20px)}
 .chip.cur{background:rgba(120,80,20,.88);border-color:#f2c14e;transform:translate(-50%,-50%) scale(1.08)}.chip.held{border-color:#7fd17f}
 .chip{position:absolute;transform:translate(-50%,-50%);padding:8px 12px;background:rgba(11,9,8,.74);border:1px solid rgba(232,226,214,.55);font-size:18.8px;white-space:nowrap;color:#f2ece0;transition:background .15s,transform .15s}
 .chip b{margin-right:6px;color:#ff8a7a;font-weight:500}
 .chip.hot{background:#7d2018;border-color:#fff;transform:translate(-50%,-50%) scale(1.12)}
-#scap{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:linear-gradient(transparent,rgba(0,0,0,.88) 35%);font-family:'Noto Serif TC',serif;font-size:21.2px;line-height:1.75;color:#f2ece0}
+#scap{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;background:linear-gradient(transparent,rgba(0,0,0,.88) 35%);font-family:'Noto Serif TC',serif;font-size:21.2px;line-height:1.75;color:#f2ece0}
 #csel{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 45% 70% at 50% 28%,rgba(255,226,170,.16),rgba(0,0,0,0) 70%)}
 #stage.cs #sph{display:none!important}
 #csel .pt{position:absolute;bottom:27%;height:64%;aspect-ratio:200/480;left:50%;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .7s,filter .7s}
@@ -169,6 +169,18 @@ body[data-view=stage] #hdr{grid-column:1}
 #stage.cs #chips{z-index:7}
 #stage.cs .chip{left:50%!important;top:88%!important;max-width:60%}
 #panel.ov .opt{display:none}
+#panel.ov #chk{position:absolute;top:0;right:0;margin:0;width:max-content;max-width:52%;pointer-events:auto;font-size:16.2px;line-height:1.6;background:rgba(11,9,8,.8)}
+#panel.ov .chkhint{max-width:340px}
+.chip.navc{border-style:dashed;color:#f2c14e}
+#panel.ov .chkrow{max-width:340px;display:flex;flex-wrap:wrap;gap:6px}
+#panel.ov:has(#chk){max-height:none;overflow:visible}
+#panel.ov #chk{width:390px;max-width:none;white-space:normal;font-size:15.5px}
+#lt .lrow{margin-top:5px}
+#lt .lbar{display:inline-block;position:relative;width:150px;height:12px;background:#2a211c;border-radius:6px;vertical-align:middle}
+#lt .lbar i{display:block;height:100%;background:#e8c76a;border-radius:6px}
+#lt .lbar u{position:absolute;top:-3px;width:2px;height:18px;background:#ff8a7a;text-decoration:none}
+#panel.ov .cap.lg{animation:lgfade 7s forwards}
+@keyframes lgfade{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 #panel.ov button:not(.opt),#panel.ov input,#panel.ov a{pointer-events:auto}
 #panel.ov .meta{display:inline-block;padding:6px 12px;background:rgba(11,9,8,.72);border-radius:3px;font-size:16.2px;color:#e8e2d6;text-shadow:0 1px 3px #000;margin:0 0 6px}
 #panel.ov .cap{background:rgba(11,9,8,.72);border:1px solid rgba(232,226,214,.25);padding:6px 12px;margin:0 0 6px;font-size:16.2px;line-height:1.45}
@@ -201,7 +213,16 @@ body[data-view=stage] #hdr{grid-column:1}
 <div class="meta">板子連線（工作人員用）　<button id="cfgX" style="float:right;padding:2px 10px">收起 ✕</button></div>
 <div class="row"><input id="dev" placeholder="第一塊板子 ID（右側・翻轉）"><button id="bt" style="padding:8px 16px">連線第一塊</button><span class="muted" id="bts"></span></div>
 <div class="row"><input id="dev2" placeholder="第二塊板子 ID（左側・感光）"><button id="bt2" style="padding:8px 16px">連線第二塊</button><span class="muted" id="bts2"></span></div>
-<div id="tst"><span class="muted">板子測試</span><span class="tb" id="tA">A　×0</span><span class="tb" id="tB">B　×0</span><span class="tb" id="tA2">第二塊 A　×0</span><span class="tb" id="tF" style="min-width:150px">門把 —</span><button id="fz" style="padding:6px 12px">板1 設定靜止姿勢</button><span class="muted" id="tS" style="flex-basis:100%">光敏：尚未連線</span></div>
+<div id="tst"><span class="muted">板子測試</span><span class="tb" id="tA">A　×0</span><span class="tb" id="tB">B　×0</span><span class="tb" id="tA2">第二塊 A　×0</span><span class="tb" id="tF" style="min-width:150px">門把 —</span><button id="fz" style="padding:6px 12px">板1 設定靜止姿勢</button><span class="muted" id="tS" style="flex-basis:100%">光敏：尚未連線</span>
+<div id="lt" style="flex-basis:100%;margin-top:8px;padding-top:8px;border-top:1px solid #4a3b30;line-height:1.7">
+<div><b>第一塊｜轉動測試</b>　左轉 <span id="ctL"></span>　右轉 <span id="ctR"></span>　目前 <span id="ctA">—</span> <button id="ctRs" style="padding:3px 10px">重測</button></div>
+<div style="margin-top:6px"><b>第二塊｜光線測試</b>　兩孔都遮 5 秒 <span id="ctB"></span> <button id="ctBr" style="padding:3px 10px">重測</button></div>
+<div class="lrow">左孔 <span class="lbar"><i id="cLf"></i><u class="thm"></u></span> <span id="cLv">—</span> <span id="cLs"></span></div>
+<div class="lrow">右孔 <span class="lbar"><i id="cRf"></i><u class="thm"></u></span> <span id="cRv">—</span> <span id="cRs"></span></div>
+<div class="lrow">遮住門檻 <input type="range" id="cThr" min="1" max="90" step="1" style="width:170px;vertical-align:middle"> <b id="cThrV"></b></div>
+<div class="lrow"><button id="cCal" style="padding:5px 12px">校準門檻</button> <span id="cCalT" class="muted" style="font-size:14px">按下後：先不遮 3 秒、再遮住兩孔 3 秒，自動設定</span></div>
+<div class="lrow" id="cCalS"></div>
+</div></div>
 <div class="row" style="display:none"><label class="muted"><input type="checkbox" id="dmode" style="width:auto"> 門把模式：板1 往左轉＝左門（A）、往右轉＝右門（B）；開關門＝把門把轉超過 60°</label></div>
 <div id="dbg" class="muted" style="margin-top:10px;font-size:16.2px"></div>
 <div id="tools"><label class="sw"><span>畫面閃爍特效</span><button id="fxt" class="tg" role="switch" aria-checked="true"><i></i></button></label><label class="sw"><span>聲音</span><button id="snd" class="tg" role="switch" aria-checked="true"><i></i></button></label></div>
@@ -211,9 +232,11 @@ body[data-view=stage] #hdr{grid-column:1}
 /* ===== 資料：節點、選項、遊戲模擬值係數（f）可在這裡調整 ===== */
 var BED=[65,90],DOOR=[240,110],CORR=[300,110],STA=[400,65];
 var NODES={
-n0s:{title:'臥室',search:true,scene:'房間裡一片昏暗，走廊的警報聲和廣播聲不斷傳來。房門鎖著，你得先找到鑰匙才能出去。你的手只能拿得動 3 樣東西。',good:0,
+n0s:{title:'臥室',search:true,mustKey:true,scene:'房間裡一片昏暗，警報聲和廣播聲不斷傳來。大門鎖著，要先找到鑰匙才能出去；客廳、浴室都可以走過去看看。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'只拿鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你只拿了鑰匙，打開房門。',why:'逃生要帶的只有鑰匙。手機、錢包可以事後再補，每多花一點時間，煙就更逼近一步。'}],
- items:[{id:'key',label:'鑰匙（書桌）',t:3,sm:0,must:1},{id:'phone',label:'手機（床頭）',t:8,sm:6,mis:1},{id:'wallet',label:'錢包（衣櫃）',t:8,sm:6,mis:1},{id:'cat',label:'麻糬（貓窩）',t:20,sm:5,cat:1}]},
+ rooms:{bed:{title:'臥室',img:'n0s',goal:'先到客廳找鑰匙；有毛巾的話，可以回來堵房門縫',items:[{id:'phone',label:'手機（床頭）',t:8,sm:6,mis:1},{id:'wallet',label:'錢包（衣櫃）',t:8,sm:6,mis:1},{id:'seal_bed',label:'用濕毛巾堵房門縫',hold:4,seal:'bed',needs:'towel'},{nav:'living',label:'走出房間，到客廳',t:2}]},
+  living:{title:'客廳',img:'n0l',goal:'鑰匙在玄關櫃；拿到鑰匙就能從大門離開',items:[{id:'key',label:'鑰匙（玄關櫃）',t:3,sm:0,must:1},{id:'cat',label:'麻糬（沙發底下）',t:20,sm:5,cat:1},{nav:'bath',label:'到浴室',t:2},{nav:'bed',label:'回臥室',t:2}]},
+  bath:{title:'浴室',img:'n0b',goal:'拿毛巾沾濕，可以用來堵縫',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0},{nav:'living',label:'回客廳',t:2}]}}},
 n1:{title:'警報響起',scene:'深夜。刺耳的警報聲把你從睡夢中吵醒，空氣裡有一股焦味。你住在公寓的 5 樓。',good:1,
  opts:[
  {label:'先抓起手機、錢包和筆電',q:'delay',f:0.80,next:'n2h',via:[[105,60]],to:DOOR,sm:120,res:'你花了半分鐘收拾東西。回到門邊時，空氣更嗆了。',why:'為了收拾財物耽誤時間，煙不會等你。保命是第一優先。'},
@@ -382,7 +405,9 @@ var LIGHT_SWAP=false;
 var SHOW_RATIO=true;     // 提示條顯示兩孔暗度（調整時用；正式擺攤可改 false）    // 左右孔對調（若遮左孔卻選到 B，改成 true）
 var COVER_RATIO=0.6;     // 亮度掉到環境亮度的幾成以下算「遮住」（越大越容易觸發；原本約 0.35 且要接近全黑）
 var BOTH_GAP=0.25;       // 兩孔都變暗時，暗度差距小於這個值才算「兩孔都遮」；差很多就只算較暗的那一孔
-function sideRatio(sd){var v=BT[sd],st=BTS[sd];if(v==null||isNaN(v)||st.a==null||st.a<0.08)return 1;return v/st.a}
+var LIGHT_ABS=(function(){var v=Number((lsGet('fire_lightabs')||[])[0]);return (v>0&&v<=1)?v:0.12})();   // 遮住門檻（亮度 0～1）：低於這個值就算遮住，可在出發前檢查畫面右上角拖曳調整
+var LIGHT_CAL=false;   // 每次開頁面都要重新校準，校準前遊戲裡的光線偵測一律不觸發
+function sideRatio(sd){var v=BT[sd];if(!LIGHT_CAL||v==null||isNaN(v))return 1;return v/(LIGHT_ABS/COVER_RATIO)}   // 換算成「≤ COVER_RATIO 就是遮住」，其他判斷照舊
 function sideCov(sd){return sideRatio(sd)<=COVER_RATIO}
 /* 判斷這次遮的是左、右、還是兩孔：手遮一孔時，影子常讓另一孔也稍微變暗，所以比較兩孔的暗度 */
 function coverPick(){var rL=sideRatio('L'),rR=sideRatio('R'),L=rL<=COVER_RATIO,R=rR<=COVER_RATIO;
@@ -423,15 +448,15 @@ var BTS={L:{a:null,low:0},R:{a:null,low:0}};
 function btSet(side,v){v=Number(v);BT[side]=v;BT.n++}
 function btStep(dt){['L','R'].forEach(function(sd){var v=BT[sd],st=BTS[sd];if(v==null||isNaN(v))return;if(st.a==null){st.a=v;return}
  var cov=st.a>=0.08&&v<=st.a*COVER_RATIO;   // 遮住時不更新環境亮度，避免基準被拉低
- if(cov){st.low+=dt;if(st.low>8){st.a=v;st.low=0}}else{st.low=0;st.a+=(v-st.a)*(v>st.a?0.4:0.06)}})}
+ if(cov){st.low+=dt;if(st.low>8&&!CHKMODE){st.a=v;st.low=0}}else{st.low=0;st.a+=(v-st.a)*(v>st.a?0.4:0.06)}})}
 setInterval(function(){btStep(0.1)},100);
 var tbN={A:0,B:0,A2:0},HELD={A:0,B:0,A2:0,ka:0,ks:0,kd:0};
 /* ===== 第一塊板子：門把翻轉（左轉／右轉）=====
    擺法：板子垂直立起來，A、B 那面朝向玩家（翻轉測試頁實測的設定）。
    左右方向已依實測對調，前後不用。 */
-var FLIP_TH=60;        // 轉超過幾度就算「有轉動」
+var FLIP_TH=80;        // 轉超過幾度就算「有轉動」
 var FLIP_HOLD=0;       // 不需要維持，超過角度立刻算
-var FLIP_BACK=15;      // 回到幾度以內才算「放回中間」
+var FLIP_BACK=25;      // 回到幾度以內才算「放回中間」
 var FLIP_SWAP=false;   // 若左轉卻判成右轉，改成 true
 var FLIP={on:false,acc:[0,0,1],g0:null,uR:null,ang:0,dir:null,since:0,armed:true};
 function fu(a){var n=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/n,a[1]/n,a[2]/n]}
@@ -439,14 +464,18 @@ function fd(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 function flipZero(){FLIP.g0=fu(FLIP.acc);var x=[1,0,0],k=fd(x,FLIP.g0);FLIP.uR=fu([x[0]-k*FLIP.g0[0],x[1]-k*FLIP.g0[1],x[2]-k*FLIP.g0[2]]);FLIP.armed=true}
 function tiltFeed(x,y,z){x=Number(x);y=Number(y);z=Number(z);if(isNaN(x)||isNaN(y)||isNaN(z))return;FLIP.acc=[x,y,z];if(!FLIP.g0)flipZero();
   var v=fu(FLIP.acc);FLIP.ang=Math.atan2(fd(v,FLIP.uR),fd(v,FLIP.g0))*180/Math.PI*(FLIP_SWAP?-1:1);
-  var d=FLIP.ang<=-FLIP_TH?'L':FLIP.ang>=FLIP_TH?'R':null,now=performance.now();
+  var now=performance.now(),raw=FLIP.ang<=-FLIP_TH?'L':FLIP.ang>=FLIP_TH?'R':null;
+  if(raw!==FLIP.raw){FLIP.raw=raw;FLIP.rawT=now}
+  var d=(raw&&now-FLIP.rawT>=120)?raw:null;                              // 要穩定超過 0.12 秒才算轉到，避免回正時的晃動被當成另一個方向
+  if(Math.abs(FLIP.ang)<FLIP_BACK)FLIP.latch=null;                        // 回到中間才解除
+  if(d){if(FLIP.latch&&FLIP.latch!==d)d=null;else FLIP.latch=d}          // 轉到一邊後，沒回正之前不接受反方向
   if(d!==FLIP.dir){FLIP.dir=d;FLIP.since=now}
   HELD.tilt=(d&&now-FLIP.since>=FLIP_HOLD)?1:0;                       // 門把轉著不放＝「壓住門把」（開關門 3 秒用）
   if(Math.abs(FLIP.ang)<FLIP_BACK)FLIP.armed=true;
   var e=el('tF');if(e)e.textContent='門把 '+(FLIP.ang>0?'右':'左')+' '+Math.abs(FLIP.ang).toFixed(0)+'°'+(d?(d==='L'?'（左轉）':'（右轉）'):'');
 }
 /* 門把模式下做選擇：左轉＝選項 A（左門），右轉＝選項 B（右門）；轉完要回到中間才能再選 */
-setInterval(function(){if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore'))return;if(mode==='decide'&&NODES[curId].kind!=='where')return;if(CHKMODE)return;if(CSMODE){if(FLIP.armed&&FLIP.dir){FLIP.armed=false;csRot(FLIP.dir==='L'?0:1)}return}
+setInterval(function(){if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore'))return;if(mode==='decide'&&NODES[curId].kind!=='where')return;if(CHKMODE)return;if(CSMODE){if(FLIP.armed&&FLIP.dir&&performance.now()-FLIP.since>=350){FLIP.armed=false;csRot(FLIP.dir==='L'?0:1)}return}
   if(FLIP.armed&&FLIP.dir&&performance.now()-FLIP.since>=FLIP_HOLD){FLIP.armed=false;choiceT=FLIP.since;PICKSRC='flip';pick(FLIP.dir==='L'?0:1);PICKSRC=''}},50);
 setInterval(function(){if(mode!=='search'||locked||!FLIP.on||KEYMODE)return;if(FLIP.armed&&FLIP.dir){FLIP.armed=false;searchMove(FLIP.dir==='L'?-1:1)}},50);
 function heldAny(){return !!(HELD.A||HELD.B||HELD.A2||HELD.ka||HELD.ks||HELD.tilt)}
@@ -649,7 +678,7 @@ function loop(){requestAnimationFrame(loop);tick();if(vis==='plan')drawPlan();el
 function show(h){P.innerHTML=h;Array.prototype.forEach.call(P.querySelectorAll('.meta'),function(m){if(!m.textContent.replace(/[\s\u3000]/g,''))m.style.display='none'})}
 function intro(){mode='intro';var q=(new URLSearchParams(location.search)).get('device');if(q){el('dev').value=q;connectBit(q)}
  exInit();exTitle()}
-function exTitle(){INV.show=false;EXHEAD='　';exRender('title','晚安','',[{label:'開始今晚',short:'開始今晚',go:function(){audioInit();startGame()}}]);
+function exTitle(){INV.show=false;EXHEAD='　';exRender('title','晚安','',[{label:'開始今晚',short:'開始今晚',key:'遮左孔',need:'cover',how:'遮住左邊板子的左感光孔（鍵盤 A）',go:function(){audioInit();micInit();exInit();CHOSEN=false;FACE_E='';exCheck()}}]);
  var o=document.createElement('div');o.id='csel';o.className='ti';o.innerHTML='<h2>晚安</h2><p>一個普通的夜晚</p>';stage.appendChild(o);stage.classList.add('cs')}
 /* 連線設定浮層：只建立一次，任何時候按右上角「⚙ 板子連線」都能打開 */
 function cfgInit(){
@@ -700,7 +729,7 @@ function csRot(i){if(!CSMODE||CSLOCK||i===CSF)return;CSF=i;CSROT+=180;beep(520,0
 function csConfirm(){if(!CSMODE||CSLOCK)return;CSLOCK=true;beep(660,0.08,0.04);var c=CHARS[CSF];var o=el('csel'),f=document.querySelector('#csel .pt.front');
  if(o)o.classList.add('out');
  if(f){var im=new Image();im.onload=function(){var i2=f.querySelector('img');if(i2)i2.src=im.src;else f.innerHTML='<img src="'+im.src+'">'};im.src='img/char_'+c.kind+'_walk.png';f.classList.add('walk')}
- setTimeout(function(){CH=c;exCheck()},1600)}
+ setTimeout(function(){CH=c;csClear();CHOSEN=true;faceSet('normal');CSLOCK=false;exStory()},1600)}
 var CSLOCK=false;
 var CH=CHARS[0],EXHEAD='';
 function startGame(){micInit();exInit();CHOSEN=false;FACE_E='';exChar()}
@@ -714,21 +743,48 @@ function faceSet(e){if(!CHOSEN||e===FACE_E)return;FACE_E=e;var kind=CH.kind,chai
  (function nx(i){if(i>=chain.length){box.dataset.has='';return}faceTry(kind,chain[i],function(ok){if(e!==FACE_E)return;if(ok){var im=box.querySelector('img');im.src='img/face_'+kind+'_'+chain[i]+'.png';box.dataset.has='1'}else nx(i+1)})})(0)}
 setInterval(function(){var box=el('face'),on=CHOSEN&&vis==='stage'&&!CSMODE&&box&&box.dataset.has==='1';if(box)box.style.display=on?'block':'none';stage.classList.toggle('hf',!!on)},150);
 var CHKMODE=false,CHK={};
-function chkConfirm(){if(!CHKMODE)return;CHKMODE=false;clearInterval(CHK.iv);beep(660,0.08,0.04);exStory()}
-function exCheck(){csClear();CHOSEN=true;faceSet('normal');CSLOCK=false;CHKMODE=true;CHK={hL:0,hR:0,cL:0,cR:0,mic:0};EXHEAD='出發前檢查　｜　確認板子與麥克風都正常';
- exRender('c0',CH.name,'出發前，先確認設備都正常。',[{label:'都確認好了，開始',short:'開始',go:function(){chkConfirm()}}]);chipsEl.innerHTML='';var kk=P.querySelector('.opt .k');if(kk)kk.textContent='點擊／鍵盤 A／板子按鈕';
- P.insertAdjacentHTML('beforeend','<div id="chk" class="cap"></div><div class="row"><button id="chkMic" style="padding:8px 16px">開啟麥克風</button><button id="chkCfg" style="padding:8px 16px">⚙ 板子連線設定</button></div><p class="muted" style="margin-top:8px">請依序測試：轉動右邊門把（左、右各一次）→ 遮左邊板子的左孔、右孔各一次 → 對麥克風說一句話。沒有板子時可以直接按下面的按鈕開始（鍵盤模式）。</p>');
- el('chkMic').onclick=function(){audioInit();MIC_ON=true;micInit();this.textContent='麥克風已開啟，請說話'};
+var CHK_RATIO=0.2,CHK_HOLD=5000;   // 出發前檢查：要把整個孔遮到幾乎全暗（亮度掉到環境的 2 成以下），而且連續遮住 10 秒才算通過
+function chkConfirm(force){if(!CHKMODE)return;if(!force&&!KEYMODE&&BT.on&&!LIGHT_CAL){beep(220,0.12,0.04);var h=document.querySelector('.chkhint');if(h)h.innerHTML='<b style="color:#ff8a7a">第二塊還沒校準：請到右上角「板子連線設定」按「校準門檻」。</b>';return}CHKMODE=false;clearInterval(CHK.iv);beep(660,0.08,0.04);exChar()}
+function exCheck(){csClear();CHOSEN=false;CSLOCK=false;CHKMODE=true;CHK={hL:0,hR:0,cB:0,sB:0,mic:0};EXHEAD='設備檢查　｜　確認兩塊板子都正常';
+ exRender('c0','設備檢查','先確認設備都正常，再選角色。',[{label:'都確認好了，去選角色',short:'選角色',go:function(){chkConfirm()}}]);chipsEl.innerHTML='';var kk=P.querySelector('.opt .k');if(kk)kk.textContent='點擊／鍵盤 A／板子按鈕';
+ P.insertAdjacentHTML('beforeend','<div id="chk" class="cap"></div><div class="row chkrow" style="margin-top:6px"><button id="chkGo" style="padding:8px 16px">跳過檢查，去選角色（鍵盤 V）</button> <button id="chkCfg" style="padding:8px 16px">⚙ 板子連線設定</button></div><p class="muted chkhint" style="margin-top:8px">右上角是測試結果。第二塊要先在設定面板校準門檻，光線偵測才會啟用；準備好了按鍵盤 A 或點「去選角色」；按鍵盤 V 可跳過。</p>');
+ el('chkGo').onclick=function(){audioInit();chkConfirm(true)};
  el('chkCfg').onclick=function(){el('cfg').classList.add('open')};
  CHK.iv=setInterval(function(){if(!CHKMODE||!el('chk')){clearInterval(CHK.iv);return}
   var b1=(el('bts').textContent||'').indexOf('已連線')>=0,b2=(el('bts2').textContent||'').indexOf('已連線')>=0;
   if(FLIP.on&&FLIP.dir==='L')CHK.hL=1;if(FLIP.on&&FLIP.dir==='R')CHK.hR=1;
-  if(BT.on){if(sideCov('L'))CHK.cL=1;if(sideCov('R'))CHK.cR=1}
-  if(MIC.ok&&MIC.level>=VOICE.loud)CHK.mic=1;
+  var cL=BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS,cR=BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS;
+  if(BT.on&&!CHK.cB){var tn=performance.now();if(cL&&cR){if(!CHK.sB)CHK.sB=tn;if(tn-CHK.sB>=CHK_HOLD)CHK.cB=1}else CHK.sB=0}
   function m(v){return v?'<span class="ok">✔</span>':'<span class="no">○</span>'}
-  el('chk').innerHTML=(KEYMODE?'<b>鍵盤模式</b>（不使用板子）：A／S 選擇，D 確定。':
-   '右邊門把（第一塊）　連線 '+m(b1)+'　左轉 '+m(CHK.hL)+'　右轉 '+m(CHK.hR)+'<br>左邊感光孔（第二塊）　連線 '+m(b2)+'　遮左孔 '+m(CHK.cL)+'　遮右孔 '+m(CHK.cR)+'<br>')
-   +'筆電麥克風　'+(MIC_ON?(MIC.ok?'已開啟 ':'開啟中…')+'說話測試 '+m(CHK.mic)+' <span style="display:inline-block;width:120px;height:10px;background:#2a211c;border-radius:5px;vertical-align:middle;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(MIC.level||0)+'%;background:#4caf50"></i></span>':'尚未開啟（按下方按鈕；不開也可以用鍵盤 V 代替呼救）')},200)}
+  function mc(){if(CHK.cB)return m(1);var t=CHK.sB;return t?'<span class="no">○ 已遮 '+Math.min(5,Math.floor((performance.now()-t)/1000))+'／5 秒</span>':m(0)}
+  el('chk').innerHTML=(KEYMODE?'<b>鍵盤模式</b>（不使用板子）':
+   '<b>第一塊｜轉動測試</b>　連線 '+m(b1)+'　左轉 '+m(CHK.hL)+'　右轉 '+m(CHK.hR)+'<br><b>第二塊｜光線測試</b>　連線 '+m(b2)+'　校準 '+m(LIGHT_CAL)+'　兩孔都遮 5 秒 '+mc())},200)}
+/* 設定面板：板子測試（第一塊轉動、第二塊光線、門檻、校準） */
+var TST={hL:0,hR:0,sB:0,cB:0},CAL={st:0};
+(function(){var thr=el('cThr');if(!thr)return;thr.value=Math.round(LIGHT_ABS*100);
+ thr.oninput=function(){LIGHT_ABS=thr.value/100;lsSet('fire_lightabs',[LIGHT_ABS]);TST.sB=0};
+ el('ctRs').onclick=function(){TST.hL=0;TST.hR=0};el('ctBr').onclick=function(){TST.sB=0;TST.cB=0};
+ el('cCal').onclick=function(){if(!BT.on||!BT.n){el('cCalT').textContent='第二塊還沒連線或沒收到數值';return}CAL={st:1,t:performance.now(),s:0,n:0,open:0};TST.sB=0};
+ setInterval(function(){if(!el('cfg').classList.contains('open'))return;
+  function m(v){return v?'<span class="ok">✔</span>':'<span class="no">○</span>'}
+  if(FLIP.on&&FLIP.dir==='L')TST.hL=1;if(FLIP.on&&FLIP.dir==='R')TST.hR=1;
+  var tn=performance.now(),cm=el('cCalT'),av=(BT.on&&BT.L!=null&&BT.R!=null&&!isNaN(BT.L)&&!isNaN(BT.R))?(BT.L+BT.R)/2:null;
+  if(CAL.st){var e2=(tn-CAL.t)/1000;
+   if(CAL.st===1){cm.innerHTML='<b style="color:#e8c76a">① 請不要遮，保持原本光線… '+Math.max(0,Math.ceil(3-e2))+'</b>';if(e2>1&&av!=null){CAL.s+=av;CAL.n++}if(e2>=3)CAL={st:2,t:tn,s:0,n:0,open:CAL.n?CAL.s/CAL.n:0}}
+   else{cm.innerHTML='<b style="color:#ff8a7a">② 請把兩孔都遮住… '+Math.max(0,Math.ceil(3-e2))+'</b>';if(e2>1&&av!=null){CAL.s+=av;CAL.n++}
+    if(e2>=3){var cl=CAL.n?CAL.s/CAL.n:0,op=CAL.open;CAL.st=0;
+     if(op-cl<0.03)cm.innerHTML='<b style="color:#ff8a7a">不遮與遮住差太少（'+op.toFixed(2)+'→'+cl.toFixed(2)+'），沒有更新。請確認兩孔真的遮住</b>';
+     else{LIGHT_ABS=Math.max(0.01,Math.min(0.9,cl+(op-cl)*0.5));thr.value=Math.round(LIGHT_ABS*100);lsSet('fire_lightabs',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0;cm.innerHTML='<b style="color:#8fd18f">校準完成：不遮 '+op.toFixed(2)+'、遮住 '+cl.toFixed(2)+'，門檻 '+LIGHT_ABS.toFixed(2)+'</b>'}}}}
+  var cL=BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS,cR=BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS;
+  if(!TST.cB){if(cL&&cR){if(!TST.sB)TST.sB=tn;if(tn-TST.sB>=5000)TST.cB=1}else TST.sB=0}
+  el('ctL').innerHTML=m(TST.hL);el('ctR').innerHTML=m(TST.hR);
+  el('ctA').textContent=FLIP.on?(FLIP.ang>0?'右 ':'左 ')+Math.abs(FLIP.ang).toFixed(0)+'°':'—';
+  el('ctB').innerHTML=TST.cB?m(1):(TST.sB?'<span class="no">○ 已遮 '+Math.min(5,Math.floor((tn-TST.sB)/1000))+'／5 秒</span>':m(0));
+  [['L','cL'],['R','cR']].forEach(function(a){var v=BT[a[0]],k=a[1],ok=BT.on&&v!=null&&!isNaN(v);
+   el(k+'v').textContent=ok?v.toFixed(2):'—';el(k+'f').style.width=ok?Math.min(100,v*100)+'%':'0';
+   el(k+'s').innerHTML=ok?(v<=LIGHT_ABS?'<b style="color:#ff8a7a">遮住</b>':'<span class="muted">有光</span>'):'<span class="muted">沒收到</span>'});
+  Array.prototype.forEach.call(document.querySelectorAll('#lt .thm'),function(u){u.style.left=(LIGHT_ABS*100)+'%'});
+  el('cThrV').textContent=LIGHT_ABS.toFixed(2);el('cCalS').innerHTML=LIGHT_CAL?'<span class="ok">✔ 光線偵測已啟用</span>':'<b style="color:#ff8a7a">○ 尚未校準：遊戲裡的遮光偵測目前不會觸發</b>'},200)})();
 function exStory(){CSLOCK=false;csClear();FACE_E='';faceSet('smile');EXHEAD='開場故事';exRender('c0',CH.name,CH.story,[{label:'出發，回家',short:'回家',go:function(){EXHEAD='';exDoor()}}])}
 function startAlarm(){applyDiff();recorded=false;hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null;
  NODES.n1.scene='你拿好東西，打開了房門。走廊那頭是大門，浴室在另一邊。';var _x=(EX&&EX.rest==='up')?'深夜。你還坐在書桌前趕報告，警報聲忽然大作，空氣裡有一股焦味。你住在公寓的 5 樓。':'深夜。刺耳的警報聲把你從睡夢中吵醒，空氣裡有一股焦味。你住在公寓的 5 樓。';
@@ -746,18 +802,19 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender()}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
-function exInit(){EX={bb:false,sock:false,win:false,rest:null,log:[],d:{}};INV.items=[];INV.cap=3;INV.show=false}
+function exInit(){EX={bb:false,sock:false,win:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
 function exCount(){return EX?(EX.bb?1:0)+(EX.sock?1:0)+(EX.win?1:0):0}
 function exDone(){return exCount()===3}
 function exRender(sceneId,title,cap,items){var sb0=el('stbar');if(sb0)sb0.style.visibility='hidden';mode='explore';locked=false;chipsEl.innerHTML='';stage.classList.remove('zoom');alarmOff();view('stage');setScene(sceneId,title);sCap.textContent=cap;exItems=items;EXN=items.length;
- var keys=['左轉／左孔','右轉／右孔','雙孔'],kk=['A','S','D'],ch='',h='<div class="meta">'+(EXHEAD||'回家的路上　｜　沒有倒數，慢慢看')+'</div>';
- items.forEach(function(o,i){var at=items.length===1?[72,38]:(items.length===2?[[24,38],[76,38]][i]:DEF_AT[i]);ch+='<div class="chip" data-i="'+i+'" style="left:'+at[0]+'%;top:'+at[1]+'%"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>';
+ var keys=['左轉／左孔','右轉／右孔','雙孔'],kk=['A','S','D'],ch='',free=items.length>1&&!items.some(function(o){return o.need}),h='<div class="meta">'+(EXHEAD||'回家的路上　｜　沒有倒數，慢慢看')+(free&&!EXHEAD?'<br><span style="font-size:.82em;opacity:.8">轉右邊門把往左／右，或用左手遮左／右孔，都能選擇對應的選項</span>':'')+'</div>';
+ items.forEach(function(o,i){var at=items.length===1?[72,38]:(items.length===2?[[24,38],[76,38]][i]:DEF_AT[i]);ch+='<div class="chip" data-i="'+i+'" style="left:'+at[0]+'%;top:'+at[1]+'%"><b>'+(o.key||(o.need==='flip'?'轉動門把':o.need==='cover'?'遮感光孔':(items.length===1?'轉門把或遮感光孔':keys[i])))+'</b><small>鍵盤 '+(o.need?'A':kk[i])+'</small><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>';
   h+='<button class="opt" data-i="'+i+'"'+(o.done?' style="opacity:.55"':'')+'><span class="k">'+['門把左轉或遮左孔｜鍵盤 A','門把右轉或遮右孔｜鍵盤 S','兩孔都遮｜鍵盤 D'][i]+'</span><span>'+o.label+(o.done?'（已看過）':'')+'</span></button>'});
- if(EX.log.length){h+='<div class="cap" style="margin-top:12px"><b class="best">你注意到的事</b>';EX.log.forEach(function(t){h+='<p style="margin:8px 0 0;font-size:18.8px">'+t+'</p>'});h+='</div>'}
+ if(EX.log.length>(EX.seen||0)){EX.note=EX.log.slice(EX.seen||0);EX.seen=EX.log.length;EX.noteT=performance.now()}
+ var nAge=performance.now()-(EX.noteT||0);if(EX.note&&EX.note.length&&nAge<7000){h+='<div class="cap lg" style="animation-delay:-'+Math.round(nAge)+'ms"><b class="best">你注意到的事</b>';EX.note.forEach(function(t){h+='<p style="margin:6px 0 0">'+t+'</p>'});h+='</div>'}
  show(h);chipsEl.innerHTML=ch;invRender();
  var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){expPick(k)}})(i);
  var cs=chipsEl.querySelectorAll('.chip');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';cs[j].onclick=(function(k){return function(){expPick(k)}})(j)}}
-function expPick(i){if(mode!=='explore'||locked)return;if(CHKMODE)return;if(CSMODE){csConfirm();return}var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&PICKSRC&&PICKSRC!==it.need){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+HOWTO[it.need].replace('（鍵盤 A）','')+'。';return}it.go()}
+function expPick(i){if(mode!=='explore'||locked)return;if(CHKMODE)return;if(CSMODE){csConfirm();return}var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&PICKSRC&&PICKSRC!==it.need){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace('（鍵盤 A）','')+'。';return}it.go()}
 function exDoor(){faceSet('normal');INV.items=['key'];INV.cap=3;INV.show=true;
  exRender('e0','公寓大門',CH.day+'你站在公寓一樓的大門前，從口袋裡翻出鑰匙。',[
   {label:'用鑰匙開門',short:'用鑰匙開門',go:function(){INV.pop='key';invRender();beep(880,0.05,0.04);setTimeout(function(){beep(520,0.08,0.04)},120);EX.phone=true;doShake();faceSet('surprised');exStage1()}}])}
@@ -774,7 +831,7 @@ function exStage2(){
   {label:'看看玄關的插座和延長線',short:'檢查插座',done:EX.sock,go:function(){if(!EX.sock){EX.sock=true;EX.log.push('玄關的插座：延長線上插了好幾樣東西。你把用不到的拔掉，也不讓延長線一次接太多電器。')}beep(660,0.06,0.03);exStage2()}},
   {label:'看看陽台的窗戶',short:'檢查窗戶',done:EX.win,go:function(){if(!EX.win){EX.win=true;EX.log.push('陽台的窗戶：你確認它打得開，陽台上也有地方可以站。')}beep(660,0.06,0.03);exStage2()}},
   {label:'不看了，進房間',short:'進房間',go:function(){exDaily(0)}}])}
-var HOWTO={cover:'遮住左邊或右邊的感光孔（鍵盤 A）',flip:'轉動右邊的門把（鍵盤 A）'};
+var HOWTO={cover:'用左手遮住感光孔（左孔或右孔都可以，鍵盤 A）',flip:'用右手轉動門把（往左或往右都可以，鍵盤 A）'};
 var DAILY={f:[{id:'cloth',q:'你身上還穿著外出的衣服。',reps:['換掉這身衣服'],r:'你換上了舒服的居家服。'},
   {id:'makeup',q:'臉上還帶著妝。',need:'cover',reps:['卸妝：卸掉眼妝','卸妝：卸掉唇妝','卸妝：洗臉'],r:'你把臉上的妝卸乾淨了。'},
   {id:'bath',q:'忙了一整天，身上黏黏的。',need:'flip',reps:['轉動門把，推開浴室的門','轉動門把，打開熱水','轉動門把，調好水溫'],r:'熱水沖掉了一天的疲憊。'}],
@@ -829,20 +886,22 @@ function setScene(id,title){
   sImg.onerror=function(){tryImg(i+1)};
   sImg.src='img/'+id+'.'+exts[i]})(0)}
 function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&(id==='n3o'||id==='n4o'))t+=' 你想起公布欄上的公告：頂樓防火門不會開，要走請走防火巷。';if(EX&&EX.win&&id==='n4s')t+=' 你記得，剛才你確認過，這扇窗打得開。';return t}
-var SR={cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],done:{},hold:null};
+var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],done:{},hold:null};
 function sealN(){return (SR.done.seal_door?1:0)+(SR.done.seal_vent?1:0)}
 function searchCap(extra){sCap.textContent=(extra?extra+'　':'')+'（'+(SR.smokeOn?'煙從縫裡滲進來了。':'空氣還算乾淨。')+'）'}
-function searchRender(){var n=NODES[curId],its=n.items.concat([{id:'_leave',label:n.mustKey?'開門離開':'堵好了，到陽台去'}]);var at=[[28,28],[72,28],[28,43],[72,43],[72,58]],ch='',h='<div class="meta">'+n.title+'　｜　倒數 '+LIMIT+' 秒　｜　'+(n.seal?'堵縫要遮住感光孔不放，拿東西會扣時間':'拿東西會扣時間；手拿不了太多（3 樣，抱貓只剩 2 樣）')+'</div><div class="cap" style="margin:6px 0"><b class="best">操作</b>　右邊門把左右轉＝換選項；遮住左邊感光孔＝'+(n.seal?'拿起／放下，堵縫則要持續遮住':'拿起／放下')+'；鍵盤 A／S 換、D 拿（堵縫要按住 D）</div>';
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0;ch+='<div class="chip'+(i===SR.cur?' cur':'')+(held?' held':'')+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+(held?'✔ ':'')+o.label+(pr?'　'+pr+'%':'')+'</div>';
+function searchLeave(n){return n.rooms?(SR.room==='living'):true}
+function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'堵好了，到陽台去'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[72,58]],ch='',h='<div class="meta">'+n.title+'　｜　倒數 '+LIMIT+' 秒　｜　'+'右手轉門把＝換選項　左手遮左孔＝'+(n.seal?'拿起（堵縫要遮住不放）':'拿起／放下')+'<br><span style="font-size:.82em;opacity:.8">拿東西、換房間都會扣時間；手拿不了太多（3 樣，抱貓只剩 2 樣）｜鍵盤：A／S 換、D 拿</span>'+(n.rooms?'<br><b style="color:#f2c14e;font-size:.9em">目前目標：'+n.rooms[SR.room].goal+'</b>':'')+'</div>'+((performance.now()-(SR.hT||0))<7000?'<div class="cap lg" style="margin:6px 0;animation-delay:-'+Math.round(performance.now()-(SR.hT||0))+'ms"><b class="best">操作</b>　右手轉門把＝換選項；左手遮左孔＝'+(n.seal?'拿起／放下，堵縫則要持續遮住':'拿起／放下')+'；鍵盤 A／S 換、D 拿（堵縫要按住 D）</div>':'');
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0;ch+='<div class="chip'+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+(held?'✔ ':'')+(o.nav?'➜ ':'')+o.label+(pr?'　'+pr+'%':'')+'</div>';
   h+='<button class="opt" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'><span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);chipsEl.innerHTML=ch;invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';cs[j].onclick=bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j)}}
-function nodeSearch(id){mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];SR={cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null};
- var sb=el('stbar');if(sb)sb.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceSet('normal');searchRender();searchCap(n.scene);alarmOn()}
-function searchMove(d){if(mode!=='search'||locked)return;var n=NODES[curId].items.length+1;SR.hold=null;SR.cur=(SR.cur+d+n)%n;beep(520,0.04,0.02);searchRender()}
+function nodeSearch(id){mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:'bed'};if(n.rooms){n.items=n.rooms.bed.items;n.title='臥室'}
+ var sb=el('stbar');if(sb)sb.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene((n.rooms?n.rooms.bed.img:null)||n.img||id,n.title);faceSet('normal');searchRender();searchCap(n.scene);alarmOn()}
+function searchMove(d){if(mode!=='search'||locked)return;var n=NODES[curId].items.length+(searchLeave(NODES[curId])?1:0);SR.hold=null;SR.cur=(SR.cur+d+n)%n;beep(520,0.04,0.02);searchRender()}
 function searchAct(){if(mode!=='search'||locked)return;var n=NODES[curId],its=n.items,o=its[SR.cur];
- if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('房門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
- if(o.hold){if(SR.done[o.id]){searchCap('這裡已經堵好了。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('遮住感光孔不放（鍵盤按住 D），把縫堵起來……');searchRender();return}
+ if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('大門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
+ if(o.nav){var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=rm.items;n.title=rm.title;setScene(rm.img||curId,rm.title);beep(520,0.05,0.025);searchRender();searchCap('你走到了'+rm.title+'。');return}
+ if(o.hold){if(SR.done[o.id]){searchCap('這裡已經堵好了。');return}if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('遮住感光孔不放（鍵盤按住 D），把縫堵起來……');searchRender();return}
  var has=INV.items.indexOf(o.id)>=0,msg='';
  if(has){if(o.must){searchCap('不能把鑰匙放下，要靠它開門。');return}invDel(o.id);msg='你放下了'+o.label.split('（')[0]+'。';if(o.id==='cat')INV.cap=3}
  else{var hasCat=INV.items.indexOf('cat')>=0,len=INV.items.length;
@@ -857,7 +916,7 @@ function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return
  var down=KEYMODE?!!HELD.kd:(BT.on&&(sideCov('L')||sideCov('R')));
  if(down)h.p+=dtk;else h.p=Math.max(0,h.p-dtk*2);
  var pr=Math.round(h.p/h.need*100);if(pr!==h.pr){h.pr=pr;var ci=NODES[curId].items.map(function(x){return x.id}).indexOf(h.id),c=chipsEl.querySelector('.chip[data-i="'+ci+'"]');if(c)c.textContent=NODES[curId].items[ci].label+'　'+pr+'%'}
- if(h.p>=h.need){var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);beep(880,0.08,0.04);searchRender();searchCap('你把'+o.label.replace('堵住','')+'堵住了，煙少了一些。')}}
+ if(h.p>=h.need){var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);searchRender();searchCap(o.seal==='bed'?'你用濕毛巾把房門縫堵住了，煙少了一些。':'你把'+o.label.replace('堵住','')+'堵住了，煙少了一些。')}}
 function searchDone(timeout){if(mode!=='search'||locked)return;locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
  if(n.mustKey){
   if(INV.items.indexOf('key')<0){forced=true;if(INV.items.length>=INV.cap)invDel(INV.items[INV.items.length-1]);invAdd('key');addSmoke(25)}
@@ -1023,14 +1082,14 @@ function btnDown(b){if(mode!=='decide'&&mode!=='explore')return;if(CHKMODE)retur
  var q={b:b,pt:performance.now(),fired:false};
  q.t=setTimeout(function(){if(pend!==q||(mode!=='decide'&&mode!=='explore'))return;q.fired=true;var o=mode==='explore'?EXN:NODES[curId].opts.length;choiceT=q.pt;if(b===1)pick(o>2?2:1);else pick(o>3?3:0)},LONG_MS);
  pend=q}
-function btnUp(b){if(CHKMODE&&mode==='explore'){chkConfirm();return}if(pend&&pend.b===b){var q=pend;clearTimeout(q.t);pend=null;if(!q.fired&&(mode==='decide'||mode==='explore')){choiceT=q.pt;pick(b)}}}
+function btnUp(b){if(CHKMODE&&mode==='explore'){return}if(pend&&pend.b===b){var q=pend;clearTimeout(q.t);pend=null;if(!q.fired&&(mode==='decide'||mode==='explore')){choiceT=q.pt;pick(b)}}}
 var lastKey='（還沒按過）';
 setInterval(function(){var f=document.hasFocus();el('dbg').innerHTML=(f?'':'<b style="color:#ff8a7a">視窗沒有取得鍵盤焦點，請先用滑鼠點一下這個頁面。</b><br>')+'按鍵偵測：最近按下 '+lastKey+'　｜　狀態：'+mode},300);
 function kn(e){var c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(c==='Space')return' ';return(e.key||'').toLowerCase()}
 window.addEventListener('keydown',function(e){if(e.repeat)return;var k=kn(e);lastKey=(e.code||'?')+'（key='+e.key+'）→ 認成「'+k+'」';if('asdf '.indexOf(k)>=0&&k.length===1&&document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
  if(mode==='body'){if(KEYMODE&&k==='s'&&GSKIP){GSKIP();return}if(k==='v'&&VSIM)VSIM();if(k==='c')BK=true;if(k==='a')HELD.ka=1;if(k==='s')HELD.ks=1;return}
  if(mode==='search'){if(k==='a'||k==='arrowleft')searchMove(-1);else if(k==='s'||k==='arrowright')searchMove(1);else if(k==='d'||k===' '||(e.key||'')==='Enter'){HELD.kd=1;searchAct()}return}
- if(mode==='explore'&&CHKMODE){if(k==='a'||k==='d'||k===' '||(e.key||'')==='Enter')chkConfirm();return}
+ if(mode==='explore'&&CHKMODE){if(k==='v'){audioInit();chkConfirm(true);return}if(k==='a'||k==='d'||k===' '||(e.key||'')==='Enter'){audioInit();chkConfirm()}return}
  if(mode==='explore'&&CSMODE){if(k==='a'||k==='arrowleft')csRot(0);else if(k==='s'||k==='arrowright')csRot(1);else if(k==='d'||k===' '||(e.key||'')==='Enter')csConfirm();return}
  if(mode==='decide'||mode==='explore'){var n=mode==='explore'?EXN:NODES[curId].opts.length;if(k==='a')pick(0);else if(k==='s')pick(1);else if(k==='d'&&n>2)pick(2);return}});
 window.addEventListener('keyup',function(e){var k=kn(e);if(k==='c')BK=false;if(k==='d'||k===' ')HELD.kd=0;if(k==='a')HELD.ka=0;if(k==='s')HELD.ks=0});
