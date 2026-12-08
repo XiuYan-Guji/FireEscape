@@ -104,7 +104,6 @@
     }
 
     .node-card.highlighted {
-      ring: 3px;
       box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.35), 0 14px 28px -6px rgba(46, 37, 29, 0.18);
     }
 
@@ -233,7 +232,7 @@
               </li>
               <li class="flex items-start gap-1.5">
                 <span class="text-[#C85A32] font-bold">●</span>
-                <span><strong>同伴角色：</strong>三花貓「麻糬」全程在屋內相伴，四種結局皆有交代。</span>
+                <span><strong>情感主線：</strong>獨自一人的深夜火場，與另一半在警戒線外重逢的牽掛。</span>
               </li>
               <li class="flex items-start gap-1.5">
                 <span class="text-[#C85A32] font-bold">●</span>
@@ -275,7 +274,7 @@
         <section id="endings-column" class="stage-column" style="width: 365px;">
           <div class="flex items-center justify-between px-1">
             <span class="text-xs font-bold tracking-wider uppercase text-[#3B6998]">
-              最終階段｜四種完整結局一覽（含麻糬與另一半）
+              最終階段｜四種完整結局一覽（聚焦情侶重逢與教訓）
             </span>
           </div>
           <div id="col-4-nodes" class="flex flex-col gap-4"></div>
@@ -362,10 +361,6 @@
   </aside>
 
   <script>
-    /**
-     * Complete structured dataset for the 21-page "Goodnight" (《晚安》) storybook & game mindmap.
-     * Columns: 1 (Stage 1), 2 (Stage 2), 3 (Stage 3), 4 (All 4 Endings on far right)
-     */
     const NODES = [
       {
         id: 'ROOT',
@@ -374,28 +369,26 @@
         code: '世界觀總綱',
         asset: '21 頁完整企劃',
         title: '《晚安》故事核心與視覺規範',
-        shortDesc: '另一半出門買宵夜順手反鎖大門，深夜 1 樓雜物起火，主角與三花貓麻糬在 5 樓展開逃生抉擇。',
+        shortDesc: '另一半出門買宵夜順手反鎖大門，深夜 1 樓雜物起火，主角獨自一人在 5 樓展開逃生抉擇。',
         concept: '單次體驗零門檻代入、無死亡與跳窗結局、用煙霧與光影傳達火場危機',
-        storybookText: '「今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然驚醒了你和三花貓麻糬，空氣裡瀰漫著焦味。」',
+        storybookText: '「今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然把你驚醒，空氣裡瀰漫著焦味。」',
         cameraSpec: '每個房間固定一個機位，家具、門窗與光線方向全程維持一致。',
-        characterSpec: '主角外觀統一（待套入參考圖），畫面絕不出現主角或任何人的手；三花貓「麻糬」為關鍵陪伴角色。',
+        characterSpec: '主角外觀統一（待套入參考圖），畫面絕不出現主角或任何人的手；聚焦主角與另一半的重逢牽掛。',
         smokeLightSpec: '不畫血跡、傷口或屍體；危險以濃煙濃度、昏暗光線、紅色警示光與陰影表現。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
-
-      // ================= COLUMN 1: STAGE 1 =================
       {
         id: 'P1',
         col: 1,
         type: 'main',
         code: '主線 P1',
         asset: '臥室 n0s',
-        title: '警報驚醒，聞到焦味立刻行動',
-        shortDesc: '深夜被警報吵醒，門外空氣有焦味，不猶豫立刻起身離開臥室。',
-        concept: '聽到火災警報立刻行動，不要猶豫賴床或觀望',
-        storybookText: '今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然驚醒了你和三花貓麻糬，空氣裡瀰漫著焦味。',
+        title: '警報驚醒，抓起枕邊手機立刻行動',
+        shortDesc: '深夜被警報吵醒，順手抓起枕邊求救用的手機，聞到焦味立刻起身離開臥室。',
+        concept: '聽到火災警報立刻行動，順手帶上手機以便後續求援，不猶豫觀望',
+        storybookText: '今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然把你驚醒，你順手抓起枕邊的手機，空氣裡已經瀰漫著焦味。',
         cameraSpec: '臥室固定機位：從房門側斜拍床鋪與通往客廳的門框。',
-        characterSpec: '主角剛從床上驚醒坐起（背側影角度，雙手隱於被單與身體側邊）；三花貓麻糬在床尾炸毛回頭望向房門。',
+        characterSpec: '主角剛從床上驚醒坐起（背側影角度，雙手隱於被單與身體側邊，不露出手部）。',
         smokeLightSpec: '室內暫無煙；客廳夜燈與窗外微弱冷光從門框斜射進昏暗臥室。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
@@ -406,11 +399,11 @@
         code: '主線 P2',
         asset: '客廳玄關 n0l',
         title: '只拿備用鑰匙，留下錢包與筆電',
-        shortDesc: '大門已反鎖，只拿玄關櫃上的鑰匙，不花時間收拾財物。',
+        shortDesc: '大門已反鎖，只拿玄關櫃上的備用鑰匙，將錢包與筆電留在原地。',
         concept: '要帶的只有開門鑰匙，身外財物事後都可以再補',
         storybookText: '另一半不在家，要打開反鎖的大門，必須先拿到玄關櫃上的備用鑰匙。你果斷留下錢包和筆電，一秒也不敢耽誤。',
         cameraSpec: '客廳固定機位：客廳內側望向大門與玄關櫃（左側通臥室、右側通陽台）。',
-        characterSpec: '主角背對鏡頭快步經過玄關櫃前（側身遮擋取鑰匙動作），桌上留著錢包與筆電；麻糬緊跟在腳邊。',
+        characterSpec: '主角背對鏡頭快步經過玄關櫃前（側身遮擋取鑰匙動作），桌上留著錢包與筆電。',
         smokeLightSpec: '客廳無煙，大門門縫隱約有極淡白氣；玄關微弱壁燈與陽台外路燈冷光交錯。',
         routes: ['E1', 'E2']
       },
@@ -420,17 +413,15 @@
         type: 'branch',
         code: '分支 B1',
         asset: '客廳玄關 n0l',
-        title: '收拾財物、抱貓耽誤逃生時間',
-        shortDesc: '花時間收筆電或安撫抱貓，回到門邊時門縫已經滲入黑煙。',
-        concept: '火場裡每多花一秒收拾物品，濃煙就更快逼近封死去路',
-        storybookText: '忙著收拾筆電和財物、又花時間安撫抱起麻糬，等走到大門時門縫已經滲出黑煙。火場裡每多猶豫一秒，濃煙就更快逼近。',
+        title: '忙著收拾筆電與錢包耽誤時間',
+        shortDesc: '花時間收拾桌上的筆電與錢包，等走到門邊時門縫已經滲出黑煙。',
+        concept: '火場裡每多花一秒收拾身外財物，濃煙就更快逼近封死去路',
+        storybookText: '忙著收拾桌上的筆電和錢包，等走到大門時門縫已經滲出黑煙。火場裡每多猶豫一秒，濃煙就更快逼近。',
         cameraSpec: '同客廳固定機位（n0l），保持家具與門窗位置完全一致。',
-        characterSpec: '主角彎腰在散落的筆電、背包旁抱起三花貓麻糬（以貓身與背影遮住雙手），背對大門。',
+        characterSpec: '主角彎腰在散落的筆電、背包旁收拾物品（以背影遮住雙手動作），背對大門。',
         smokeLightSpec: '黑煙正從大門門縫快速鑽進客廳地板；室內燈光被煙霧遮暗。',
         routes: ['E3', 'E4']
       },
-
-      // ================= COLUMN 2: STAGE 2 =================
       {
         id: 'P3',
         col: 2,
@@ -442,7 +433,7 @@
         concept: '開門前務必先摸門把測溫，確認門外是否已有高溫火勢',
         storybookText: '開門前，你先輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與腳步聲。',
         cameraSpec: '大門前固定機位：玄關內側斜拍大門門把與門縫中景。',
-        characterSpec: '主角側身站在大門前微傾身體，以身體角度遮擋靠近門把測溫的動作；麻糬蹲在腳邊仰頭。',
+        characterSpec: '主角側身站在大門前微傾身體，以身體角度遮擋靠近門把測溫的動作。',
         smokeLightSpec: '門縫暫無明顯黑煙；室內微光照亮主角背影，門縫透出走廊微弱黃光。',
         routes: ['E1', 'E2']
       },
@@ -457,7 +448,7 @@
         concept: '先開一條門縫觀察即可，不要整張拉開以免濃煙灌入',
         storybookText: '你小心翼翼只拉開一條門縫，確認走廊只有淡淡薄煙、視線還算清楚。絕不貿然把門整個拉開，避免濃煙瞬間灌入。',
         cameraSpec: '同大門前固定機位（n2c）。',
-        characterSpec: '主角側身立於門後，大門僅拉開一條細縫（手部隱於門板後方不入鏡），透過門縫窺看走廊；麻糬貼在腿側。',
+        characterSpec: '主角側身立於門後，大門僅拉開一條細縫（手部隱於門板後方不入鏡），透過門縫窺看走廊。',
         smokeLightSpec: '門縫外走廊飄著一層薄薄灰煙，仍看得見走廊輪廓；走廊緊急照明燈光從縫隙透入。',
         routes: ['E1', 'E2']
       },
@@ -472,7 +463,7 @@
         concept: '火災時絕對不搭電梯，改走逃生樓梯向下避難',
         storybookText: '走廊盡頭的電梯就在眼前，但火場隨時可能斷電受困。你頭也不回地轉向旁邊的逃生樓梯。',
         cameraSpec: '走廊固定機位：沿老舊公寓走廊縱深拍攝，正面盡頭為電梯，右側為樓梯口。',
-        characterSpec: '主角背對鏡頭快步走過走廊，經過電梯門不停留，身體轉向右側樓梯口；麻糬緊隨在腳後跟旁。',
+        characterSpec: '主角背對鏡頭快步走過走廊，經過電梯門不停留，身體轉向右側樓梯口。',
         smokeLightSpec: '走廊瀰漫薄煙，天花板燈光略顯朦朧；上方緊急照明燈與紅色指示燈向下照射。',
         routes: ['E1', 'E2']
       },
@@ -487,7 +478,7 @@
         concept: '門縫冒煙代表門外已充滿高溫濃煙，穿越濃煙最危險',
         storybookText: '門縫明明已經冒煙卻還是拉開大門，高溫濃煙瞬間灌滿整個客廳。走廊早已被毒煙佔滿，盲目開門只會讓自己無處可逃。',
         cameraSpec: '同大門前固定機位（n2c）。',
-        characterSpec: '大門敞開，主角被氣流逼退半步（背影剪影，手部隱於陰影中）；麻糬驚嚇縮在後方。',
+        characterSpec: '大門敞開，主角被氣流逼退半步（背影剪影，手部隱於陰影中）。',
         smokeLightSpec: '滾滾濃煙與橘紅熱氣從門外瞬間灌滿畫面，視線幾乎全黑；僅剩門外刺眼火光逆光。',
         routes: ['E4']
       },
@@ -502,7 +493,7 @@
         concept: '火場不可躲浴室：塑膠門易融化變形、無對外窗難以排煙與求援',
         storybookText: '躲進沒有對外窗的浴室，不耐高溫的塑膠門很快變形，濃煙不斷從門下通風口湧入。密閉浴室既擋不住火煙，也無法向外界求救。',
         cameraSpec: '浴室固定機位：浴室門口望向洗手台與緊閉的塑膠門（無對外窗）。',
-        characterSpec: '主角背對塑膠門縮在牆角（抱膝背影，雙手環抱膝蓋遮擋）；麻糬蜷縮在身旁。',
+        characterSpec: '主角背對塑膠門縮在牆角（抱膝背影，雙手環抱膝蓋遮擋）。',
         smokeLightSpec: '浴室塑膠門下方通風口不斷湧入濃黑煙霧，門板微微變形；僅門縫透入微弱紅暗光線。',
         routes: ['E4']
       },
@@ -521,8 +512,6 @@
         smokeLightSpec: '濃煙從電梯門縫與頂部通風口滲入；天花板燈具熄滅，僅剩微弱紅色緊急備用燈。',
         routes: ['E3']
       },
-
-      // ================= COLUMN 3: STAGE 3 =================
       {
         id: 'P6',
         col: 3,
@@ -530,11 +519,11 @@
         code: '主線 P6',
         asset: '樓梯間 n4o',
         title: '三樓遇濃煙絕不穿越，退回五樓',
-        shortDesc: '下方濃煙湧上遮蔽視線，立刻轉身退回室內（開局零耽誤快跑則直衝一樓）。',
+        shortDesc: '下方濃煙湧上遮蔽視線，立刻轉身退回室內（若開局零耽誤快跑，3 樓僅薄煙即可直衝 1 樓大門觸發結局 1）。',
         concept: '遇到濃煙絕對不要憋氣硬闖穿越，立即退回室內關門避難',
         storybookText: '才跑到三樓，濃煙就像黑潮一樣從樓下湧上來，完全遮住視線。遇到濃煙絕對不能硬闖穿越，你立刻轉身退回五樓的家。',
         cameraSpec: '樓梯間固定機位：樓梯轉角平台斜拍向下延伸的階梯（上方通往頂樓）。',
-        characterSpec: '主角停在三樓轉角階梯上（背影微側，雙臂自然垂於身體兩側不入鏡），面對下方湧上的煙霧準備轉身；麻糬縮在上一階。',
+        characterSpec: '主角停在三樓轉角階梯上（背影微側，雙臂自然垂於身體兩側不入鏡），面對下方湧上的煙霧準備轉身。',
         smokeLightSpec: '樓梯下方湧上厚重黑灰濃煙完全遮蔽視線；上方樓層微弱白光從頭頂斜照下來。',
         routes: ['E1', 'E2']
       },
@@ -549,7 +538,7 @@
         concept: '關門、塞緊門縫與窗縫，阻絕濃煙進入以爭取待援時間',
         storybookText: '回到屋內立刻關緊大門，把毛巾和衣物死死塞進門縫與窗縫。不讓濃煙鑽進來，才能為自己爭取等待救援的時間。',
         cameraSpec: '同客廳固定機位（n0l / n3t）。',
-        characterSpec: '大門緊閉，主角背對鏡頭半蹲在大門門縫前（背影完全遮住雙手塞毛巾動作）；麻糬蹲坐在沙發旁張望。',
+        characterSpec: '大門緊閉，主角背對鏡頭半蹲在大門門縫前（背影完全遮住雙手塞毛巾動作）。',
         smokeLightSpec: '門縫邊緣有細微煙絲被毛巾擋在門外，客廳內保持清晰；光線與客廳機位一致。',
         routes: ['E2']
       },
@@ -560,11 +549,11 @@
         code: '主線 P8',
         asset: '客廳 n3s',
         title: '冷靜撥打 119，說清楚地址與五樓',
-        shortDesc: '聽見樓下消防車鳴笛，撥通 119 明確告知受困樓層與位置。',
+        shortDesc: '聽見樓下消防車鳴笛，用 P1 帶出的手機撥通 119 明確告知樓層與位置。',
         concept: '撥打 119 報案，清楚說明受困地址、樓層與室內位置',
         storybookText: '樓下隱約傳來消防車的鳴笛聲，你冷靜撥通 119。清楚說出公寓地址與「五樓」位置，讓救援人員知道你在哪裡。',
         cameraSpec: '同客廳固定機位（n0l / n3s）。',
-        characterSpec: '主角側背對鏡頭站在客廳中央微低頭通話（側身遮擋持手機的手部）；麻糬靠在主角腳邊。',
+        characterSpec: '主角側背對鏡頭站在客廳中央微低頭通話（側身遮擋持手機的手部）。',
         smokeLightSpec: '客廳內幾乎無煙，門縫外煙氣變濃；窗外開始閃爍樓下消防車的紅藍警示光。',
         routes: ['E2']
       },
@@ -579,7 +568,7 @@
         concept: '留在外界看得見的地方持續呼救，絕不為了財物折返屋內',
         storybookText: '你來到陽台對著樓下持續呼救，絕不再折返屋內拿任何財物。樓下的消防人員抬頭看見了你，正準備架設雲梯。',
         cameraSpec: '陽台固定機位：陽台一側斜拍欄杆、外側夜空與通往客廳的落地窗。',
-        characterSpec: '主角站在陽台欄杆內側面向樓下（背側影構圖，雙臂舉起揮動但手部裁切於畫面邊緣外）；麻糬隔著落地窗在客廳內仰望。',
+        characterSpec: '主角站在陽台欄杆內側面向樓下（背側影構圖，雙臂舉起揮動但手部裁切於畫面邊緣外）。',
         smokeLightSpec: '陽台戶外空氣清晰，客廳玻璃內側開始出現薄煙；樓下消防車紅藍燈與探照燈由下往上打亮主角。',
         routes: ['E2']
       },
@@ -594,7 +583,7 @@
         concept: '關門隔住熱氣與濃煙，再危急也保持冷靜等待雲梯救援',
         storybookText: '火勢漸漸蔓延進客廳，你立刻關緊陽台落地窗隔絕高溫濃煙。穩穩守在陽台等待雲梯升起，再危急也絕不往下跳。',
         cameraSpec: '同陽台固定機位（n4s）。',
-        characterSpec: '陽台落地窗已緊閉，主角背靠欄杆站穩（雙臂收於身前不入鏡），仰頭望向正升起的雲梯；麻糬在安全處陪在身側。',
+        characterSpec: '陽台落地窗已緊閉，主角背靠欄杆站穩（雙臂收於身前不入鏡），仰頭望向正升起的雲梯。',
         smokeLightSpec: '落地窗內的客廳已佈滿橘紅火光與濃黑煙霧，陽台外側仍可呼吸；樓下探照燈強光映照陽台。',
         routes: ['E2']
       },
@@ -643,8 +632,6 @@
         smokeLightSpec: '客廳內橘紅火光與黑煙迎面吞沒畫面；強烈的橘紅火光照亮煙霧輪廓。',
         routes: ['E4']
       },
-
-      // ================= COLUMN 4: ALL 4 ENDINGS (FAR RIGHT) =================
       {
         id: 'E1',
         col: 4,
@@ -653,11 +640,11 @@
         code: '結局一｜逃出成功',
         asset: '標題語：人還在就好',
         title: '平安衝出一樓大門，與另一半無傷重逢',
-        shortDesc: '觸發條件：開局零耽誤（只拿鑰匙）＋全程選對，在濃煙封死樓梯前衝出一樓大門。',
+        shortDesc: '觸發條件：開局零耽誤（只拿鑰匙）＋全程選對，趁 3 樓僅有薄煙時一口氣衝出一樓大門。',
         concept: '小火快跑最佳典範：不貪戀財物、確認安全後迅速向下逃生',
-        storybookText: '抱著麻糬衝出一樓大門時，正好遇見提著宵夜趕回來的另一半。只要人還平安在身邊，其他什麼都不重要了。',
+        storybookText: '衝出一樓大門時，正好遇見提著宵夜趕回來的另一半。只要人還平安在身邊，其他什麼都不重要了。',
         cameraSpec: '公寓一樓大門外的深夜巷口路燈下，後方大樓樓梯間窗戶冒出白煙。',
-        characterSpec: '主角懷裡抱著三花貓麻糬（以貓身與擁抱姿勢自然遮擋雙手），與剛提著宵夜袋趕回來的另一半在路燈下緊緊相擁（皆為側背影）。',
+        characterSpec: '主角與剛提著宵夜袋趕回來的另一半在路燈下緊緊相擁（皆為側背影構圖，雙手隱於擁抱衣物與角度中）。',
         smokeLightSpec: '溫暖的黃色路燈灑落，與遠處消防車的紅藍警示光形成安心對比。',
         routes: ['E1']
       },
@@ -671,9 +658,9 @@
         title: '雲梯車順利接下，警戒線外安心重逢',
         shortDesc: '觸發條件：3 樓遇濃煙果斷退回 5 樓、關門塞縫、打 119 並於陽台關窗呼救。',
         concept: '濃煙關門最佳典範：遇煙不硬闖，退回室內阻煙待援同樣能平安生還',
-        storybookText: '雲梯車緩緩降落地面，你和麻糬都平安無事，一眼就看見警戒線外守候的另一半。冷靜關門等待救援，讓這場驚魂夜迎來最安心的重逢。',
+        storybookText: '雲梯車緩緩降落地面，你平安無事地走下來，一眼就看見警戒線外守候的另一半。冷靜關門等待救援，讓這場驚魂夜迎來最安心的重逢。',
         cameraSpec: '公寓外圍起的黃色警戒線旁，雲梯車工作籃剛緩緩降落地面。',
-        characterSpec: '主角抱著三花貓麻糬步出雲梯車（背側影遮住手部），警戒線外的另一半紅著眼眶迎上前來（背影剪影）。',
+        characterSpec: '主角步出雲梯車工作籃（背側影遮住手部），警戒線外的另一半紅著眼眶迎上前來（背影剪影）。',
         smokeLightSpec: '清晨微亮的天色混合消防車的紅藍閃光，溫暖且充滿希望。',
         routes: ['E2']
       },
@@ -689,7 +676,7 @@
         concept: '獲救不代表沒事：火場濃煙具高度毒性，多吸一口煙都可能留下後遺症',
         storybookText: '雖然順利被救出火場，但一路吸入的濃煙讓你劇烈咳嗽、不得不戴上氧氣面罩送醫。聽著另一半在擔架旁焦急呼喚，你才明白逃生時多吸一口煙都可能留下後遺症。',
         cameraSpec: '停在路邊的救護車敞開後車門內視角。',
-        characterSpec: '主角披著保暖毯、臉上戴著透明氧氣面罩坐在擔架床邊（雙臂收在保暖毯內不露手），三花貓麻糬安靜窩在身旁；另一半站在車旁低頭陪伴（背影）。',
+        characterSpec: '主角披著保暖毯、臉上戴著透明氧氣面罩坐在擔架床邊（雙臂收在保暖毯內不露手）；另一半站在車旁低頭陪伴（背影）。',
         smokeLightSpec: '救護車內部冷白燈與車外夜色紅藍光交錯。',
         routes: ['E3']
       },
@@ -703,54 +690,37 @@
         title: '消防破門救出，手臂纏滿紗布的沉重教訓',
         shortDesc: '觸發條件：犯下高風險錯誤（門縫冒煙仍開門、躲浴室、拆門縫、衝回滅火等）。',
         concept: '高溫熱浪與濃煙的真實代價：一步選錯就會造成難以挽回的燒燙傷',
-        storybookText: '消防員及時破門救出了你與麻糬，但火場的高溫熱浪仍讓手臂包上了厚厚的紗布。看著病床邊強忍淚水的另一半，你慶幸自己活了下來，卻也記住了火場裡一步錯的代價。',
+        storybookText: '消防員及時破門救出了你，但火場的高溫熱浪仍讓手臂包上了厚厚的紗布。看著病床邊強忍淚水的另一半，你慶幸自己活了下來，卻也記住了火場裡一步錯的代價。',
         cameraSpec: '醫院病房窗邊（嚴守規則：不畫任何傷口、血跡或痛苦特寫）。',
-        characterSpec: '主角坐在病床邊望向窗外（背側影剪影，手臂纏著乾淨白色無菌紗布，手部隱於被單角度中）；床邊椅子蹲著三花貓麻糬，另一半坐在病床旁守候（背影）。',
+        characterSpec: '主角坐在病床邊望向窗外（背側影剪影，手臂纏著乾淨白色無菌紗布，手部隱於被單角度中）；另一半坐在病床旁守候（背影）。',
         smokeLightSpec: '病房百葉窗透進柔和的清晨逆光，營造平靜卻沉重的反思氛圍。',
         routes: ['E4']
       }
     ];
 
-    /**
-     * Directed edges connecting nodes from Left to Right
-     */
     const EDGES = [
-      // Root -> Stage 1
       { from: 'ROOT', to: 'P1', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
-
-      // Stage 1 internal & to Stage 2
       { from: 'P1', to: 'P2', kind: 'main', routes: ['E1', 'E2'] },
       { from: 'P1', to: 'B1', kind: 'branch', routes: ['E3', 'E4'] },
-
       { from: 'P2', to: 'P3', kind: 'main', routes: ['E1', 'E2'] },
       { from: 'B1', to: 'B2', kind: 'branch', routes: ['E4'] },
       { from: 'B1', to: 'E3', kind: 'warn', routes: ['E3'] },
-
-      // Stage 2 internal & to Stage 3
       { from: 'P3', to: 'P4', kind: 'main', routes: ['E1', 'E2'] },
       { from: 'P3', to: 'B3', kind: 'branch', routes: ['E4'] },
       { from: 'P4', to: 'P5', kind: 'main', routes: ['E1', 'E2'] },
       { from: 'P4', to: 'B2', kind: 'branch', routes: ['E4'] },
-
       { from: 'P5', to: 'P6', kind: 'main', routes: ['E1', 'E2'] },
       { from: 'P5', to: 'B4', kind: 'branch', routes: ['E3'] },
       { from: 'B4', to: 'E3', kind: 'warn', routes: ['E3'] },
-
-      // Stage 3 internal & to Endings (Column 4)
-      { from: 'P6', to: 'E1', kind: 'ending-green', routes: ['E1'] }, // Fast zero-delay direct exit
+      { from: 'P6', to: 'E1', kind: 'ending-green', routes: ['E1'] },
       { from: 'P6', to: 'P7', kind: 'main', routes: ['E2'] },
       { from: 'P6', to: 'B5', kind: 'branch', routes: ['E4'] },
-
       { from: 'P7', to: 'P8', kind: 'main', routes: ['E2'] },
       { from: 'P7', to: 'B6', kind: 'branch', routes: ['E4'] },
-
       { from: 'P8', to: 'P9', kind: 'main', routes: ['E2'] },
       { from: 'P9', to: 'P10', kind: 'main', routes: ['E2'] },
       { from: 'P9', to: 'B7', kind: 'branch', routes: ['E4'] },
-
       { from: 'P10', to: 'E2', kind: 'ending-blue', routes: ['E2'] },
-
-      // High-risk branches -> E4 (Burn injury ending)
       { from: 'B2', to: 'E4', kind: 'ending-red', routes: ['E4'] },
       { from: 'B3', to: 'E4', kind: 'ending-red', routes: ['E4'] },
       { from: 'B5', to: 'E4', kind: 'ending-red', routes: ['E4'] },
@@ -758,14 +728,12 @@
       { from: 'B7', to: 'E4', kind: 'ending-red', routes: ['E4'] }
     ];
 
-    // State variables
     let currentFilter = 'all';
     let selectedNodeId = null;
     let scale = 0.85;
     let translateX = 24;
     let translateY = 24;
 
-    // Panning state
     let isDragging = false;
     let startX = 0;
     let startY = 0;
@@ -777,9 +745,6 @@
     const svg = document.getElementById('connector-svg');
     const zoomLabel = document.getElementById('zoom-label');
 
-    /**
-     * Render all node cards into their corresponding columns (1 to 4)
-     */
     function renderNodes() {
       const colContainers = {
         1: document.getElementById('col-1-nodes'),
@@ -820,7 +785,6 @@
 
         card.className = `node-card rounded-2xl p-3.5 shadow-sm ${cardStyle}`;
 
-        // Endings display richer text directly so user can inspect all 4 endings immediately
         if (node.type === 'ending') {
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -855,19 +819,15 @@
         colContainers[node.col].appendChild(card);
       });
 
-      // Attach click handlers to all cards (including ROOT)
       document.querySelectorAll('.node-card').forEach(el => {
         el.addEventListener('click', (e) => {
-          if (dragMoved > 6) return; // Ignore click if user was panning canvas
+          if (dragMoved > 6) return;
           e.stopPropagation();
           openDrawer(el.dataset.id);
         });
       });
     }
 
-    /**
-     * Draw horizontal cubic Bezier curves connecting node right-centers to target left-centers
-     */
     function drawConnectors() {
       const boardWidth = board.offsetWidth;
       const boardHeight = board.offsetHeight;
@@ -889,7 +849,6 @@
         const toEl = document.getElementById(`node-${edge.to}`);
         if (!fromEl || !toEl) return;
 
-        // Calculate coordinates relative to #mindmap-board
         const fromRect = getOffsetRelativeToBoard(fromEl);
         const toRect = getOffsetRelativeToBoard(toEl);
 
@@ -919,9 +878,6 @@
       applyRouteFilterVisuals();
     }
 
-    /**
-     * Helper to get exact offsetLeft/offsetTop inside #mindmap-board regardless of zoom transform
-     */
     function getOffsetRelativeToBoard(el) {
       let left = 0;
       let top = 0;
@@ -934,13 +890,9 @@
       return { left, top, width: el.offsetWidth, height: el.offsetHeight };
     }
 
-    /**
-     * Filter / Highlight specific ending routes
-     */
     function setRouteFilter(routeKey) {
       currentFilter = routeKey;
 
-      // Update toolbar button active styles
       document.querySelectorAll('.filter-btn').forEach(btn => {
         if (btn.dataset.filter === routeKey) {
           btn.classList.add('ring-2', 'ring-[#2E251D]', 'ring-offset-1');
@@ -985,9 +937,6 @@
       });
     }
 
-    /**
-     * Storybook Detail Drawer Logic
-     */
     function openDrawer(nodeId) {
       const node = NODES.find(n => n.id === nodeId);
       if (!node) return;
@@ -1032,7 +981,7 @@
           </div>
 
           <div class="rounded-xl bg-white border border-[#EAE2D6] p-3.5">
-            <div class="font-bold text-[#2E251D] mb-1">🐈 主角與三花貓「麻糬」構圖（不露手）</div>
+            <div class="font-bold text-[#2E251D] mb-1">👤 人物構圖與動作規範（不露手）</div>
             <p class="text-[#4E4136]">${node.characterSpec}</p>
           </div>
 
@@ -1067,9 +1016,6 @@
       }
     }
 
-    /**
-     * Pan & Zoom Transform Helpers
-     */
     function applyTransform(smooth = false) {
       canvasTransform.style.transition = smooth ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       canvasTransform.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
@@ -1139,9 +1085,6 @@
       applyTransform(true);
     }
 
-    /**
-     * Mouse & Touch Panning + Trackpad / Wheel Support
-     */
     function initInteractions() {
       viewport.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -1166,7 +1109,6 @@
         isDragging = false;
       });
 
-      // Mouse wheel: Ctrl+Wheel zooms, normal wheel pans horizontally/vertically
       viewport.addEventListener('wheel', (e) => {
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) {
@@ -1180,7 +1122,6 @@
           translateY = mouseY - (mouseY - translateY) * ratio;
           scale = newScale;
         } else {
-          // Support both vertical wheel (pan left/right if shift pressed, else pan Y) & trackpad 2D pan
           if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
             translateX -= e.deltaX;
             translateY -= e.deltaY;
@@ -1198,15 +1139,13 @@
       });
     }
 
-    // Initialize application on load
     window.addEventListener('load', () => {
       renderNodes();
       initInteractions();
 
-      // Wait for fonts & layout metrics to settle before drawing SVG connectors
       requestAnimationFrame(() => {
         drawConnectors();
-        fitEntireMap(); // Start with full left-to-right overview so all 4 endings are visible immediately!
+        fitEntireMap();
       });
     });
   </script>
