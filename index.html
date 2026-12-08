@@ -219,6 +219,7 @@ body[data-view=stage] #hdr{grid-column:1}
 <div style="margin-top:6px"><b>第二塊｜光線測試</b>　兩孔都遮 5 秒 <span id="ctB"></span> <button id="ctBr" style="padding:3px 10px">重測</button></div>
 <div class="lrow">左孔 <span class="lbar"><i id="cLf"></i><u class="thm"></u></span> <span id="cLv">—</span> <span id="cLs"></span></div>
 <div class="lrow">右孔 <span class="lbar"><i id="cRf"></i><u class="thm"></u></span> <span id="cRv">—</span> <span id="cRs"></span></div>
+<div class="lrow">轉門把角度（越小越靈敏） <input type="range" id="cAng" min="30" max="90" step="5" style="width:150px;vertical-align:middle"> <b id="cAngV"></b></div>
 <div class="lrow">遮住門檻 <input type="range" id="cThr" min="1" max="90" step="1" style="width:170px;vertical-align:middle"> <b id="cThrV"></b></div>
 <div class="lrow"><button id="cCal" style="padding:5px 12px">校準門檻</button> <span id="cCalT" class="muted" style="font-size:14px">按下後：先不遮 3 秒、再遮住兩孔 3 秒，自動設定</span></div>
 <div class="lrow" id="cCalS"></div>
@@ -232,11 +233,12 @@ body[data-view=stage] #hdr{grid-column:1}
 /* ===== 資料：節點、選項、遊戲模擬值係數（f）可在這裡調整 ===== */
 var BED=[65,90],DOOR=[240,110],CORR=[300,110],STA=[400,65];
 var NODES={
-n0s:{title:'臥室',search:true,mustKey:true,scene:'房間裡一片昏暗，警報聲和廣播聲不斷傳來。大門鎖著，要先找到鑰匙才能出去；客廳、浴室都可以走過去看看。你的手只能拿得動 3 樣東西。',good:0,
+n0s:{title:'臥室',search:true,mustKey:true,scene:'房間裡一片昏暗，警報聲和廣播聲不斷傳來。大門鎖著，要先找到鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'只拿鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你只拿了鑰匙，打開房門。',why:'逃生要帶的只有鑰匙。手機、錢包可以事後再補，每多花一點時間，煙就更逼近一步。'}],
- rooms:{bed:{title:'臥室',img:'n0s',goal:'先到客廳找鑰匙；有毛巾的話，可以回來堵房門縫',items:[{id:'phone',label:'手機（床頭）',t:8,sm:6,mis:1},{id:'wallet',label:'錢包（衣櫃）',t:8,sm:6,mis:1},{id:'seal_bed',label:'用濕毛巾堵房門縫',hold:4,seal:'bed',needs:'towel'},{nav:'living',label:'走出房間，到客廳',t:2}]},
-  living:{title:'客廳',img:'n0l',goal:'鑰匙在玄關櫃；拿到鑰匙就能從大門離開',items:[{id:'key',label:'鑰匙（玄關櫃）',t:3,sm:0,must:1},{id:'cat',label:'麻糬（沙發底下）',t:20,sm:5,cat:1},{nav:'bath',label:'到浴室',t:2},{nav:'bed',label:'回臥室',t:2}]},
-  bath:{title:'浴室',img:'n0b',goal:'拿毛巾沾濕，可以用來堵縫',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0},{nav:'living',label:'回客廳',t:2}]}}},
+ rooms:{bed:{title:'臥室',img:'n0s',goal:'大門鎖著，鑰匙在客廳玄關櫃；先走到客廳',items:[{id:'wallet',label:'錢包（衣櫃）',t:8,sm:6,mis:1},{id:'laptop',label:'筆電（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2}]},
+  living:{title:'客廳',img:'n0l',goal:'鑰匙在玄關櫃；拿到鑰匙就能從大門離開。浴室要穿過陽台才到',items:[{id:'key',label:'鑰匙（玄關櫃）',t:3,sm:0,must:1},{id:'cat',label:'麻糬（沙發底下）',t:20,sm:5,cat:1},{id:'phone',label:'手機（沙發上）',t:8,sm:6,mis:1},{nav:'balcony',label:'到陽台',t:2},{nav:'bed',label:'回臥室',t:2}]},
+  balcony:{title:'陽台',img:'n4s',goal:'陽台連著浴室；這裡沒有東西可拿',items:[{nav:'bath',label:'到浴室',t:2},{nav:'living',label:'回客廳',t:2}]},
+  bath:{title:'浴室',img:'n0b',goal:'拿毛巾沾濕可以少吸一些煙；浴室只通陽台，要原路走回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0},{nav:'balcony',label:'回陽台',t:2}]}}},
 n1:{title:'警報響起',scene:'深夜。刺耳的警報聲把你從睡夢中吵醒，空氣裡有一股焦味。你住在公寓的 5 樓。',good:1,
  opts:[
  {label:'先抓起手機、錢包和筆電',q:'delay',f:0.80,next:'n2h',via:[[105,60]],to:DOOR,sm:120,res:'你花了半分鐘收拾東西。回到門邊時，空氣更嗆了。',why:'為了收拾財物耽誤時間，煙不會等你。保命是第一優先。'},
@@ -262,7 +264,7 @@ n4r:{title:'頂樓門前',scene:'頂樓的防火門鎖著，怎麼也打不開�
  {label:'不要衝，留在頂樓門前等煙散',q:'fatal',f:0.15,next:'dead',via:[],to:[430,20],sm:260,res:'煙一路往上聚，頂樓門前沒有出口。你站在那裡等，煙越來越濃，最後什麼都看不見了。',why:'煙會往上聚，頂樓門又打不開，留在那裡只會被煙包圍。要趁還看得清楚，撤回安全的地方。'},
  {label:'壓低身體，看清楚煙的流向再退',q:'delay',f:0.85,tp:8,xs:8,next:'n3t',via:[STA,[300,110],[240,110]],to:[200,150],sm:175,res:'你壓低身體，看清楚煙往哪裡飄，貼著牆邊較低、較乾淨的地方，一步一步退回 5 樓的家。',why:'必須穿過煙的時候，要壓低身體、看清楚路再走。但這樣比不需要穿過煙的時候花時間，煙也已經吸進去不少。'}],
  hes:{label:'（猶豫，倒數結束）',q:'fatal',f:0.20,next:'dead',via:[],to:[430,20],sm:260,res:'你站在頂樓門前不知道怎麼辦。煙一點一點把你包住。',why:'打不開的門前不要停留，要立刻決定退回去。'}},
-n3t:{title:'客廳',search:true,smokeOn:true,seal:true,scene:'你退回客廳，煙還在從門縫和窗縫往裡擠。趁還來得及，把縫堵起來。堵縫要遮住感光孔不放，持續幾秒才算完成；別忘了手上只能拿 3 樣東西。',good:0,
+n3t:{title:'客廳',search:true,smokeOn:true,seal:true,scene:'你退回客廳，煙還在從門縫和窗縫往裡擠。趁還來得及，把縫堵起來。堵縫要先遮住左孔不放，再加遮右孔，累計夠久才算完成；別忘了手上只能拿 3 樣東西。',good:0,
  opts:[{label:'堵住門縫和窗縫，什麼都不拿',q:'good',f:0.97,next:'n3s',via:[],to:[200,150],sm:150,res:'你用毛巾和膠帶把門縫、窗縫都堵住了，煙少了很多。',why:'煙進不來，你就能多撐一段時間。把縫堵起來，比任何財物都重要。'}],
  items:[{id:'seal_door',label:'堵住門縫',hold:6,seal:'door'},{id:'seal_vent',label:'堵住窗縫和通風口',hold:6,seal:'vent'},{id:'laptop',label:'筆電（客廳桌上）',t:10,sm:7,mis:1},{id:'phone',label:'手機（沙發上）',t:8,sm:6,mis:1}]},
 n3o:{title:'走廊',scene:'走廊裡有淡淡的煙，警報聲很吵。電梯就在眼前，樓梯在電梯旁邊。',good:1,
@@ -450,11 +452,11 @@ function btStep(dt){['L','R'].forEach(function(sd){var v=BT[sd],st=BTS[sd];if(v=
  var cov=st.a>=0.08&&v<=st.a*COVER_RATIO;   // 遮住時不更新環境亮度，避免基準被拉低
  if(cov){st.low+=dt;if(st.low>8&&!CHKMODE){st.a=v;st.low=0}}else{st.low=0;st.a+=(v-st.a)*(v>st.a?0.4:0.06)}})}
 setInterval(function(){btStep(0.1)},100);
-var tbN={A:0,B:0,A2:0},HELD={A:0,B:0,A2:0,ka:0,ks:0,kd:0};
+var tbN={A:0,B:0,A2:0},HELD={A:0,B:0,A2:0,ka:0,ks:0,kd:0,kg:0};
 /* ===== 第一塊板子：門把翻轉（左轉／右轉）=====
    擺法：板子垂直立起來，A、B 那面朝向玩家（翻轉測試頁實測的設定）。
    左右方向已依實測對調，前後不用。 */
-var FLIP_TH=80;        // 轉超過幾度就算「有轉動」
+var FLIP_TH=(function(){var v=Number((lsGet('fire_flipth')||[])[0]);return (v>=30&&v<=90)?v:80})();        // 轉超過幾度就算「有轉動」
 var FLIP_HOLD=0;       // 不需要維持，超過角度立刻算
 var FLIP_BACK=25;      // 回到幾度以內才算「放回中間」
 var FLIP_SWAP=false;   // 若左轉卻判成右轉，改成 true
@@ -759,8 +761,14 @@ function exCheck(){csClear();CHOSEN=false;CSLOCK=false;CHKMODE=true;CHK={hL:0,hR
   function mc(){if(CHK.cB)return m(1);var t=CHK.sB;return t?'<span class="no">○ 已遮 '+Math.min(5,Math.floor((performance.now()-t)/1000))+'／5 秒</span>':m(0)}
   el('chk').innerHTML=(KEYMODE?'<b>鍵盤模式</b>（不使用板子）':
    '<b>第一塊｜轉動測試</b>　連線 '+m(b1)+'　左轉 '+m(CHK.hL)+'　右轉 '+m(CHK.hR)+'<br><b>第二塊｜光線測試</b>　連線 '+m(b2)+'　校準 '+m(LIGHT_CAL)+'　兩孔都遮 5 秒 '+mc())},200)}
+/* 光線還沒校準時，遊戲裡遮孔不會有反應：用提示條說清楚 */
+(function(){var w=document.createElement('div');w.id='calwarn';w.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:50;background:#7a2a22;color:#fff;padding:8px 16px;border-radius:8px;font-size:17px;cursor:pointer;display:none;box-shadow:0 2px 10px #000a';
+ w.textContent='第二塊的光線還沒校準，遮孔不會有反應。點這裡開啟設定並按「校準門檻」';
+ w.onclick=function(){var c=el('cfg');if(c)c.classList.add('open')};document.body.appendChild(w);
+ setInterval(function(){var c=el('cfg');var on=BT.on&&!LIGHT_CAL&&!KEYMODE&&!(c&&c.classList.contains('open'));w.style.display=on?'block':'none'},400)})();
 /* 設定面板：板子測試（第一塊轉動、第二塊光線、門檻、校準） */
 var TST={hL:0,hR:0,sB:0,cB:0},CAL={st:0};
+(function(){var an=el('cAng');if(an){an.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';an.oninput=function(){FLIP_TH=Number(an.value);el('cAngV').textContent=FLIP_TH+'°';lsSet('fire_flipth',[FLIP_TH])}}})();
 (function(){var thr=el('cThr');if(!thr)return;thr.value=Math.round(LIGHT_ABS*100);
  thr.oninput=function(){LIGHT_ABS=thr.value/100;lsSet('fire_lightabs',[LIGHT_ABS]);TST.sB=0};
  el('ctRs').onclick=function(){TST.hL=0;TST.hR=0};el('ctBr').onclick=function(){TST.sB=0;TST.cB=0};
@@ -890,7 +898,7 @@ var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],
 function sealN(){return (SR.done.seal_door?1:0)+(SR.done.seal_vent?1:0)}
 function searchCap(extra){sCap.textContent=(extra?extra+'　':'')+'（'+(SR.smokeOn?'煙從縫裡滲進來了。':'空氣還算乾淨。')+'）'}
 function searchLeave(n){return n.rooms?(SR.room==='living'):true}
-function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'堵好了，到陽台去'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[72,58]],ch='',h='<div class="meta">'+n.title+'　｜　倒數 '+LIMIT+' 秒　｜　'+'右手轉門把＝換選項　左手遮左孔＝'+(n.seal?'拿起（堵縫要遮住不放）':'拿起／放下')+'<br><span style="font-size:.82em;opacity:.8">拿東西、換房間都會扣時間；手拿不了太多（3 樣，抱貓只剩 2 樣）｜鍵盤：A／S 換、D 拿</span>'+(n.rooms?'<br><b style="color:#f2c14e;font-size:.9em">目前目標：'+n.rooms[SR.room].goal+'</b>':'')+'</div>'+((performance.now()-(SR.hT||0))<7000?'<div class="cap lg" style="margin:6px 0;animation-delay:-'+Math.round(performance.now()-(SR.hT||0))+'ms"><b class="best">操作</b>　右手轉門把＝換選項；左手遮左孔＝'+(n.seal?'拿起／放下，堵縫則要持續遮住':'拿起／放下')+'；鍵盤 A／S 換、D 拿（堵縫要按住 D）</div>':'');
+function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'堵好了，到陽台去'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'　｜　倒數 '+LIMIT+' 秒　｜　'+'右手轉門把＝換選項　左手遮左孔＝'+(n.seal?'拿起（堵縫要左孔不放、再加右孔）':'拿起／放下')+'<br><span style="font-size:.82em;opacity:.8">拿東西、換房間都會扣時間；手拿不了太多（3 樣，抱貓只剩 2 樣）｜鍵盤：A／S 換、D 拿</span>'+(n.rooms?'<br><b style="color:#f2c14e;font-size:.9em">目前目標：'+n.rooms[SR.room].goal+'</b>':'')+'</div>'+((performance.now()-(SR.hT||0))<7000?'<div class="cap lg" style="margin:6px 0;animation-delay:-'+Math.round(performance.now()-(SR.hT||0))+'ms"><b class="best">操作</b>　右手轉門把＝換選項；左手遮左孔＝'+(n.seal?'拿起／放下，堵縫則要左孔壓住不放、再加遮右孔':'拿起／放下')+'；鍵盤 A／S 換、D 拿（堵縫要按住 D，再加按住 G）</div>':'');
  its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0;ch+='<div class="chip'+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+(held?'✔ ':'')+(o.nav?'➜ ':'')+o.label+(pr?'　'+pr+'%':'')+'</div>';
   h+='<button class="opt" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'><span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);chipsEl.innerHTML=ch;invRender();
@@ -901,7 +909,7 @@ function searchMove(d){if(mode!=='search'||locked)return;var n=NODES[curId].item
 function searchAct(){if(mode!=='search'||locked)return;var n=NODES[curId],its=n.items,o=its[SR.cur];
  if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('大門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
  if(o.nav){var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=rm.items;n.title=rm.title;setScene(rm.img||curId,rm.title);beep(520,0.05,0.025);searchRender();searchCap('你走到了'+rm.title+'。');return}
- if(o.hold){if(SR.done[o.id]){searchCap('這裡已經堵好了。');return}if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('遮住感光孔不放（鍵盤按住 D），把縫堵起來……');searchRender();return}
+ if(o.hold){if(SR.done[o.id]){searchCap('這裡已經堵好了。');return}if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('先遮住左孔不放，再加遮右孔，把縫堵起來……（鍵盤：按住 D，再加按住 G）');searchRender();return}
  var has=INV.items.indexOf(o.id)>=0,msg='';
  if(has){if(o.must){searchCap('不能把鑰匙放下，要靠它開門。');return}invDel(o.id);msg='你放下了'+o.label.split('（')[0]+'。';if(o.id==='cat')INV.cap=3}
  else{var hasCat=INV.items.indexOf('cat')>=0,len=INV.items.length;
@@ -913,9 +921,13 @@ function searchAct(){if(mode!=='search'||locked)return;var n=NODES[curId],its=n.
  if(SR.smokeOn&&!has&&o.sm){addSmoke(o.sm);doShake()}
  beep(660,0.05,0.03);searchRender();searchCap(msg)}
 function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return;
- var down=KEYMODE?!!HELD.kd:(BT.on&&(sideCov('L')||sideCov('R')));
- if(down)h.p+=dtk;else h.p=Math.max(0,h.p-dtk*2);
- var pr=Math.round(h.p/h.need*100);if(pr!==h.pr){h.pr=pr;var ci=NODES[curId].items.map(function(x){return x.id}).indexOf(h.id),c=chipsEl.querySelector('.chip[data-i="'+ci+'"]');if(c)c.textContent=NODES[curId].items[ci].label+'　'+pr+'%'}
+ var L=KEYMODE?!!HELD.kd:(BT.on&&sideCov('L')),R=KEYMODE?!!HELD.kg:(BT.on&&sideCov('R')),half=h.need/2,ph=h.p<half?1:2;
+ /* 兩段式：先遮住左孔不放，累計到一半後，左手繼續壓著，再加遮右孔。左手放開就會一路退回；只有右孔不算 */
+ if(ph===1){if(L)h.p+=dtk;else h.p=Math.max(0,h.p-dtk*1.5)}
+ else{if(L&&R)h.p+=dtk;else if(L)h.p=Math.max(half,h.p-dtk*0.3);else h.p=Math.max(0,h.p-dtk*2.5)}
+ h.ph=(h.p>=half)?2:1;
+ var pr=Math.round(h.p/h.need*100),tip=h.ph===1?'先遮住左孔，不要放開':(L?(R?'很好，兩孔都壓住，繼續':'左手不放，再用右手遮右孔'):'左手放開了，要重新遮左孔');
+ if(pr!==h.pr||tip!==h.tip){h.pr=pr;h.tip=tip;var ci=NODES[curId].items.map(function(x){return x.id}).indexOf(h.id),c=chipsEl.querySelector('.chip[data-i="'+ci+'"]');if(c)c.textContent=NODES[curId].items[ci].label+'　'+pr+'%';searchCap(tip+'（鍵盤：按住 D，再加按住 G）')}
  if(h.p>=h.need){var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);searchRender();searchCap(o.seal==='bed'?'你用濕毛巾把房門縫堵住了，煙少了一些。':'你把'+o.label.replace('堵住','')+'堵住了，煙少了一些。')}}
 function searchDone(timeout){if(mode!=='search'||locked)return;locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
  if(n.mustKey){
@@ -924,7 +936,8 @@ function searchDone(timeout){if(mode!=='search'||locked)return;locked=true;SR.ho
   var names=INV.items.map(function(x){return ITEMS[x].name});
   o={label:'臥室：帶了'+names.join('、'),q:q,f:({good:0.97,delay:0.80,bad:0.65})[q],next:'n1',via:[],to:[105,60],sm:({good:60,delay:90,bad:120})[q],
    res:forced?'你在房間裡翻找太久，煙已經滲進來。你慌亂中抓起了書桌上的鑰匙，衝向房門。':(q==='good'?'你只拿了鑰匙，打開房門。':'你帶著'+names.join('、')+'，打開房門。你花了不少時間，走廊的空氣已經更嗆了。'),
-   why:forced?'逃生要帶的只有鑰匙。在房間裡翻找太久，煙就趁機逼近了。':(q==='good'?n.opts[0].why:'逃生要帶的只有鑰匙。手機、錢包可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。')}
+   why:forced?'逃生要帶的只有鑰匙。在房間裡翻找太久，煙就趁機逼近了。':(q==='good'?n.opts[0].why:'逃生要帶的只有鑰匙。手機、錢包可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。')};
+  if(INV.items.indexOf('towel')>=0){o.sm=Math.max(30,o.sm-15);if(q==='good')o.res='你拿了鑰匙和濕毛巾，打開大門。';o.res+='　你用濕毛巾捂著口鼻，少吸了一些煙。'}
  }else{
   var sn=sealN(),mis2=SR.mis;EX.seal={door:!!SR.done.seal_door,vent:!!SR.done.seal_vent};
   q=(sn===2&&mis2===0)?'good':(sn===0?'bad':'delay');
@@ -1088,11 +1101,11 @@ setInterval(function(){var f=document.hasFocus();el('dbg').innerHTML=(f?'':'<b s
 function kn(e){var c=e.code||'';if(/^Key[A-Z]$/.test(c))return c.slice(3).toLowerCase();if(c==='Space')return' ';return(e.key||'').toLowerCase()}
 window.addEventListener('keydown',function(e){if(e.repeat)return;var k=kn(e);lastKey=(e.code||'?')+'（key='+e.key+'）→ 認成「'+k+'」';if('asdf '.indexOf(k)>=0&&k.length===1&&document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur();
  if(mode==='body'){if(KEYMODE&&k==='s'&&GSKIP){GSKIP();return}if(k==='v'&&VSIM)VSIM();if(k==='c')BK=true;if(k==='a')HELD.ka=1;if(k==='s')HELD.ks=1;return}
- if(mode==='search'){if(k==='a'||k==='arrowleft')searchMove(-1);else if(k==='s'||k==='arrowright')searchMove(1);else if(k==='d'||k===' '||(e.key||'')==='Enter'){HELD.kd=1;searchAct()}return}
+ if(mode==='search'){if(k==='g'){HELD.kg=1;return}if(k==='a'||k==='arrowleft')searchMove(-1);else if(k==='s'||k==='arrowright')searchMove(1);else if(k==='d'||k===' '||(e.key||'')==='Enter'){HELD.kd=1;searchAct()}return}
  if(mode==='explore'&&CHKMODE){if(k==='v'){audioInit();chkConfirm(true);return}if(k==='a'||k==='d'||k===' '||(e.key||'')==='Enter'){audioInit();chkConfirm()}return}
  if(mode==='explore'&&CSMODE){if(k==='a'||k==='arrowleft')csRot(0);else if(k==='s'||k==='arrowright')csRot(1);else if(k==='d'||k===' '||(e.key||'')==='Enter')csConfirm();return}
  if(mode==='decide'||mode==='explore'){var n=mode==='explore'?EXN:NODES[curId].opts.length;if(k==='a')pick(0);else if(k==='s')pick(1);else if(k==='d'&&n>2)pick(2);return}});
-window.addEventListener('keyup',function(e){var k=kn(e);if(k==='c')BK=false;if(k==='d'||k===' ')HELD.kd=0;if(k==='a')HELD.ka=0;if(k==='s')HELD.ks=0});
+window.addEventListener('keyup',function(e){var k=kn(e);if(k==='c')BK=false;if(k==='d'||k===' ')HELD.kd=0;if(k==='g')HELD.kg=0;if(k==='a')HELD.ka=0;if(k==='s')HELD.ks=0});
 el('fxt').setAttribute('aria-checked',fxOn?'true':'false');el('fxt').onclick=function(){fxOn=!fxOn;lsSet('fire_fx',[fxOn]);el('fxt').setAttribute('aria-checked',fxOn?'true':'false')};
 el('snd').onclick=function(){soundOn=!soundOn;el('snd').setAttribute('aria-checked',soundOn?'true':'false');if(!soundOn)alarmOff()};
 flush();cfgInit();intro();requestAnimationFrame(loop);
