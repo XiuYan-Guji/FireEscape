@@ -991,6 +991,8 @@
     let currentEditingAction = '瀏覽中';
     let presenceHeartbeatTimer = null;
     let editingIdleTimer = null;
+    let pendingRemoteSnapshot = null;
+    let lastLocalEditTimestamp = 0;
 
     const STORAGE_KEY = 'fire_escape_storybook_images_v1';
     const STORAGE_EDITS_KEY = 'fire_escape_storybook_edits_v1';
@@ -1011,6 +1013,9 @@
     function setActiveEditingActivity(nodeId, actionLabel) {
       currentEditingNodeId = nodeId || null;
       currentEditingAction = actionLabel || (nodeId ? '檢視中' : '瀏覽中');
+      if (actionLabel && actionLabel.includes('正在')) {
+        lastLocalEditTimestamp = Date.now();
+      }
       publishMyPresence();
 
       clearTimeout(editingIdleTimer);
@@ -1018,6 +1023,11 @@
         editingIdleTimer = setTimeout(() => {
           currentEditingAction = '檢視中';
           publishMyPresence();
+          if (pendingRemoteSnapshot) {
+            const snap = pendingRemoteSnapshot;
+            pendingRemoteSnapshot = null;
+            applyRemoteSnapshot(snap);
+          }
         }, 4500);
       }
     }
@@ -1080,33 +1090,40 @@
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium shrink-0 ${
                 isEditing
                   ? 'bg-[#FDE9D9] text-[#8A3319] border border-[#E6A88A]'
-                  : 'bg-white text-[#2E251D] border border-[#DDD2C2]'
-              }">
-                <span class="w-1.5 h-1.5 rounded-full ${isEditing ? 'bg-[#C85A32]' : 'bg-[#4A7C59]'}"></span>
-                <strong>${escapeHtmlText(p.id)}</strong>
-                <span>${escapeHtmlText(detailText)}</span>
-              </span>
+                  : 'bg-white text-[#4A3E33] border border-[#DFD5C7]'
+              }">${escapeHtmlText(detailText)}</span>
             `;
           }).join('');
         }
       }
 
-      // Update per-card live presence badges (like Google Docs collaborator indicators)
+      // Update per-card live presence badges without recreating DOM unnecessarily
       document.querySelectorAll('.node-card').forEach(card => {
         const nodeId = card.dataset.id;
-        const oldBadge = card.querySelector('.live-editor-badge');
-        if (oldBadge) oldBadge.remove();
-
         const editorsOnThisNode = activeEntries.filter(p => p.activeNodeId === nodeId);
+        const signature = editorsOnThisNode
+          .map(p => `${p.id}|${p.action || '操作中'}`)
+          .join('||');
+
+        let badge = card.querySelector('.live-editor-badge');
+
         if (editorsOnThisNode.length > 0) {
           card.classList.add('ring-2', 'ring-[#C85A32]/70');
-          const badge = document.createElement('div');
-          badge.className = 'live-editor-badge mt-2 px-2 py-1 rounded-lg bg-[#FFF3EB] border border-[#E59A78] text-[#8A3319] text-[10.5px] font-bold flex items-center gap-1.5';
-          const names = editorsOnThisNode.map(p => `${p.id}（${p.action || '操作中'}）`).join('、');
-          badge.innerHTML = `<span>✏️</span><span class="truncate">${escapeHtmlText(names)}</span>`;
-          card.appendChild(badge);
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'live-editor-badge mt-2 px-2 py-1 rounded-lg bg-[#FFF3EB] border border-[#E59A78] text-[#8A3319] text-[10.5px] font-bold flex items-center gap-1.5';
+            card.appendChild(badge);
+          }
+          if (badge.dataset.sig !== signature) {
+            badge.dataset.sig = signature;
+            const names = editorsOnThisNode.map(p => `${p.id}（${p.action || '操作中'}）`).join('、');
+            badge.innerHTML = `<span>✏️</span><span class="truncate">${escapeHtmlText(names)}</span>`;
+          }
         } else {
           card.classList.remove('ring-2', 'ring-[#C85A32]/70');
+          if (badge) {
+            badge.remove();
+          }
         }
       });
     }
@@ -1205,6 +1222,23 @@
 
     function applyRemoteSnapshot(snapshot) {
       if (!snapshot || typeof snapshot !== 'object') return;
+
+      const drawerEl = document.getElementById('detail-drawer');
+      const isDrawerOpen = drawerEl && !drawerEl.classList.contains('translate-x-full');
+      const isTypingInDrawer = Boolean(
+        document.activeElement &&
+        document.activeElement.dataset &&
+        document.activeElement.dataset.editNode
+      );
+      const isRecentlyEditing = (Date.now() - lastLocalEditTimestamp) < 2500;
+
+      // Defer full DOM re-render while user is actively typing or holding drawer open during edits
+      if (isTypingInDrawer || isRecentlyEditing || isDrawerOpen) {
+        pendingRemoteSnapshot = snapshot;
+        setSyncBadge('☁️ 雲端已同步', 'ok');
+        return;
+      }
+
       let changed = false;
 
       if (snapshot.edits && typeof snapshot.edits === 'object') {
@@ -1212,9 +1246,10 @@
           if (!patch || typeof patch !== 'object') return;
           const target = NODES.find(n => n.id === nodeId);
           if (!target) return;
-          const isEditingThisField = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.editNode === nodeId;
-          if (isEditingThisField) return;
-          Object.assign(target, patch);
+          const cleanPatch = Object.assign({}, patch);
+          delete cleanPatch.shortDesc;
+          delete cleanPatch.storybookText;
+          Object.assign(target, cleanPatch);
           changed = true;
         });
       }
@@ -1236,7 +1271,6 @@
         renderPresenceUI();
         requestAnimationFrame(() => {
           drawConnectors();
-          if (selectedNodeId) openDrawer(selectedNodeId, true);
         });
       }
       setSyncBadge('☁️ 雲端已同步', 'ok');
@@ -1295,7 +1329,10 @@
       const mergedEdits = Object.assign({}, EMBEDDED_EDITS, savedEdits);
       NODES.forEach(node => {
         if (mergedEdits[node.id]) {
-          Object.assign(node, mergedEdits[node.id]);
+          const cleanEdit = Object.assign({}, mergedEdits[node.id]);
+          delete cleanEdit.shortDesc;
+          delete cleanEdit.storybookText;
+          Object.assign(node, cleanEdit);
         }
       });
     }
@@ -1796,7 +1833,7 @@
       content.innerHTML = `
         <div class="rounded-2xl bg-white border border-[#DFD5C7] p-3.5 shadow-xs space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#2E251D]">✏️ 自訂修改本頁文字敘述</span>
+            <span class="text-xs font-bold text-[#2E251D]">✏️ 自訂修改本頁文字</span>
             <span id="edit-saved-hint" class="text-[10px] text-[#4A7C59] font-medium">雲端即時同步中</span>
           </div>
           <div class="grid grid-cols-1 gap-2 text-xs">
@@ -1811,18 +1848,6 @@
               <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.title)}"
                 oninput="onEditNodeField('${node.id}', 'title', this.value)"
                 class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-bold text-[#2E251D]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">卡片摘要說明（顯示於畫布卡片上）</label>
-              <textarea rows="2" data-edit-node="${node.id}"
-                oninput="onEditNodeField('${node.id}', 'shortDesc', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D] leading-relaxed">${escapeHtmlText(node.shortDesc)}</textarea>
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">📖 繪本旁白文字</label>
-              <textarea rows="3" data-edit-node="${node.id}"
-                oninput="onEditNodeField('${node.id}', 'storybookText', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-serif-tc text-[#2E251D] leading-relaxed">${escapeHtmlText(node.storybookText)}</textarea>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">💡 核心消防觀念</label>
@@ -1895,15 +1920,20 @@
     function onEditNodeField(nodeId, field, value) {
       setActiveEditingActivity(nodeId, '正在修改文字');
       persistNodeTextEdit(nodeId, { [field]: value }, true);
-      if (field === 'asset') {
-        const badgeEl = document.getElementById('drawer-asset');
-        if (badgeEl) badgeEl.textContent = value;
+
+      const cardEl = document.getElementById(`node-${nodeId}`);
+      if (cardEl) {
+        if (field === 'asset') {
+          const badgeEl = document.getElementById('drawer-asset');
+          if (badgeEl) badgeEl.textContent = value;
+          const cardAssetEl = cardEl.querySelector('.font-mono');
+          if (cardAssetEl) cardAssetEl.textContent = value;
+        } else if (field === 'title') {
+          const titleEl = cardEl.querySelector('h3, h2');
+          if (titleEl) titleEl.textContent = value;
+        }
       }
-      renderNodes();
       renderPresenceUI();
-      const activeCard = document.getElementById(`node-${nodeId}`);
-      if (activeCard) activeCard.classList.add('active-selected');
-      requestAnimationFrame(() => drawConnectors());
 
       const hint = document.getElementById('edit-saved-hint');
       if (hint) {
@@ -2178,16 +2208,10 @@
       document.querySelectorAll('.node-card').forEach(c => c.classList.remove('active-selected'));
       selectedNodeId = null;
       setActiveEditingActivity(null, '瀏覽中');
-    }
-
-    function navigateRelativeNode(delta) {
-      if (!selectedNodeId) return;
-      const idx = NODES.findIndex(n => n.id === selectedNodeId);
-      const nextIdx = idx + delta;
-      if (nextIdx >= 0 && nextIdx < NODES.length) {
-        const targetNode = NODES[nextIdx];
-        openDrawer(targetNode.id);
-        centerOnNode(targetNode.id);
+      if (pendingRemoteSnapshot) {
+        const snap = pendingRemoteSnapshot;
+        pendingRemoteSnapshot = null;
+        applyRemoteSnapshot(snap);
       }
     }
 
