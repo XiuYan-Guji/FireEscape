@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
-  <title>《晚安》繪本＆遊戲劇情心智圖（橫式全覽）</title>
+  <title>《晚安》繪本＆遊戲劇情心智圖（橫式全覽・最終定案 20 頁）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,7 +37,7 @@
     /* Warm storybook dot-grid canvas */
     #viewport {
       width: 100vw;
-      height: calc(100vh - 112px);
+      height: calc(100vh - 114px);
       overflow: hidden;
       position: relative;
       cursor: grab;
@@ -70,7 +70,7 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 110px;
+      gap: 112px;
       padding: 64px 96px 96px 64px;
       position: relative;
       width: max-content;
@@ -80,7 +80,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 20px;
+      gap: 18px;
       position: relative;
       z-index: 2;
     }
@@ -99,8 +99,8 @@
     }
 
     .node-card.dimmed {
-      opacity: 0.24;
-      filter: grayscale(40%);
+      opacity: 0.22;
+      filter: grayscale(45%);
     }
 
     .node-card.highlighted {
@@ -148,7 +148,7 @@
 <body>
 
   <!-- Top Navigation & Route Filter Toolbar -->
-  <header class="h-[112px] md:h-[76px] bg-[#FFFDF9] border-b border-[#E5DDD0] px-4 md:px-6 flex flex-col md:flex-row md:items-center md:justify-between justify-center gap-2 z-30 relative shadow-sm">
+  <header class="h-[114px] md:h-[76px] bg-[#FFFDF9] border-b border-[#E5DDD0] px-4 md:px-6 flex flex-col md:flex-row md:items-center md:justify-between justify-center gap-2 z-30 relative shadow-sm">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#2E251D] text-[#FAF7F2] font-serif-tc font-bold text-lg shadow-sm">
@@ -159,7 +159,7 @@
             《晚安》橫式劇情心智圖
           </h1>
           <p class="text-xs text-[#7A6552]">
-            由左至右全覽（共 21 頁：主線 10 ＋ 分支 7 ＋ 結局 4｜點擊卡片看分鏡）
+            由左至右全覽（共 20 頁：主線 10 ＋ 分支 6 ＋ 結局 4｜點擊卡片看分鏡）
           </p>
         </div>
       </div>
@@ -173,27 +173,42 @@
       </button>
     </div>
 
-    <!-- Path Highlight Filters -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+    <!-- Path Highlight Filters & Quick Actions -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
       <button type="button" data-filter="all" onclick="setRouteFilter('all')"
         class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#2E251D] text-white transition">
-        全部脈絡 (21)
+        全部路線 (20)
       </button>
       <button type="button" data-filter="E1" onclick="setRouteFilter('E1')"
         class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#EAF4EC] text-[#254E32] border border-[#B8D8C0] hover:bg-[#DCEEE0] transition">
-        結局1：逃出成功
+        結局 1：逃出成功
       </button>
       <button type="button" data-filter="E2" onclick="setRouteFilter('E2')"
         class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#EBF2FA] text-[#1E3F66] border border-[#B9D0EA] hover:bg-[#DCE8F6] transition">
-        結局2：雲梯獲救
+        結局 2：雲梯獲救
       </button>
       <button type="button" data-filter="E3" onclick="setRouteFilter('E3')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FDF6E7] text-[#6E4A10] border border-[#EAD4A4] hover:bg-[#F9ECCF] transition">
-        結局3：吸入濃煙
+        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F3EFFA] text-[#4C3278] border border-[#CBBCE6] hover:bg-[#E7DFF5] transition">
+        結局 3：電梯受困
       </button>
       <button type="button" data-filter="E4" onclick="setRouteFilter('E4')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FBECEB] text-[#6E1E1E] border border-[#EAB8B5] hover:bg-[#F7DCDA] transition">
-        結局4：火場燒燙傷
+        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FDF0EA] text-[#7D2B1D] border border-[#EABBA8] hover:bg-[#FAE3D9] transition">
+        結局 4：受傷送醫
+      </button>
+      <div class="hidden sm:block w-[1px] h-5 bg-[#E5DDD0] mx-1"></div>
+      <button type="button" onclick="fitEntireMap()"
+        class="hidden sm:inline-flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F4EFE6] text-[#2E251D] border border-[#DCD2C2] hover:bg-[#EAE2D4] transition">
+        全覽總圖
+      </button>
+      <button type="button" onclick="focusEndingsColumn()"
+        class="hidden md:inline-flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#3B6998] text-white hover:bg-[#2E557D] shadow-sm transition">
+        <span>直達右側四大結局</span>
+        <span>→</span>
+      </button>
+      <button type="button" onclick="exportHtmlWithImages(this)"
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#4A7C59] text-white hover:bg-[#3A6346] shadow-sm transition"
+        title="將已上傳的場景圖一併打包下載成獨立 HTML 檔">
+        <span>💾 匯出含圖網頁</span>
       </button>
     </div>
   </header>
@@ -206,64 +221,68 @@
         <svg id="connector-svg"></svg>
 
         <!-- Column 0: Story Premise (Far Left) -->
-        <section class="stage-column" style="width: 290px;">
+        <section class="stage-column" style="width: 320px;">
           <div class="text-xs font-bold tracking-wider uppercase text-[#7A6552] px-1">
             起點｜世界觀與前提
           </div>
           <div id="node-ROOT" data-id="ROOT"
             class="node-card rounded-2xl bg-[#FFFDF9] border-2 border-[#5C4B3B] p-5 shadow-md">
-            <div class="flex items-center justify-between mb-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-[#EFE8DC] text-[#5C4B3B] text-xs font-bold">
-                故事核心設定
-              </span>
-              <span class="text-xs text-[#8C7A68]">無死亡・無跳窗</span>
+            <div class="flex items-start gap-3 mb-2.5">
+              <div id="root-top-left-slot" class="shrink-0"></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-[#EFE8DC] text-[#5C4B3B] text-xs font-bold">
+                    故事核心設定
+                  </span>
+                  <span class="text-[11px] font-semibold text-[#4A7C59]">2 生還＋2 代價</span>
+                </div>
+                <h2 class="font-serif-tc font-bold text-base text-[#2E251D] leading-snug">
+                  《晚安》繪本＆遊戲劇情架構（最終定案 20 頁）
+                </h2>
+              </div>
             </div>
-            <h2 class="font-serif-tc font-bold text-lg text-[#2E251D] mb-2.5">
-              深夜五樓的單人逃生夜
-            </h2>
+            <p class="text-xs text-[#6E5D4F] mb-3 font-medium">
+              共 20 頁（主線 10 ＋ 分支 6 ＋ 結局 4｜無寵物、無死亡、無跳窗）
+            </p>
             <ul class="space-y-2 text-xs text-[#4A3E33] leading-relaxed">
               <li class="flex items-start gap-1.5">
                 <span class="text-[#C85A32] font-bold">●</span>
-                <span><strong>起火原因：</strong>深夜老舊公寓 1 樓樓梯間雜物起火，濃煙向上竄升。</span>
+                <span><strong>情境前提：</strong>深夜老舊公寓 5 樓（1 樓樓梯間起火），另一半買宵夜反鎖大門，主角獨自在家。</span>
               </li>
               <li class="flex items-start gap-1.5">
                 <span class="text-[#C85A32] font-bold">●</span>
-                <span><strong>反鎖原因：</strong>另一半出門買宵夜，習慣性順手反鎖大門，必須找備用鑰匙。</span>
+                <span><strong>教學對象：</strong>國高中生，重點破除「濕毛巾掩口鼻」、「搭電梯」、「警報停響以為火滅了」等過時迷思。</span>
               </li>
               <li class="flex items-start gap-1.5">
                 <span class="text-[#C85A32] font-bold">●</span>
-                <span><strong>情感主線：</strong>獨自一人的深夜火場，與另一半在警戒線外重逢的牽掛。</span>
-              </li>
-              <li class="flex items-start gap-1.5">
-                <span class="text-[#C85A32] font-bold">●</span>
-                <span><strong>繪本鐵律：</strong>每房固定機位、不露手、不畫血腥傷口，以光影與濃煙表現危險。</span>
+                <span><strong>視覺鐵律：</strong>固定機位底圖＋圖生圖；開放畫手（具象握持／觸摸動作）；無血腥傷口、無死亡、無跳窗。</span>
               </li>
             </ul>
-            <div class="mt-3 pt-2.5 border-t border-[#EAE2D6] text-[11px] text-[#7A6552] flex items-center justify-between">
-              <span>點擊任意節點檢視分鏡</span>
-              <span>向右探索 →</span>
+            <div class="mt-3.5 pt-2.5 border-t border-[#EAE2D6] text-[11px] text-[#7A6552] flex items-center justify-between">
+              <span>點左上角傳圖／點卡片看分鏡</span>
+              <span>向右推進 →</span>
             </div>
           </div>
         </section>
 
         <!-- Column 1: Stage 1 - Bedroom & Entryway -->
-        <section class="stage-column" style="width: 300px;">
+        <section class="stage-column" style="width: 325px;">
           <div class="text-xs font-bold tracking-wider uppercase text-[#4A7C59] px-1">
             第一階段｜臥室驚醒與玄關抉擇
           </div>
           <div id="col-1-nodes" class="flex flex-col gap-4"></div>
         </section>
 
-        <!-- Column 2: Stage 2 - Front Door & Hallway -->
-        <section class="stage-column" style="width: 310px;">
+        <!-- Column 2: Stage 2 - Front Door, Bathroom & Hallway -->
+        <section class="stage-column" style="width: 335px;">
           <div class="text-xs font-bold tracking-wider uppercase text-[#4A7C59] px-1">
             第二階段｜門前測溫與走廊動線
           </div>
-          <div id="col-2-nodes" class="flex flex-col gap-4"></div>
+          <div id="col-2-nodes" class="flex flex-col gap-3.5"></div>
         </section>
 
         <!-- Column 3: Stage 3 - Stairwell & Indoor Shelter -->
-        <section class="stage-column" style="width: 325px;">
+        <section class="stage-column" style="width: 350px;">
           <div class="text-xs font-bold tracking-wider uppercase text-[#4A7C59] px-1">
             第三階段｜樓梯分流與關門陽台待援
           </div>
@@ -271,18 +290,18 @@
         </section>
 
         <!-- Column 4: All 4 Endings (Far Right - Clearly Visible) -->
-        <section id="endings-column" class="stage-column" style="width: 365px;">
+        <section id="endings-column" class="stage-column" style="width: 410px;">
           <div class="flex items-center justify-between px-1">
             <span class="text-xs font-bold tracking-wider uppercase text-[#3B6998]">
-              最終階段｜四種完整結局一覽（聚焦情侶重逢與教訓）
+              最終階段｜四大結局一覽（2 生還＋2 代價）
             </span>
           </div>
-          <div id="col-4-nodes" class="flex flex-col gap-4"></div>
+          <div id="col-4-nodes" class="flex flex-col gap-3.5"></div>
         </section>
       </div>
     </div>
 
-    <!-- Floating Bottom-Left Controls (Zoom, Fit, Jump to Endings) -->
+    <!-- Floating Bottom-Left Zoom & Fit Controls -->
     <div class="fixed bottom-4 left-4 z-20 flex flex-wrap items-center gap-2 bg-[#FFFDF9]/95 backdrop-blur border border-[#DFD5C7] rounded-2xl p-1.5 shadow-lg">
       <button type="button" onclick="zoomBy(-0.14)" title="縮小"
         class="w-9 h-9 rounded-xl hover:bg-[#F2ECE1] active:scale-95 flex items-center justify-center text-[#2E251D] font-bold text-base transition">
@@ -298,16 +317,11 @@
       <div class="w-[1px] h-5 bg-[#E5DDD0] mx-0.5"></div>
       <button type="button" onclick="fitEntireMap()"
         class="px-3 h-9 rounded-xl hover:bg-[#F2ECE1] active:scale-95 text-xs font-medium text-[#2E251D] transition">
-        全覽全圖
+        全覽總圖
       </button>
       <button type="button" onclick="resetReadableView()"
         class="px-3 h-9 rounded-xl hover:bg-[#F2ECE1] active:scale-95 text-xs font-medium text-[#2E251D] transition">
         預設比例
-      </button>
-      <button type="button" onclick="focusEndingsColumn()"
-        class="hidden md:inline-flex items-center gap-1 px-3.5 h-9 rounded-xl bg-[#3B6998] hover:bg-[#2F567E] active:scale-95 text-xs font-medium text-white shadow-sm transition">
-        <span>直達右側四大結局</span>
-        <span>→</span>
       </button>
     </div>
 
@@ -317,17 +331,17 @@
         <span class="w-3 h-3 rounded-full bg-[#4A7C59] inline-block"></span> 主線正確選擇 (P1–P10)
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="w-3 h-3 rounded-full bg-[#C85A32] inline-block"></span> 錯誤分支 (B1–B7)
+        <span class="w-3 h-3 rounded-full bg-[#C85A32] inline-block"></span> 錯誤分支 (B1–B6)
       </span>
       <span class="flex items-center gap-1.5">
-        <span class="w-3 h-3 rounded-full bg-[#3B6998] inline-block"></span> 四種結局 (E1–E4)
+        <span class="w-3 h-3 rounded-full bg-[#3B6998] inline-block"></span> 四大結局 (E1–E4)
       </span>
     </div>
   </main>
 
   <!-- Slide-Over Storybook Detail Inspector Drawer -->
   <aside id="detail-drawer"
-    class="fixed top-[112px] md:top-[76px] right-0 bottom-0 w-full sm:w-[420px] bg-[#FFFDF9] border-l border-[#DFD5C7] shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    class="fixed top-[114px] md:top-[76px] right-0 bottom-0 w-full sm:w-[420px] bg-[#FFFDF9] border-l border-[#DFD5C7] shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
     <div class="p-4 border-b border-[#EAE2D6] flex items-center justify-between bg-[#FAF7F2]">
       <div class="flex items-center gap-2">
         <span id="drawer-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#4A7C59] text-white">
@@ -360,21 +374,47 @@
     </div>
   </aside>
 
+  <!-- Fullscreen Image Lightbox Modal -->
+  <div id="image-lightbox" onclick="closeImageLightbox()"
+    class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-4xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="場景大圖預覽"
+        class="max-h-[82vh] w-auto max-w-full rounded-2xl shadow-2xl border border-white/20 object-contain bg-[#1C1917]" />
+      <div class="flex items-center gap-3">
+        <span id="lightbox-caption" class="text-xs text-white/90 bg-black/60 px-3 py-1.5 rounded-xl"></span>
+        <button type="button" onclick="closeImageLightbox()"
+          class="px-3.5 py-1.5 rounded-xl bg-white text-[#2E251D] text-xs font-bold hover:bg-[#FAF7F2] transition">
+          關閉大圖 ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    /* Embedded images dictionary (auto-populated when exported with images) */
+    const EMBEDDED_IMAGES = {};
+
     const NODES = [
       {
         id: 'ROOT',
         col: 0,
         type: 'root',
         code: '世界觀總綱',
-        asset: '21 頁完整企劃',
+        asset: '最終定案 20 頁',
         title: '《晚安》故事核心與視覺規範',
-        shortDesc: '另一半出門買宵夜順手反鎖大門，深夜 1 樓雜物起火，主角獨自一人在 5 樓展開逃生抉擇。',
-        concept: '單次體驗零門檻代入、無死亡與跳窗結局、用煙霧與光影傳達火場危機',
+        shortDesc: '深夜老舊公寓 5 樓（1 樓樓梯間起火），另一半出門買宵夜反鎖大門；破除國高中生過時火場迷思。',
+        concept: '單次體驗零門檻代入、破除過時消防迷思、2 生還＋2 代價結局配置',
         storybookText: '「今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然把你驚醒，空氣裡瀰漫著焦味。」',
-        cameraSpec: '每個房間固定一個機位，家具、門窗與光線方向全程維持一致。',
-        characterSpec: '主角外觀統一（待套入參考圖），畫面絕不出現主角或任何人的手；聚焦主角與另一半的重逢牽掛。',
-        smokeLightSpec: '不畫血跡、傷口或屍體；危險以濃煙濃度、昏暗光線、紅色警示光與陰影表現。',
+        items: [
+          {
+            name: '硬體操作對照卡（門把＋雙感光孔＋收音）',
+            tag: '遊戲操控總覽',
+            leftChoice: '左側感光孔【左孔：要】／右側門把【左轉・右轉決定移動方向】',
+            rightChoice: '左側感光孔【右孔：不要】／筆電麥克風【陽台大聲呼救】',
+            itemPrompt: '台灣溫暖繪本插畫風格，手繪筆觸，深夜台灣屋齡三十年老舊公寓（磨石子地板、木頭玄關櫃、無貓眼實心鐵門），固定機位空景底圖，無血腥傷口、無寵物、無跳樓畫面。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。場景為深夜台灣屋齡三十年老舊公寓五樓（磨石子或磁磚地板、傳統木門與金屬防盜窗）。請嚴格維持固定機位空景底圖的房間格局與家具位置；開放畫手但須以具體握持或觸摸動作呈現（五指比例自然）；畫面不出現血跡、傷口、寵物貓或跳樓動作，危險以濃煙濃度、昏暗光影與紅藍警示光表現。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -383,13 +423,27 @@
         type: 'main',
         code: '主線 P1',
         asset: '臥室 n0s',
-        title: '警報驚醒，抓起枕邊手機立刻行動',
-        shortDesc: '深夜被警報吵醒，順手抓起枕邊求救用的手機，聞到焦味立刻起身離開臥室。',
-        concept: '聽到火災警報立刻行動，順手帶上手機以便後續求援，不猶豫觀望',
+        title: '警報驚醒，順手抓起枕邊手機立刻起身',
+        shortDesc: '深夜被警報吵醒，順手抓起枕邊求救手機，聞到焦味立刻起身離開臥室不猶豫。',
+        concept: '聽到警報立刻行動不猶豫，順手帶上求救手機',
         storybookText: '今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然把你驚醒，你順手抓起枕邊的手機，空氣裡已經瀰漫著焦味。',
-        cameraSpec: '臥室固定機位：從房門側斜拍床鋪與通往客廳的門框。',
-        characterSpec: '主角剛從床上驚醒坐起（背側影角度，雙手隱於被單與身體側邊，不露出手部）。',
-        smokeLightSpec: '室內暫無煙；客廳夜燈與窗外微弱冷光從門框斜射進昏暗臥室。',
+        items: [
+          {
+            name: '智慧型手機（床頭櫃）',
+            tag: '求救必備',
+            leftChoice: '左孔（要）：順手抓起手機帶走，後續可撥打 119 求援',
+            rightChoice: '右孔（不要）：未帶手機，退回室內時將無法撥打 119',
+            itemPrompt: '台灣溫暖繪本插畫風格，第一人稱局部特寫鏡頭。昏暗台灣老舊公寓臥室床頭櫃上，一隻手自然伸出穩穩握起智慧型手機，客廳夜燈微光照亮手部輪廓，五指比例自然正確。'
+          },
+          {
+            name: '貴重物品（錢包、筆電）',
+            tag: '干擾陷阱',
+            leftChoice: '左孔（要）：花時間收拾財物，耽誤逃生黃金秒數',
+            rightChoice: '右孔（不要）：果斷捨棄身外之物，立刻起身離開臥室',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。昏暗臥室書桌上放著錢包與筆記型電腦，主角的手果斷收回轉身離開，不作停留，畫面無煙霧、光影柔和。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓臥室固定機位（n0s）：從房門側斜拍床鋪、床頭櫃與通往客廳的門框，磨石子地板。主角剛從床上驚醒坐起轉身下床，右手穩穩握住床頭櫃上的智慧型手機，桌上錢包與筆電留在原地。室內暫無煙霧，客廳夜燈與窗外微弱冷光從門框斜射進昏暗臥室，五指比例自然，無血腥畫面。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -398,29 +452,50 @@
         type: 'main',
         code: '主線 P2',
         asset: '客廳玄關 n0l',
-        title: '只拿備用鑰匙，留下錢包與筆電',
-        shortDesc: '大門已反鎖，只拿玄關櫃上的備用鑰匙，將錢包與筆電留在原地。',
-        concept: '要帶的只有開門鑰匙，身外財物事後都可以再補',
-        storybookText: '另一半不在家，要打開反鎖的大門，必須先拿到玄關櫃上的備用鑰匙。你果斷留下錢包和筆電，一秒也不敢耽誤。',
-        cameraSpec: '客廳固定機位：客廳內側望向大門與玄關櫃（左側通臥室、右側通陽台）。',
-        characterSpec: '主角背對鏡頭快步經過玄關櫃前（側身遮擋取鑰匙動作），桌上留著錢包與筆電。',
-        smokeLightSpec: '客廳無煙，大門門縫隱約有極淡白氣；玄關微弱壁燈與陽台外路燈冷光交錯。',
-        routes: ['E1', 'E2']
+        title: '不找濕毛巾，只抓起備用鑰匙衝大門',
+        shortDesc: '破除「濕毛巾掩口鼻」迷思：不花時間沾水，只伸手抓起玄關櫃上的備用鑰匙。',
+        concept: '火場不找濕毛巾！濕毛巾擋不住劇毒濃煙，找水只會浪費關鍵逃生秒數',
+        storybookText: '另一半不在家，要打開反鎖的大門必須先拿備用鑰匙。你不花時間去沾濕毛巾，只抓起玄關櫃上的鑰匙立刻衝向大門。',
+        items: [
+          {
+            name: '備用鑰匙（玄關櫃）',
+            tag: '逃生關鍵',
+            leftChoice: '左孔（要）：抓起玄關櫃備用鑰匙，才能打開反鎖大門',
+            rightChoice: '右孔（不要）：沒拿鑰匙無法開門，被迫折返耽誤時間',
+            itemPrompt: '台灣溫暖繪本插畫風格，第一人稱局部特寫鏡頭。昏暗台灣老舊公寓木頭玄關櫃上放著一串金屬鑰匙與折疊乾毛巾，一隻手精準捏起金屬鑰匙圈準備帶走（刻意避開毛巾），五指比例自然。'
+          },
+          {
+            name: '毛巾（去浴室沾濕）',
+            tag: '過時迷思陷阱',
+            leftChoice: '左孔（要）：跑去浴室沾濕毛巾，延誤時間導致門縫滲煙（→ B1）',
+            rightChoice: '右孔（不要）：火場不找濕毛巾，零耽誤直接前往大門',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。木頭玄關櫃上放著一條折疊白色乾毛巾，主角的手直接略過毛巾未拿取，玄關微弱黃燈照明。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓客廳固定機位（n0l）：客廳內側望向無貓眼實心鐵門與木頭玄關櫃（左通臥室、右通陽台）。主角快步經過玄關櫃，右手精準捏起櫃上的備用鑰匙圈，刻意略過旁邊的毛巾與財物。客廳無煙，大門門縫隱約有極淡白氣，玄關微弱壁燈與陽台外路燈冷光交錯，五指結構自然。',
+        routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
         id: 'B1',
         col: 1,
         type: 'branch',
         code: '分支 B1',
-        asset: '客廳玄關 n0l',
-        title: '忙著收拾筆電與錢包耽誤時間',
-        shortDesc: '花時間收拾桌上的筆電與錢包，等走到門邊時門縫已經滲出黑煙。',
-        concept: '火場裡每多花一秒收拾身外財物，濃煙就更快逼近封死去路',
-        storybookText: '忙著收拾桌上的筆電和錢包，等走到大門時門縫已經滲出黑煙。火場裡每多猶豫一秒，濃煙就更快逼近。',
-        cameraSpec: '同客廳固定機位（n0l），保持家具與門窗位置完全一致。',
-        characterSpec: '主角彎腰在散落的筆電、背包旁收拾物品（以背影遮住雙手動作），背對大門。',
-        smokeLightSpec: '黑煙正從大門門縫快速鑽進客廳地板；室內燈光被煙霧遮暗。',
-        routes: ['E3', 'E4']
+        asset: '客廳／浴室 n0l',
+        title: '花時間跑去沾濕毛巾，耽誤逃生時間',
+        shortDesc: '自 P2 分出：特地跑去水槽把毛巾弄濕擰乾，濕毛巾擋不住毒氣且門縫已滲黑煙。',
+        concept: '現代裝潢濃煙含劇毒氣體，濕毛巾無法過濾毒氣且會延誤黃金逃生時間',
+        storybookText: '你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。',
+        items: [
+          {
+            name: '沾濕的毛巾',
+            tag: '錯誤道具',
+            leftChoice: '已觸發延誤：浪費逃生秒數，濃煙已逼近大門門縫',
+            rightChoice: '正確觀念：濕毛巾無法過濾一氧化碳與毒氣，不應花時間尋找',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。雙手握著一條剛擰乾、微微滴水的濕毛巾站在昏暗玄關前，前方鐵門門縫正滲出黑煙，手部比例自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l）。主角雙手握著滴水的濕毛巾趕回玄關，面對已滲出黑煙的無貓眼實心鐵門露出錯愕神情。黑煙正從大門門縫快速鑽進客廳地板，室內燈光被煙霧遮暗，五指比例自然，無血腥畫面。',
+        routes: ['E4']
       },
       {
         id: 'P3',
@@ -428,14 +503,21 @@
         type: 'main',
         code: '主線 P3',
         asset: '大門前 n2c',
-        title: '開門前先摸門把確認溫度',
-        shortDesc: '輕觸門把確認還是冰涼的，門外傳來警報聲與鄰居腳步聲。',
-        concept: '開門前務必先摸門把測溫，確認門外是否已有高溫火勢',
-        storybookText: '開門前，你先輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與腳步聲。',
-        cameraSpec: '大門前固定機位：玄關內側斜拍大門門把與門縫中景。',
-        characterSpec: '主角側身站在大門前微傾身體，以身體角度遮擋靠近門把測溫的動作。',
-        smokeLightSpec: '門縫暫無明顯黑煙；室內微光照亮主角背影，門縫透出走廊微弱黃光。',
-        routes: ['E1', 'E2']
+        title: '面對無貓眼實心鐵門，先用手背觸碰門把測溫',
+        shortDesc: '用右手手背輕觸金屬門把確認冰涼未發燙，門外傳來急促警報與鄰居腳步聲。',
+        concept: '開門前先以「手背」輕觸門把測溫（避免燙傷手心影響後續抓握）',
+        storybookText: '面對沒有貓眼的實心鐵門，開門前你先用手背輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與腳步聲。',
+        items: [
+          {
+            name: '無貓眼實心鐵門門把（測溫）',
+            tag: '關鍵確認',
+            leftChoice: '門把轉動【左轉出門】：先以手背測溫確認冰涼後再開縫（→ P4）',
+            rightChoice: '未測溫直接拉開：門外若已高溫濃煙將迎面撲來（→ B2）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部中景特寫。面對一扇沒有貓眼的深色實心鐵門，一隻手抬起以「手背」輕輕貼近金屬門把測試溫度（手指自然微曲放鬆），門縫透出走廊微弱黃光，五指結構自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。大門前固定機位（n2c）：玄關內側斜拍台灣傳統無貓眼實心鐵門的門把與門縫。主角側身立於門前，抬起右手以「手背」輕觸金屬門把測試溫度（手指自然微曲）。門縫暫無明顯黑煙，室內微光照亮主角側影，門縫透出走廊微弱黃光，手部比例自然正確。',
+        routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
         id: 'P4',
@@ -443,14 +525,21 @@
         type: 'main',
         code: '主線 P4',
         asset: '大門前 n2c',
-        title: '只拉開一條門縫觀察走廊',
-        shortDesc: '確認走廊只有淡淡薄煙、視線清楚，絕不整張大門拉開。',
-        concept: '先開一條門縫觀察即可，不要整張拉開以免濃煙灌入',
-        storybookText: '你小心翼翼只拉開一條門縫，確認走廊只有淡淡薄煙、視線還算清楚。絕不貿然把門整個拉開，避免濃煙瞬間灌入。',
-        cameraSpec: '同大門前固定機位（n2c）。',
-        characterSpec: '主角側身立於門後，大門僅拉開一條細縫（手部隱於門板後方不入鏡），透過門縫窺看走廊。',
-        smokeLightSpec: '門縫外走廊飄著一層薄薄灰煙，仍看得見走廊輪廓；走廊緊急照明燈光從縫隙透入。',
-        routes: ['E1', 'E2']
+        title: '手拉門把只開一條細縫觀察走廊（僅薄煙）',
+        shortDesc: '一手握門把、一手抵住門板只拉開一條細縫，確認走廊僅有薄煙、不整張拉開。',
+        concept: '先開一條門縫觀察即可，絕不整張拉開以免濃煙瞬間灌入',
+        storybookText: '你一手抵住門板、只將大門拉開一條細縫觀察，確認走廊只有淡淡薄煙、視線還算清楚。絕不貿然把門整個拉開。',
+        items: [
+          {
+            name: '實心鐵門門縫（觀察）',
+            tag: '防煙控制',
+            leftChoice: '只開一條細縫：確認走廊僅有淡淡薄煙、視線清楚（→ P5）',
+            rightChoice: '整張大門拉開：若遇高溫氣流將無法及時關門阻擋（→ B2）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。右手握住實心鐵門門把微拉開一條細縫、左手掌抵在門框內側控制開門幅度，門縫外走廊飄著薄煙並透出緊急照明燈光，雙手五指自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位（n2c）。主角右手握住門把將無貓眼實心鐵門微拉開一條細縫、左手掌抵在門框內側控制開門幅度，透過縫隙窺看走廊。門縫外走廊飄著一層薄薄灰煙，仍看得見走廊輪廓，走廊緊急照明燈光從縫隙透入，雙手結構自然。',
+        routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
         id: 'P5',
@@ -458,14 +547,28 @@
         type: 'main',
         code: '主線 P5',
         asset: '走廊 n3o',
-        title: '不搭電梯，轉向逃生樓梯往下',
-        shortDesc: '電梯就在走廊盡頭，但火場隨時可能斷電受困，果斷走樓梯。',
+        title: '不搭電梯，轉向右側逃生樓梯往下',
+        shortDesc: '走廊盡頭電梯隨時可能斷電，果斷轉向右側安全門進入逃生樓梯往下走。',
         concept: '火災時絕對不搭電梯，改走逃生樓梯向下避難',
-        storybookText: '走廊盡頭的電梯就在眼前，但火場隨時可能斷電受困。你頭也不回地轉向旁邊的逃生樓梯。',
-        cameraSpec: '走廊固定機位：沿老舊公寓走廊縱深拍攝，正面盡頭為電梯，右側為樓梯口。',
-        characterSpec: '主角背對鏡頭快步走過走廊，經過電梯門不停留，身體轉向右側樓梯口。',
-        smokeLightSpec: '走廊瀰漫薄煙，天花板燈光略顯朦朧；上方緊急照明燈與紅色指示燈向下照射。',
-        routes: ['E1', 'E2']
+        storybookText: '走廊盡頭的電梯就在眼前，但火場隨時可能斷電受困。你頭也不回地推開右側安全門，轉向逃生樓梯往下走。',
+        items: [
+          {
+            name: '逃生樓梯安全門',
+            tag: '正確動線',
+            leftChoice: '推開安全門走樓梯：向下逃生唯一正確路徑（→ P6）',
+            rightChoice: '不走樓梯改按電梯：將進入電梯受困線（→ B4）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。昏暗公寓走廊薄煙中，一隻手伸向標有綠色逃生指示牌的安全門推桿把手準備推門進入樓梯間，五指比例自然。'
+          },
+          {
+            name: '電梯呼叫按鈕',
+            tag: '致命陷阱',
+            leftChoice: '左孔（要搭電梯）：下降至 3 樓斷電受困（→ B4 → 結局 3）',
+            rightChoice: '右孔（不搭電梯）：絕不在火場搭乘電梯',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。老舊公寓洗石子牆面上的金屬電梯按鈕面板，走廊瀰漫薄煙，無手觸碰（刻意略過電梯按鈕）。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。走廊固定機位（n3o）：沿台灣老舊公寓走廊縱深拍攝，正面盡頭為封閉金屬電梯門，右側為標有綠色逃生指示牌的安全門。主角快步走過走廊，經過電梯不停留，右手伸向推開右側樓梯間門把。走廊瀰漫薄煙，上方緊急照明燈與紅色指示燈向下照射，手部比例自然。',
+        routes: ['E1', 'E2', 'E4']
       },
       {
         id: 'B2',
@@ -473,13 +576,20 @@
         type: 'branch',
         code: '分支 B2',
         asset: '大門前 n2c',
-        title: '門縫已滲煙仍開門衝出去',
-        shortDesc: '高溫濃煙瞬間灌滿客廳，走廊已被毒煙佔滿、無處可逃。',
+        title: '門縫滲煙仍整張拉開大門衝出',
+        shortDesc: '自 P3/P4 分出：門縫冒煙仍拉開大門，高溫濃煙瞬間灌滿客廳、走廊無處可逃。',
         concept: '門縫冒煙代表門外已充滿高溫濃煙，穿越濃煙最危險',
         storybookText: '門縫明明已經冒煙卻還是拉開大門，高溫濃煙瞬間灌滿整個客廳。走廊早已被毒煙佔滿，盲目開門只會讓自己無處可逃。',
-        cameraSpec: '同大門前固定機位（n2c）。',
-        characterSpec: '大門敞開，主角被氣流逼退半步（背影剪影，手部隱於陰影中）。',
-        smokeLightSpec: '滾滾濃煙與橘紅熱氣從門外瞬間灌滿畫面，視線幾乎全黑；僅剩門外刺眼火光逆光。',
+        items: [
+          {
+            name: '冒煙的實心鐵門',
+            tag: '錯誤開門',
+            leftChoice: '門縫冒煙仍拉開：高溫濃煙瞬間灌入（→ 結局 4 受傷送醫）',
+            rightChoice: '正確做法：門縫冒煙應立刻關緊門並用衣物塞縫',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。手握住發燙的鐵門門把整張拉開，滾滾黑灰濃煙與橘紅熱氣瞬間從門縫湧入室內，無血腥畫面。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位（n2c）。無貓眼實心鐵門敞開，主角舉起雙臂護住臉部被氣流逼退半步（剪影構圖）。滾滾濃煙與橘紅熱氣從門外瞬間灌滿畫面，視線幾乎全黑，僅剩門外刺眼火光逆光，無血腥傷口描寫。',
         routes: ['E4']
       },
       {
@@ -489,12 +599,19 @@
         code: '分支 B3',
         asset: '浴室 n0b',
         title: '躲進沒有對外窗的浴室關門',
-        shortDesc: '塑膠門遇高溫迅速變形，濃煙從下方通風口湧入且無法求救。',
+        shortDesc: '自 P2/P7 分出：塑膠門遇熱變形、通風口湧入濃煙，無對外窗無法求救。',
         concept: '火場不可躲浴室：塑膠門易融化變形、無對外窗難以排煙與求援',
         storybookText: '躲進沒有對外窗的浴室，不耐高溫的塑膠門很快變形，濃煙不斷從門下通風口湧入。密閉浴室既擋不住火煙，也無法向外界求救。',
-        cameraSpec: '浴室固定機位：浴室門口望向洗手台與緊閉的塑膠門（無對外窗）。',
-        characterSpec: '主角背對塑膠門縮在牆角（抱膝背影，雙手環抱膝蓋遮擋）。',
-        smokeLightSpec: '浴室塑膠門下方通風口不斷湧入濃黑煙霧，門板微微變形；僅門縫透入微弱紅暗光線。',
+        items: [
+          {
+            name: '浴室塑膠門（無對外窗）',
+            tag: '錯誤避難處',
+            leftChoice: '右轉留在浴室關門：塑膠門遇熱變形、濃煙從通風口灌入（→ 結局 4）',
+            rightChoice: '正確做法：浴室無對外窗且門不耐高溫，應移動至有對外窗的陽台',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。浴室白色塑膠門遇高溫微微變形，門板下方百葉通風口不斷湧入濃黑煙霧，室內昏暗無窗。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。浴室固定機位（n0b）：浴室門口望向洗手台與緊閉的白色塑膠門（無對外窗）。主角背對塑膠門縮在牆角，雙手緊緊掩住口鼻低頭蜷縮。浴室塑膠門下方通風口不斷湧入濃黑煙霧，門板微微變形，僅門縫透入微弱紅暗光線，無血腥畫面。',
         routes: ['E4']
       },
       {
@@ -503,13 +620,20 @@
         type: 'branch',
         code: '分支 B4',
         asset: '走廊電梯 n3o',
-        title: '搭電梯下樓，在三樓斷電受困',
-        shortDesc: '電梯下降到 3 樓突然熄燈停擺，門再也打不開，濃煙逐漸滲入。',
-        concept: '火場電力隨時中斷，電梯井易形成煙囪效應並將人困在裡面',
+        title: '走廊選擇搭電梯，下降至三樓斷電受困',
+        shortDesc: '自 P5 分出：走進電梯下降到 3 樓突然跳電門打不開，受困濃煙電梯井（直接導向 E3）。',
+        concept: '火場電力隨時中斷，電梯井易形成煙囪效應變成毒氣室',
         storybookText: '走進電梯才剛下降到三樓，燈光突然熄滅，電梯門再也打不開。火災時電力隨時中斷，搭電梯只會把自己困在濃煙井裡。',
-        cameraSpec: '電梯內延伸機位：電梯門緊閉的狹窄箱體內背影視角。',
-        characterSpec: '主角背對鏡頭站在昏暗電梯內（雙臂垂於身側不入鏡），面對緊閉的金屬電梯門。',
-        smokeLightSpec: '濃煙從電梯門縫與頂部通風口滲入；天花板燈具熄滅，僅剩微弱紅色緊急備用燈。',
+        items: [
+          {
+            name: '斷電的電梯箱體',
+            tag: '受困陷阱',
+            leftChoice: '搭電梯下樓：下降至 3 樓跳電受困於濃煙電梯井（→ 結局 3）',
+            rightChoice: '正確做法：任何火災情況下都必須走逃生樓梯',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。昏暗電梯內面板燈號熄滅，僅亮著微弱紅色緊急燈，濃煙從電梯門縫滲入，一隻手焦急拍打緊閉的金屬電梯門。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。電梯內延伸機位：電梯門緊閉的狹窄箱體內視角。主角站在昏暗電梯內，雙手焦急拍打緊閉的金屬電梯門。濃煙從電梯門縫與頂部通風口滲入，天花板燈具熄滅，僅剩微弱紅色緊急備用燈，五指比例自然，無血腥畫面。',
         routes: ['E3']
       },
       {
@@ -518,14 +642,21 @@
         type: 'main',
         code: '主線 P6',
         asset: '樓梯間 n4o',
-        title: '三樓遇濃煙絕不穿越，退回五樓',
-        shortDesc: '下方濃煙湧上遮蔽視線，立刻轉身退回室內（若開局零耽誤快跑，3 樓僅薄煙即可直衝 1 樓大門觸發結局 1）。',
+        title: '三樓遇濃煙絕不穿越，立刻退回五樓',
+        shortDesc: '下方濃煙湧上遮蔽視線，立刻退回 5 樓（註：若開局零耽誤煙尚淺則直衝 1 樓接 E1）。',
         concept: '遇到濃煙絕對不要憋氣硬闖穿越，立即退回室內關門避難',
         storybookText: '才跑到三樓，濃煙就像黑潮一樣從樓下湧上來，完全遮住視線。遇到濃煙絕對不能硬闖穿越，你立刻轉身退回五樓的家。',
-        cameraSpec: '樓梯間固定機位：樓梯轉角平台斜拍向下延伸的階梯（上方通往頂樓）。',
-        characterSpec: '主角停在三樓轉角階梯上（背影微側，雙臂自然垂於身體兩側不入鏡），面對下方湧上的煙霧準備轉身。',
-        smokeLightSpec: '樓梯下方湧上厚重黑灰濃煙完全遮蔽視線；上方樓層微弱白光從頭頂斜照下來。',
-        routes: ['E1', 'E2']
+        items: [
+          {
+            name: '樓梯間扶手與方向選擇',
+            tag: '關鍵分流',
+            leftChoice: '左轉往下逃（開局零耽誤煙尚淺）：直衝 1 樓大門（→ 結局 1）',
+            rightChoice: '遇濃煙轉身退回 5 樓：絕不硬闖濃煙也不往頂樓跑（→ P7）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。磨石子樓梯轉角綠色金屬扶手，一隻手緊握扶手準備轉身向上退回五樓，樓梯下方湧上厚重黑灰濃煙，手部比例自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。樓梯間固定機位（n4o）：磨石子樓梯轉角平台斜拍向下延伸的階梯（上方通往頂樓）。主角停在三樓轉角階梯上，一手扶住綠色金屬扶手準備轉身往上退回五樓。樓梯下方湧上厚重黑灰濃煙完全遮蔽視線，上方樓層微弱白光從頭頂斜照下來，五指比例自然。',
+        routes: ['E1', 'E2', 'E4']
       },
       {
         id: 'P7',
@@ -533,14 +664,21 @@
         type: 'main',
         code: '主線 P7',
         asset: '客廳堵縫 n3t',
-        title: '退回客廳關緊大門，塞緊門縫窗縫',
-        shortDesc: '用毛巾與衣物死死塞住門縫和窗縫，把致命濃煙擋在門外。',
+        title: '退回五樓關緊大門，雙手塞緊門縫窗縫',
+        shortDesc: '雙手將毛巾與衣物死死塞進大門門縫與窗縫，阻隔致命濃煙進入客廳。',
         concept: '關門、塞緊門縫與窗縫，阻絕濃煙進入以爭取待援時間',
-        storybookText: '回到屋內立刻關緊大門，把毛巾和衣物死死塞進門縫與窗縫。不讓濃煙鑽進來，才能為自己爭取等待救援的時間。',
-        cameraSpec: '同客廳固定機位（n0l / n3t）。',
-        characterSpec: '大門緊閉，主角背對鏡頭半蹲在大門門縫前（背影完全遮住雙手塞毛巾動作）。',
-        smokeLightSpec: '門縫邊緣有細微煙絲被毛巾擋在門外，客廳內保持清晰；光線與客廳機位一致。',
-        routes: ['E2']
+        storybookText: '回到屋內立刻反鎖關緊大門，雙手將毛巾和衣物死死塞進門縫與窗縫。不讓濃煙鑽進來，才能為自己爭取等待救援的時間。',
+        items: [
+          {
+            name: '衣物／乾毛巾（塞門縫）',
+            tag: '物品卡決策',
+            leftChoice: '左孔（要塞門縫）：用衣物毛巾堵住門縫與窗縫阻絕濃煙（→ P8）',
+            rightChoice: '右孔（不要塞縫）：濃煙持續從縫隙滲入客廳導致嗆傷（→ 結局 4）',
+            itemPrompt: '台灣溫暖繪本插畫風格，低角度近景特寫。緊閉的實心鐵門底部門縫正滲出細微白煙，一雙手半蹲在門前，雙手手指用力將折疊厚實的衣物毛巾死死壓進門底縫隙中阻擋煙霧，雙手五指自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3t）。無貓眼實心鐵門緊閉，主角半蹲在大門前，雙手用力將折疊好的毛巾與衣物塞入門底縫隙。門縫邊緣有細微煙絲被毛巾擋在門外，客廳內保持清晰，玄關壁燈與窗外微光照明，雙手五指結構自然。',
+        routes: ['E2', 'E4']
       },
       {
         id: 'P8',
@@ -548,28 +686,49 @@
         type: 'main',
         code: '主線 P8',
         asset: '客廳 n3s',
-        title: '冷靜撥打 119，說清楚地址與五樓',
-        shortDesc: '聽見樓下消防車鳴笛，用 P1 帶出的手機撥通 119 明確告知樓層與位置。',
+        title: '聽見消防車鳴笛，手持手機撥打 119 報位置',
+        shortDesc: '右手握著手機撥通 119，清楚說出公寓地址與「五樓」位置。',
         concept: '撥打 119 報案，清楚說明受困地址、樓層與室內位置',
-        storybookText: '樓下隱約傳來消防車的鳴笛聲，你冷靜撥通 119。清楚說出公寓地址與「五樓」位置，讓救援人員知道你在哪裡。',
-        cameraSpec: '同客廳固定機位（n0l / n3s）。',
-        characterSpec: '主角側背對鏡頭站在客廳中央微低頭通話（側身遮擋持手機的手部）。',
-        smokeLightSpec: '客廳內幾乎無煙，門縫外煙氣變濃；窗外開始閃爍樓下消防車的紅藍警示光。',
-        routes: ['E2']
+        storybookText: '樓下隱約傳來消防車的鳴笛聲，你冷靜拿起手機撥通 119。清楚說出公寓地址與「五樓」位置，讓救援人員知道你在哪裡。',
+        items: [
+          {
+            name: '手機（撥打 119）',
+            tag: '物品卡決策',
+            leftChoice: '左孔（要打 119）：清楚報出地址與「五樓陽台」受困位置（→ P9）',
+            rightChoice: '右孔（不要打）：消防人員無法第一時間掌握受困樓層',
+            itemPrompt: '台灣溫暖繪本插畫風格，第一人稱近景特寫。昏暗客廳背景中，一隻手穩穩握住智慧型手機，大拇指按下通話鍵，手機螢幕亮起清晰的「119 緊急通話中」畫面，背景窗外閃爍紅藍消防車燈光，五指比例自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3s）。主角站在客廳中央，右手握著手機貼在耳邊通話（手機螢幕亮起微光）。客廳內幾乎無煙，門縫外煙氣變濃，陽台落地窗外開始閃爍樓下消防車的紅藍警示光，五指結構自然。',
+        routes: ['E2', 'E4']
       },
       {
         id: 'P9',
         col: 3,
         type: 'main',
         code: '主線 P9',
-        asset: '陽台 n4s',
-        title: '到陽台揮手呼救，絕不再進屋拿財物',
-        shortDesc: '在消防員看得見的陽台持續呼救，順利讓樓下發現受困位置。',
-        concept: '留在外界看得見的地方持續呼救，絕不為了財物折返屋內',
-        storybookText: '你來到陽台對著樓下持續呼救，絕不再折返屋內拿任何財物。樓下的消防人員抬頭看見了你，正準備架設雲梯。',
-        cameraSpec: '陽台固定機位：陽台一側斜拍欄杆、外側夜空與通往客廳的落地窗。',
-        characterSpec: '主角站在陽台欄杆內側面向樓下（背側影構圖，雙臂舉起揮動但手部裁切於畫面邊緣外）。',
-        smokeLightSpec: '陽台戶外空氣清晰，客廳玻璃內側開始出現薄煙；樓下消防車紅藍燈與探照燈由下往上打亮主角。',
+        asset: '大門／陽台 n3t→n4s',
+        title: '警報停響先用手背測溫，確認高溫後退陽台呼救',
+        shortDesc: '門外警報突然停響（電線燒斷），先手背靠近鐵門感應到明顯熱源，絕不拆毛巾開門，直接退回陽台揮手。',
+        concept: '警報停響常是電線燒斷！先隔門感應溫度，確認發燙絕不拆縫開門，退到陽台持續呼救',
+        storybookText: '門外警報聲突然停止，你先將手背靠近實心鐵門感應溫度——門板依然燙手！你立刻打消開門念頭，保留門縫毛巾退到陽台持續揮手呼救。',
+        items: [
+          {
+            name: '實心鐵門門板（隔門感應溫度）',
+            tag: '防迷思關鍵',
+            leftChoice: '先手背隔門測溫：感應到高溫熱源，保留毛巾退回陽台（→ P10）',
+            rightChoice: '誤以為火滅直接拆毛巾開門：濃煙瞬間灌入（→ B6）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。一隻手抬起，手背靠近緊閉的實心鐵門門板上方感應熱度（未觸碰門把、未扯開門底毛巾），鐵門邊緣透出隱約橘紅色高溫熱光，手部比例自然。'
+          },
+          {
+            name: '筆電收音／陽台揮手呼救',
+            tag: '求援互動',
+            leftChoice: '大聲呼救＋揮手：吸引樓下消防員注意並架設雲梯（→ P10）',
+            rightChoice: '沉默躲在角落：救援人員難以確認受困位置',
+            itemPrompt: '台灣溫暖繪本插畫風格，中景特寫。公寓五樓陽台欄杆前，主角雙手高舉朝樓下消防車紅藍燈光方向大幅度揮動呼救，雙手比例自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。陽台固定機位（n4s）：老舊公寓五樓陽台一側斜拍金屬防盜欄杆、外側夜空與左側通往客廳的玻璃落地窗。主角站在陽台欄杆內側面向樓下，高舉雙手朝樓下消防車方向大幅度揮動呼救。陽台戶外空氣清晰，客廳玻璃內側開始出現薄煙，樓下消防車紅藍燈與探照燈由下往上打亮主角，雙手五指自然。',
         routes: ['E2']
       },
       {
@@ -578,13 +737,27 @@
         type: 'main',
         code: '主線 P10',
         asset: '陽台最後關頭 n4s',
-        title: '關上陽台落地窗隔熱，抓穩欄杆等雲梯',
-        shortDesc: '火勢蔓進客廳時立刻關緊陽台門隔絕高溫濃煙，穩穩等待雲梯升起。',
-        concept: '關門隔住熱氣與濃煙，再危急也保持冷靜等待雲梯救援',
-        storybookText: '火勢漸漸蔓延進客廳，你立刻關緊陽台落地窗隔絕高溫濃煙。穩穩守在陽台等待雲梯升起，再危急也絕不往下跳。',
-        cameraSpec: '同陽台固定機位（n4s）。',
-        characterSpec: '陽台落地窗已緊閉，主角背靠欄杆站穩（雙臂收於身前不入鏡），仰頭望向正升起的雲梯。',
-        smokeLightSpec: '落地窗內的客廳已佈滿橘紅火光與濃黑煙霧，陽台外側仍可呼吸；樓下探照燈強光映照陽台。',
+        title: '關上陽台落地窗隔熱，雙手抓穩欄杆等雲梯',
+        shortDesc: '火勢蔓進客廳時立刻關上陽台落地窗隔熱，雙手抓穩欄杆等待雲梯升起不跳樓。',
+        concept: '關門隔住熱氣與濃煙，再危急也保持冷靜絕不跳樓',
+        storybookText: '火勢漸漸蔓延進客廳，你立刻拉緊陽台落地窗隔絕高溫濃煙。雙手穩穩抓緊欄杆等待雲梯升起，再危急也絕不往下跳。',
+        items: [
+          {
+            name: '陽台落地窗（關窗隔熱）',
+            tag: '阻隔火煙',
+            leftChoice: '左孔（要關落地窗）：阻絕客廳蔓延的高溫火煙（→ 結局 2）',
+            rightChoice: '右孔（不關窗）：火煙湧出陽台造成嗆傷燙傷（→ 結局 4）',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。客廳內已佈滿橘紅火光與黑煙，一雙手用力將陽台玻璃落地窗拉緊鎖上，隔絕室內火煙，雙手比例自然。'
+          },
+          {
+            name: '陽台金屬欄杆（抓穩待援）',
+            tag: '物品卡決策',
+            leftChoice: '右孔（不要翻越欄杆・抓穩呼救）：等待雲梯搭上（→ 結局 2 雲梯獲救）',
+            rightChoice: '錯誤衝動：火場絕不往下跳，保持冷靜等待雲梯',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。雙手牢牢抓緊五樓陽台金屬防盜欄杆，抬頭望向樓下正緩緩升起的消防雲梯車探照燈，雙手五指自然。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同陽台固定機位（n4s）。陽台玻璃落地窗已緊閉，主角雙手牢牢抓穩陽台金屬欄杆，仰頭望向正緩緩升起的雲梯。落地窗內的客廳已佈滿橘紅火光與濃黑煙霧，陽台外側仍可呼吸，樓下探照燈強光映照陽台，雙手五指結構自然，無血腥畫面。',
         routes: ['E2']
       },
       {
@@ -593,13 +766,20 @@
         type: 'branch',
         code: '分支 B5',
         asset: '頂樓門前 n4o',
-        title: '往頂樓跑，卻發現防火門因維修上鎖',
-        shortDesc: '濃煙每秒上升 3～5 公尺遠快於人，往上跑只會被煙追上受困。',
-        concept: '不要往頂樓跑：煙上升速度遠快於人，且頂樓門可能上鎖',
+        title: '往頂樓跑，防火門因水塔維修上鎖',
+        shortDesc: '自 P6 分出：濃煙上升每秒 3～5 公尺遠快於人（0.5m/s），往上跑只會被煙追上。',
+        concept: '不要往頂樓跑：煙上升速度遠快於人，且頂樓防火門可能上鎖',
         storybookText: '轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。',
-        cameraSpec: '樓梯間延伸機位：向上延伸的樓梯盡頭與掛著維修封鎖牌的防火門。',
-        characterSpec: '主角站在頂樓防火門前的階梯上（背影微微仰頭，雙手垂放身側不入鏡）。',
-        smokeLightSpec: '濃煙已從下方階梯追上並包圍主角膝蓋以下；上方高窗透進微弱冷月光。',
+        items: [
+          {
+            name: '頂樓防火門（維修封鎖）',
+            tag: '向上逃生陷阱',
+            leftChoice: '右轉往上跑頂樓：防火門上鎖且跑不贏濃煙（→ 結局 4 受傷送醫）',
+            rightChoice: '正確做法：濃煙上升每秒 3～5 公尺，遇煙應退回 5 樓室內關門',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。樓梯間盡頭掛著「水塔維修封鎖」牌子的上鎖防火門，一隻手焦急推著門把卻打不開，下方濃煙正快速湧上階梯。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。樓梯間延伸機位：向上延伸的磨石子樓梯盡頭與掛著維修封鎖牌的上鎖防火門。主角站在頂樓防火門前的階梯上，一手推著上鎖的防火門把、一手掩住口鼻。濃煙已從下方階梯追上並包圍主角膝蓋以下，上方高窗透進微弱冷月光，無血腥畫面。',
         routes: ['E4']
       },
       {
@@ -608,28 +788,20 @@
         type: 'branch',
         code: '分支 B6',
         asset: '客廳堵縫 n3t',
-        title: '拆掉門縫毛巾想進屋拿財物',
-        shortDesc: '門縫阻隔一鬆，門外積聚的濃煙立刻像洪水般灌進屋內。',
-        concept: '一旦關門塞縫建立屏障，絕不可為了財物再次打開破壞阻隔',
-        storybookText: '捨不得貴重物品而扯開塞好的門縫，門外積聚的濃煙立刻像洪水般灌進客廳。一旦破壞了阻隔屏障，安全空間瞬間就會淪陷。',
-        cameraSpec: '同客廳固定機位（n0l / n3t）。',
-        characterSpec: '大門門縫的毛巾被扯落在地，主角正轉身走向客廳桌上的筆電（背側影，無手部特寫）。',
-        smokeLightSpec: '原本被擋住的濃煙正從門縫大量湧入客廳；紅藍警示光被煙霧吞沒。',
-        routes: ['E4']
-      },
-      {
-        id: 'B7',
-        col: 3,
-        type: 'branch',
-        code: '分支 B7',
-        asset: '陽台落地窗 n4s',
-        title: '看見火光便衝回屋內想自行滅火',
-        shortDesc: '火勢已蔓進屋內超過人力負荷，被滾燙熱浪與濃煙迎面吞沒。',
-        concept: '火勢一旦擴大蔓進室內就不可再滅火，逃生與避難永遠第一',
-        storybookText: '看見火光蔓延便衝回屋內想自行滅火，卻被滾燙熱浪與濃煙迎面吞沒。火勢一旦擴大就超過人力負荷，逃生與避難永遠優先於滅火。',
-        cameraSpec: '同陽台固定機位（n4s）。',
-        characterSpec: '陽台落地窗被拉開，主角邁步衝進佈滿火光的客廳（僅留背影剪影，手部隱於煙霧與身形中）。',
-        smokeLightSpec: '客廳內橘紅火光與黑煙迎面吞沒畫面；強烈的橘紅火光照亮煙霧輪廓。',
+        title: '誤以為警報停響＝火滅了，未測溫就拆縫開門',
+        shortDesc: '自 P8/P9 分出：沒先隔門測溫就伸手扯開毛巾開門偷看，門外積聚的高溫濃煙瞬間灌入。',
+        concept: '警報停響往往是電線被燒斷，未隔門測溫就拆縫開門會讓濃煙瞬間灌入',
+        storybookText: '聽到門外警報聲停止，你誤以為火已經滅了，沒先感應門板溫度就伸手扯開毛巾開門查看——門外積聚的高溫濃煙瞬間灌進屋內！',
+        items: [
+          {
+            name: '被扯開的門縫毛巾',
+            tag: '破壞屏障陷阱',
+            leftChoice: '未測溫拆毛巾開門：門外高溫濃煙瞬間灌滿客廳（→ 結局 4 受傷送醫）',
+            rightChoice: '正確做法：先手背隔門測溫，發現高溫絕不拆縫開門',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。一隻手扯起門底塞好的毛巾、另一隻手拉開實心鐵門門把，門縫外積聚的濃黑煙霧與橘紅熱光瞬間湧入客廳。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3t）。主角一手扯起門縫毛巾、一手拉開無貓眼實心鐵門門把，迎面撲來的濃煙迫使主角舉臂後退。原本被擋住的濃黑煙霧與橘紅熱光正從門縫大量湧入客廳，五指比例自然，無血腥傷口描寫。',
         routes: ['E4']
       },
       {
@@ -637,15 +809,22 @@
         col: 4,
         type: 'ending',
         endingVariant: 'green',
-        code: '結局一｜逃出成功',
+        code: '結局一｜逃出成功（生還 1）',
         asset: '標題語：人還在就好',
-        title: '平安衝出一樓大門，與另一半無傷重逢',
-        shortDesc: '觸發條件：開局零耽誤（只拿鑰匙）＋全程選對，趁 3 樓僅有薄煙時一口氣衝出一樓大門。',
-        concept: '小火快跑最佳典範：不貪戀財物、確認安全後迅速向下逃生',
-        storybookText: '衝出一樓大門時，正好遇見提著宵夜趕回來的另一半。只要人還平安在身邊，其他什麼都不重要了。',
-        cameraSpec: '公寓一樓大門外的深夜巷口路燈下，後方大樓樓梯間窗戶冒出白煙。',
-        characterSpec: '主角與剛提著宵夜袋趕回來的另一半在路燈下緊緊相擁（皆為側背影構圖，雙手隱於擁抱衣物與角度中）。',
-        smokeLightSpec: '溫暖的黃色路燈灑落，與遠處消防車的紅藍警示光形成安心對比。',
+        title: '毫髮無傷衝出一樓大門，與另一半緊緊相擁',
+        shortDesc: '觸發條件：開局零耽誤（不找濕毛巾，只拿手機與鑰匙）＋全程選對，趁 3 樓煙尚淺衝出一樓大門。',
+        concept: '小火快跑最佳典範：不浪費時間找濕毛巾，確認安全後迅速向下逃生',
+        storybookText: '你毫髮無傷衝出一樓大門時，正好遇見提著宵夜趕回來的另一半。深夜巷口路燈下兩人緊緊相擁，只要人還平安在身邊，其他什麼都不重要了。',
+        items: [
+          {
+            name: '宵夜塑膠袋與緊握的雙手',
+            tag: '平安重逢道具',
+            leftChoice: '達成條件：零耽誤＋摸門把開縫確認＋走樓梯向下逃生',
+            rightChoice: '教學核心：小火快跑、不貪財物、不找濕毛巾',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。深夜台灣巷口溫暖黃色路燈下，提著宵夜袋的手鬆開袋子，與另一半的雙手緊緊交握相擁，背景遠處有消防車紅藍微光。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣巷口路燈下，公寓一樓大門外，後方大樓樓梯間窗戶冒出白煙。主角毫髮無傷衝出大門，與提著宵夜袋趕回來的另一半在路燈下緊緊相擁、雙手緊握彼此肩膀。溫暖的黃色路燈灑落，與遠處消防車的紅藍警示光形成安心對比，五指比例自然。',
         routes: ['E1']
       },
       {
@@ -653,83 +832,108 @@
         col: 4,
         type: 'ending',
         endingVariant: 'blue',
-        code: '結局二｜獲救',
+        code: '結局二｜雲梯獲救（生還 2）',
         asset: '標題語：等到了救援',
-        title: '雲梯車順利接下，警戒線外安心重逢',
-        shortDesc: '觸發條件：3 樓遇濃煙果斷退回 5 樓、關門塞縫、打 119 並於陽台關窗呼救。',
-        concept: '濃煙關門最佳典範：遇煙不硬闖，退回室內阻煙待援同樣能平安生還',
-        storybookText: '雲梯車緩緩降落地面，你平安無事地走下來，一眼就看見警戒線外守候的另一半。冷靜關門等待救援，讓這場驚魂夜迎來最安心的重逢。',
-        cameraSpec: '公寓外圍起的黃色警戒線旁，雲梯車工作籃剛緩緩降落地面。',
-        characterSpec: '主角步出雲梯車工作籃（背側影遮住手部），警戒線外的另一半紅著眼眶迎上前來（背影剪影）。',
-        smokeLightSpec: '清晨微亮的天色混合消防車的紅藍閃光，溫暖且充滿希望。',
+        title: '雲梯車工作籃降落地面，警戒線外安心重逢',
+        shortDesc: '觸發條件：3 樓遇煙退回 5 樓塞縫、警報停響時隔門測溫未開門、退回陽台關窗呼救。',
+        concept: '濃煙關門最佳典範：遇煙不硬闖，冷靜阻煙測溫並退回陽台待援同樣能平安生還',
+        storybookText: '雲梯車工作籃緩緩降落地面，你平安步出雲梯，一眼就看見警戒線外紅著眼眶守候的另一半。冷靜關門等待救援，讓這場驚魂夜迎來最安心的重逢。',
+        items: [
+          {
+            name: '雲梯車工作籃＆黃色警戒線',
+            tag: '冷靜待援道具',
+            leftChoice: '達成條件：遇煙退回 5 樓塞縫＋隔門測溫＋陽台關窗呼救',
+            rightChoice: '教學核心：濃煙關門、不往頂樓跑、再危急也不跳樓',
+            itemPrompt: '台灣溫暖繪本插畫風格，中景特寫。公寓外圍起黃色警戒線，雲梯車工作籃降落地面，主角在消防員引導下步出工作籃，伸手與警戒線外迎上前來的另一半緊緊牽手。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。公寓外圍起的黃色警戒線旁，雲梯車工作籃剛緩緩降落地面。主角在消防員引導下平安步出雲梯工作籃，伸手與警戒線外紅著眼眶迎上前來的另一半緊緊牽手。清晨微亮的天色混合消防車的紅藍閃光，溫暖且充滿希望，雙手五指自然。',
         routes: ['E2']
       },
       {
         id: 'E3',
         col: 4,
         type: 'ending',
-        endingVariant: 'amber',
-        code: '結局三｜獲救，但是……',
-        asset: '標題語：獲救不代表沒事',
-        title: '雖順利獲救，但吸入濃煙戴氧氣面罩送醫',
-        shortDesc: '觸發條件：前期收拾耽誤、搭電梯受困或輕微開門失誤，導致吸入過量濃煙。',
-        concept: '獲救不代表沒事：火場濃煙具高度毒性，多吸一口煙都可能留下後遺症',
-        storybookText: '雖然順利被救出火場，但一路吸入的濃煙讓你劇烈咳嗽、不得不戴上氧氣面罩送醫。聽著另一半在擔架旁焦急呼喚，你才明白逃生時多吸一口煙都可能留下後遺症。',
-        cameraSpec: '停在路邊的救護車敞開後車門內視角。',
-        characterSpec: '主角披著保暖毯、臉上戴著透明氧氣面罩坐在擔架床邊（雙臂收在保暖毯內不露手）；另一半站在車旁低頭陪伴（背影）。',
-        smokeLightSpec: '救護車內部冷白燈與車外夜色紅藍光交錯。',
+        endingVariant: 'purple',
+        code: '結局三｜電梯受困（代價 1）',
+        asset: '標題語：火場絕對不能搭電梯',
+        title: '消防員撬開斷電電梯門，驚魂未定獲救',
+        shortDesc: '觸發條件：在 P5 走廊選擇搭乘電梯下樓，下降至 3 樓突然跳電受困於濃煙電梯井。',
+        concept: '火場斷電與電梯井煙囪效應的真實恐懼：受困密閉空間極難自救',
+        storybookText: '消防員用破壞器材撬開卡在三樓的電梯門時，你早已在漆黑濃煙裡嗆咳發抖。看見警戒線外哭紅眼的另一半，你才深刻記住火場絕對不能搭電梯。',
+        items: [
+          {
+            name: '被撬開的電梯門縫',
+            tag: '警示道具',
+            leftChoice: '觸發原因：在走廊選擇搭乘電梯（B4）',
+            rightChoice: '教學核心：火災極易斷電，電梯井會形成煙囪效應充滿毒煙',
+            itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。漆黑濃煙的電梯門被消防員破壞器材撬開一道縫隙，手電筒強光穿透煙霧照亮主角扶著電梯壁發抖的手。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。三樓電梯門被消防員撬開的瞬間（從電梯內部往外看的中景視角）。電梯內一片漆黑煙霧瀰漫，穿著全套消防裝備的消防員伸手將臉色蒼白、扶著電梯壁發抖的主角攙扶出來。門外消防員頭燈與手電筒強光穿透煙霧照亮畫面，無血腥傷口描寫。',
         routes: ['E3']
       },
       {
         id: 'E4',
         col: 4,
         type: 'ending',
-        endingVariant: 'red',
-        code: '結局四｜火場燒燙傷',
+        endingVariant: 'amber-red',
+        code: '結局四｜受傷送醫（代價 2）',
         asset: '標題語：一步之差，最痛的代價',
-        title: '消防破門救出，手臂纏滿紗布的沉重教訓',
-        shortDesc: '觸發條件：犯下高風險錯誤（門縫冒煙仍開門、躲浴室、拆門縫、衝回滅火等）。',
-        concept: '高溫熱浪與濃煙的真實代價：一步選錯就會造成難以挽回的燒燙傷',
-        storybookText: '消防員及時破門救出了你，但火場的高溫熱浪仍讓手臂包上了厚厚的紗布。看著病床邊強忍淚水的另一半，你慶幸自己活了下來，卻也記住了火場裡一步錯的代價。',
-        cameraSpec: '醫院病房窗邊（嚴守規則：不畫任何傷口、血跡或痛苦特寫）。',
-        characterSpec: '主角坐在病床邊望向窗外（背側影剪影，手臂纏著乾淨白色無菌紗布，手部隱於被單角度中）；另一半坐在病床旁守候（背影）。',
-        smokeLightSpec: '病房百葉窗透進柔和的清晨逆光，營造平靜卻沉重的反思氛圍。',
+        title: '消防員破門救出送醫，戴氧氣面罩與手臂纏白紗布',
+        shortDesc: '觸發條件：犯了其餘高風險錯誤（B1～B3、B5～B6），由消防員破門救出送醫。',
+        concept: '火場高溫熱浪與濃煙的真實代價：一步選錯就會留下難以挽回的傷害',
+        storybookText: '雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。看著病床邊守候的另一半，你慶幸活了下來，卻也記住了火場裡一步錯的代價。',
+        items: [
+          {
+            name: '透明氧氣面罩＆白色無菌紗布',
+            tag: '代價象徵（無血腥）',
+            leftChoice: '觸發原因：找濕毛巾耽誤、冒煙開門、躲浴室、跑頂樓或未測溫拆門縫',
+            rightChoice: '畫面規範：不畫任何傷口、血跡或痛苦特寫，僅以白紗布與面罩示意',
+            itemPrompt: '台灣溫暖繪本插畫風格，柔和逆光特寫。醫院病房窗邊，主角手臂纏著乾淨的白色無菌紗布，另一半坐在病床旁輕握主角未受傷的手陪伴，無血跡與傷口。'
+          }
+        ],
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。醫院病房窗邊（嚴守規則：不畫任何傷口、血跡或痛苦特寫）。主角坐在病床邊望向窗外（側影構圖，臉戴透明氧氣面罩、手臂纏著乾淨白色無菌紗布），另一半坐在床邊輕握主角未受傷的手默默陪伴。病房百葉窗透進柔和的清晨逆光，營造平靜卻沉重的反思氛圍。',
         routes: ['E4']
       }
     ];
 
     const EDGES = [
       { from: 'ROOT', to: 'P1', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
-      { from: 'P1', to: 'P2', kind: 'main', routes: ['E1', 'E2'] },
-      { from: 'P1', to: 'B1', kind: 'branch', routes: ['E3', 'E4'] },
-      { from: 'P2', to: 'P3', kind: 'main', routes: ['E1', 'E2'] },
-      { from: 'B1', to: 'B2', kind: 'branch', routes: ['E4'] },
-      { from: 'B1', to: 'E3', kind: 'warn', routes: ['E3'] },
-      { from: 'P3', to: 'P4', kind: 'main', routes: ['E1', 'E2'] },
-      { from: 'P3', to: 'B3', kind: 'branch', routes: ['E4'] },
-      { from: 'P4', to: 'P5', kind: 'main', routes: ['E1', 'E2'] },
+      { from: 'P1', to: 'P2', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
+      { from: 'P2', to: 'P3', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
+      { from: 'P2', to: 'B1', kind: 'branch', routes: ['E4'] },
+      { from: 'P2', to: 'B3', kind: 'branch', routes: ['E4'] },
+      { from: 'P3', to: 'P4', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
+      { from: 'P3', to: 'B2', kind: 'branch', routes: ['E4'] },
+      { from: 'P4', to: 'P5', kind: 'main', routes: ['E1', 'E2', 'E3', 'E4'] },
       { from: 'P4', to: 'B2', kind: 'branch', routes: ['E4'] },
-      { from: 'P5', to: 'P6', kind: 'main', routes: ['E1', 'E2'] },
+      { from: 'P5', to: 'P6', kind: 'main', routes: ['E1', 'E2', 'E4'] },
       { from: 'P5', to: 'B4', kind: 'branch', routes: ['E3'] },
-      { from: 'B4', to: 'E3', kind: 'warn', routes: ['E3'] },
       { from: 'P6', to: 'E1', kind: 'ending-green', routes: ['E1'] },
-      { from: 'P6', to: 'P7', kind: 'main', routes: ['E2'] },
+      { from: 'P6', to: 'P7', kind: 'main', routes: ['E2', 'E4'] },
       { from: 'P6', to: 'B5', kind: 'branch', routes: ['E4'] },
-      { from: 'P7', to: 'P8', kind: 'main', routes: ['E2'] },
-      { from: 'P7', to: 'B6', kind: 'branch', routes: ['E4'] },
+      { from: 'P7', to: 'P8', kind: 'main', routes: ['E2', 'E4'] },
+      { from: 'P7', to: 'B3', kind: 'branch', routes: ['E4'] },
       { from: 'P8', to: 'P9', kind: 'main', routes: ['E2'] },
+      { from: 'P8', to: 'B6', kind: 'branch', routes: ['E4'] },
       { from: 'P9', to: 'P10', kind: 'main', routes: ['E2'] },
-      { from: 'P9', to: 'B7', kind: 'branch', routes: ['E4'] },
       { from: 'P10', to: 'E2', kind: 'ending-blue', routes: ['E2'] },
-      { from: 'B2', to: 'E4', kind: 'ending-red', routes: ['E4'] },
-      { from: 'B3', to: 'E4', kind: 'ending-red', routes: ['E4'] },
-      { from: 'B5', to: 'E4', kind: 'ending-red', routes: ['E4'] },
-      { from: 'B6', to: 'E4', kind: 'ending-red', routes: ['E4'] },
-      { from: 'B7', to: 'E4', kind: 'ending-red', routes: ['E4'] }
+      /* B4 leads exclusively to Ending 3 (Elevator Trapped) */
+      { from: 'B4', to: 'E3', kind: 'ending-purple', routes: ['E3'] },
+      /* Remaining 5 high-risk branches converge into Ending 4 (Hospitalized) */
+      { from: 'B1', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
+      { from: 'B2', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
+      { from: 'B3', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
+      { from: 'B5', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
+      { from: 'B6', to: 'E4', kind: 'ending-amber', routes: ['E4'] }
     ];
 
     let currentFilter = 'all';
     let selectedNodeId = null;
+    let uploadedImages = {};
+    let isSceneImgCollapsed = false;
+    let pendingDeleteNodeId = null;
     let scale = 0.85;
     let translateX = 24;
     let translateY = 24;
@@ -739,13 +943,70 @@
     let startY = 0;
     let dragMoved = 0;
 
+    const STORAGE_KEY = 'goodnight_storybook_images_v1';
+
+    function loadStoredImages() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        uploadedImages = Object.assign({}, EMBEDDED_IMAGES, parsed);
+      } catch (e) {
+        uploadedImages = Object.assign({}, EMBEDDED_IMAGES);
+      }
+    }
+
+    function saveStoredImages() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(uploadedImages));
+      } catch (e) {
+        /* Fallback silently if storage quota exceeded; export still works in memory */
+      }
+    }
+
     const viewport = document.getElementById('viewport');
     const canvasTransform = document.getElementById('canvas-transform');
     const board = document.getElementById('mindmap-board');
     const svg = document.getElementById('connector-svg');
     const zoomLabel = document.getElementById('zoom-label');
 
+    function buildTopLeftImageSlot(nodeId) {
+      const imgData = uploadedImages[nodeId];
+      if (imgData) {
+        return `
+          <div class="relative group/thumb w-16 h-14 rounded-xl overflow-hidden border-2 border-[#4A7C59] bg-[#EFE8DC] shadow-xs shrink-0"
+            onclick="event.stopPropagation(); openImageLightbox('${nodeId}')"
+            title="點擊完整展開大圖">
+            <img src="${imgData}" alt="場景縮圖預覽"
+              class="w-full h-full object-cover transition-transform duration-200 group-hover/thumb:scale-105" />
+            <div class="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/30 transition flex items-center justify-center">
+              <span class="opacity-0 group-hover/thumb:opacity-100 text-white text-[11px] font-bold drop-shadow">🔍</span>
+            </div>
+            <label onclick="event.stopPropagation()"
+              title="更換此格圖片"
+              class="absolute bottom-0.5 right-0.5 px-1 py-0.2 rounded bg-black/70 hover:bg-black text-white text-[9px] font-medium cursor-pointer opacity-85 hover:opacity-100 transition">
+              換圖
+              <input type="file" accept="image/*" class="hidden" onchange="handleSceneImageUpload(event, '${nodeId}')" />
+            </label>
+          </div>
+        `;
+      }
+      return `
+        <label onclick="event.stopPropagation()"
+          title="點擊上傳此場景圖片"
+          class="w-16 h-14 rounded-xl border-[1.5px] border-dashed border-[#A89886] hover:border-[#4A7C59] bg-white/80 hover:bg-[#EAF4EC]/70 flex flex-col items-center justify-center gap-0.5 cursor-pointer text-[#6E5D4F] hover:text-[#254E32] transition shrink-0">
+          <span class="text-sm font-bold leading-none">＋</span>
+          <span class="text-[10px] font-medium leading-none">上傳圖</span>
+          <input type="file" accept="image/*" class="hidden" onchange="handleSceneImageUpload(event, '${nodeId}')" />
+        </label>
+      `;
+    }
+
     function renderNodes() {
+      const rootSlot = document.getElementById('root-top-left-slot');
+      if (rootSlot) {
+        rootSlot.innerHTML = buildTopLeftImageSlot('ROOT');
+      }
+
       const colContainers = {
         1: document.getElementById('col-1-nodes'),
         2: document.getElementById('col-2-nodes'),
@@ -753,10 +1014,16 @@
         4: document.getElementById('col-4-nodes')
       };
 
+      Object.values(colContainers).forEach(el => {
+        if (el) el.innerHTML = '';
+      });
+
       NODES.filter(n => n.col >= 1).forEach(node => {
         const card = document.createElement('article');
         card.id = `node-${node.id}`;
         card.dataset.id = node.id;
+
+        const topLeftSlotHtml = buildTopLeftImageSlot(node.id);
 
         let cardStyle = '';
         let badgeStyle = '';
@@ -774,12 +1041,12 @@
           } else if (node.endingVariant === 'blue') {
             cardStyle = 'bg-[#EBF2FA] border-2 border-[#3B6998] shadow-md';
             badgeStyle = 'bg-[#27496D] text-white';
-          } else if (node.endingVariant === 'amber') {
-            cardStyle = 'bg-[#FDF6E7] border-2 border-[#C68B2C] shadow-md';
-            badgeStyle = 'bg-[#8F6014] text-white';
+          } else if (node.endingVariant === 'purple') {
+            cardStyle = 'bg-[#F3EFFA] border-2 border-[#6B4C9A] shadow-md';
+            badgeStyle = 'bg-[#4C3278] text-white';
           } else {
-            cardStyle = 'bg-[#FBECEB] border-2 border-[#C04848] shadow-md';
-            badgeStyle = 'bg-[#8C2626] text-white';
+            cardStyle = 'bg-[#FDF0EA] border-2 border-[#C85A32] shadow-md';
+            badgeStyle = 'bg-[#9E3520] text-white';
           }
         }
 
@@ -787,14 +1054,19 @@
 
         if (node.type === 'ending') {
           card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${badgeStyle}">${node.code}</span>
-              <span class="text-xs font-serif-tc font-bold text-[#4A3E33]">${node.asset}</span>
+            <div class="flex items-start gap-2.5 mb-2">
+              ${topLeftSlotHtml}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeStyle}">${node.code}</span>
+                  <span class="text-[11px] font-serif-tc font-bold text-[#4A3E33] truncate">${node.asset}</span>
+                </div>
+                <h3 class="font-serif-tc font-bold text-[14.5px] text-[#2E251D] leading-snug">
+                  ${node.title}
+                </h3>
+              </div>
             </div>
-            <h3 class="font-serif-tc font-bold text-[15px] text-[#2E251D] mb-1.5 leading-snug">
-              ${node.title}
-            </h3>
-            <p class="text-xs text-[#3F352C] leading-relaxed mb-2 bg-white/70 rounded-xl p-2 border border-black/5">
+            <p class="text-xs text-[#3F352C] leading-relaxed mb-2 bg-white/75 rounded-xl p-2.5 border border-black/5">
               ${node.storybookText}
             </p>
             <div class="text-[11px] text-[#5C4B3B] leading-snug">
@@ -803,13 +1075,18 @@
           `;
         } else {
           card.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeStyle}">${node.code}</span>
-              <span class="text-[11px] font-mono text-[#6E5D4F] bg-white/75 px-1.5 py-0.5 rounded">${node.asset}</span>
+            <div class="flex items-start gap-2.5 mb-1.5">
+              ${topLeftSlotHtml}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeStyle}">${node.code}</span>
+                  <span class="text-[10.5px] font-mono text-[#6E5D4F] bg-white/75 px-1.5 py-0.5 rounded truncate">${node.asset}</span>
+                </div>
+                <h3 class="font-bold text-[13.5px] text-[#2E251D] leading-snug">
+                  ${node.title}
+                </h3>
+              </div>
             </div>
-            <h3 class="font-bold text-[13.5px] text-[#2E251D] mb-1 leading-snug">
-              ${node.title}
-            </h3>
             <p class="text-[11.5px] text-[#4E4136] leading-relaxed">
               ${node.shortDesc}
             </p>
@@ -838,10 +1115,10 @@
       const colorMap = {
         'main': '#5D916D',
         'branch': '#D97B59',
-        'warn': '#C68B2C',
         'ending-green': '#3D6B4C',
         'ending-blue': '#3B6998',
-        'ending-red': '#C04848'
+        'ending-purple': '#6B4C9A',
+        'ending-amber': '#C85A32'
       };
 
       EDGES.forEach((edge, idx) => {
@@ -857,13 +1134,13 @@
         const x2 = toRect.left;
         const y2 = toRect.top + toRect.height / 2;
 
-        const dx = Math.max(45, (x2 - x1) * 0.5);
+        const dx = Math.max(48, (x2 - x1) * 0.5);
         const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', d);
         path.setAttribute('stroke', colorMap[edge.kind] || '#8C7A68');
-        path.setAttribute('stroke-width', edge.kind.startsWith('ending') ? '2.6' : '2.0');
+        path.setAttribute('stroke-width', edge.kind.startsWith('ending') ? '2.5' : '2.0');
         path.setAttribute('opacity', '0.78');
         if (edge.kind === 'branch') {
           path.setAttribute('stroke-dasharray', '5,4');
@@ -941,6 +1218,7 @@
       const node = NODES.find(n => n.id === nodeId);
       if (!node) return;
       selectedNodeId = nodeId;
+      pendingDeleteNodeId = null;
 
       document.querySelectorAll('.node-card').forEach(c => c.classList.remove('active-selected'));
       const activeCard = document.getElementById(`node-${nodeId}`);
@@ -951,10 +1229,99 @@
       badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-bold text-white ' + (
         node.type === 'main' ? 'bg-[#4A7C59]' :
         node.type === 'branch' ? 'bg-[#C85A32]' :
+        node.endingVariant === 'purple' ? 'bg-[#4C3278]' :
+        node.endingVariant === 'amber-red' ? 'bg-[#9E3520]' :
         node.type === 'ending' ? 'bg-[#3B6998]' : 'bg-[#5C4B3B]'
       );
 
       document.getElementById('drawer-asset').textContent = node.asset;
+
+      const currentImgData = uploadedImages[node.id] || '';
+      const imageSectionHtml = `
+        <div class="rounded-2xl bg-white border border-[#DFD5C7] overflow-hidden shadow-xs">
+          <div class="px-3.5 py-2.5 bg-[#FAF7F2] border-b border-[#EAE2D6] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-[#2E251D]">🖼️ 場景成圖預覽</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${currentImgData ? 'bg-[#EAF4EC] text-[#254E32] font-semibold' : 'bg-[#EFE8DC] text-[#7A6552]'}">
+                ${currentImgData ? '已上傳' : '尚未上傳'}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#4A7C59] hover:bg-[#3A6346] text-white text-[11px] font-medium transition">
+                <span>${currentImgData ? '更換圖片' : '＋ 上傳圖片'}</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleSceneImageUpload(event, '${node.id}')" />
+              </label>
+              ${currentImgData ? `
+                <button type="button" onclick="toggleSceneImageCollapse()"
+                  class="px-2.5 py-1 rounded-lg bg-[#EFE8DC] hover:bg-[#E2D6C3] text-[#2E251D] text-[11px] font-medium transition">
+                  ${isSceneImgCollapsed ? '▼ 展開圖片' : '▲ 收合圖片'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${currentImgData ? `
+            <div id="scene-image-collapsible" class="${isSceneImgCollapsed ? 'hidden' : 'block'} p-3 bg-[#FCFBF8] space-y-2">
+              <div class="relative group rounded-xl overflow-hidden border border-[#E2D9CC] bg-[#F4EFE6]">
+                <img src="${currentImgData}" alt="${node.code} 場景圖"
+                  onclick="openImageLightbox('${node.id}')"
+                  class="w-full max-h-60 object-contain cursor-zoom-in transition duration-200 group-hover:scale-[1.01]" />
+                <button type="button" onclick="openImageLightbox('${node.id}')"
+                  class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/65 text-white text-[10px] font-medium opacity-90 hover:opacity-100 transition">
+                  🔍 點擊放大檢視
+                </button>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-[#7A6552]">
+                <span>提示：點上方「收合圖片」可摺疊此預覽框</span>
+                <button type="button" id="delete-img-btn-${node.id}" onclick="requestDeleteSceneImage('${node.id}')"
+                  class="text-[#B84A24] hover:underline font-medium">
+                  移除圖片
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 text-center text-xs text-[#7A6552] bg-[#FCFBF8]">
+              負責此頁的組員生成圖片後，可點右上角「＋ 上傳圖片」掛載於此（支援開合檢視）。
+            </div>
+          `}
+        </div>
+      `;
+
+      const itemsHtml = (node.items || []).map((item, idx) => `
+        <div class="item-card rounded-xl bg-white border border-[#DFD5C7] hover:border-[#4A7C59] transition overflow-hidden shadow-xs">
+          <button type="button" onclick="toggleItemCard(${idx})"
+            class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#FAF7F2] transition">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#4A7C59]"></span>
+              <span class="font-bold text-xs text-[#2E251D]">${item.name}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#EFE8DC] text-[#5C4B3B]">
+                ${item.tag}
+              </span>
+              <span id="item-chevron-${idx}" class="text-[11px] text-[#7A6552] transition-transform duration-200">▼</span>
+            </div>
+          </button>
+          <div id="item-body-${idx}" class="px-3.5 pb-3 pt-1.5 border-t border-[#F0E9DE] bg-[#FCFBF8] space-y-2 text-[11px]">
+            <div class="grid grid-cols-1 gap-1.5">
+              <div class="px-2.5 py-1.5 rounded-lg bg-[#EDF5EE] text-[#254E32]">
+                ${item.leftChoice}
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-[#FDF1EC] text-[#7D2B1D]">
+                ${item.rightChoice}
+              </div>
+            </div>
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <span class="text-[10px] text-[#7A6552]">物品局部／動畫生圖提示詞：</span>
+              <button type="button" id="copy-item-btn-${idx}"
+                onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(item.itemPrompt)}'), '複製物品提示詞')"
+                class="px-2.5 py-1 rounded-lg bg-[#EFE8DC] hover:bg-[#E2D6C3] text-[#2E251D] font-medium text-[10px] transition">
+                📋 複製物品提示詞
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
 
       const content = document.getElementById('drawer-content');
       content.innerHTML = `
@@ -967,6 +1334,8 @@
           </div>
         </div>
 
+        ${imageSectionHtml}
+
         <div class="rounded-2xl bg-[#FAF7F2] border border-[#E2D9CC] p-4">
           <div class="text-xs font-bold text-[#7A6552] mb-1.5">📖 繪本旁白文字（≤ 2 句）</div>
           <p class="font-serif-tc text-sm text-[#2E251D] leading-relaxed">
@@ -974,21 +1343,28 @@
           </p>
         </div>
 
-        <div class="space-y-3 text-xs leading-relaxed">
-          <div class="rounded-xl bg-white border border-[#EAE2D6] p-3.5">
-            <div class="font-bold text-[#2E251D] mb-1">🎥 場景與固定機位</div>
-            <p class="text-[#4E4136]">${node.cameraSpec}</p>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#2E251D]">🃏 本場景可互動的物品卡</span>
+            <span class="text-[10px] text-[#7A6552]">點擊卡片可收合／展開</span>
           </div>
+          <div class="space-y-2">
+            ${itemsHtml}
+          </div>
+        </div>
 
-          <div class="rounded-xl bg-white border border-[#EAE2D6] p-3.5">
-            <div class="font-bold text-[#2E251D] mb-1">👤 人物構圖與動作規範（不露手）</div>
-            <p class="text-[#4E4136]">${node.characterSpec}</p>
+        <div class="rounded-2xl bg-[#F5F1E9] border border-[#DCD2C2] p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#2E251D]">🎨 本頁完整生圖提示詞（含機位・人物・光影）</span>
+            <button type="button"
+              onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(node.fullPrompt)}'), '複製完整提示詞')"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-[#2E251D] hover:bg-[#46382C] active:scale-95 text-white text-xs font-medium shadow-xs transition">
+              📋 複製完整提示詞
+            </button>
           </div>
-
-          <div class="rounded-xl bg-white border border-[#EAE2D6] p-3.5">
-            <div class="font-bold text-[#2E251D] mb-1">🌫️ 煙霧濃度與光線方向</div>
-            <p class="text-[#4E4136]">${node.smokeLightSpec}</p>
-          </div>
+          <p class="text-xs text-[#3F352C] leading-relaxed bg-white/85 rounded-xl p-3 border border-[#E6DDD0] select-text">
+            ${node.fullPrompt}
+          </p>
         </div>
       `;
 
@@ -997,6 +1373,151 @@
       document.getElementById('next-node-btn').disabled = idx >= NODES.length - 1;
 
       document.getElementById('detail-drawer').classList.remove('translate-x-full');
+    }
+
+    function toggleSceneImageCollapse() {
+      isSceneImgCollapsed = !isSceneImgCollapsed;
+      if (selectedNodeId) {
+        openDrawer(selectedNodeId);
+      }
+    }
+
+    function handleSceneImageUpload(event, nodeId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 1280;
+          let targetW = img.width;
+          let targetH = img.height;
+          if (targetW > maxDim || targetH > maxDim) {
+            if (targetW >= targetH) {
+              targetH = Math.round((targetH * maxDim) / targetW);
+              targetW = maxDim;
+            } else {
+              targetW = Math.round((targetW * maxDim) / targetH);
+              targetH = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+          uploadedImages[nodeId] = compressedDataUrl;
+          saveStoredImages();
+          isSceneImgCollapsed = false;
+
+          renderNodes();
+          requestAnimationFrame(() => {
+            drawConnectors();
+            openDrawer(nodeId);
+          });
+        };
+        img.src = loadEvent.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function requestDeleteSceneImage(nodeId) {
+      const btn = document.getElementById(`delete-img-btn-${nodeId}`);
+      if (pendingDeleteNodeId !== nodeId) {
+        pendingDeleteNodeId = nodeId;
+        if (btn) {
+          btn.textContent = '再點一次確認移除';
+          btn.classList.add('font-bold');
+        }
+        return;
+      }
+      delete uploadedImages[nodeId];
+      pendingDeleteNodeId = null;
+      saveStoredImages();
+      renderNodes();
+      requestAnimationFrame(() => {
+        drawConnectors();
+        openDrawer(nodeId);
+      });
+    }
+
+    function openImageLightbox(nodeId) {
+      const src = uploadedImages[nodeId];
+      const node = NODES.find(n => n.id === nodeId);
+      if (!src || !node) return;
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = `${node.code}｜${node.title}`;
+      document.getElementById('image-lightbox').classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('image-lightbox').classList.add('hidden');
+      document.getElementById('lightbox-img').src = '';
+    }
+
+    function exportHtmlWithImages(btnEl) {
+      const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const serialized = JSON.stringify(uploadedImages);
+      const updatedHtml = rawHtml.replace(
+        /const EMBEDDED_IMAGES = \{[\s\S]*?\};/,
+        `const EMBEDDED_IMAGES = ${serialized};`
+      );
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'goodnight_mindmap_with_images.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = '<span>✅ 已匯出含圖檔</span>';
+        setTimeout(() => {
+          btnEl.innerHTML = orig;
+        }, 2000);
+      }
+    }
+
+    function toggleItemCard(idx) {
+      const body = document.getElementById(`item-body-${idx}`);
+      const chevron = document.getElementById(`item-chevron-${idx}`);
+      if (!body) return;
+      const isHidden = body.classList.toggle('hidden');
+      if (chevron) {
+        chevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+      }
+    }
+
+    function copyTextToClipboard(btnEl, text, defaultLabel) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        if (btnEl) {
+          btnEl.textContent = '✅ 已複製！';
+          btnEl.classList.add('bg-[#4A7C59]', 'text-white');
+          setTimeout(() => {
+            btnEl.textContent = '📋 ' + defaultLabel;
+            btnEl.classList.remove('bg-[#4A7C59]', 'text-white');
+          }, 1800);
+        }
+      } catch (err) {
+        if (btnEl) {
+          btnEl.textContent = '請手動選取複製';
+        }
+      } finally {
+        document.body.removeChild(textarea);
+      }
     }
 
     function closeDrawer() {
@@ -1028,7 +1549,7 @@
       const centerX = vw / 2;
       const centerY = vh / 2;
 
-      const newScale = Math.min(1.65, Math.max(0.35, scale + delta));
+      const newScale = Math.min(1.65, Math.max(0.32, scale + delta));
       const ratio = newScale / scale;
 
       translateX = centerX - (centerX - translateX) * ratio;
@@ -1116,7 +1637,7 @@
           const mouseX = e.clientX - rect.left;
           const mouseY = e.clientY - rect.top;
           const delta = e.deltaY < 0 ? 0.08 : -0.08;
-          const newScale = Math.min(1.65, Math.max(0.35, scale + delta));
+          const newScale = Math.min(1.65, Math.max(0.32, scale + delta));
           const ratio = newScale / scale;
           translateX = mouseX - (mouseX - translateX) * ratio;
           translateY = mouseY - (mouseY - translateY) * ratio;
@@ -1140,6 +1661,7 @@
     }
 
     window.addEventListener('load', () => {
+      loadStoredImages();
       renderNodes();
       initInteractions();
 
