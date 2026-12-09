@@ -32,6 +32,14 @@
       -webkit-user-select: none;
     }
 
+    /* Allow normal text selection and focus inside side drawer & inputs */
+    #detail-drawer,
+    #detail-drawer input,
+    #detail-drawer textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     .font-serif-tc {
       font-family: 'Noto Serif TC', serif;
     }
@@ -1721,6 +1729,11 @@
     function openDrawer(nodeId, preserveScroll = false) {
       const node = NODES.find(n => n.id === nodeId);
       if (!node) return;
+
+      const isAlreadyOpenForSameNode =
+        selectedNodeId === nodeId &&
+        !document.getElementById('detail-drawer').classList.contains('translate-x-full');
+
       selectedNodeId = nodeId;
       pendingDeleteNodeId = null;
 
@@ -1739,6 +1752,15 @@
       );
 
       document.getElementById('drawer-asset').textContent = node.asset;
+
+      const content = document.getElementById('drawer-content');
+      const activeField = (
+        document.activeElement &&
+        document.activeElement.dataset &&
+        document.activeElement.dataset.editNode === nodeId
+      ) ? document.activeElement.dataset.editField : null;
+      const selStart = activeField ? document.activeElement.selectionStart : null;
+      const selEnd = activeField ? document.activeElement.selectionEnd : null;
 
       const currentImgData = uploadedImages[node.id] || '';
       const imageSectionHtml = `
@@ -1827,66 +1849,82 @@
         </div>
       `).join('');
 
-      const content = document.getElementById('drawer-content');
       const prevScrollTop = preserveScroll ? content.scrollTop : 0;
 
-      content.innerHTML = `
-        <div class="rounded-2xl bg-white border border-[#DFD5C7] p-3.5 shadow-xs space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#2E251D]">✏️ 自訂修改本頁文字</span>
-            <span id="edit-saved-hint" class="text-[10px] text-[#4A7C59] font-medium">雲端即時同步中</span>
+      if (!isAlreadyOpenForSameNode || !preserveScroll) {
+        content.innerHTML = `
+          <div class="rounded-2xl bg-white border border-[#DFD5C7] p-3.5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#2E251D]">✏️ 自訂修改本頁文字</span>
+              <span id="edit-saved-hint" class="text-[10px] text-[#4A7C59] font-medium">雲端即時同步中</span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">場景名稱／副標標籤</label>
+                <input type="text" data-edit-node="${node.id}" data-edit-field="asset" value="${escapeHtmlAttr(node.asset)}"
+                  onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()"
+                  oninput="onEditNodeField('${node.id}', 'asset', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">卡片主標題</label>
+                <input type="text" data-edit-node="${node.id}" data-edit-field="title" value="${escapeHtmlAttr(node.title)}"
+                  onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()"
+                  oninput="onEditNodeField('${node.id}', 'title', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-bold text-[#2E251D]" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">💡 核心消防觀念</label>
+                <input type="text" data-edit-node="${node.id}" data-edit-field="concept" value="${escapeHtmlAttr(node.concept)}"
+                  onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()"
+                  oninput="onEditNodeField('${node.id}', 'concept', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
+              </div>
+            </div>
           </div>
-          <div class="grid grid-cols-1 gap-2 text-xs">
-            <div>
-              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">場景名稱／副標標籤</label>
-              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.asset)}"
-                oninput="onEditNodeField('${node.id}', 'asset', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">卡片主標題</label>
-              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.title)}"
-                oninput="onEditNodeField('${node.id}', 'title', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-bold text-[#2E251D]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">💡 核心消防觀念</label>
-              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.concept)}"
-                oninput="onEditNodeField('${node.id}', 'concept', this.value)"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
-            </div>
-          </div>
-        </div>
 
-        ${imageSectionHtml}
+          ${imageSectionHtml}
 
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#2E251D]">🃏 本場景可互動的物品卡</span>
-            <span class="text-[10px] text-[#7A6552]">點擊卡片可收合／展開</span>
-          </div>
           <div class="space-y-2">
-            ${itemsHtml}
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#2E251D]">🃏 本場景可互動的物品卡</span>
+              <span class="text-[10px] text-[#7A6552]">點擊卡片可收合／展開</span>
+            </div>
+            <div class="space-y-2">
+              ${itemsHtml}
+            </div>
           </div>
-        </div>
 
-        <div class="rounded-2xl bg-[#F5F1E9] border border-[#DCD2C2] p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-[#2E251D]">🎨 本頁完整生圖提示詞（含機位・人物・光影）</span>
-            <button type="button"
-              onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(node.fullPrompt)}'), '複製完整提示詞')"
-              class="shrink-0 px-3 py-1.5 rounded-xl bg-[#2E251D] hover:bg-[#46382C] active:scale-95 text-white text-xs font-medium shadow-xs transition">
-              📋 複製完整提示詞
-            </button>
+          <div class="rounded-2xl bg-[#F5F1E9] border border-[#DCD2C2] p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#2E251D]">🎨 本頁完整生圖提示詞（含機位・人物・光影）</span>
+              <button type="button"
+                onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(node.fullPrompt)}'), '複製完整提示詞')"
+                class="shrink-0 px-3 py-1.5 rounded-xl bg-[#2E251D] hover:bg-[#46382C] active:scale-95 text-white text-xs font-medium shadow-xs transition">
+                📋 複製完整提示詞
+              </button>
+            </div>
+            <p class="text-xs text-[#3F352C] leading-relaxed bg-white/85 rounded-xl p-3 border border-[#E6DDD0] select-text">
+              ${node.fullPrompt}
+            </p>
           </div>
-          <p class="text-xs text-[#3F352C] leading-relaxed bg-white/85 rounded-xl p-3 border border-[#E6DDD0] select-text">
-            ${node.fullPrompt}
-          </p>
-        </div>
-      `;
+        `;
+      }
 
       if (preserveScroll) {
         content.scrollTop = prevScrollTop;
+      }
+
+      if (activeField) {
+        const targetInput = content.querySelector(`input[data-edit-node="${node.id}"][data-edit-field="${activeField}"]`);
+        if (targetInput) {
+          targetInput.focus();
+          if (typeof selStart === 'number' && typeof selEnd === 'number') {
+            try {
+              targetInput.setSelectionRange(selStart, selEnd);
+            } catch (e) {}
+          }
+        }
       }
 
       const idx = NODES.findIndex(n => n.id === nodeId);
@@ -2285,7 +2323,14 @@
     }
 
     function initInteractions() {
+      const drawerEl = document.getElementById('detail-drawer');
+      if (drawerEl) {
+        drawerEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+        drawerEl.addEventListener('mousedown', (e) => e.stopPropagation());
+      }
+
       viewport.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest('#detail-drawer, input, textarea, label, button')) return;
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         isDragging = true;
         dragMoved = 0;
