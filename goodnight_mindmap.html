@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
-  <title>《晚安》繪本＆遊戲劇情心智圖（橫式全覽・最終定案 20 頁）</title>
+  <title>《火場逃生》繪本＆遊戲劇情心智圖（全覽・最終定案 20 頁）</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
@@ -37,7 +39,7 @@
     /* Warm storybook dot-grid canvas */
     #viewport {
       width: 100vw;
-      height: calc(100vh - 114px);
+      height: calc(100vh - 132px);
       overflow: hidden;
       position: relative;
       cursor: grab;
@@ -53,7 +55,7 @@
 
     @media (min-width: 768px) {
       #viewport {
-        height: calc(100vh - 76px);
+        height: calc(100vh - 96px);
       }
     }
 
@@ -148,19 +150,20 @@
 <body>
 
   <!-- Top Navigation & Route Filter Toolbar -->
-  <header class="h-[114px] md:h-[76px] bg-[#FFFDF9] border-b border-[#E5DDD0] px-4 md:px-6 flex flex-col md:flex-row md:items-center md:justify-between justify-center gap-2 z-30 relative shadow-sm">
+  <header class="min-h-[132px] md:min-h-[96px] bg-[#FFFDF9] border-b border-[#E5DDD0] px-4 md:px-6 py-2 flex flex-col xl:flex-row xl:items-center xl:justify-between justify-center gap-2.5 z-30 relative shadow-sm">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#2E251D] text-[#FAF7F2] font-serif-tc font-bold text-lg shadow-sm">
-          晚
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#D91616] text-white font-serif-tc font-bold text-xl shadow-sm">
+          火
         </span>
-        <div>
-          <h1 class="font-serif-tc font-bold text-base md:text-lg text-[#2E251D] leading-tight">
-            《晚安》橫式劇情心智圖
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="font-serif-tc font-bold text-lg md:text-xl text-[#2E251D] leading-tight">
+            《火場逃生》劇情心智圖
           </h1>
-          <p class="text-xs text-[#7A6552]">
-            由左至右全覽（共 20 頁：主線 10 ＋ 分支 6 ＋ 結局 4｜點擊卡片看分鏡）
-          </p>
+          <span id="sync-status-badge"
+            class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF4EC] text-[#254E32] border border-[#B8D8C0] transition">
+            ☁️ 雲端連線中...
+          </span>
         </div>
       </div>
 
@@ -168,53 +171,74 @@
       <button
         type="button"
         onclick="focusEndingsColumn()"
-        class="md:hidden px-3 py-1.5 rounded-xl bg-[#3B6998] text-white text-xs font-medium shadow-sm active:scale-95 transition">
+        class="md:hidden px-3 py-1.5 rounded-xl bg-[#3B6998] text-white text-xs font-bold shadow-sm active:scale-95 transition">
         直達四大結局 →
       </button>
     </div>
 
-    <!-- Path Highlight Filters & Quick Actions -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+    <!-- Path Highlight Filters (2x2 Bold Endings Grid) & Quick Actions -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-0.5 xl:pb-0">
       <button type="button" data-filter="all" onclick="setRouteFilter('all')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#2E251D] text-white transition">
+        class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#2E251D] text-white transition shadow-xs">
         全部路線 (20)
       </button>
-      <button type="button" data-filter="E1" onclick="setRouteFilter('E1')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#EAF4EC] text-[#254E32] border border-[#B8D8C0] hover:bg-[#DCEEE0] transition">
-        結局 1：逃出成功
-      </button>
-      <button type="button" data-filter="E2" onclick="setRouteFilter('E2')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#EBF2FA] text-[#1E3F66] border border-[#B9D0EA] hover:bg-[#DCE8F6] transition">
-        結局 2：雲梯獲救
-      </button>
-      <button type="button" data-filter="E3" onclick="setRouteFilter('E3')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F3EFFA] text-[#4C3278] border border-[#CBBCE6] hover:bg-[#E7DFF5] transition">
-        結局 3：電梯受困
-      </button>
-      <button type="button" data-filter="E4" onclick="setRouteFilter('E4')"
-        class="filter-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FDF0EA] text-[#7D2B1D] border border-[#EABBA8] hover:bg-[#FAE3D9] transition">
-        結局 4：受傷送醫
-      </button>
-      <div class="hidden sm:block w-[1px] h-5 bg-[#E5DDD0] mx-1"></div>
+
+      <!-- 2x2 Bold Endings Matrix -->
+      <div class="grid grid-cols-2 gap-1.5 shrink-0 bg-[#F5F0E6] p-1.5 rounded-2xl border border-[#DFD5C7]">
+        <button type="button" data-filter="E1" onclick="setRouteFilter('E1')"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#EAF4EC] text-[#1F472B] border-[1.8px] border-[#4A7C59] hover:bg-[#DCEEE0] transition text-left">
+          結局 1：逃出成功
+        </button>
+        <button type="button" data-filter="E2" onclick="setRouteFilter('E2')"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#EBF2FA] text-[#1A385C] border-[1.8px] border-[#3B6998] hover:bg-[#DCE8F6] transition text-left">
+          結局 2：雲梯獲救
+        </button>
+        <button type="button" data-filter="E3" onclick="setRouteFilter('E3')"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#F3EFFA] text-[#432A6B] border-[1.8px] border-[#6B4C9A] hover:bg-[#E7DFF5] transition text-left">
+          結局 3：電梯受困
+        </button>
+        <button type="button" data-filter="E4" onclick="setRouteFilter('E4')"
+          class="filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#FDF0EA] text-[#7A2517] border-[1.8px] border-[#C85A32] hover:bg-[#FAE3D9] transition text-left">
+          結局 4：受傷送醫
+        </button>
+      </div>
+
+      <div class="hidden sm:block w-[1px] h-6 bg-[#E5DDD0] mx-0.5"></div>
       <button type="button" onclick="fitEntireMap()"
-        class="hidden sm:inline-flex shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#F4EFE6] text-[#2E251D] border border-[#DCD2C2] hover:bg-[#EAE2D4] transition">
+        class="hidden sm:inline-flex shrink-0 px-3 py-2 rounded-xl text-xs font-medium bg-[#F4EFE6] text-[#2E251D] border border-[#DCD2C2] hover:bg-[#EAE2D4] transition">
         全覽總圖
       </button>
       <button type="button" onclick="focusEndingsColumn()"
-        class="hidden md:inline-flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#3B6998] text-white hover:bg-[#2E557D] shadow-sm transition">
+        class="hidden md:inline-flex shrink-0 items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#3B6998] text-white hover:bg-[#2E557D] shadow-sm transition">
         <span>直達右側四大結局</span>
         <span>→</span>
       </button>
+      <button type="button" onclick="exportMarkdownScript(this)"
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#F4EFE6] text-[#2E251D] border border-[#DCD2C2] hover:bg-[#EAE2D4] transition"
+        title="將目前所有卡片文字與分鏡匯出成 Markdown (.md) 檔案">
+        <span>📝 匯出 MD</span>
+      </button>
+      <button type="button" onclick="exportFullBoardPng(this)"
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#F4EFE6] text-[#2E251D] border border-[#DCD2C2] hover:bg-[#EAE2D4] transition"
+        title="將整張心智圖匯出成高畫質 PNG 圖片">
+        <span>🖼️ 匯出 PNG</span>
+      </button>
+      <label id="merge-files-label"
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#FBF3E4] text-[#7A4B12] border border-[#E6C79C] hover:bg-[#F5E6CA] cursor-pointer shadow-xs transition"
+        title="可一次多選組員傳來的 goodnight_mindmap.html，自動把大家的圖片與修改合併並同步至雲端">
+        <span>🔄 合併組員檔案</span>
+        <input type="file" accept=".html,text/html" multiple class="hidden" onchange="handleMergeTeamFiles(event)" />
+      </label>
       <button type="button" onclick="exportHtmlWithImages(this)"
-        class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#4A7C59] text-white hover:bg-[#3A6346] shadow-sm transition"
-        title="將已上傳的場景圖一併打包下載成獨立 HTML 檔">
+        class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#4A7C59] text-white hover:bg-[#3A6346] shadow-sm transition"
+        title="將已上傳的場景圖與修改後的文字一併打包下載成獨立 HTML 檔">
         <span>💾 匯出含圖網頁</span>
       </button>
     </div>
   </header>
 
-  <!-- Interactive Horizontal Mindmap Viewport -->
-  <main id="viewport" aria-label="《晚安》橫式劇情心智圖畫布">
+  <!-- Interactive Mindmap Viewport -->
+  <main id="viewport" aria-label="《火場逃生》劇情心智圖畫布">
     <div id="canvas-transform">
       <div id="mindmap-board">
         <!-- SVG Lines Layer -->
@@ -237,7 +261,7 @@
                   <span class="text-[11px] font-semibold text-[#4A7C59]">2 生還＋2 代價</span>
                 </div>
                 <h2 class="font-serif-tc font-bold text-base text-[#2E251D] leading-snug">
-                  《晚安》繪本＆遊戲劇情架構（最終定案 20 頁）
+                  《火場逃生》繪本＆遊戲劇情架構（最終定案 20 頁）
                 </h2>
               </div>
             </div>
@@ -323,6 +347,13 @@
         class="px-3 h-9 rounded-xl hover:bg-[#F2ECE1] active:scale-95 text-xs font-medium text-[#2E251D] transition">
         預設比例
       </button>
+      <div class="w-[1px] h-5 bg-[#E5DDD0] mx-0.5"></div>
+      <button type="button" id="batch-download-btn" onclick="downloadAllUploadedImages(this)"
+        title="將所有已上傳圖片依方框名稱自動命名並打包下載"
+        class="px-3 h-9 rounded-xl bg-[#4A7C59] hover:bg-[#3A6346] active:scale-95 text-xs font-medium text-white shadow-xs transition flex items-center gap-1.5">
+        <span>📦 打包下載全部圖片</span>
+        <span id="uploaded-count-badge" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">0</span>
+      </button>
     </div>
 
     <!-- Legend Pill (Bottom Right on Desktop) -->
@@ -341,14 +372,14 @@
 
   <!-- Slide-Over Storybook Detail Inspector Drawer -->
   <aside id="detail-drawer"
-    class="fixed top-[114px] md:top-[76px] right-0 bottom-0 w-full sm:w-[420px] bg-[#FFFDF9] border-l border-[#DFD5C7] shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+    class="fixed top-[132px] md:top-[96px] right-0 bottom-0 w-full sm:w-[420px] bg-[#FFFDF9] border-l border-[#DFD5C7] shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
     <div class="p-4 border-b border-[#EAE2D6] flex items-center justify-between bg-[#FAF7F2]">
       <div class="flex items-center gap-2">
         <span id="drawer-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#4A7C59] text-white">
           主線 P1
         </span>
         <span id="drawer-asset" class="text-xs font-mono text-[#7A6552] bg-[#EFE8DC] px-2 py-0.5 rounded">
-          n0s
+          臥室（床邊）
         </span>
       </div>
       <button type="button" onclick="closeDrawer()"
@@ -391,8 +422,13 @@
   </div>
 
   <script>
-    /* Embedded images dictionary (auto-populated when exported with images) */
+    /* Firebase Realtime Database configuration */
+    const FIREBASE_DB_URL = 'https://fireescape-c5587-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIREBASE_SYNC_ROOT = `${FIREBASE_DB_URL}/fire_escape_mindmap_v1`;
+
+    /* Embedded images and text edits dictionary (auto-populated when exported) */
     const EMBEDDED_IMAGES = {};
+    const EMBEDDED_EDITS = {};
 
     const NODES = [
       {
@@ -401,7 +437,7 @@
         type: 'root',
         code: '世界觀總綱',
         asset: '最終定案 20 頁',
-        title: '《晚安》故事核心與視覺規範',
+        title: '《火場逃生》繪本＆遊戲劇情架構（最終定案 20 頁）',
         shortDesc: '深夜老舊公寓 5 樓（1 樓樓梯間起火），另一半出門買宵夜反鎖大門；破除國高中生過時火場迷思。',
         concept: '單次體驗零門檻代入、破除過時消防迷思、2 生還＋2 代價結局配置',
         storybookText: '「今晚另一半出門買宵夜，順手反鎖了大門。刺耳的警報聲突然把你驚醒，空氣裡瀰漫著焦味。」',
@@ -422,7 +458,7 @@
         col: 1,
         type: 'main',
         code: '主線 P1',
-        asset: '臥室 n0s',
+        asset: '臥室（床邊）',
         title: '警報驚醒，順手抓起枕邊手機立刻起身',
         shortDesc: '深夜被警報吵醒，順手抓起枕邊求救手機，聞到焦味立刻起身離開臥室不猶豫。',
         concept: '聽到警報立刻行動不猶豫，順手帶上求救手機',
@@ -443,7 +479,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。昏暗臥室書桌上放著錢包與筆記型電腦，主角的手果斷收回轉身離開，不作停留，畫面無煙霧、光影柔和。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓臥室固定機位（n0s）：從房門側斜拍床鋪、床頭櫃與通往客廳的門框，磨石子地板。主角剛從床上驚醒坐起轉身下床，右手穩穩握住床頭櫃上的智慧型手機，桌上錢包與筆電留在原地。室內暫無煙霧，客廳夜燈與窗外微弱冷光從門框斜射進昏暗臥室，五指比例自然，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓臥室固定機位：從房門側斜拍床鋪、床頭櫃與通往客廳的門框，磨石子地板。主角剛從床上驚醒坐起轉身下床，右手穩穩握住床頭櫃上的智慧型手機，桌上錢包與筆電留在原地。室內暫無煙霧，客廳夜燈與窗外微弱冷光從門框斜射進昏暗臥室，五指比例自然，無血腥畫面。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -451,7 +487,7 @@
         col: 1,
         type: 'main',
         code: '主線 P2',
-        asset: '客廳玄關 n0l',
+        asset: '客廳玄關櫃',
         title: '不找濕毛巾，只抓起備用鑰匙衝大門',
         shortDesc: '破除「濕毛巾掩口鼻」迷思：不花時間沾水，只伸手抓起玄關櫃上的備用鑰匙。',
         concept: '火場不找濕毛巾！濕毛巾擋不住劇毒濃煙，找水只會浪費關鍵逃生秒數',
@@ -472,7 +508,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。木頭玄關櫃上放著一條折疊白色乾毛巾，主角的手直接略過毛巾未拿取，玄關微弱黃燈照明。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓客廳固定機位（n0l）：客廳內側望向無貓眼實心鐵門與木頭玄關櫃（左通臥室、右通陽台）。主角快步經過玄關櫃，右手精準捏起櫃上的備用鑰匙圈，刻意略過旁邊的毛巾與財物。客廳無煙，大門門縫隱約有極淡白氣，玄關微弱壁燈與陽台外路燈冷光交錯，五指結構自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。深夜台灣老舊公寓客廳固定機位：客廳內側望向無貓眼實心鐵門與木頭玄關櫃（左通臥室、右通陽台）。主角快步經過玄關櫃，右手精準捏起櫃上的備用鑰匙圈，刻意略過旁邊的毛巾與財物。客廳無煙，大門門縫隱約有極淡白氣，玄關微弱壁燈與陽台外路燈冷光交錯，五指結構自然。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -480,7 +516,7 @@
         col: 1,
         type: 'branch',
         code: '分支 B1',
-        asset: '客廳／浴室 n0l',
+        asset: '客廳／浴室水槽',
         title: '花時間跑去沾濕毛巾，耽誤逃生時間',
         shortDesc: '自 P2 分出：特地跑去水槽把毛巾弄濕擰乾，濕毛巾擋不住毒氣且門縫已滲黑煙。',
         concept: '現代裝潢濃煙含劇毒氣體，濕毛巾無法過濾毒氣且會延誤黃金逃生時間',
@@ -494,7 +530,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。雙手握著一條剛擰乾、微微滴水的濕毛巾站在昏暗玄關前，前方鐵門門縫正滲出黑煙，手部比例自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l）。主角雙手握著滴水的濕毛巾趕回玄關，面對已滲出黑煙的無貓眼實心鐵門露出錯愕神情。黑煙正從大門門縫快速鑽進客廳地板，室內燈光被煙霧遮暗，五指比例自然，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳玄關固定機位。主角雙手握著滴水的濕毛巾趕回玄關，面對已滲出黑煙的無貓眼實心鐵門露出錯愕神情。黑煙正從大門門縫快速鑽進客廳地板，室內燈光被煙霧遮暗，五指比例自然，無血腥畫面。',
         routes: ['E4']
       },
       {
@@ -502,11 +538,11 @@
         col: 2,
         type: 'main',
         code: '主線 P3',
-        asset: '大門前 n2c',
+        asset: '大門前（測溫）',
         title: '面對無貓眼實心鐵門，先用手背觸碰門把測溫',
         shortDesc: '用右手手背輕觸金屬門把確認冰涼未發燙，門外傳來急促警報與鄰居腳步聲。',
         concept: '開門前先以「手背」輕觸門把測溫（避免燙傷手心影響後續抓握）',
-        storybookText: '面對沒有貓眼的實心鐵門，開門前你先用手背輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與腳步聲。',
+        storybookText: '面對沒有貓眼的實心鐵門，開門前你先用手背輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與鄰居腳步聲。',
         items: [
           {
             name: '無貓眼實心鐵門門把（測溫）',
@@ -516,7 +552,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部中景特寫。面對一扇沒有貓眼的深色實心鐵門，一隻手抬起以「手背」輕輕貼近金屬門把測試溫度（手指自然微曲放鬆），門縫透出走廊微弱黃光，五指結構自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。大門前固定機位（n2c）：玄關內側斜拍台灣傳統無貓眼實心鐵門的門把與門縫。主角側身立於門前，抬起右手以「手背」輕觸金屬門把測試溫度（手指自然微曲）。門縫暫無明顯黑煙，室內微光照亮主角側影，門縫透出走廊微弱黃光，手部比例自然正確。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。大門前固定機位：玄關內側斜拍台灣傳統無貓眼實心鐵門的門把與門縫。主角側身立於門前，抬起右手以「手背」輕觸金屬門把測試溫度（手指自然微曲）。門縫暫無明顯黑煙，室內微光照亮主角側影，門縫透出走廊微弱黃光，手部比例自然正確。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -524,7 +560,7 @@
         col: 2,
         type: 'main',
         code: '主線 P4',
-        asset: '大門前 n2c',
+        asset: '大門前（開縫觀察）',
         title: '手拉門把只開一條細縫觀察走廊（僅薄煙）',
         shortDesc: '一手握門把、一手抵住門板只拉開一條細縫，確認走廊僅有薄煙、不整張拉開。',
         concept: '先開一條門縫觀察即可，絕不整張拉開以免濃煙瞬間灌入',
@@ -538,7 +574,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。右手握住實心鐵門門把微拉開一條細縫、左手掌抵在門框內側控制開門幅度，門縫外走廊飄著薄煙並透出緊急照明燈光，雙手五指自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位（n2c）。主角右手握住門把將無貓眼實心鐵門微拉開一條細縫、左手掌抵在門框內側控制開門幅度，透過縫隙窺看走廊。門縫外走廊飄著一層薄薄灰煙，仍看得見走廊輪廓，走廊緊急照明燈光從縫隙透入，雙手結構自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位。主角右手握住門把將無貓眼實心鐵門微拉開一條細縫、左手掌抵在門框內側控制開門幅度，透過縫隙窺看走廊。門縫外走廊飄著一層薄薄灰煙，仍看得見走廊輪廓，走廊緊急照明燈光從縫隙透入，雙手結構自然。',
         routes: ['E1', 'E2', 'E3', 'E4']
       },
       {
@@ -546,7 +582,7 @@
         col: 2,
         type: 'main',
         code: '主線 P5',
-        asset: '走廊 n3o',
+        asset: '五樓公共走廊',
         title: '不搭電梯，轉向右側逃生樓梯往下',
         shortDesc: '走廊盡頭電梯隨時可能斷電，果斷轉向右側安全門進入逃生樓梯往下走。',
         concept: '火災時絕對不搭電梯，改走逃生樓梯向下避難',
@@ -567,7 +603,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。老舊公寓洗石子牆面上的金屬電梯按鈕面板，走廊瀰漫薄煙，無手觸碰（刻意略過電梯按鈕）。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。走廊固定機位（n3o）：沿台灣老舊公寓走廊縱深拍攝，正面盡頭為封閉金屬電梯門，右側為標有綠色逃生指示牌的安全門。主角快步走過走廊，經過電梯不停留，右手伸向推開右側樓梯間門把。走廊瀰漫薄煙，上方緊急照明燈與紅色指示燈向下照射，手部比例自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。五樓公共走廊固定機位：沿台灣老舊公寓走廊縱深拍攝，正面盡頭為封閉金屬電梯門，右側為標有綠色逃生指示牌的安全門。主角快步走過走廊，經過電梯不停留，右手伸向推開右側樓梯間門把。走廊瀰漫薄煙，上方緊急照明燈與紅色指示燈向下照射，手部比例自然。',
         routes: ['E1', 'E2', 'E4']
       },
       {
@@ -575,7 +611,7 @@
         col: 2,
         type: 'branch',
         code: '分支 B2',
-        asset: '大門前 n2c',
+        asset: '大門前（濃煙灌入）',
         title: '門縫滲煙仍整張拉開大門衝出',
         shortDesc: '自 P3/P4 分出：門縫冒煙仍拉開大門，高溫濃煙瞬間灌滿客廳、走廊無處可逃。',
         concept: '門縫冒煙代表門外已充滿高溫濃煙，穿越濃煙最危險',
@@ -589,7 +625,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。手握住發燙的鐵門門把整張拉開，滾滾黑灰濃煙與橘紅熱氣瞬間從門縫湧入室內，無血腥畫面。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位（n2c）。無貓眼實心鐵門敞開，主角舉起雙臂護住臉部被氣流逼退半步（剪影構圖）。滾滾濃煙與橘紅熱氣從門外瞬間灌滿畫面，視線幾乎全黑，僅剩門外刺眼火光逆光，無血腥傷口描寫。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同大門前固定機位。無貓眼實心鐵門敞開，主角舉起雙臂護住臉部被氣流逼退半步（剪影構圖）。滾滾濃煙與橘紅熱氣從門外瞬間灌滿畫面，視線幾乎全黑，僅剩門外刺眼火光逆光，無血腥傷口描寫。',
         routes: ['E4']
       },
       {
@@ -597,7 +633,7 @@
         col: 2,
         type: 'branch',
         code: '分支 B3',
-        asset: '浴室 n0b',
+        asset: '室內浴室（無窗）',
         title: '躲進沒有對外窗的浴室關門',
         shortDesc: '自 P2/P7 分出：塑膠門遇熱變形、通風口湧入濃煙，無對外窗無法求救。',
         concept: '火場不可躲浴室：塑膠門易融化變形、無對外窗難以排煙與求援',
@@ -611,7 +647,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。浴室白色塑膠門遇高溫微微變形，門板下方百葉通風口不斷湧入濃黑煙霧，室內昏暗無窗。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。浴室固定機位（n0b）：浴室門口望向洗手台與緊閉的白色塑膠門（無對外窗）。主角背對塑膠門縮在牆角，雙手緊緊掩住口鼻低頭蜷縮。浴室塑膠門下方通風口不斷湧入濃黑煙霧，門板微微變形，僅門縫透入微弱紅暗光線，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。室內浴室固定機位：浴室門口望向洗手台與緊閉的白色塑膠門（無對外窗）。主角背對塑膠門縮在牆角，雙手緊緊掩住口鼻低頭蜷縮。浴室塑膠門下方通風口不斷湧入濃黑煙霧，門板微微變形，僅門縫透入微弱紅暗光線，無血腥畫面。',
         routes: ['E4']
       },
       {
@@ -619,7 +655,7 @@
         col: 2,
         type: 'branch',
         code: '分支 B4',
-        asset: '走廊電梯 n3o',
+        asset: '五樓走廊電梯',
         title: '走廊選擇搭電梯，下降至三樓斷電受困',
         shortDesc: '自 P5 分出：走進電梯下降到 3 樓突然跳電門打不開，受困濃煙電梯井（直接導向 E3）。',
         concept: '火場電力隨時中斷，電梯井易形成煙囪效應變成毒氣室',
@@ -633,7 +669,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。昏暗電梯內面板燈號熄滅，僅亮著微弱紅色緊急燈，濃煙從電梯門縫滲入，一隻手焦急拍打緊閉的金屬電梯門。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。電梯內延伸機位：電梯門緊閉的狹窄箱體內視角。主角站在昏暗電梯內，雙手焦急拍打緊閉的金屬電梯門。濃煙從電梯門縫與頂部通風口滲入，天花板燈具熄滅，僅剩微弱紅色緊急備用燈，五指比例自然，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。電梯內部延伸機位：電梯門緊閉的狹窄箱體內視角。主角站在昏暗電梯內，雙手焦急拍打緊閉的金屬電梯門。濃煙從電梯門縫與頂部通風口滲入，天花板燈具熄滅，僅剩微弱紅色緊急備用燈，五指比例自然，無血腥畫面。',
         routes: ['E3']
       },
       {
@@ -641,7 +677,7 @@
         col: 3,
         type: 'main',
         code: '主線 P6',
-        asset: '樓梯間 n4o',
+        asset: '三樓樓梯間',
         title: '三樓遇濃煙絕不穿越，立刻退回五樓',
         shortDesc: '下方濃煙湧上遮蔽視線，立刻退回 5 樓（註：若開局零耽誤煙尚淺則直衝 1 樓接 E1）。',
         concept: '遇到濃煙絕對不要憋氣硬闖穿越，立即退回室內關門避難',
@@ -655,7 +691,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。磨石子樓梯轉角綠色金屬扶手，一隻手緊握扶手準備轉身向上退回五樓，樓梯下方湧上厚重黑灰濃煙，手部比例自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。樓梯間固定機位（n4o）：磨石子樓梯轉角平台斜拍向下延伸的階梯（上方通往頂樓）。主角停在三樓轉角階梯上，一手扶住綠色金屬扶手準備轉身往上退回五樓。樓梯下方湧上厚重黑灰濃煙完全遮蔽視線，上方樓層微弱白光從頭頂斜照下來，五指比例自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。三樓樓梯間固定機位：磨石子樓梯轉角平台斜拍向下延伸的階梯（上方通往頂樓）。主角停在三樓轉角階梯上，一手扶住綠色金屬扶手準備轉身往上退回五樓。樓梯下方湧上厚重黑灰濃煙完全遮蔽視線，上方樓層微弱白光從頭頂斜照下來，五指比例自然。',
         routes: ['E1', 'E2', 'E4']
       },
       {
@@ -663,7 +699,7 @@
         col: 3,
         type: 'main',
         code: '主線 P7',
-        asset: '客廳堵縫 n3t',
+        asset: '客廳大門（塞縫）',
         title: '退回五樓關緊大門，雙手塞緊門縫窗縫',
         shortDesc: '雙手將毛巾與衣物死死塞進大門門縫與窗縫，阻隔致命濃煙進入客廳。',
         concept: '關門、塞緊門縫與窗縫，阻絕濃煙進入以爭取待援時間',
@@ -677,7 +713,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，低角度近景特寫。緊閉的實心鐵門底部門縫正滲出細微白煙，一雙手半蹲在門前，雙手手指用力將折疊厚實的衣物毛巾死死壓進門底縫隙中阻擋煙霧，雙手五指自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3t）。無貓眼實心鐵門緊閉，主角半蹲在大門前，雙手用力將折疊好的毛巾與衣物塞入門底縫隙。門縫邊緣有細微煙絲被毛巾擋在門外，客廳內保持清晰，玄關壁燈與窗外微光照明，雙手五指結構自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳玄關固定機位。無貓眼實心鐵門緊閉，主角半蹲在大門前，雙手用力將折疊好的毛巾與衣物塞入門底縫隙。門縫邊緣有細微煙絲被毛巾擋在門外，客廳內保持清晰，玄關壁燈與窗外微光照明，雙手五指結構自然。',
         routes: ['E2', 'E4']
       },
       {
@@ -685,7 +721,7 @@
         col: 3,
         type: 'main',
         code: '主線 P8',
-        asset: '客廳 n3s',
+        asset: '客廳中央（撥打 119）',
         title: '聽見消防車鳴笛，手持手機撥打 119 報位置',
         shortDesc: '右手握著手機撥通 119，清楚說出公寓地址與「五樓」位置。',
         concept: '撥打 119 報案，清楚說明受困地址、樓層與室內位置',
@@ -699,7 +735,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，第一人稱近景特寫。昏暗客廳背景中，一隻手穩穩握住智慧型手機，大拇指按下通話鍵，手機螢幕亮起清晰的「119 緊急通話中」畫面，背景窗外閃爍紅藍消防車燈光，五指比例自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3s）。主角站在客廳中央，右手握著手機貼在耳邊通話（手機螢幕亮起微光）。客廳內幾乎無煙，門縫外煙氣變濃，陽台落地窗外開始閃爍樓下消防車的紅藍警示光，五指結構自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位。主角站在客廳中央，右手握著手機貼在耳邊通話（手機螢幕亮起微光）。客廳內幾乎無煙，門縫外煙氣變濃，陽台落地窗外開始閃爍樓下消防車的紅藍警示光，五指結構自然。',
         routes: ['E2', 'E4']
       },
       {
@@ -707,7 +743,7 @@
         col: 3,
         type: 'main',
         code: '主線 P9',
-        asset: '大門／陽台 n3t→n4s',
+        asset: '大門前 → 五樓陽台',
         title: '警報停響先用手背測溫，確認高溫後退陽台呼救',
         shortDesc: '門外警報突然停響（電線燒斷），先手背靠近鐵門感應到明顯熱源，絕不拆毛巾開門，直接退回陽台揮手。',
         concept: '警報停響常是電線燒斷！先隔門感應溫度，確認發燙絕不拆縫開門，退到陽台持續呼救',
@@ -728,7 +764,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，中景特寫。公寓五樓陽台欄杆前，主角雙手高舉朝樓下消防車紅藍燈光方向大幅度揮動呼救，雙手比例自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。陽台固定機位（n4s）：老舊公寓五樓陽台一側斜拍金屬防盜欄杆、外側夜空與左側通往客廳的玻璃落地窗。主角站在陽台欄杆內側面向樓下，高舉雙手朝樓下消防車方向大幅度揮動呼救。陽台戶外空氣清晰，客廳玻璃內側開始出現薄煙，樓下消防車紅藍燈與探照燈由下往上打亮主角，雙手五指自然。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。五樓陽台固定機位：老舊公寓五樓陽台一側斜拍金屬防盜欄杆、外側夜空與左側通往客廳的玻璃落地窗。主角站在陽台欄杆內側面向樓下，高舉雙手朝樓下消防車方向大幅度揮動呼救。陽台戶外空氣清晰，客廳玻璃內側開始出現薄煙，樓下消防車紅藍燈與探照燈由下往上打亮主角，雙手五指自然。',
         routes: ['E2']
       },
       {
@@ -736,7 +772,7 @@
         col: 3,
         type: 'main',
         code: '主線 P10',
-        asset: '陽台最後關頭 n4s',
+        asset: '五樓陽台（關窗待援）',
         title: '關上陽台落地窗隔熱，雙手抓穩欄杆等雲梯',
         shortDesc: '火勢蔓進客廳時立刻關上陽台落地窗隔熱，雙手抓穩欄杆等待雲梯升起不跳樓。',
         concept: '關門隔住熱氣與濃煙，再危急也保持冷靜絕不跳樓',
@@ -757,7 +793,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。雙手牢牢抓緊五樓陽台金屬防盜欄杆，抬頭望向樓下正緩緩升起的消防雲梯車探照燈，雙手五指自然。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同陽台固定機位（n4s）。陽台玻璃落地窗已緊閉，主角雙手牢牢抓穩陽台金屬欄杆，仰頭望向正緩緩升起的雲梯。落地窗內的客廳已佈滿橘紅火光與濃黑煙霧，陽台外側仍可呼吸，樓下探照燈強光映照陽台，雙手五指結構自然，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同五樓陽台固定機位。陽台玻璃落地窗已緊閉，主角雙手牢牢抓穩陽台金屬欄杆，仰頭望向正緩緩升起的雲梯。落地窗內的客廳已佈滿橘紅火光與濃黑煙霧，陽台外側仍可呼吸，樓下探照燈強光映照陽台，雙手五指結構自然，無血腥畫面。',
         routes: ['E2']
       },
       {
@@ -765,7 +801,7 @@
         col: 3,
         type: 'branch',
         code: '分支 B5',
-        asset: '頂樓門前 n4o',
+        asset: '頂樓防火門前',
         title: '往頂樓跑，防火門因水塔維修上鎖',
         shortDesc: '自 P6 分出：濃煙上升每秒 3～5 公尺遠快於人（0.5m/s），往上跑只會被煙追上。',
         concept: '不要往頂樓跑：煙上升速度遠快於人，且頂樓防火門可能上鎖',
@@ -779,7 +815,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。樓梯間盡頭掛著「水塔維修封鎖」牌子的上鎖防火門，一隻手焦急推著門把卻打不開，下方濃煙正快速湧上階梯。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。樓梯間延伸機位：向上延伸的磨石子樓梯盡頭與掛著維修封鎖牌的上鎖防火門。主角站在頂樓防火門前的階梯上，一手推著上鎖的防火門把、一手掩住口鼻。濃煙已從下方階梯追上並包圍主角膝蓋以下，上方高窗透進微弱冷月光，無血腥畫面。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。頂樓樓梯間延伸機位：向上延伸的磨石子樓梯盡頭與掛著維修封鎖牌的上鎖防火門。主角站在頂樓防火門前的階梯上，一手推著上鎖的防火門把、一手掩住口鼻。濃煙已從下方階梯追上並包圍主角膝蓋以下，上方高窗透進微弱冷月光，無血腥畫面。',
         routes: ['E4']
       },
       {
@@ -787,7 +823,7 @@
         col: 3,
         type: 'branch',
         code: '分支 B6',
-        asset: '客廳堵縫 n3t',
+        asset: '客廳大門（未測溫拆縫）',
         title: '誤以為警報停響＝火滅了，未測溫就拆縫開門',
         shortDesc: '自 P8/P9 分出：沒先隔門測溫就伸手扯開毛巾開門偷看，門外積聚的高溫濃煙瞬間灌入。',
         concept: '警報停響往往是電線被燒斷，未隔門測溫就拆縫開門會讓濃煙瞬間灌入',
@@ -801,7 +837,7 @@
             itemPrompt: '台灣溫暖繪本插畫風格，局部特寫鏡頭。一隻手扯起門底塞好的毛巾、另一隻手拉開實心鐵門門把，門縫外積聚的濃黑煙霧與橘紅熱光瞬間湧入客廳。'
           }
         ],
-        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳固定機位（n0l / n3t）。主角一手扯起門縫毛巾、一手拉開無貓眼實心鐵門門把，迎面撲來的濃煙迫使主角舉臂後退。原本被擋住的濃黑煙霧與橘紅熱光正從門縫大量湧入客廳，五指比例自然，無血腥傷口描寫。',
+        fullPrompt: '溫暖細膩的台灣繪本插畫風格，柔和手繪筆觸。同客廳玄關固定機位。主角一手扯起門縫毛巾、一手拉開無貓眼實心鐵門門把，迎面撲來的濃煙迫使主角舉臂後退。原本被擋住的濃黑煙霧與橘紅熱光正從門縫大量湧入客廳，五指比例自然，無血腥傷口描寫。',
         routes: ['E4']
       },
       {
@@ -856,7 +892,7 @@
         type: 'ending',
         endingVariant: 'purple',
         code: '結局三｜電梯受困（代價 1）',
-        asset: '標題語：火場絕對不能搭電梯',
+        asset: '標題語：絕對不能搭',
         title: '消防員撬開斷電電梯門，驚魂未定獲救',
         shortDesc: '觸發條件：在 P5 走廊選擇搭乘電梯下樓，下降至 3 樓突然跳電受困於濃煙電梯井。',
         concept: '火場斷電與電梯井煙囪效應的真實恐懼：受困密閉空間極難自救',
@@ -879,11 +915,11 @@
         type: 'ending',
         endingVariant: 'amber-red',
         code: '結局四｜受傷送醫（代價 2）',
-        asset: '標題語：一步之差，最痛的代價',
+        asset: '標題語：慘痛的教訓',
         title: '消防員破門救出送醫，戴氧氣面罩與手臂纏白紗布',
         shortDesc: '觸發條件：犯了其餘高風險錯誤（B1～B3、B5～B6），由消防員破門救出送醫。',
         concept: '火場高溫熱浪與濃煙的真實代價：一步選錯就會留下難以挽回的傷害',
-        storybookText: '雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。看著病床邊守候的另一半，你慶幸活了下來，卻也記住了火場裡一步錯的代價。',
+        storybookText: '雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。看著病床邊守候的另一半，你慶幸活了下來，卻也記住了這場慘痛的教訓。',
         items: [
           {
             name: '透明氧氣面罩＆白色無菌紗布',
@@ -919,9 +955,7 @@
       { from: 'P8', to: 'B6', kind: 'branch', routes: ['E4'] },
       { from: 'P9', to: 'P10', kind: 'main', routes: ['E2'] },
       { from: 'P10', to: 'E2', kind: 'ending-blue', routes: ['E2'] },
-      /* B4 leads exclusively to Ending 3 (Elevator Trapped) */
       { from: 'B4', to: 'E3', kind: 'ending-purple', routes: ['E3'] },
-      /* Remaining 5 high-risk branches converge into Ending 4 (Hospitalized) */
       { from: 'B1', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
       { from: 'B2', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
       { from: 'B3', to: 'E4', kind: 'ending-amber', routes: ['E4'] },
@@ -943,7 +977,171 @@
     let startY = 0;
     let dragMoved = 0;
 
-    const STORAGE_KEY = 'goodnight_storybook_images_v1';
+    let firebaseEventSource = null;
+
+    const STORAGE_KEY = 'fire_escape_storybook_images_v1';
+    const STORAGE_EDITS_KEY = 'fire_escape_storybook_edits_v1';
+
+    function setSyncBadge(text, state = 'ok') {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ' + (
+        state === 'saving' ? 'bg-[#FBF3E4] text-[#7A4B12] border-[#E6C79C]' :
+        state === 'offline' ? 'bg-[#FDF1EC] text-[#7D2B1D] border-[#EABBA8]' :
+        'bg-[#EAF4EC] text-[#254E32] border-[#B8D8C0]'
+      );
+    }
+
+    async function pushNodeEditToFirebase(nodeId, patch) {
+      if (!FIREBASE_SYNC_ROOT) return;
+      setSyncBadge('☁️ 同步文字中...', 'saving');
+      try {
+        const res = await fetch(`${FIREBASE_SYNC_ROOT}/edits/${encodeURIComponent(nodeId)}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch)
+        });
+        if (!res.ok) throw new Error('Firebase PATCH failed');
+        setSyncBadge('☁️ 雲端已同步', 'ok');
+      } catch (e) {
+        setSyncBadge('⚠️ 本機暫存（離線）', 'offline');
+      }
+    }
+
+    async function pushNodeImageToFirebase(nodeId, dataUrlOrNull) {
+      if (!FIREBASE_SYNC_ROOT) return;
+      setSyncBadge(dataUrlOrNull ? '☁️ 上傳圖片至雲端...' : '☁️ 移除雲端圖片...', 'saving');
+      try {
+        const method = dataUrlOrNull ? 'PUT' : 'DELETE';
+        const options = dataUrlOrNull
+          ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dataUrlOrNull) }
+          : { method };
+        const res = await fetch(`${FIREBASE_SYNC_ROOT}/images/${encodeURIComponent(nodeId)}.json`, options);
+        if (!res.ok) throw new Error('Firebase image sync failed');
+        setSyncBadge('☁️ 雲端已同步', 'ok');
+      } catch (e) {
+        setSyncBadge('⚠️ 本機暫存（離線）', 'offline');
+      }
+    }
+
+    function applyRemoteSnapshot(snapshot) {
+      if (!snapshot || typeof snapshot !== 'object') return;
+      let changed = false;
+
+      if (snapshot.edits && typeof snapshot.edits === 'object') {
+        Object.entries(snapshot.edits).forEach(([nodeId, patch]) => {
+          if (!patch || typeof patch !== 'object') return;
+          const target = NODES.find(n => n.id === nodeId);
+          if (!target) return;
+          const isEditingThisField = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.editNode === nodeId;
+          if (isEditingThisField) return;
+          Object.assign(target, patch);
+          changed = true;
+        });
+      }
+
+      if (snapshot.images && typeof snapshot.images === 'object') {
+        const nextImgs = Object.assign({}, EMBEDDED_IMAGES);
+        Object.entries(snapshot.images).forEach(([nodeId, val]) => {
+          if (typeof val === 'string' && val.startsWith('data:image')) {
+            nextImgs[nodeId] = val;
+          }
+        });
+        uploadedImages = nextImgs;
+        saveStoredImages();
+        changed = true;
+      }
+
+      if (changed) {
+        renderNodes();
+        requestAnimationFrame(() => {
+          drawConnectors();
+          if (selectedNodeId) openDrawer(selectedNodeId, true);
+        });
+      }
+      setSyncBadge('☁️ 雲端已同步', 'ok');
+    }
+
+    async function initFirebaseRealtimeSync() {
+      if (!FIREBASE_SYNC_ROOT) return;
+      try {
+        const res = await fetch(`${FIREBASE_SYNC_ROOT}.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            applyRemoteSnapshot(data);
+          } else {
+            setSyncBadge('☁️ 雲端已連線', 'ok');
+          }
+        }
+      } catch (e) {
+        setSyncBadge('⚠️ 雲端連線受限（使用本機快取）', 'offline');
+      }
+
+      if (typeof EventSource !== 'undefined') {
+        try {
+          if (firebaseEventSource) firebaseEventSource.close();
+          firebaseEventSource = new EventSource(`${FIREBASE_SYNC_ROOT}.json`);
+          firebaseEventSource.addEventListener('put', async (evt) => {
+            try {
+              const payload = JSON.parse(evt.data);
+              if (!payload) return;
+              if (payload.path === '/') {
+                applyRemoteSnapshot(payload.data);
+              } else {
+                const res = await fetch(`${FIREBASE_SYNC_ROOT}.json`);
+                if (res.ok) applyRemoteSnapshot(await res.json());
+              }
+            } catch (err) {}
+          });
+          firebaseEventSource.addEventListener('patch', async () => {
+            try {
+              const res = await fetch(`${FIREBASE_SYNC_ROOT}.json`);
+              if (res.ok) applyRemoteSnapshot(await res.json());
+            } catch (err) {}
+          });
+        } catch (err) {}
+      }
+    }
+
+    function applySavedTextEdits() {
+      let savedEdits = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_EDITS_KEY);
+        savedEdits = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        savedEdits = {};
+      }
+      const mergedEdits = Object.assign({}, EMBEDDED_EDITS, savedEdits);
+      NODES.forEach(node => {
+        if (mergedEdits[node.id]) {
+          Object.assign(node, mergedEdits[node.id]);
+        }
+      });
+    }
+
+    function persistNodeTextEdit(nodeId, patch, syncCloud = true) {
+      const node = NODES.find(n => n.id === nodeId);
+      if (!node) return;
+      Object.assign(node, patch);
+
+      let savedEdits = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_EDITS_KEY);
+        savedEdits = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        savedEdits = {};
+      }
+      savedEdits[nodeId] = Object.assign({}, savedEdits[nodeId] || {}, patch);
+      try {
+        localStorage.setItem(STORAGE_EDITS_KEY, JSON.stringify(savedEdits));
+      } catch (e) {}
+
+      if (syncCloud) {
+        pushNodeEditToFirebase(nodeId, savedEdits[nodeId]);
+      }
+    }
 
     function loadStoredImages() {
       try {
@@ -958,9 +1156,7 @@
     function saveStoredImages() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(uploadedImages));
-      } catch (e) {
-        /* Fallback silently if storage quota exceeded; export still works in memory */
-      }
+      } catch (e) {}
     }
 
     const viewport = document.getElementById('viewport');
@@ -1103,6 +1299,98 @@
           openDrawer(el.dataset.id);
         });
       });
+
+      updateUploadedCountBadge();
+    }
+
+    function updateUploadedCountBadge() {
+      const badge = document.getElementById('uploaded-count-badge');
+      if (!badge) return;
+      const count = NODES.filter(n => Boolean(uploadedImages[n.id])).length;
+      badge.textContent = count;
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim();
+    }
+
+    function buildNodeImageFilename(node) {
+      const parts = [node.code, node.asset, node.title].filter(Boolean);
+      return sanitizeFilename(parts.join('_')) + '.jpg';
+    }
+
+    async function downloadAllUploadedImages(btnEl) {
+      const nodesWithImages = NODES.filter(n => Boolean(uploadedImages[n.id]));
+
+      if (nodesWithImages.length === 0) {
+        if (btnEl) {
+          const origHtml = btnEl.innerHTML;
+          btnEl.classList.remove('bg-[#4A7C59]', 'hover:bg-[#3A6346]');
+          btnEl.classList.add('bg-[#C85A32]');
+          btnEl.innerHTML = '<span>⚠️ 尚無已上傳圖片</span>';
+          setTimeout(() => {
+            btnEl.classList.remove('bg-[#C85A32]');
+            btnEl.classList.add('bg-[#4A7C59]', 'hover:bg-[#3A6346]');
+            btnEl.innerHTML = origHtml;
+            updateUploadedCountBadge();
+          }, 1800);
+        }
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<span>⏳ 正在打包 (${nodesWithImages.length} 張)...</span>`;
+      }
+
+      try {
+        if (typeof JSZip !== 'undefined') {
+          const zip = new JSZip();
+          nodesWithImages.forEach(node => {
+            const dataUrl = uploadedImages[node.id];
+            const base64Data = dataUrl.split(',')[1];
+            if (base64Data) {
+              zip.file(buildNodeImageFilename(node), base64Data, { base64: true });
+            }
+          });
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = '火場逃生繪本_全部場景圖.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } else {
+          for (let i = 0; i < nodesWithImages.length; i++) {
+            const node = nodesWithImages[i];
+            const a = document.createElement('a');
+            a.href = uploadedImages[node.id];
+            a.download = buildNodeImageFilename(node);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            await new Promise(r => setTimeout(r, 220));
+          }
+        }
+
+        if (btnEl) {
+          btnEl.innerHTML = `<span>✅ 已下載 ${nodesWithImages.length} 張圖片！</span>`;
+        }
+      } catch (err) {
+        if (btnEl) {
+          btnEl.innerHTML = '<span>❌ 打包失敗，請重試</span>';
+        }
+      } finally {
+        setTimeout(() => {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = `<span>📦 打包下載全部圖片</span><span id="uploaded-count-badge" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">${nodesWithImages.length}</span>`;
+          }
+        }, 2000);
+      }
     }
 
     function drawConnectors() {
@@ -1214,7 +1502,7 @@
       });
     }
 
-    function openDrawer(nodeId) {
+    function openDrawer(nodeId, preserveScroll = false) {
       const node = NODES.find(n => n.id === nodeId);
       if (!node) return;
       selectedNodeId = nodeId;
@@ -1281,7 +1569,7 @@
             </div>
           ` : `
             <div class="p-4 text-center text-xs text-[#7A6552] bg-[#FCFBF8]">
-              負責此頁的組員生成圖片後，可點右上角「＋ 上傳圖片」掛載於此（支援開合檢視）。
+              負責此頁的組員生成圖片後，可點右上角「＋ 上傳圖片」掛載於此（支援開合檢視與雲端同步）。
             </div>
           `}
         </div>
@@ -1324,24 +1612,49 @@
       `).join('');
 
       const content = document.getElementById('drawer-content');
+      const prevScrollTop = preserveScroll ? content.scrollTop : 0;
+
       content.innerHTML = `
-        <div>
-          <h2 class="font-serif-tc font-bold text-xl text-[#2E251D] leading-snug mb-2">
-            ${node.title}
-          </h2>
-          <div class="inline-block px-3 py-1 rounded-xl bg-[#F2ECE1] text-[#5C4B3B] text-xs font-medium">
-            核心觀念：${node.concept}
+        <div class="rounded-2xl bg-white border border-[#DFD5C7] p-3.5 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#2E251D]">✏️ 自訂修改本頁文字敘述</span>
+            <span id="edit-saved-hint" class="text-[10px] text-[#4A7C59] font-medium">雲端即時同步中</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">場景名稱／副標標籤</label>
+              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.asset)}"
+                oninput="onEditNodeField('${node.id}', 'asset', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">卡片主標題</label>
+              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.title)}"
+                oninput="onEditNodeField('${node.id}', 'title', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-bold text-[#2E251D]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">卡片摘要說明（顯示於畫布卡片上）</label>
+              <textarea rows="2" data-edit-node="${node.id}"
+                oninput="onEditNodeField('${node.id}', 'shortDesc', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D] leading-relaxed">${escapeHtmlText(node.shortDesc)}</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">📖 繪本旁白文字</label>
+              <textarea rows="3" data-edit-node="${node.id}"
+                oninput="onEditNodeField('${node.id}', 'storybookText', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none font-serif-tc text-[#2E251D] leading-relaxed">${escapeHtmlText(node.storybookText)}</textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-[#7A6552] mb-0.5">💡 核心消防觀念</label>
+              <input type="text" data-edit-node="${node.id}" value="${escapeHtmlAttr(node.concept)}"
+                oninput="onEditNodeField('${node.id}', 'concept', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-[#FAF7F2] focus:bg-white focus:border-[#4A7C59] outline-none text-[#2E251D]" />
+            </div>
           </div>
         </div>
 
         ${imageSectionHtml}
-
-        <div class="rounded-2xl bg-[#FAF7F2] border border-[#E2D9CC] p-4">
-          <div class="text-xs font-bold text-[#7A6552] mb-1.5">📖 繪本旁白文字（≤ 2 句）</div>
-          <p class="font-serif-tc text-sm text-[#2E251D] leading-relaxed">
-            ${node.storybookText}
-          </p>
-        </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
@@ -1368,6 +1681,10 @@
         </div>
       `;
 
+      if (preserveScroll) {
+        content.scrollTop = prevScrollTop;
+      }
+
       const idx = NODES.findIndex(n => n.id === nodeId);
       document.getElementById('prev-node-btn').disabled = idx <= 0;
       document.getElementById('next-node-btn').disabled = idx >= NODES.length - 1;
@@ -1377,8 +1694,42 @@
 
     function toggleSceneImageCollapse() {
       isSceneImgCollapsed = !isSceneImgCollapsed;
-      if (selectedNodeId) {
-        openDrawer(selectedNodeId);
+      if (selectedNodeId) openDrawer(selectedNodeId, true);
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeHtmlText(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function onEditNodeField(nodeId, field, value) {
+      persistNodeTextEdit(nodeId, { [field]: value }, true);
+      if (field === 'asset') {
+        const badgeEl = document.getElementById('drawer-asset');
+        if (badgeEl) badgeEl.textContent = value;
+      }
+      renderNodes();
+      const activeCard = document.getElementById(`node-${nodeId}`);
+      if (activeCard) activeCard.classList.add('active-selected');
+      requestAnimationFrame(() => drawConnectors());
+
+      const hint = document.getElementById('edit-saved-hint');
+      if (hint) {
+        hint.textContent = '✅ 已同步至雲端';
+        clearTimeout(hint._timer);
+        hint._timer = setTimeout(() => {
+          hint.textContent = '雲端即時同步中';
+        }, 1400);
       }
     }
 
@@ -1390,7 +1741,7 @@
       reader.onload = function (loadEvent) {
         const img = new Image();
         img.onload = function () {
-          const maxDim = 1280;
+          const maxDim = 1100;
           let targetW = img.width;
           let targetH = img.height;
           if (targetW > maxDim || targetH > maxDim) {
@@ -1408,20 +1759,77 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, targetW, targetH);
 
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
           uploadedImages[nodeId] = compressedDataUrl;
           saveStoredImages();
+          pushNodeImageToFirebase(nodeId, compressedDataUrl);
           isSceneImgCollapsed = false;
 
           renderNodes();
           requestAnimationFrame(() => {
             drawConnectors();
-            openDrawer(nodeId);
+            openDrawer(nodeId, true);
           });
         };
         img.src = loadEvent.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function handleMergeTeamFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      const labelEl = document.getElementById('merge-files-label');
+      const spanEl = labelEl ? labelEl.querySelector('span') : null;
+      const origText = spanEl ? spanEl.textContent : '🔄 合併組員檔案';
+      if (spanEl) spanEl.textContent = `⏳ 正在合併 (${files.length} 份)...`;
+
+      let mergedImgCount = 0;
+      let mergedEditCount = 0;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const imgMatch = text.match(/const EMBEDDED_IMAGES = (\{[\s\S]*?\});/);
+          if (imgMatch && imgMatch[1]) {
+            const parsedImgs = JSON.parse(imgMatch[1]);
+            Object.entries(parsedImgs).forEach(([nodeId, dataUrl]) => {
+              if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
+                uploadedImages[nodeId] = dataUrl;
+                pushNodeImageToFirebase(nodeId, dataUrl);
+                mergedImgCount++;
+              }
+            });
+          }
+
+          const editMatch = text.match(/const EMBEDDED_EDITS = (\{[\s\S]*?\});/);
+          if (editMatch && editMatch[1]) {
+            const parsedEdits = JSON.parse(editMatch[1]);
+            Object.entries(parsedEdits).forEach(([nodeId, patch]) => {
+              if (patch && typeof patch === 'object') {
+                persistNodeTextEdit(nodeId, patch, true);
+                mergedEditCount++;
+              }
+            });
+          }
+        } catch (err) {}
+      }
+
+      saveStoredImages();
+      renderNodes();
+      requestAnimationFrame(() => {
+        drawConnectors();
+        if (selectedNodeId) openDrawer(selectedNodeId, true);
+      });
+
+      event.target.value = '';
+      if (spanEl) {
+        spanEl.textContent = `✅ 已合併 (${mergedImgCount} 圖 / ${mergedEditCount} 字)`;
+        setTimeout(() => {
+          spanEl.textContent = origText;
+        }, 2600);
+      }
     }
 
     function requestDeleteSceneImage(nodeId) {
@@ -1437,10 +1845,11 @@
       delete uploadedImages[nodeId];
       pendingDeleteNodeId = null;
       saveStoredImages();
+      pushNodeImageToFirebase(nodeId, null);
       renderNodes();
       requestAnimationFrame(() => {
         drawConnectors();
-        openDrawer(nodeId);
+        openDrawer(nodeId, true);
       });
     }
 
@@ -1460,16 +1869,26 @@
 
     function exportHtmlWithImages(btnEl) {
       const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const serialized = JSON.stringify(uploadedImages);
-      const updatedHtml = rawHtml.replace(
-        /const EMBEDDED_IMAGES = \{[\s\S]*?\};/,
-        `const EMBEDDED_IMAGES = ${serialized};`
-      );
+      const serializedImgs = JSON.stringify(uploadedImages);
+      const currentEdits = {};
+      NODES.forEach(n => {
+        currentEdits[n.id] = {
+          asset: n.asset,
+          title: n.title,
+          shortDesc: n.shortDesc,
+          storybookText: n.storybookText,
+          concept: n.concept
+        };
+      });
+      const serializedEdits = JSON.stringify(currentEdits);
+      const updatedHtml = rawHtml
+        .replace(/const EMBEDDED_IMAGES = \{[\s\S]*?\};/, `const EMBEDDED_IMAGES = ${serializedImgs};`)
+        .replace(/const EMBEDDED_EDITS = \{[\s\S]*?\};/, `const EMBEDDED_EDITS = ${serializedEdits};`);
       const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'goodnight_mindmap_with_images.html';
+      a.download = 'goodnight_mindmap.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1481,6 +1900,111 @@
         setTimeout(() => {
           btnEl.innerHTML = orig;
         }, 2000);
+      }
+    }
+
+    function exportMarkdownScript(btnEl) {
+      const stageHeaders = {
+        0: '## 起點｜世界觀與故事核心',
+        1: '## 第一階段｜臥室驚醒與玄關抉擇',
+        2: '## 第二階段｜門前測溫與走廊動線',
+        3: '## 第三階段｜樓梯分流與關門陽台待援',
+        4: '## 最終階段｜四大結局（2 生還＋2 代價）'
+      };
+
+      const lines = [
+        '# 《火場逃生》繪本＆互動遊戲完整劇情腳本（20 頁定案版）',
+        '',
+        '> 由《火場逃生》劇情心智圖匯出（含最新文字修改與分鏡說明）',
+        ''
+      ];
+
+      [0, 1, 2, 3, 4].forEach(colIdx => {
+        lines.push(stageHeaders[colIdx], '');
+        NODES.filter(n => n.col === colIdx).forEach(node => {
+          lines.push(`### ${node.code}｜${node.title}（場景：${node.asset}）`);
+          lines.push(`- **核心消防觀念：** ${node.concept}`);
+          lines.push(`- **劇情摘要：** ${node.shortDesc}`);
+          lines.push(`- **繪本旁白：** ${node.storybookText}`);
+          if (node.items && node.items.length > 0) {
+            lines.push('- **可互動道具卡：**');
+            node.items.forEach(it => {
+              lines.push(`  - **${it.name}**（${it.tag}）：${it.leftChoice} ／ ${it.rightChoice}`);
+            });
+          }
+          lines.push(`- **生圖提示詞：** \`${node.fullPrompt}\``);
+          lines.push('');
+        });
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '火場逃生_完整劇情腳本.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = '<span>✅ 已匯出 MD</span>';
+        setTimeout(() => {
+          btnEl.innerHTML = orig;
+        }, 1800);
+      }
+    }
+
+    async function exportFullBoardPng(btnEl) {
+      if (typeof html2canvas === 'undefined') return;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>⏳ 正在產生 PNG...</span>';
+      }
+
+      const prevTransform = canvasTransform.style.transform;
+      const prevTransition = canvasTransform.style.transition;
+
+      try {
+        canvasTransform.style.transition = 'none';
+        canvasTransform.style.transform = 'translate(0px, 0px) scale(1)';
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const canvas = await html2canvas(board, {
+          backgroundColor: '#FAF7F2',
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          width: board.offsetWidth,
+          height: board.offsetHeight
+        });
+
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '火場逃生_完整劇情心智圖.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        if (btnEl) {
+          btnEl.innerHTML = '<span>✅ 已匯出 PNG</span>';
+        }
+      } catch (err) {
+        if (btnEl) {
+          btnEl.innerHTML = '<span>❌ 匯出失敗</span>';
+        }
+      } finally {
+        canvasTransform.style.transform = prevTransform;
+        canvasTransform.style.transition = prevTransition;
+        setTimeout(() => {
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origHtml;
+          }
+        }, 1800);
       }
     }
 
@@ -1661,6 +2185,7 @@
     }
 
     window.addEventListener('load', () => {
+      applySavedTextEdits();
       loadStoredImages();
       renderNodes();
       initInteractions();
@@ -1669,6 +2194,8 @@
         drawConnectors();
         fitEntireMap();
       });
+
+      initFirebaseRealtimeSync();
     });
   </script>
 </body>
