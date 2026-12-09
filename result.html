@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火場逃生｜你的火場紀錄與延伸學習</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#17110d;--card:#241a14;--line:#4a3a2c;--gold:#f2c14e;--txt:#f2ece0;--mut:#b9a98f;--good:#6fcf8c;--bad:#ff8a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Serif TC","Songti TC",serif;line-height:1.7}
+.wrap{max-width:720px;margin:auto;padding:18px 16px 60px}
+h1{font-size:26px;margin:6px 0 2px;letter-spacing:.08em}h2{font-size:21px;color:var(--gold);margin:30px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.end{border-color:var(--gold)}.end h3{margin:0 0 6px;font-size:22px}
+.stats{display:flex;gap:10px;margin:10px 0}.stats div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px}.stats b{display:block;font-size:26px;color:var(--gold)}.stats span{font-size:12.5px;color:var(--mut)}
+.step{border-left:5px solid var(--line)}.step.g{border-left-color:var(--good)}.step.b{border-left-color:var(--bad)}.step.d{border-left-color:var(--gold)}
+.step .t{font-size:13.5px;color:var(--mut)}.step .c{font-size:17px;margin:2px 0 6px}.ok{color:var(--good)}.no{color:var(--bad)}
+.step p{margin:4px 0;font-size:15px}.lbl{display:inline-block;font-size:12.5px;padding:0 8px;border-radius:9px;margin-right:6px;background:#3a2c20;color:var(--gold)}
+button,.btn{font:inherit;font-size:16px;border:0;border-radius:10px;padding:10px 18px;background:var(--gold);color:#241a14;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}
+button.alt,.btn.alt{background:#3a2c20;color:var(--txt);border:1px solid var(--line)}
+.know{display:grid;grid-template-columns:1fr 1fr;gap:10px}.know .card{margin:0}.know b{color:var(--gold)}
+@media(max-width:560px){.know{grid-template-columns:1fr}}
+.q{margin:14px 0}.q .opts button{display:block;width:100%;text-align:left;margin:6px 0;background:#2f241b;color:var(--txt);border:1px solid var(--line)}
+.q .opts button.right{border-color:var(--good);background:#1f3a29}.q .opts button.wrong{border-color:var(--bad);background:#3d2321}
+.q .ex{display:none;font-size:14.5px;color:var(--mut);margin-top:6px}.q.done .ex{display:block}
+#empty{display:none}
+@media print{body{background:#fff;color:#000}.card,.stats div{background:#fff;border-color:#999}h2{color:#000}button,.btn{display:none}}
+</style></head><body><div class="wrap">
+<div class="sub">《火場逃生》教學互動遊戲</div>
+<h1>你的火場紀錄</h1>
+<div id="empty" class="card">這個網頁要用遊戲結束畫面上的 QR code 開啟，才會顯示你的遊玩紀錄。下面的延伸學習任何人都能看。</div>
+<div id="rec">
+ <div class="card end"><h3 id="etitle"></h3><div id="ebody"></div><div class="sub" id="edate"></div></div>
+ <div class="stats"><div><b id="sN">0</b><span>個選擇</span></div><div><b id="sOK">0</b><span>個最佳解</span></div><div><b id="sAvg">0</b><span>平均判斷秒數</span></div></div>
+ <div>
+  <button id="dl">下載我的火場紀錄（圖片）</button><button class="alt" onclick="window.print()">列印／存成 PDF</button>
+ </div>
+ <h2>你的行動回顧</h2><div id="steps"></div>
+</div>
+
+<div id="learn">
+<h2>延伸學習：記住這幾件事</h2>
+<div class="know">
+ <div class="card"><b>聽到警報就行動</b><br>不要當成誤報，也不要賴床。警報停了也不代表火滅了，可能是線路被燒斷。</div>
+ <div class="card"><b>開門先測溫</b><br>先用手背摸門把，只開一條細縫看走廊；有高溫濃煙就立刻關門。</div>
+ <div class="card"><b>不搭電梯</b><br>火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌進濃煙，要走逃生樓梯往下。</div>
+ <div class="card"><b>遇煙退回室內</b><br>濃煙不要硬闖，也不要往頂樓跑。退回室內關門，用毛巾衣物塞緊門縫窗縫。</div>
+ <div class="card"><b>撥打 119</b><br>說清楚地址、樓層和你在屋裡的位置，到陽台持續呼救，關上通往屋內的窗，再危急也不要跳樓。</div>
+ <div class="card"><b>平時多看一眼</b><br>看公布欄、確認窗戶打得開、備用鑰匙放固定位置，關鍵時刻就有線索。</div>
+</div>
+
+<h2>防災迷思小測驗</h2>
+<div id="quiz"></div>
+<div id="qres" class="card" style="display:none"></div>
+
+<h2>官方防災資訊</h2>
+<div class="card">遊戲內容是教學模擬，真實火場請以消防人員的指示為準。想看完整、最新的防災資訊，請參考：<br>
+<a class="btn" href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署</a></div>
+
+<h2>作品介紹</h2>
+<div class="card">《火場逃生》是用兩塊 Web:Bit 板子（轉動門把、雙感光孔）加上筆電麥克風操作的火災逃生互動遊戲：不用鍵盤，用「轉」、「遮」、「喊」做出逃生選擇，再回顧每一步為什麼對、為什麼不好。
+<p class="sub" style="margin:10px 0 0">黃佳宜（國文碩一）：遊戲企劃・劇情發想・程式構思與設計・劇情心智圖與分鏡<br>張依帆（課程博二）：美術設計<br>陳姿羽（大傳碩二）：圖片生成<br>陳崴崙（資教碩二）：報告・擺攤統籌<br>音樂：Suno AI 生成（Generated with Suno）</p></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+var TB={"n0w":{"t":"半夜醒來","g":0,"o":[{"i":0,"q":"good","l":"起身，出門查看","w":"聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。"},{"i":1,"q":"bad","l":"繼續睡，不理會警報","w":"警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報響了就要立刻行動，不能遲疑或當成誤報。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後要立刻關門，塞住門縫，等待救援。"}]},"n1":{"t":"大門前","g":0,"o":[{"i":0,"q":"good","l":"先用手背輕觸門把，確認溫度","w":"開門前先用「手背」摸門把：手背比手心敏感，就算燙到也不影響之後抓握。門把不燙，才能進行下一步。"},{"i":1,"q":"bad","l":"沒有測溫，直接把門拉開","w":"開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報響起就不能耽誤，開門前的測溫要又快又確實。"}]},"n2c":{"t":"大門前","g":1,"o":[{"i":0,"q":"bad","l":"把大門整個拉開","w":"開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。"},{"i":1,"q":"good","l":"只把門拉開一條細縫，觀察走廊","w":"先開一條細縫觀察，不要整張拉開，以免高溫濃煙一次灌進來，也方便隨時把門關上。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遲疑太久，會錯過最容易離開的時間。"}]},"n3o":{"t":"走廊","g":1,"o":[{"i":0,"q":"bad","l":"按電梯，快一點下去","w":"火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。"},{"i":1,"q":"good","l":"推開右側安全門，走逃生樓梯往下","w":"火災時不搭電梯，改走逃生樓梯向下避難，這是消防署的火場逃生原則。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"走廊裡煙在擴散，站著不動就是在浪費時間。"}]},"n3s":{"t":"客廳","g":0,"o":[{"i":0,"q":"good","l":"拿起手機撥打 119，說清楚地址和「五樓」","w":"撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n4s":{"t":"客廳・大門前","g":1,"o":[{"i":0,"q":"bad","l":"以為火滅了，拆掉門縫的毛巾開門看看","w":"警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。"},{"i":1,"q":"good","l":"先用手背隔著門板測溫，很燙，不開門，退到陽台呼救","w":"警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報停了更要冷靜：先測溫，再退到陽台持續呼救。"}]},"n5s":{"t":"陽台・最後關頭","g":0,"o":[{"i":0,"q":"good","l":"關上陽台落地窗，雙手抓穩欄杆，等雲梯","w":"關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。"},{"i":1,"q":"bad","l":"不關窗，就站在陽台上等","w":"火煙會從沒關的落地窗湧出陽台，造成嗆傷和燙傷。要先把通往屋內的窗關上。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"最後關頭更要立刻決定：關窗、抓穩欄杆、持續呼救。"}]},"n3sp":{"t":"客廳","g":0,"o":[{"i":0,"q":"good","l":"拿起手機撥打 119，說清楚地址和「五樓」","w":"撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n3sn":{"t":"客廳","g":0,"o":[{"i":0,"q":"bad","l":"想撥 119，但手機沒帶在身上","w":"手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n4os":{"t":"樓梯間","g":1,"o":[{"i":0,"q":"bad","l":"憋氣往下衝，硬闖濃煙","w":"遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。"},{"i":1,"q":"good","l":"立刻轉身，退回 5 樓住處，關門塞縫","w":"遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。"},{"i":2,"q":"bad","l":"往樓上跑，到頂樓去","w":"濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遇煙要立刻決定改道，不能站著等。"}]},"n4of":{"t":"樓梯間","g":0,"o":[{"i":0,"q":"good","l":"趁煙還淺，一路往下衝出一樓大門","w":"你一開始就沒有耽誤，煙還沒灌滿樓梯間，往下、往外逃是最快最安全的路。"},{"i":1,"q":"good","l":"轉身退回 5 樓住處，關門塞縫","w":"退回室內關門塞縫、等待救援也是安全的做法，但煙還淺的時候，往下逃能更快脫困。"},{"i":2,"q":"bad","l":"往樓上跑，到頂樓去","w":"濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遇煙要立刻決定改道，不能站著等。"}]}};
+var ENDS={E1:['毫髮無傷逃出來了','你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。'],
+ E2:['雲梯救援，平安落地','雲梯車的工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。'],
+ E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。'],
+ E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。']};
+var ITM={p:'手機',k:'鑰匙',w:'錢包',l:'筆電',c:'麻糬',t:'毛巾'};
+var GEN={n0s:{g:'只帶手機和鑰匙、立刻行動，是逃生的正確做法。',x:'逃生要帶的只有手機和鑰匙。手機、錢包可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。'},
+ n3t:{g:'把門縫、窗縫都堵住，煙就少很多。',x:'煙從任何一道縫都能進來，要把門縫、窗縫、通風口都堵住。別為了財物耽誤時間，東西可以補，人只有一個。'}};
+var QN={g:'g',d:'d',b:'b',f:'b'};
+function tbl(key,idx,q,fv,ph){
+ if(key==='n4o')return TB['n4o'+(fv?'f':'s')];
+ if(key==='n3s')return TB['n3s'+((idx===0&&q==='b')?'n':'p')];
+ return TB[key]}
+function pick(t,idx){if(!t)return null;for(var i=0;i<t.o.length;i++)if(t.o[i].i===idx)return t.o[i];return null}
+function parse(){var m=location.hash.match(/d=([^&]+)/);if(!m)return null;var s=decodeURIComponent(m[1]).split('~');if(s.length<3)return null;
+ var o={end:s[0],fv:s[1]==='f1',t:+s[2]||0,steps:[]};
+ for(var i=3;i<s.length;i++){var a=s[i].split(':');o.steps.push({k:a[0],i:+a[1],q:a[2]||'b',dt:(+a[3]||0)/10,x:a[4]||''})}return o}
+function render(){var d=parse();if(!d||!ENDS[d.end]){document.getElementById('rec').style.display='none';document.getElementById('empty').style.display='block';return}
+ document.getElementById('etitle').textContent=ENDS[d.end][0];document.getElementById('ebody').textContent=ENDS[d.end][1];
+ var dt=d.t?new Date(d.t*60000):null;document.getElementById('edate').textContent=dt?('遊玩時間：'+dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
+ var h='',ok=0,sum=0,cn=0;
+ d.steps.forEach(function(s,n){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),title=t?t.t:(s.k==='n0s'?'臥室':s.k==='n3t'?'客廳':'火場'),lab='',why='',best='';
+  if(good)ok++;
+  var search=(s.k==='n0s'||s.k==='n3t');
+  if(!search){sum+=s.dt;cn++}
+  if(search){
+   if(s.k==='n0s'){if(s.x.indexOf('t')>=0)lab='還去浴室把毛巾沾濕';else if(s.x.indexOf('h')>=0)lab='躲進浴室，把門關上';else{var nm=[];for(var j=0;j<s.x.length;j++)if(ITM[s.x[j]])nm.push(ITM[s.x[j]]);lab='出門：帶了'+(nm.length?nm.join('、'):'鑰匙')}
+    why=s.x.indexOf('t')>=0?'現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。':s.x.indexOf('h')>=0?'火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。':(good?GEN.n0s.g:GEN.n0s.x)}
+   else{if(s.x.indexOf('h')>=0){lab='躲進浴室，把門關上';why='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。'}
+    else{var w=[];if(s.x.indexOf('d')>=0)w.push('門縫');if(s.x.indexOf('v')>=0)w.push('窗縫和通風口');lab='客廳：'+(w.length?'堵住'+w.join('、'):'沒有堵縫')+(s.x.indexOf('m')>=0?'，還去拿了東西':'');why=good?GEN.n3t.g:GEN.n3t.x}}
+   best=good?'':(s.k==='n0s'?'只帶手機和鑰匙，立刻出門':'把門縫、窗縫和通風口都堵住')}
+  else if(s.i===-1){lab='耽誤太久，被濃煙嗆暈';why='火場中最致命的是濃煙。每一次的耽誤，都會讓煙一點一點累積。'}
+  else{var o=pick(t,s.i);lab=o?o.l:'（沒有做出選擇）';why=o?o.w:'';if(!good&&t){var b=pick(t,t.g);if(b&&b!==o)best=b.l}}
+  h+='<div class="card step '+q+'"><div class="t">第 '+(n+1)+' 步　'+title+(s.dt?'　｜　判斷 '+s.dt.toFixed(1)+' 秒':'')+'</div><div class="c"><span class="'+(good?'ok':'no')+'">'+(good?'✓':'✗')+'</span> '+lab+'</div>'
+   +(why?'<p><span class="lbl">'+(good?'為什麼對':'為什麼不好')+'</span>'+why+'</p>':'')+(best?'<p><span class="lbl">較佳做法</span>'+best+'</p>':'')+'</div>'});
+ document.getElementById('steps').innerHTML=h;document.getElementById('sN').textContent=d.steps.length;document.getElementById('sOK').textContent=ok+'／'+d.steps.length;document.getElementById('sAvg').textContent=cn?(sum/cn).toFixed(1):'–'}
+document.getElementById('dl').onclick=function(){var b=this;if(!window.html2canvas){alert('下載功能需要網路，請連上網路後再試，或改用「列印／存成 PDF」。');return}
+ b.textContent='產生中…';var rec=document.getElementById('rec');html2canvas(rec,{backgroundColor:'#17110d',scale:2}).then(function(c){var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='火場逃生紀錄.png';document.body.appendChild(a);a.click();a.remove();b.textContent='下載我的火場紀錄（圖片）'}).catch(function(){b.textContent='下載失敗，請改用列印／存成 PDF'})};
+var QS=[
+ ['開門前，應該怎麼確認門外安不安全？',['用手背輕觸門把測溫','直接把門整個拉開看','用手掌握住門把'],0,'先用手背摸門把，手背比手心敏感，就算燙到也不影響之後抓握；只開一條細縫觀察，有高溫濃煙就立刻關門。'],
+ ['火災時，可以搭電梯下樓嗎？',['可以，比較快','不行，要走逃生樓梯往下'],1,'火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，絕對不搭電梯。'],
+ ['「找濕毛巾掩住口鼻再逃」是對的嗎？',['對，濕毛巾能過濾毒氣','不對，濕毛巾擋不住毒氣，找水還會耽誤時間'],1,'現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣。火場不要找濕毛巾，要立刻行動。'],
+ ['警報聲突然停了，代表火被撲滅了嗎？',['是，可以開門出去','不一定，先隔著門測溫，燙就不要開'],1,'警報停響往往是電線被燒斷，不是火滅了。先用手背隔著門板測溫，發現高溫就不要開門。'],
+ ['逃生時遇到濃煙擋住樓梯，該怎麼辦？',['憋氣衝過去','往頂樓跑','退回室內，關門塞緊門縫，撥打 119'],2,'穿越濃煙非常危險；濃煙上升比人快，頂樓防火門還可能上鎖。退回室內關門塞縫、撥打 119、到陽台呼救。'],
+ ['打 119 時，最需要說清楚什麼？',['地址、樓層和你在屋裡的位置','只說「失火了」'],0,'說清楚地址、樓層和位置，救援人員才能第一時間找到你。']];
+var score=0,answered=0;
+(function(){var q=document.getElementById('quiz'),h='';QS.forEach(function(x,i){h+='<div class="card q" id="q'+i+'"><b>'+(i+1)+'. '+x[0]+'</b><div class="opts">'+x[1].map(function(o,j){return '<button data-i="'+i+'" data-j="'+j+'">'+o+'</button>'}).join('')+'</div><div class="ex">'+x[3]+'</div></div>'});q.innerHTML=h;
+ q.onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i,j=+b.dataset.j,c=document.getElementById('q'+i);if(c.classList.contains('done'))return;c.classList.add('done');answered++;
+  var right=QS[i][2];c.querySelectorAll('button').forEach(function(x,k){if(k===right)x.classList.add('right');else if(k===j)x.classList.add('wrong')});if(j===right)score++;
+  if(answered===QS.length){var r=document.getElementById('qres');r.style.display='block';r.innerHTML='<b>測驗完成：'+score+'／'+QS.length+'</b><br>'+(score===QS.length?'全對！你已經記住了火場逃生的重點。':'看看上面的解說，下次遇到火災就知道怎麼做了。')}}})();
+render();
+</script></body></html>
