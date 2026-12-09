@@ -151,7 +151,7 @@
 
   <!-- Top Navigation & Route Filter Toolbar -->
   <header class="min-h-[132px] md:min-h-[96px] bg-[#FFFDF9] border-b border-[#E5DDD0] px-4 md:px-6 py-2 flex flex-col xl:flex-row xl:items-center xl:justify-between justify-center gap-2.5 z-30 relative shadow-sm">
-    <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#D91616] text-white font-serif-tc font-bold text-xl shadow-sm">
           火
@@ -164,6 +164,18 @@
             class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF4EC] text-[#254E32] border border-[#B8D8C0] transition">
             ☁️ 雲端連線中...
           </span>
+        </div>
+      </div>
+
+      <!-- Live Online Presence Strip (Google Docs style) -->
+      <div id="online-presence-bar"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F5F0E6] border border-[#DFD5C7] text-[11px] text-[#4A3E33] max-w-full overflow-x-auto">
+        <span class="w-2 h-2 rounded-full bg-[#2E8B57] animate-pulse shrink-0"></span>
+        <span id="my-presence-tag" class="font-bold text-[#2E251D] shrink-0">訪客-0000</span>
+        <span class="text-[#9A8876] shrink-0">|</span>
+        <span class="text-[#6E5D4F] shrink-0">在線中：</span>
+        <div id="online-users-list" class="flex items-center gap-1.5">
+          <span class="text-[#7A6552]">連線中...</span>
         </div>
       </div>
 
@@ -223,12 +235,6 @@
         title="將整張心智圖匯出成高畫質 PNG 圖片">
         <span>🖼️ 匯出 PNG</span>
       </button>
-      <label id="merge-files-label"
-        class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#FBF3E4] text-[#7A4B12] border border-[#E6C79C] hover:bg-[#F5E6CA] cursor-pointer shadow-xs transition"
-        title="可一次多選組員傳來的 goodnight_mindmap.html，自動把大家的圖片與修改合併並同步至雲端">
-        <span>🔄 合併組員檔案</span>
-        <input type="file" accept=".html,text/html" multiple class="hidden" onchange="handleMergeTeamFiles(event)" />
-      </label>
       <button type="button" onclick="exportHtmlWithImages(this)"
         class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#4A7C59] text-white hover:bg-[#3A6346] shadow-sm transition"
         title="將已上傳的場景圖與修改後的文字一併打包下載成獨立 HTML 檔">
@@ -978,9 +984,181 @@
     let dragMoved = 0;
 
     let firebaseEventSource = null;
+    let presenceEventSource = null;
+    let myVisitorId = '';
+    let presenceMap = {};
+    let currentEditingNodeId = null;
+    let currentEditingAction = '瀏覽中';
+    let presenceHeartbeatTimer = null;
+    let editingIdleTimer = null;
 
     const STORAGE_KEY = 'fire_escape_storybook_images_v1';
     const STORAGE_EDITS_KEY = 'fire_escape_storybook_edits_v1';
+
+    /* Generate a random guest handle for Google-Docs-like live presence */
+    function getOrCreateVisitorId() {
+      const randNum = Math.floor(1000 + Math.random() * 9000);
+      return `訪客-${randNum}`;
+    }
+
+    function getNodeDisplayLabel(nodeId) {
+      if (!nodeId) return '';
+      const node = NODES.find(n => n.id === nodeId);
+      if (!node) return nodeId;
+      return `${node.code}・${node.asset}`;
+    }
+
+    function setActiveEditingActivity(nodeId, actionLabel) {
+      currentEditingNodeId = nodeId || null;
+      currentEditingAction = actionLabel || (nodeId ? '檢視中' : '瀏覽中');
+      publishMyPresence();
+
+      clearTimeout(editingIdleTimer);
+      if (nodeId && actionLabel && actionLabel !== '檢視中') {
+        editingIdleTimer = setTimeout(() => {
+          currentEditingAction = '檢視中';
+          publishMyPresence();
+        }, 4500);
+      }
+    }
+
+    async function publishMyPresence() {
+      if (!FIREBASE_SYNC_ROOT || !myVisitorId) return;
+      const payload = {
+        id: myVisitorId,
+        activeNodeId: currentEditingNodeId,
+        activeNodeLabel: currentEditingNodeId ? getNodeDisplayLabel(currentEditingNodeId) : '',
+        action: currentEditingAction,
+        lastSeen: Date.now()
+      };
+      try {
+        await fetch(`${FIREBASE_SYNC_ROOT}/presence/${encodeURIComponent(myVisitorId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    function removeMyPresenceSync() {
+      if (!FIREBASE_SYNC_ROOT || !myVisitorId) return;
+      const url = `${FIREBASE_SYNC_ROOT}/presence/${encodeURIComponent(myVisitorId)}.json`;
+      if (navigator.sendBeacon) {
+        try {
+          const blob = new Blob(['null'], { type: 'application/json' });
+          navigator.sendBeacon(url, blob);
+          return;
+        } catch (e) {}
+      }
+      try {
+        fetch(url, { method: 'DELETE', keepalive: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function renderPresenceUI() {
+      const myTagEl = document.getElementById('my-presence-tag');
+      if (myTagEl) {
+        myTagEl.textContent = `${myVisitorId}（你）`;
+      }
+
+      const listEl = document.getElementById('online-users-list');
+      const now = Date.now();
+      const activeEntries = Object.values(presenceMap || {}).filter(p => {
+        return p && p.id && p.id !== myVisitorId && (now - (p.lastSeen || 0)) < 45000;
+      });
+
+      if (listEl) {
+        if (activeEntries.length === 0) {
+          listEl.innerHTML = `<span class="text-[#7A6552]">目前只有你在線上</span>`;
+        } else {
+          listEl.innerHTML = activeEntries.map(p => {
+            const isEditing = p.action && p.action.includes('正在');
+            const detailText = p.activeNodeLabel
+              ? `${p.action}：${p.activeNodeLabel}`
+              : (p.action || '在線上');
+            return `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium shrink-0 ${
+                isEditing
+                  ? 'bg-[#FDE9D9] text-[#8A3319] border border-[#E6A88A]'
+                  : 'bg-white text-[#2E251D] border border-[#DDD2C2]'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${isEditing ? 'bg-[#C85A32]' : 'bg-[#4A7C59]'}"></span>
+                <strong>${escapeHtmlText(p.id)}</strong>
+                <span>${escapeHtmlText(detailText)}</span>
+              </span>
+            `;
+          }).join('');
+        }
+      }
+
+      // Update per-card live presence badges (like Google Docs collaborator indicators)
+      document.querySelectorAll('.node-card').forEach(card => {
+        const nodeId = card.dataset.id;
+        const oldBadge = card.querySelector('.live-editor-badge');
+        if (oldBadge) oldBadge.remove();
+
+        const editorsOnThisNode = activeEntries.filter(p => p.activeNodeId === nodeId);
+        if (editorsOnThisNode.length > 0) {
+          card.classList.add('ring-2', 'ring-[#C85A32]/70');
+          const badge = document.createElement('div');
+          badge.className = 'live-editor-badge mt-2 px-2 py-1 rounded-lg bg-[#FFF3EB] border border-[#E59A78] text-[#8A3319] text-[10.5px] font-bold flex items-center gap-1.5';
+          const names = editorsOnThisNode.map(p => `${p.id}（${p.action || '操作中'}）`).join('、');
+          badge.innerHTML = `<span>✏️</span><span class="truncate">${escapeHtmlText(names)}</span>`;
+          card.appendChild(badge);
+        } else {
+          card.classList.remove('ring-2', 'ring-[#C85A32]/70');
+        }
+      });
+    }
+
+    async function initPresenceSync() {
+      myVisitorId = getOrCreateVisitorId();
+      presenceMap = { [myVisitorId]: { id: myVisitorId, activeNodeId: null, activeNodeLabel: '', action: '瀏覽中', lastSeen: Date.now() } };
+      renderPresenceUI();
+
+      if (!FIREBASE_SYNC_ROOT) return;
+
+      await publishMyPresence();
+
+      try {
+        const res = await fetch(`${FIREBASE_SYNC_ROOT}/presence.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            presenceMap = data;
+            renderPresenceUI();
+          }
+        }
+      } catch (e) {}
+
+      if (typeof EventSource !== 'undefined') {
+        try {
+          if (presenceEventSource) presenceEventSource.close();
+          presenceEventSource = new EventSource(`${FIREBASE_SYNC_ROOT}/presence.json`);
+          const refreshPresence = async () => {
+            try {
+              const res = await fetch(`${FIREBASE_SYNC_ROOT}/presence.json`);
+              if (res.ok) {
+                const data = await res.json();
+                presenceMap = (data && typeof data === 'object') ? data : {};
+                renderPresenceUI();
+              }
+            } catch (err) {}
+          };
+          presenceEventSource.addEventListener('put', refreshPresence);
+          presenceEventSource.addEventListener('patch', refreshPresence);
+        } catch (err) {}
+      }
+
+      clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer = setInterval(() => {
+        publishMyPresence();
+        renderPresenceUI();
+      }, 12000);
+
+      window.addEventListener('beforeunload', removeMyPresenceSync);
+      window.addEventListener('pagehide', removeMyPresenceSync);
+    }
 
     function setSyncBadge(text, state = 'ok') {
       const el = document.getElementById('sync-status-badge');
@@ -1055,6 +1233,7 @@
 
       if (changed) {
         renderNodes();
+        renderPresenceUI();
         requestAnimationFrame(() => {
           drawConnectors();
           if (selectedNodeId) openDrawer(selectedNodeId, true);
@@ -1690,6 +1869,7 @@
       document.getElementById('next-node-btn').disabled = idx >= NODES.length - 1;
 
       document.getElementById('detail-drawer').classList.remove('translate-x-full');
+      setActiveEditingActivity(nodeId, '檢視中');
     }
 
     function toggleSceneImageCollapse() {
@@ -1713,12 +1893,14 @@
     }
 
     function onEditNodeField(nodeId, field, value) {
+      setActiveEditingActivity(nodeId, '正在修改文字');
       persistNodeTextEdit(nodeId, { [field]: value }, true);
       if (field === 'asset') {
         const badgeEl = document.getElementById('drawer-asset');
         if (badgeEl) badgeEl.textContent = value;
       }
       renderNodes();
+      renderPresenceUI();
       const activeCard = document.getElementById(`node-${nodeId}`);
       if (activeCard) activeCard.classList.add('active-selected');
       requestAnimationFrame(() => drawConnectors());
@@ -1736,6 +1918,7 @@
     function handleSceneImageUpload(event, nodeId) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      setActiveEditingActivity(nodeId, '正在上傳圖片');
 
       const reader = new FileReader();
       reader.onload = function (loadEvent) {
@@ -1763,9 +1946,11 @@
           uploadedImages[nodeId] = compressedDataUrl;
           saveStoredImages();
           pushNodeImageToFirebase(nodeId, compressedDataUrl);
+          setActiveEditingActivity(nodeId, '檢視中');
           isSceneImgCollapsed = false;
 
           renderNodes();
+          renderPresenceUI();
           requestAnimationFrame(() => {
             drawConnectors();
             openDrawer(nodeId, true);
@@ -1774,62 +1959,6 @@
         img.src = loadEvent.target.result;
       };
       reader.readAsDataURL(file);
-    }
-
-    async function handleMergeTeamFiles(event) {
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-
-      const labelEl = document.getElementById('merge-files-label');
-      const spanEl = labelEl ? labelEl.querySelector('span') : null;
-      const origText = spanEl ? spanEl.textContent : '🔄 合併組員檔案';
-      if (spanEl) spanEl.textContent = `⏳ 正在合併 (${files.length} 份)...`;
-
-      let mergedImgCount = 0;
-      let mergedEditCount = 0;
-
-      for (const file of files) {
-        try {
-          const text = await file.text();
-          const imgMatch = text.match(/const EMBEDDED_IMAGES = (\{[\s\S]*?\});/);
-          if (imgMatch && imgMatch[1]) {
-            const parsedImgs = JSON.parse(imgMatch[1]);
-            Object.entries(parsedImgs).forEach(([nodeId, dataUrl]) => {
-              if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) {
-                uploadedImages[nodeId] = dataUrl;
-                pushNodeImageToFirebase(nodeId, dataUrl);
-                mergedImgCount++;
-              }
-            });
-          }
-
-          const editMatch = text.match(/const EMBEDDED_EDITS = (\{[\s\S]*?\});/);
-          if (editMatch && editMatch[1]) {
-            const parsedEdits = JSON.parse(editMatch[1]);
-            Object.entries(parsedEdits).forEach(([nodeId, patch]) => {
-              if (patch && typeof patch === 'object') {
-                persistNodeTextEdit(nodeId, patch, true);
-                mergedEditCount++;
-              }
-            });
-          }
-        } catch (err) {}
-      }
-
-      saveStoredImages();
-      renderNodes();
-      requestAnimationFrame(() => {
-        drawConnectors();
-        if (selectedNodeId) openDrawer(selectedNodeId, true);
-      });
-
-      event.target.value = '';
-      if (spanEl) {
-        spanEl.textContent = `✅ 已合併 (${mergedImgCount} 圖 / ${mergedEditCount} 字)`;
-        setTimeout(() => {
-          spanEl.textContent = origText;
-        }, 2600);
-      }
     }
 
     function requestDeleteSceneImage(nodeId) {
@@ -2048,6 +2177,7 @@
       document.getElementById('detail-drawer').classList.add('translate-x-full');
       document.querySelectorAll('.node-card').forEach(c => c.classList.remove('active-selected'));
       selectedNodeId = null;
+      setActiveEditingActivity(null, '瀏覽中');
     }
 
     function navigateRelativeNode(delta) {
@@ -2189,6 +2319,7 @@
       loadStoredImages();
       renderNodes();
       initInteractions();
+      initPresenceSync();
 
       requestAnimationFrame(() => {
         drawConnectors();
