@@ -3673,12 +3673,13 @@ function dead(o){mode='dead';alarmOff();bgmStop();doneMark();view('none');record
  el('go').onclick=function(){endNews()}}
 /* 結局：有 end_escape / end_rescue / end_jump 的場景圖或影片就顯示（影片播一次，停在最後一格）；沒有就只顯示文字 */
 function hasScene(id,cb){var n=4,fin=false;function one(r){if(fin)return;if(r){fin=true;return cb(true)}if(--n===0){fin=true;cb(false)}}
+ setTimeout(function(){if(!fin){fin=true;cb(false)}},2500);/* 逾時保護：影片／圖片探測沒回應時，不要卡在結局前一頁 */
  ['jpg','png','webp'].forEach(function(e){var im=new Image();im.onload=function(){one(true)};im.onerror=function(){one(false)};im.src='img/'+id+'.'+e});
  var v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=function(){one(true)};v.onerror=function(){one(false)};v.src='video/'+id+'.mp4'}
 var END='';
 function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'});if(kind==='rescue'&&!clean)kind='E4';
  END=({escape:'E1',rescue:'E2',E3:'E3',E4:'E4'})[kind];
- cgUnlock(END);clearSave();mode='end';bgmStop();doneMark();sfxEnding(END);alarmOff();chipsEl.innerHTML='';view('none');record(({E1:'逃出',E2:'獲救',E3:'電梯受困獲救',E4:'受傷送醫'})[END]);
+ mode='end';[function(){cgUnlock(END)},clearSave,bgmStop,doneMark,function(){sfxEnding(END)},alarmOff,function(){chipsEl.innerHTML=''},function(){view('none')},function(){record(({E1:'逃出',E2:'獲救',E3:'電梯受困獲救',E4:'受傷送醫'})[END])}].forEach(function(f){try{f()}catch(e){try{console.error('ending',e)}catch(_){}}});
  var T={E1:['毫髮無傷逃出來了','你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。','你衝出一樓大門，鄰居們也陸續跑了出來。'],
   E2:['雲梯救援，平安落地','雲梯車的工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。','雲梯車的工作籃降落地面，消防員在樓下等你。'],
   E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。','消防員撬開了卡在 3 樓的電梯門。'],
@@ -3687,7 +3688,8 @@ function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'})
  var html='<h2>'+title+'</h2><p class="scene">'+t+'</p><div class="row"><button class="big" id="go">看新聞報導</button></div>';
  hasScene(END,function(has){if(mode!=='end')return;
   if(has){var sb2=el('stbar');if(sb2)sb2.style.visibility='hidden';view('stage');stage.classList.remove('zoom');setScene(END,title);sVid.loop=false;sCap.textContent=cap;P.classList.add('ovend')}else P.classList.remove('ovend')
-  show(html);el('go').onclick=function(){endNews()}})}
+  show(html);el('go').onclick=function(){endNews()}});
+ setTimeout(function(){if(mode==='end'&&!el('go')){P.classList.remove('ovend');show(html);el('go').onclick=function(){endNews()}}},4000)/* 保險：不管前面哪一步出錯，4 秒後一定顯示「看新聞報導」 */}
 
 /* ===== 結局新聞（三種：死亡消息／住戶受訪／擔架送醫）===== */
 function placeOf(h){if(/頂樓/.test(h.opt.label))return'頂樓防火門前';if(/電梯/.test(h.opt.label))return'停在 3 樓的電梯內';var t=h.node.title;return /走廊/.test(t)?'走廊':/樓梯/.test(t)?'樓梯間':/客廳/.test(t)?'客廳':/陽台/.test(t)?'陽台':/大門/.test(t)?'大門附近':'臥室'}

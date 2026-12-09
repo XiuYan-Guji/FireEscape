@@ -1,66 +1,70 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>火場逃生｜你的火場紀錄與延伸學習</title>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d0a">
+<title>火場逃生｜你的火場紀錄</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--bg:#17110d;--card:#241a14;--line:#4a3a2c;--gold:#f2c14e;--txt:#f2ece0;--mut:#b9a98f;--good:#6fcf8c;--bad:#ff8a7a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Serif TC","Songti TC",serif;line-height:1.7}
-.wrap{max-width:720px;margin:auto;padding:18px 16px 60px}
-h1{font-size:26px;margin:6px 0 2px;letter-spacing:.08em}h2{font-size:21px;color:var(--gold);margin:30px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
-.sub{color:var(--mut);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
-.end{border-color:var(--gold)}.end h3{margin:0 0 6px;font-size:22px}
-.stats{display:flex;gap:10px;margin:10px 0}.stats div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px}.stats b{display:block;font-size:26px;color:var(--gold)}.stats span{font-size:12.5px;color:var(--mut)}
-.step{border-left:5px solid var(--line)}.step.g{border-left-color:var(--good)}.step.b{border-left-color:var(--bad)}.step.d{border-left-color:var(--gold)}
-.step .t{font-size:13.5px;color:var(--mut)}.step .c{font-size:17px;margin:2px 0 6px}.ok{color:var(--good)}.no{color:var(--bad)}
-.step p{margin:4px 0;font-size:15px}.lbl{display:inline-block;font-size:12.5px;padding:0 8px;border-radius:9px;margin-right:6px;background:#3a2c20;color:var(--gold)}
-button,.btn{font:inherit;font-size:16px;border:0;border-radius:10px;padding:10px 18px;background:var(--gold);color:#241a14;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 6px 4px 0}
-button.alt,.btn.alt{background:#3a2c20;color:var(--txt);border:1px solid var(--line)}
-.know{display:grid;grid-template-columns:1fr 1fr;gap:10px}.know .card{margin:0}.know b{color:var(--gold)}
-@media(max-width:560px){.know{grid-template-columns:1fr}}
-.q{margin:14px 0}.q .opts button{display:block;width:100%;text-align:left;margin:6px 0;background:#2f241b;color:var(--txt);border:1px solid var(--line)}
-.q .opts button.right{border-color:var(--good);background:#1f3a29}.q .opts button.wrong{border-color:var(--bad);background:#3d2321}
-.q .ex{display:none;font-size:14.5px;color:var(--mut);margin-top:6px}.q.done .ex{display:block}
-#empty{display:none}
-@media print{body{background:#fff;color:#000}.card,.stats div{background:#fff;border-color:#999}h2{color:#000}button,.btn{display:none}}
-</style></head><body><div class="wrap">
-<div class="sub">《火場逃生》教學互動遊戲</div>
-<h1>你的火場紀錄</h1>
-<div id="empty" class="card">這個網頁要用遊戲結束畫面上的 QR code 開啟，才會顯示你的遊玩紀錄。下面的延伸學習任何人都能看。</div>
-<div id="rec">
- <div class="card end"><h3 id="etitle"></h3><div id="ebody"></div><div class="sub" id="edate"></div></div>
- <div class="stats"><div><b id="sN">0</b><span>個選擇</span></div><div><b id="sOK">0</b><span>個最佳解</span></div><div><b id="sAvg">0</b><span>平均判斷秒數</span></div></div>
- <div>
-  <button id="dl">下載我的火場紀錄（圖片）</button><button class="alt" onclick="window.print()">列印／存成 PDF</button>
- </div>
- <h2>你的行動回顧</h2><div id="steps"></div>
-</div>
-
-<div id="learn">
-<h2>延伸學習：記住這幾件事</h2>
-<div class="know">
- <div class="card"><b>聽到警報就行動</b><br>不要當成誤報，也不要賴床。警報停了也不代表火滅了，可能是線路被燒斷。</div>
- <div class="card"><b>開門先測溫</b><br>先用手背摸門把，只開一條細縫看走廊；有高溫濃煙就立刻關門。</div>
- <div class="card"><b>不搭電梯</b><br>火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌進濃煙，要走逃生樓梯往下。</div>
- <div class="card"><b>遇煙退回室內</b><br>濃煙不要硬闖，也不要往頂樓跑。退回室內關門，用毛巾衣物塞緊門縫窗縫。</div>
- <div class="card"><b>撥打 119</b><br>說清楚地址、樓層和你在屋裡的位置，到陽台持續呼救，關上通往屋內的窗，再危急也不要跳樓。</div>
- <div class="card"><b>平時多看一眼</b><br>看公布欄、確認窗戶打得開、備用鑰匙放固定位置，關鍵時刻就有線索。</div>
-</div>
-
-<h2>防災迷思小測驗</h2>
-<div id="quiz"></div>
-<div id="qres" class="card" style="display:none"></div>
-
-<h2>官方防災資訊</h2>
-<div class="card">遊戲內容是教學模擬，真實火場請以消防人員的指示為準。想看完整、最新的防災資訊，請參考：<br>
-<a class="btn" href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署</a></div>
-
-<h2>作品介紹</h2>
-<div class="card">《火場逃生》是用兩塊 Web:Bit 板子（轉動門把、雙感光孔）加上筆電麥克風操作的火災逃生互動遊戲：不用鍵盤，用「轉」、「遮」、「喊」做出逃生選擇，再回顧每一步為什麼對、為什麼不好。
-<p class="sub" style="margin:10px 0 0">黃佳宜（國文碩一）：遊戲企劃・劇情發想・程式構思與設計・劇情心智圖與分鏡<br>張依帆（課程博二）：美術設計<br>陳姿羽（大傳碩二）：圖片生成<br>陳崴崙（資教碩二）：報告・擺攤統籌<br>音樂：Suno AI 生成（Generated with Suno）</p></div>
-</div></div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+:root{--gold:#f2c14e;--txt:#f4eee3;--mut:#b9a98f;--good:#74d49a;--bad:#ff8f7e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120d0a;color:var(--txt);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:"Noto Serif TC","Songti TC","PingFang TC","Microsoft JhengHei",serif;line-height:1.65}
+#app{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#120d0a}
+.glow{position:absolute;left:-20%;right:-20%;bottom:-25%;height:75%;border-radius:50%;background:radial-gradient(closest-side,rgba(226,92,52,.55),rgba(226,92,52,0));transition:background 1s;pointer-events:none;-webkit-animation:flick 4s ease-in-out infinite;animation:flick 4s ease-in-out infinite}
+.glow.e1{background:radial-gradient(closest-side,rgba(70,170,140,.5),rgba(70,170,140,0))}
+.glow.e2{background:radial-gradient(closest-side,rgba(232,170,70,.5),rgba(232,170,70,0))}
+@-webkit-keyframes flick{0%,100%{opacity:.75}50%{opacity:1}}@keyframes flick{0%,100%{opacity:.75}50%{opacity:1}}
+#prog{position:absolute;left:16px;right:16px;top:12px;top:calc(env(safe-area-inset-top) + 10px);height:4px;border-radius:2px;background:rgba(255,255,255,.16);z-index:5}
+#prog i{display:block;height:100%;width:0;border-radius:2px;background:var(--gold);transition:width .4s}
+#stage{position:absolute;left:0;top:0;right:0;bottom:0;overflow-y:scroll;overflow-x:hidden;-webkit-overflow-scrolling:touch;-webkit-scroll-snap-type:y mandatory;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.slide{position:relative;min-height:100vh;min-height:100dvh;padding:56px 26px 96px;padding-top:calc(env(safe-area-inset-top) + 56px);padding-bottom:calc(env(safe-area-inset-bottom) + 96px);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;scroll-snap-align:start;scroll-snap-stop:always;max-width:640px;margin:0 auto}
+.slide>*{opacity:0;transition:opacity .7s}.slide.on>*{opacity:1}.slide>.more{opacity:0}
+.more{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);text-align:center;font-size:15px;letter-spacing:.2em;color:var(--mut);pointer-events:none}
+.more i{display:block;font-style:normal;font-size:24px;line-height:1;margin-top:4px;color:var(--gold);-webkit-animation:bob 1.6s ease-in-out infinite;animation:bob 1.6s ease-in-out infinite}
+.slide.on>.more{opacity:0;-webkit-animation:moreIn .8s ease 2.6s forwards;animation:moreIn .8s ease 2.6s forwards}
+@-webkit-keyframes moreIn{to{opacity:1}}@keyframes moreIn{to{opacity:1}}@-webkit-keyframes bob{0%,100%{-webkit-transform:translateY(0)}50%{-webkit-transform:translateY(7px)}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+#cnt{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 20px);font-size:13px;color:var(--mut);z-index:5}
+.rv>*{opacity:0}
+.slide.on .rv>*{-webkit-animation:up .7s ease forwards;animation:up .7s ease forwards}
+.slide.on .rv>*:nth-child(1){-webkit-animation-delay:.05s;animation-delay:.05s}
+.slide.on .rv>*:nth-child(2){-webkit-animation-delay:.55s;animation-delay:.55s}
+.slide.on .rv>*:nth-child(3){-webkit-animation-delay:1.05s;animation-delay:1.05s}
+.slide.on .rv>*:nth-child(4){-webkit-animation-delay:1.9s;animation-delay:1.9s}
+.slide.on .rv>*:nth-child(5){-webkit-animation-delay:2.6s;animation-delay:2.6s}
+.slide.on .rv>*:nth-child(6){-webkit-animation-delay:3.3s;animation-delay:3.3s}
+.slide.on .rv>*:nth-child(7){-webkit-animation-delay:3.9s;animation-delay:3.9s}
+@-webkit-keyframes up{from{opacity:0;-webkit-transform:translateY(16px)}to{opacity:1;-webkit-transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kick{font-size:15px;letter-spacing:.22em;color:var(--gold);margin:0 0 10px}
+.big{font-size:42px;line-height:1.25;font-weight:900;margin:0 0 14px;letter-spacing:.04em}
+.mid{font-size:26px;line-height:1.45;font-weight:700;margin:0 0 12px}
+.txt{font-size:18px;color:#e6dccb;margin:0 0 12px}
+.mut{font-size:15px;color:var(--mut)}
+.red{color:#ff7a66}.gold{color:var(--gold)}.good{color:var(--good)}.bad{color:var(--bad)}
+.nums{display:-webkit-flex;display:flex;margin:6px -5px 0}
+.nums div{-webkit-flex:1;flex:1;margin:0 5px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:16px 4px;background:var(--card)}
+.nums b{display:block;font-size:44px;line-height:1.1;color:var(--gold)}.nums span{font-size:14px;color:var(--mut)}
+.chip{display:inline-block;font-size:17px;font-weight:700;padding:5px 16px;border-radius:20px;margin:2px 0 12px}
+.chip.g{background:rgba(116,212,154,.18);color:var(--good);border:1px solid var(--good)}
+.chip.b{background:rgba(255,143,126,.16);color:var(--bad);border:1px solid var(--bad)}
+.why{border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 12px;font-size:17px;color:#e6dccb}
+.why small{display:block;color:var(--gold);font-size:13px;letter-spacing:.12em;margin-bottom:2px}
+.meter{margin:0 0 14px}.meter p{margin:0 0 4px;font-size:15px;color:var(--mut)}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#e8a03c,#ff6a4a);transition:width 1.1s ease}
+.trait{margin:0 0 6px;font-size:17px;color:#e6dccb}
+.tcard{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 10px;font-size:17px}.tcard b{display:block;color:var(--gold);font-size:19px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:18px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin:0 0 10px;-webkit-appearance:none;appearance:none}
+.opt.right{border-color:var(--good);background:rgba(116,212,154,.18)}.opt.wrong{border-color:var(--bad);background:rgba(255,143,126,.16)}
+.ex{display:none;font-size:16px;color:#e6dccb;margin-top:6px}.q.done .ex{display:block}
+.btn{display:inline-block;font:inherit;font-size:19px;font-weight:700;color:#241a14;background:var(--gold);border:0;border-radius:28px;padding:14px 28px;text-decoration:none;-webkit-appearance:none;appearance:none;margin:0 10px 10px 0}
+.btn.alt{background:transparent;color:var(--txt);border:1px solid var(--line)}
+#ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(10,7,5,.96);display:none;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;padding:16px;padding-top:calc(env(safe-area-inset-top) + 16px);overflow-y:auto}
+#ov.on{display:-webkit-flex;display:flex}
+#ov img{max-width:100%;max-height:68vh;border-radius:10px;border:1px solid var(--line);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#ov p{font-size:15px;color:var(--mut);text-align:center;margin:12px 0;max-width:420px}
+</style></head><body>
+<div id="app"><div class="glow" id="glow"></div><div id="prog"><i id="pb"></i></div><div id="stage"></div>
+<span id="cnt"></span></div>
+<div id="ov"><img id="pimg" alt="我的火場紀錄"><p id="phint"></p><div><button class="btn" id="psave" type="button">儲存／分享圖片</button><button class="btn alt" id="pclose" type="button">關閉</button></div></div>
 <script>
 var TB={"n0w":{"t":"半夜醒來","g":0,"o":[{"i":0,"q":"good","l":"起身，出門查看","w":"聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。"},{"i":1,"q":"bad","l":"繼續睡，不理會警報","w":"警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報響了就要立刻行動，不能遲疑或當成誤報。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後要立刻關門，塞住門縫，等待救援。"}]},"n1":{"t":"大門前","g":0,"o":[{"i":0,"q":"good","l":"先用手背輕觸門把，確認溫度","w":"開門前先用「手背」摸門把：手背比手心敏感，就算燙到也不影響之後抓握。門把不燙，才能進行下一步。"},{"i":1,"q":"bad","l":"沒有測溫，直接把門拉開","w":"開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報響起就不能耽誤，開門前的測溫要又快又確實。"}]},"n2c":{"t":"大門前","g":1,"o":[{"i":0,"q":"bad","l":"把大門整個拉開","w":"開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。"},{"i":1,"q":"good","l":"只把門拉開一條細縫，觀察走廊","w":"先開一條細縫觀察，不要整張拉開，以免高溫濃煙一次灌進來，也方便隨時把門關上。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遲疑太久，會錯過最容易離開的時間。"}]},"n3o":{"t":"走廊","g":1,"o":[{"i":0,"q":"bad","l":"按電梯，快一點下去","w":"火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。"},{"i":1,"q":"good","l":"推開右側安全門，走逃生樓梯往下","w":"火災時不搭電梯，改走逃生樓梯向下避難，這是消防署的火場逃生原則。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"走廊裡煙在擴散，站著不動就是在浪費時間。"}]},"n3s":{"t":"客廳","g":0,"o":[{"i":0,"q":"good","l":"拿起手機撥打 119，說清楚地址和「五樓」","w":"撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n4s":{"t":"客廳・大門前","g":1,"o":[{"i":0,"q":"bad","l":"以為火滅了，拆掉門縫的毛巾開門看看","w":"警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。"},{"i":1,"q":"good","l":"先用手背隔著門板測溫，很燙，不開門，退到陽台呼救","w":"警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"警報停了更要冷靜：先測溫，再退到陽台持續呼救。"}]},"n5s":{"t":"陽台・最後關頭","g":0,"o":[{"i":0,"q":"good","l":"關上陽台落地窗，雙手抓穩欄杆，等雲梯","w":"關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。"},{"i":1,"q":"bad","l":"不關窗，就站在陽台上等","w":"火煙會從沒關的落地窗湧出陽台，造成嗆傷和燙傷。要先把通往屋內的窗關上。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"最後關頭更要立刻決定：關窗、抓穩欄杆、持續呼救。"}]},"n3sp":{"t":"客廳","g":0,"o":[{"i":0,"q":"good","l":"拿起手機撥打 119，說清楚地址和「五樓」","w":"撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n3sn":{"t":"客廳","g":0,"o":[{"i":0,"q":"bad","l":"想撥 119，但手機沒帶在身上","w":"手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。"},{"i":1,"q":"bad","l":"不打電話，先等等看","w":"要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"沒有立刻求援，浪費了寶貴的時間。"}]},"n4os":{"t":"樓梯間","g":1,"o":[{"i":0,"q":"bad","l":"憋氣往下衝，硬闖濃煙","w":"遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。"},{"i":1,"q":"good","l":"立刻轉身，退回 5 樓住處，關門塞縫","w":"遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。"},{"i":2,"q":"bad","l":"往樓上跑，到頂樓去","w":"濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遇煙要立刻決定改道，不能站著等。"}]},"n4of":{"t":"樓梯間","g":0,"o":[{"i":0,"q":"good","l":"趁煙還淺，一路往下衝出一樓大門","w":"你一開始就沒有耽誤，煙還沒灌滿樓梯間，往下、往外逃是最快最安全的路。"},{"i":1,"q":"good","l":"轉身退回 5 樓住處，關門塞縫","w":"退回室內關門塞縫、等待救援也是安全的做法，但煙還淺的時候，往下逃能更快脫困。"},{"i":2,"q":"bad","l":"往樓上跑，到頂樓去","w":"濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。"},{"i":-2,"q":"bad","l":"（猶豫，倒數結束）","w":"遇煙要立刻決定改道，不能站著等。"}]}};
 var ENDS={E1:['毫髮無傷逃出來了','你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。'],
@@ -79,27 +83,6 @@ function pick(t,idx){if(!t)return null;for(var i=0;i<t.o.length;i++)if(t.o[i].i=
 function parse(){var m=location.hash.match(/d=([^&]+)/);if(!m)return null;var s=decodeURIComponent(m[1]).split('~');if(s.length<3)return null;
  var o={end:s[0],fv:s[1]==='f1',t:+s[2]||0,steps:[]};
  for(var i=3;i<s.length;i++){var a=s[i].split(':');o.steps.push({k:a[0],i:+a[1],q:a[2]||'b',dt:(+a[3]||0)/10,x:a[4]||''})}return o}
-function render(){var d=parse();if(!d||!ENDS[d.end]){document.getElementById('rec').style.display='none';document.getElementById('empty').style.display='block';return}
- document.getElementById('etitle').textContent=ENDS[d.end][0];document.getElementById('ebody').textContent=ENDS[d.end][1];
- var dt=d.t?new Date(d.t*60000):null;document.getElementById('edate').textContent=dt?('遊玩時間：'+dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
- var h='',ok=0,sum=0,cn=0;
- d.steps.forEach(function(s,n){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),title=t?t.t:(s.k==='n0s'?'臥室':s.k==='n3t'?'客廳':'火場'),lab='',why='',best='';
-  if(good)ok++;
-  var search=(s.k==='n0s'||s.k==='n3t');
-  if(!search){sum+=s.dt;cn++}
-  if(search){
-   if(s.k==='n0s'){if(s.x.indexOf('t')>=0)lab='還去浴室把毛巾沾濕';else if(s.x.indexOf('h')>=0)lab='躲進浴室，把門關上';else{var nm=[];for(var j=0;j<s.x.length;j++)if(ITM[s.x[j]])nm.push(ITM[s.x[j]]);lab='出門：帶了'+(nm.length?nm.join('、'):'鑰匙')}
-    why=s.x.indexOf('t')>=0?'現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。':s.x.indexOf('h')>=0?'火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。':(good?GEN.n0s.g:GEN.n0s.x)}
-   else{if(s.x.indexOf('h')>=0){lab='躲進浴室，把門關上';why='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。'}
-    else{var w=[];if(s.x.indexOf('d')>=0)w.push('門縫');if(s.x.indexOf('v')>=0)w.push('窗縫和通風口');lab='客廳：'+(w.length?'堵住'+w.join('、'):'沒有堵縫')+(s.x.indexOf('m')>=0?'，還去拿了東西':'');why=good?GEN.n3t.g:GEN.n3t.x}}
-   best=good?'':(s.k==='n0s'?'只帶手機和鑰匙，立刻出門':'把門縫、窗縫和通風口都堵住')}
-  else if(s.i===-1){lab='耽誤太久，被濃煙嗆暈';why='火場中最致命的是濃煙。每一次的耽誤，都會讓煙一點一點累積。'}
-  else{var o=pick(t,s.i);lab=o?o.l:'（沒有做出選擇）';why=o?o.w:'';if(!good&&t){var b=pick(t,t.g);if(b&&b!==o)best=b.l}}
-  h+='<div class="card step '+q+'"><div class="t">第 '+(n+1)+' 步　'+title+(s.dt?'　｜　判斷 '+s.dt.toFixed(1)+' 秒':'')+'</div><div class="c"><span class="'+(good?'ok':'no')+'">'+(good?'✓':'✗')+'</span> '+lab+'</div>'
-   +(why?'<p><span class="lbl">'+(good?'為什麼對':'為什麼不好')+'</span>'+why+'</p>':'')+(best?'<p><span class="lbl">較佳做法</span>'+best+'</p>':'')+'</div>'});
- document.getElementById('steps').innerHTML=h;document.getElementById('sN').textContent=d.steps.length;document.getElementById('sOK').textContent=ok+'／'+d.steps.length;document.getElementById('sAvg').textContent=cn?(sum/cn).toFixed(1):'–'}
-document.getElementById('dl').onclick=function(){var b=this;if(!window.html2canvas){alert('下載功能需要網路，請連上網路後再試，或改用「列印／存成 PDF」。');return}
- b.textContent='產生中…';var rec=document.getElementById('rec');html2canvas(rec,{backgroundColor:'#17110d',scale:2}).then(function(c){var a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='火場逃生紀錄.png';document.body.appendChild(a);a.click();a.remove();b.textContent='下載我的火場紀錄（圖片）'}).catch(function(){b.textContent='下載失敗，請改用列印／存成 PDF'})};
 var QS=[
  ['開門前，應該怎麼確認門外安不安全？',['用手背輕觸門把測溫','直接把門整個拉開看','用手掌握住門把'],0,'先用手背摸門把，手背比手心敏感，就算燙到也不影響之後抓握；只開一條細縫觀察，有高溫濃煙就立刻關門。'],
  ['火災時，可以搭電梯下樓嗎？',['可以，比較快','不行，要走逃生樓梯往下'],1,'火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，絕對不搭電梯。'],
@@ -107,10 +90,97 @@ var QS=[
  ['警報聲突然停了，代表火被撲滅了嗎？',['是，可以開門出去','不一定，先隔著門測溫，燙就不要開'],1,'警報停響往往是電線被燒斷，不是火滅了。先用手背隔著門板測溫，發現高溫就不要開門。'],
  ['逃生時遇到濃煙擋住樓梯，該怎麼辦？',['憋氣衝過去','往頂樓跑','退回室內，關門塞緊門縫，撥打 119'],2,'穿越濃煙非常危險；濃煙上升比人快，頂樓防火門還可能上鎖。退回室內關門塞縫、撥打 119、到陽台呼救。'],
  ['打 119 時，最需要說清楚什麼？',['地址、樓層和你在屋裡的位置','只說「失火了」'],0,'說清楚地址、樓層和位置，救援人員才能第一時間找到你。']];
-var score=0,answered=0;
-(function(){var q=document.getElementById('quiz'),h='';QS.forEach(function(x,i){h+='<div class="card q" id="q'+i+'"><b>'+(i+1)+'. '+x[0]+'</b><div class="opts">'+x[1].map(function(o,j){return '<button data-i="'+i+'" data-j="'+j+'">'+o+'</button>'}).join('')+'</div><div class="ex">'+x[3]+'</div></div>'});q.innerHTML=h;
- q.onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i,j=+b.dataset.j,c=document.getElementById('q'+i);if(c.classList.contains('done'))return;c.classList.add('done');answered++;
-  var right=QS[i][2];c.querySelectorAll('button').forEach(function(x,k){if(k===right)x.classList.add('right');else if(k===j)x.classList.add('wrong')});if(j===right)score++;
-  if(answered===QS.length){var r=document.getElementById('qres');r.style.display='block';r.innerHTML='<b>測驗完成：'+score+'／'+QS.length+'</b><br>'+(score===QS.length?'全對！你已經記住了火場逃生的重點。':'看看上面的解說，下次遇到火災就知道怎麼做了。')}}})();
-render();
+
+var QN2={g:'g',d:'d',b:'b',f:'b'};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function stepInfo(s,d){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),title=t?t.t:(s.k==='n0s'?'臥室':s.k==='n3t'?'客廳':'火場'),lab='',why='',best='';
+ var search=(s.k==='n0s'||s.k==='n3t');
+ if(search){
+  if(s.k==='n0s'){if(s.x.indexOf('t')>=0)lab='還去浴室把毛巾沾濕';else if(s.x.indexOf('h')>=0)lab='躲進浴室，把門關上';else{var nm=[];for(var j=0;j<s.x.length;j++)if(ITM[s.x[j]])nm.push(ITM[s.x[j]]);lab='出門：帶了'+(nm.length?nm.join('、'):'鑰匙')}
+   why=s.x.indexOf('t')>=0?'現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。':s.x.indexOf('h')>=0?'火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。':(good?GEN.n0s.g:GEN.n0s.x)}
+  else{if(s.x.indexOf('h')>=0){lab='躲進浴室，把門關上';why='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。'}
+   else{var w=[];if(s.x.indexOf('d')>=0)w.push('門縫');if(s.x.indexOf('v')>=0)w.push('窗縫和通風口');lab='客廳：'+(w.length?'堵住'+w.join('、'):'沒有堵縫')+(s.x.indexOf('m')>=0?'，還去拿了東西':'');why=good?GEN.n3t.g:GEN.n3t.x}}
+  best=good?'':(s.k==='n0s'?'只帶手機和鑰匙，立刻出門':'把門縫、窗縫和通風口都堵住')}
+ else if(s.i===-1){lab='耽誤太久，被濃煙嗆暈';why='火場中最致命的是濃煙。每一次的耽誤，都會讓煙一點一點累積。'}
+ else{var o=pick(t,s.i);lab=o?o.l:'（沒有做出選擇）';why=o?o.w:'';if(!good&&t){var b=pick(t,t.g);if(b&&b!==o)best=b.l}}
+ return{title:title,lab:lab,why:why,best:best,good:good,search:search,hes:s.i===-2}}
+var D=parse(),INFO=[],ST={n:0,ok:0,avg:0,hes:0,val:0};
+if(D){var sum=0,cn=0;D.steps.forEach(function(s){var f=stepInfo(s,D);INFO.push(f);ST.n++;if(f.good)ST.ok++;if(!f.search){sum+=s.dt;cn++}if(f.hes)ST.hes++;if(/[wlc]/.test(s.x)&&s.k==='n0s')ST.val=1});ST.avg=cn?sum/cn:0}
+function typeOf(){var bad=ST.n-ST.ok,fast=ST.avg<=8,slow=ST.avg>=20;
+ if(ST.n&&bad===0)return fast?{e:'🧭',n:'沉著的逃生指揮官',tag:'每一步都選對，而且反應很快。',tr:['聽到警報，你沒有賴床','開門前，你先確認了溫度','火場裡你的腦袋是清楚的']}:{e:'🔍',n:'穩紮穩打的觀察家',tag:'每一步都選對，你習慣想清楚再行動。',tr:['你不衝動，每個決定都有依據','多花一點時間確認，換來全部做對','下次再快一點，就是完美逃生']};
+ if(ST.hes>0)return{e:'🧊',n:'壓力下會定格的人',tag:'在最關鍵的時刻，你愣住了一下。',tr:['這很正常，大多數人遇到火災都會先僵住','但是火場裡每一秒煙都在逼近','平時先想好「第一步做什麼」，就能少愣一下']};
+ if(ST.val)return{e:'🎒',n:'捨不得放手的守護者',tag:'你想把重要的東西一起帶走。',tr:['手機、錢包、筆電、毛孩，都是你在乎的','但火場裡每多拿一樣，煙就靠近一步','東西可以補，人只有一個']};
+ if(bad>=3&&ST.avg<6)return{e:'⚡',n:'憑直覺衝刺的行動派',tag:'你動作很快，但有些決定來不及想。',tr:['反應快是優點，警報一響你就動了','不過「先測溫、再開門」要比快更重要','快一秒，也要快得對']};
+ return{e:'🌱',n:'正在學習的逃生新手',tag:'有幾個選擇可以做得更好。',tr:['你已經做對了一部分','看看每一步的「為什麼」，下次就會更穩','知道原因，比背規則更有用']}}
+var T=D?typeOf():null,slides=[],cur=0,quiz={score:0,done:0};
+function S(html,o){slides.push({h:html,o:o||{}})}
+(function build(){
+ var dt=(D&&D.t)?new Date(D.t*60000):null,ds=dt?(dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
+ if(D&&ENDS[D.end]){
+  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">你的<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p>'+(ds?'<p class="mut">'+ds+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
+  S('<div class="rv"><p class="kick">你的結局</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
+  S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b data-n="'+ST.ok+'">0</b><span>個最佳解</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">'+(ST.ok===ST.n?'每一個選擇都是最佳解。':'其中 '+(ST.n-ST.ok)+' 個選擇，還有更好的做法。')+'</p></div>',{count:1});
+  var spd=Math.max(.08,Math.min(1,1-ST.avg/40)),acc=ST.n?ST.ok/ST.n:0;
+  S('<div class="rv"><p class="kick">如果把這個夜晚當成一個測驗</p><p class="mid">在火場裡的你，是⋯⋯</p><h2 class="big gold">'+T.e+' '+T.n+'</h2><p class="txt">'+T.tag+'</p><div><div class="meter"><p>反應速度</p><div class="bar"><i data-w="'+Math.round(spd*100)+'"></i></div></div><div class="meter"><p>做對的比例</p><div class="bar"><i data-w="'+Math.round(acc*100)+'"></i></div></div></div></div>',{bars:1});
+  S('<div class="rv"><p class="kick">這個類型的你</p>'+T.tr.map(function(x){return '<p class="mid" style="font-size:22px">・'+x+'</p>'}).join('')+'<p class="mut">（只是依這場遊戲的選擇做的小測驗，不代表真實的你。）</p></div>',{});
+  D.steps.forEach(function(s,n){var f=INFO[n];
+   S('<div class="rv"><p class="kick">第 '+(n+1)+' 步／共 '+ST.n+' 步　｜　'+esc(f.title)+'</p><p class="txt" style="margin-bottom:4px">你選了：</p><h2 class="mid">'+esc(f.lab)+'</h2><div><span class="chip '+(f.good?'g':'b')+'">'+(f.good?'✓ 最佳解':'✗ 還可以更好')+(s.dt?'　'+s.dt.toFixed(1)+' 秒':'')+'</span></div>'+(f.why?'<div class="why"><small>'+(f.good?'為什麼對':'為什麼不好')+'</small>'+esc(f.why)+'</div>':'<div></div>')+(f.best?'<div class="why" style="border-left-color:var(--good)"><small style="color:var(--good)">較佳做法</small>'+esc(f.best)+'</div>':'')+'</div>',{});
+  })
+ }else{
+  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">火場逃生<br>防災小學堂</h1><p class="txt">想看自己的火場紀錄，請用遊戲結束畫面上的 QR code 開啟這個網頁。<br>下面的防災學習，任何人都能看。</p></div>',{});
+ }
+ S('<div class="rv"><p class="kick">延伸學習　1／2</p><h2 class="mid">記住這幾件事</h2><div class="tcard"><b>聽到警報就行動</b>不要當成誤報，也不要賴床。警報停了不代表火滅了，可能是線路被燒斷。</div><div class="tcard"><b>開門先測溫</b>先用手背摸門把，只開一條細縫看走廊；有高溫濃煙就立刻關門。</div><div class="tcard"><b>不搭電梯</b>火災時電力隨時可能中斷，電梯井會灌滿濃煙，要走逃生樓梯往下。</div></div>',{});
+ S('<div class="rv"><p class="kick">延伸學習　2／2</p><h2 class="mid">記住這幾件事</h2><div class="tcard"><b>遇煙退回室內</b>濃煙不要硬闖，也不要往頂樓跑。退回室內關門，用毛巾衣物塞緊門縫窗縫。</div><div class="tcard"><b>撥打 119</b>說清楚地址、樓層和你的位置，到陽台持續呼救，再危急也不要跳樓。</div><div class="tcard"><b>平時多看一眼</b>看公布欄、確認窗戶打得開、備用鑰匙放固定位置，關鍵時刻就有線索。</div></div>',{});
+ S('<div class="rv"><p class="kick">最後一關</p><h2 class="big">防災迷思<br>小測驗</h2><p class="txt">一共 '+QS.length+' 題，每題點一個答案，馬上告訴你對不對。</p></div>',{});
+ QS.forEach(function(x,i){S('<div class="q" id="q'+i+'"><p class="kick">第 '+(i+1)+' 題／共 '+QS.length+' 題</p><h2 class="mid">'+x[0]+'</h2>'+x[1].map(function(o,j){return '<button class="opt" type="button" data-i="'+i+'" data-j="'+j+'">'+o+'</button>'}).join('')+'<div class="ex">'+(x[3]||'')+'</div></div>',{quiz:1})});
+ S('<div class="rv"><p class="kick">測驗完成</p><h2 class="big gold" id="qs">⋯</h2><p class="txt" id="qt"></p></div>',{qres:1});
+ S('<div class="rv"><p class="kick">帶走你的火場紀錄</p><h2 class="mid">'+(D?'把這份紀錄存進相簿':'想了解更多')+'</h2>'+(D?'<p class="txt">包含結局、你的類型和每一步的結果。</p><div><button class="btn" id="dl" type="button">下載我的火場紀錄（圖片）</button></div>':'<p class="txt">想看完整、最新的防災資訊，請看消防署官方網站。</p>')+'<p class="mut" style="margin-top:10px">遊戲內容是教學模擬，真實火場請以消防人員的指示為準。</p><div><a class="btn alt" href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署官方資訊</a></div></div>',{});
+ S('<div class="rv"><p class="kick">製作名單</p><h2 class="mid">《火場逃生》</h2><p class="txt" style="font-size:16px">用兩塊 Web:Bit 板子（轉動門把、雙感光孔）加上筆電麥克風操作的火災逃生互動遊戲：用「轉」、「遮」、「喊」做出逃生選擇。</p><p class="mut" style="line-height:1.9">遊戲企劃・劇情發想・程式設計　黃佳宜（國文碩一）<br>美術設計　張依帆（課程博二）<br>圖片生成　陳姿羽（大傳碩二）<br>報告・擺攤統籌　陳崴崙（資教碩二）<br>音樂　Suno AI 生成（Generated with Suno）<br>知識參考　消防署宣導資料，引自聯合新聞網、健康醫療網、TVBS<br>課程　教學軟體設計</p></div>',{last:1});
+})();
+var stage=document.getElementById('stage'),els=[];
+slides.forEach(function(sl,i){var d=document.createElement('div');d.className='slide';d.innerHTML=sl.h+(sl.o.last?'':'<div class="more">往下滑，解鎖下一段<i>⌄</i></div>');stage.appendChild(d);els.push(d)});
+function countUp(root){Array.prototype.forEach.call(root.querySelectorAll('[data-n]'),function(b){var to=+b.getAttribute('data-n'),dec=b.getAttribute('data-d')?1:0,t0=Date.now();(function f(){var p=Math.min(1,(Date.now()-t0)/1100),v=to*(1-Math.pow(1-p,3));b.textContent=dec?v.toFixed(1):Math.round(v);if(p<1)requestAnimationFrame(f)})()})}
+function unlock(n){var root=els[n],o=slides[n].o;
+ if(!root.classList.contains('on')){root.classList.add('on');
+  if(o.ending){var g=document.getElementById('glow');g.className='glow'+(o.ending==='E1'?' e1':o.ending==='E2'?' e2':'')}
+  if(o.count)setTimeout(function(){countUp(root)},900);
+  if(o.bars)setTimeout(function(){Array.prototype.forEach.call(root.querySelectorAll('[data-w]'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},1300)}
+ if(o.qres){document.getElementById('qs').textContent=quiz.score+' / '+QS.length;document.getElementById('qt').textContent=quiz.done<QS.length?'有 '+(QS.length-quiz.done)+' 題還沒作答，可以往上滑回去答答看。':(quiz.score===QS.length?'全對！你已經記住了火場逃生的重點。':'看看每題的解說，下次遇到火災就知道怎麼做了。')}
+ cur=n;document.getElementById('pb').style.width=(slides.length>1?n/(slides.length-1)*100:100)+'%';document.getElementById('cnt').textContent=(n+1)+' / '+slides.length}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.5)unlock(els.indexOf(en.target))})},{root:stage,threshold:[.5,.8]});els.forEach(function(e){io.observe(e)})}
+else{els.forEach(function(e,i){unlock(i)})}
+setTimeout(function(){unlock(0)},50);
+stage.addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b)return;var i=+b.getAttribute('data-i'),j=+b.getAttribute('data-j'),c=document.getElementById('q'+i);if(c.classList.contains('done'))return;c.classList.add('done');quiz.done++;
+ var right=QS[i][2];Array.prototype.forEach.call(c.querySelectorAll('.opt'),function(x,k){if(k===right)x.classList.add('right');else if(k===j)x.classList.add('wrong')});if(j===right)quiz.score++});
+/* ===== 下載圖片：直接用畫布畫出一張海報（不靠外部程式庫，iPhone／Android 都能用） ===== */
+function wrapText(c,t,x,y,maxW,lh,maxL){var line='',n=0;for(var i=0;i<t.length;i++){var ch=t[i],test=line+ch;if(c.measureText(test).width>maxW&&line&&'。，、；：！？）」』…'.indexOf(ch)<0){if(maxL&&n+1>=maxL){c.fillText(line.slice(0,-1)+'…',x,y);return y+lh}c.fillText(line,x,y);line=ch;y+=lh;n++}else line=test}c.fillText(line,x,y);return y+lh}
+function poster(){var W=1080,rows=Math.min(INFO.length,12),H=1330+rows*92,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d'),F='"Noto Serif TC","Songti TC","PingFang TC","Microsoft JhengHei",serif';
+ var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1f140e');g.addColorStop(1,'#0c0806');c.fillStyle=g;c.fillRect(0,0,W,H);
+ var rg=c.createRadialGradient(W/2,H,50,W/2,H,H*.7);rg.addColorStop(0,D.end==='E1'?'rgba(70,170,140,.55)':D.end==='E2'?'rgba(232,170,70,.5)':'rgba(226,92,52,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
+ c.textAlign='left';c.fillStyle='#f2c14e';c.font='700 34px '+F;c.fillText('《火場逃生》教學互動遊戲',72,110);
+ c.fillStyle='#f4eee3';c.font='900 78px '+F;c.fillText('我的火場紀錄',72,215);
+ c.fillStyle=D.end==='E1'?'#74d49a':D.end==='E2'?'#f2c14e':'#ff7a66';c.font='900 64px '+F;var y=wrapText(c,ENDS[D.end][0],72,330,W-144,80,2);
+ c.fillStyle='#e6dccb';c.font='500 34px '+F;y=wrapText(c,ENDS[D.end][1],72,y+10,W-144,52,5);
+ y+=24;var bw=(W-144-40)/3;[[ST.n,'個選擇'],[ST.ok,'個最佳解'],[ST.avg.toFixed(1),'平均判斷秒數']].forEach(function(a,i){var x=72+i*(bw+20);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x,y,bw,170);c.strokeStyle='rgba(255,255,255,.2)';c.strokeRect(x,y,bw,170);c.textAlign='center';c.fillStyle='#f2c14e';c.font='900 76px '+F;c.fillText(String(a[0]),x+bw/2,y+95);c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText(a[1],x+bw/2,y+142)});
+ c.textAlign='left';y+=250;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('在火場裡的你是⋯⋯',72,y);y+=70;c.fillStyle='#f2c14e';c.font='900 56px '+F;c.fillText(T.e+' '+T.n,72,y);y+=58;c.fillStyle='#e6dccb';c.font='500 32px '+F;y=wrapText(c,T.tag,72,y,W-144,48,2);
+ y+=30;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('我的每一步',72,y);y+=34;
+ for(var i=0;i<rows;i++){var f=INFO[i];c.fillStyle='rgba(255,255,255,.06)';c.fillRect(72,y,W-144,76);c.fillStyle=f.good?'#74d49a':'#ff8f7e';c.font='900 40px '+F;c.fillText(f.good?'✓':'✗',92,y+53);c.fillStyle='#f4eee3';c.font='500 31px '+F;var lab=(i+1)+'. '+f.lab;while(c.measureText(lab).width>W-144-120&&lab.length>6)lab=lab.slice(0,-2);if(lab!==(i+1)+'. '+f.lab)lab+='…';c.fillText(lab,150,y+52);y+=92}
+ if(INFO.length>rows){c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText('⋯ 還有 '+(INFO.length-rows)+' 步',150,y+20);y+=50}
+ y+=40;c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText('記住：聽到警報就行動、開門先測溫、不搭電梯、遇煙退回室內、撥打 119。',72,y);
+ c.fillText('遊戲為教學模擬，真實火場請以消防人員的指示為準。',72,y+44);
+ var ds=(D.t?new Date(D.t*60000):new Date());c.textAlign='right';c.fillText(ds.getFullYear()+'/'+(ds.getMonth()+1)+'/'+ds.getDate(),W-72,H-50);
+ return cv}
+function makePoster(cb){var txt=ENDS[D.end][0]+ENDS[D.end][1]+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步✓✗記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
+ try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('900 60px "Noto Serif TC"',txt),document.fonts.load('500 30px "Noto Serif TC"',txt)]).then(run,run);setTimeout(run,3500)}else run()}catch(e){run()}}
+var posterBlob=null;
+function openPoster(){var b=document.getElementById('dl');b.textContent='產生中⋯';makePoster(function(cv){b.textContent='下載我的火場紀錄（圖片）';if(!cv){alert('產生圖片失敗，請重新整理後再試。');return}
+ cv.toBlob(function(bl){posterBlob=bl;var u=URL.createObjectURL(bl);document.getElementById('pimg').src=u;
+  var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  document.getElementById('phint').textContent=ios?'iPhone：按下面的「儲存／分享圖片」選「儲存影像」，或長按圖片選「加入照片」。':'Android：按下面的「儲存／分享圖片」，或長按圖片選「下載圖片」。';
+  document.getElementById('ov').className='on'},'image/png')})}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='dl')openPoster()});
+document.getElementById('pclose').onclick=function(){document.getElementById('ov').className=''};
+document.getElementById('psave').onclick=function(){if(!posterBlob)return;var file;try{file=new File([posterBlob],'火場逃生紀錄.png',{type:'image/png'})}catch(e){file=null}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){navigator.share({files:[file],title:'我的火場逃生紀錄'}).catch(function(){})}
+ else{var a=document.createElement('a');a.href=document.getElementById('pimg').src;a.download='火場逃生紀錄.png';document.body.appendChild(a);a.click();document.body.removeChild(a)}};
 </script></body></html>
