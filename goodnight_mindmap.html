@@ -36,8 +36,9 @@
     #detail-drawer,
     #detail-drawer input,
     #detail-drawer textarea {
-      user-select: text;
-      -webkit-user-select: text;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      cursor: text;
     }
 
     .font-serif-tc {
@@ -80,8 +81,8 @@
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: 112px;
-      padding: 64px 96px 96px 64px;
+      gap: 132px;
+      padding: 72px 108px 108px 72px;
       position: relative;
       width: max-content;
     }
@@ -90,7 +91,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 18px;
+      gap: 24px;
       position: relative;
       z-index: 2;
     }
@@ -134,15 +135,31 @@
     .edge-path {
       fill: none;
       transition: opacity 0.25s ease, stroke-width 0.25s ease;
+      stroke-linecap: round;
     }
 
-    .edge-path.dimmed {
-      opacity: 0.12;
+    .edge-halo {
+      fill: none;
+      stroke: #FAF7F2;
+      stroke-linecap: round;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .edge-path.dimmed,
+    .edge-halo.dimmed {
+      opacity: 0.1;
     }
 
     .edge-path.highlighted {
       opacity: 1 !important;
-      stroke-width: 3.4px !important;
+      stroke-width: 3.6px !important;
+    }
+
+    .node-card.dragging-card {
+      z-index: 25 !important;
+      cursor: grabbing;
+      box-shadow: 0 22px 42px -8px rgba(46, 37, 29, 0.28);
     }
 
     /* Custom subtle scrollbar for detail drawer */
@@ -1004,6 +1021,15 @@
 
     const STORAGE_KEY = 'fire_escape_storybook_images_v1';
     const STORAGE_EDITS_KEY = 'fire_escape_storybook_edits_v1';
+    const STORAGE_POSITIONS_KEY = 'fire_escape_storybook_positions_v1';
+
+    let customNodePositions = {};
+    let draggingCardId = null;
+    let cardDragStartClientX = 0;
+    let cardDragStartClientY = 0;
+    let cardOriginOffsetX = 0;
+    let cardOriginOffsetY = 0;
+    let cardDragMoved = 0;
 
     /* Generate a random guest handle for Google-Docs-like live presence */
     function getOrCreateVisitorId() {
@@ -1236,7 +1262,7 @@
       const isTypingInDrawer = Boolean(
         document.activeElement &&
         document.activeElement.dataset &&
-        document.activeElement.dataset.editNode
+        (document.activeElement.dataset.editNode || document.activeElement.dataset.editItemNode)
       );
       const isRecentlyEditing = (Date.now() - lastLocalEditTimestamp) < 2500;
 
@@ -1257,6 +1283,28 @@
           const cleanPatch = Object.assign({}, patch);
           delete cleanPatch.shortDesc;
           delete cleanPatch.storybookText;
+          if (Array.isArray(cleanPatch.items) && Array.isArray(target.items)) {
+            target.items = target.items.map((origItem, idx) => {
+              const incomingItem = cleanPatch.items[idx];
+              if (incomingItem && typeof incomingItem === 'object') {
+                return Object.assign({}, origItem, {
+                  itemPrompt: typeof incomingItem.itemPrompt === 'string'
+                    ? incomingItem.itemPrompt
+                    : origItem.itemPrompt
+                });
+              }
+              return origItem;
+            });
+          } else if (Array.isArray(cleanPatch.itemPrompts) && Array.isArray(target.items)) {
+            target.items = target.items.map((origItem, idx) => ({
+              ...origItem,
+              itemPrompt: typeof cleanPatch.itemPrompts[idx] === 'string'
+                ? cleanPatch.itemPrompts[idx]
+                : origItem.itemPrompt
+            }));
+          }
+          delete cleanPatch.items;
+          delete cleanPatch.itemPrompts;
           Object.assign(target, cleanPatch);
           changed = true;
         });
@@ -1340,6 +1388,28 @@
           const cleanEdit = Object.assign({}, mergedEdits[node.id]);
           delete cleanEdit.shortDesc;
           delete cleanEdit.storybookText;
+          if (Array.isArray(cleanEdit.items) && Array.isArray(node.items)) {
+            node.items = node.items.map((origItem, idx) => {
+              const incomingItem = cleanEdit.items[idx];
+              if (incomingItem && typeof incomingItem === 'object') {
+                return Object.assign({}, origItem, {
+                  itemPrompt: typeof incomingItem.itemPrompt === 'string'
+                    ? incomingItem.itemPrompt
+                    : origItem.itemPrompt
+                });
+              }
+              return origItem;
+            });
+          } else if (Array.isArray(cleanEdit.itemPrompts) && Array.isArray(node.items)) {
+            node.items = node.items.map((origItem, idx) => ({
+              ...origItem,
+              itemPrompt: typeof cleanEdit.itemPrompts[idx] === 'string'
+                ? cleanEdit.itemPrompts[idx]
+                : origItem.itemPrompt
+            }));
+          }
+          delete cleanEdit.items;
+          delete cleanEdit.itemPrompts;
           Object.assign(node, cleanEdit);
         }
       });
@@ -1357,7 +1427,11 @@
       } catch (e) {
         savedEdits = {};
       }
-      savedEdits[nodeId] = Object.assign({}, savedEdits[nodeId] || {}, patch);
+      const serializablePatch = Object.assign({}, patch);
+      if (Array.isArray(node.items)) {
+        serializablePatch.items = node.items.map(it => ({ itemPrompt: it.itemPrompt || '' }));
+      }
+      savedEdits[nodeId] = Object.assign({}, savedEdits[nodeId] || {}, serializablePatch);
       try {
         localStorage.setItem(STORAGE_EDITS_KEY, JSON.stringify(savedEdits));
       } catch (e) {}
@@ -1422,6 +1496,9 @@
     }
 
     function renderNodes() {
+      const rootCard = document.getElementById('node-ROOT');
+      applyCustomCardPosition(rootCard, 'ROOT');
+
       const rootSlot = document.getElementById('root-top-left-slot');
       if (rootSlot) {
         rootSlot.innerHTML = buildTopLeftImageSlot('ROOT');
@@ -1438,82 +1515,43 @@
         if (el) el.innerHTML = '';
       });
 
-      NODES.filter(n => n.col >= 1).forEach(node => {
-        const card = document.createElement('article');
-        card.id = `node-${node.id}`;
-        card.dataset.id = node.id;
+      // Visually group main cards and branch cards with a subtle divider inside each column
+      [1, 2, 3].forEach(colIdx => {
+        const container = colContainers[colIdx];
+        if (!container) return;
+        const mainNodes = NODES.filter(n => n.col === colIdx && n.type === 'main');
+        const branchNodes = NODES.filter(n => n.col === colIdx && n.type === 'branch');
 
-        const topLeftSlotHtml = buildTopLeftImageSlot(node.id);
+        if (mainNodes.length > 0 && branchNodes.length > 0) {
+          const mainGroup = document.createElement('div');
+          mainGroup.className = 'flex flex-col gap-3';
+          mainNodes.forEach(node => mainGroup.appendChild(createNodeCardElement(node)));
+          container.appendChild(mainGroup);
 
-        let cardStyle = '';
-        let badgeStyle = '';
-
-        if (node.type === 'main') {
-          cardStyle = 'bg-[#F2F8F3] border-[1.8px] border-[#6B9E78] hover:border-[#3D6B4C]';
-          badgeStyle = 'bg-[#4A7C59] text-white';
-        } else if (node.type === 'branch') {
-          cardStyle = 'bg-[#FDF2ED] border-[1.8px] border-[#DF8968] hover:border-[#B84A24]';
-          badgeStyle = 'bg-[#C85A32] text-white';
-        } else if (node.type === 'ending') {
-          if (node.endingVariant === 'green') {
-            cardStyle = 'bg-[#EAF4EC] border-2 border-[#4A7C59] shadow-md';
-            badgeStyle = 'bg-[#2E5E3E] text-white';
-          } else if (node.endingVariant === 'blue') {
-            cardStyle = 'bg-[#EBF2FA] border-2 border-[#3B6998] shadow-md';
-            badgeStyle = 'bg-[#27496D] text-white';
-          } else if (node.endingVariant === 'purple') {
-            cardStyle = 'bg-[#F3EFFA] border-2 border-[#6B4C9A] shadow-md';
-            badgeStyle = 'bg-[#4C3278] text-white';
-          } else {
-            cardStyle = 'bg-[#FDF0EA] border-2 border-[#C85A32] shadow-md';
-            badgeStyle = 'bg-[#9E3520] text-white';
-          }
-        }
-
-        card.className = `node-card rounded-2xl p-3.5 shadow-sm ${cardStyle}`;
-
-        if (node.type === 'ending') {
-          card.innerHTML = `
-            <div class="flex items-start gap-2.5 mb-2">
-              ${topLeftSlotHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeStyle}">${node.code}</span>
-                  <span class="text-[11px] font-serif-tc font-bold text-[#4A3E33] truncate">${node.asset}</span>
-                </div>
-                <h3 class="font-serif-tc font-bold text-[14.5px] text-[#2E251D] leading-snug">
-                  ${node.title}
-                </h3>
-              </div>
-            </div>
-            <p class="text-xs text-[#3F352C] leading-relaxed mb-2 bg-white/75 rounded-xl p-2.5 border border-black/5">
-              ${node.storybookText}
-            </p>
-            <div class="text-[11px] text-[#5C4B3B] leading-snug">
-              ${node.shortDesc}
-            </div>
+          const sep = document.createElement('div');
+          sep.className = 'my-1 flex items-center gap-2 px-1';
+          sep.innerHTML = `
+            <span class="h-[1px] flex-1 bg-[#E5C6B5]"></span>
+            <span class="text-[10px] font-bold tracking-wider text-[#B84A24] bg-[#FDF2ED] px-2 py-0.5 rounded-full border border-[#E8B7A2]">
+              錯誤分支
+            </span>
+            <span class="h-[1px] flex-1 bg-[#E5C6B5]"></span>
           `;
+          container.appendChild(sep);
+
+          const branchGroup = document.createElement('div');
+          branchGroup.className = 'flex flex-col gap-3';
+          branchNodes.forEach(node => branchGroup.appendChild(createNodeCardElement(node)));
+          container.appendChild(branchGroup);
         } else {
-          card.innerHTML = `
-            <div class="flex items-start gap-2.5 mb-1.5">
-              ${topLeftSlotHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-1.5 mb-1">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeStyle}">${node.code}</span>
-                  <span class="text-[10.5px] font-mono text-[#6E5D4F] bg-white/75 px-1.5 py-0.5 rounded truncate">${node.asset}</span>
-                </div>
-                <h3 class="font-bold text-[13.5px] text-[#2E251D] leading-snug">
-                  ${node.title}
-                </h3>
-              </div>
-            </div>
-            <p class="text-[11.5px] text-[#4E4136] leading-relaxed">
-              ${node.shortDesc}
-            </p>
-          `;
+          NODES.filter(n => n.col === colIdx).forEach(node => {
+            container.appendChild(createNodeCardElement(node));
+          });
         }
+      });
 
-        colContainers[node.col].appendChild(card);
+      NODES.filter(n => n.col === 4).forEach(node => {
+        colContainers[4].appendChild(createNodeCardElement(node));
       });
 
       document.querySelectorAll('.node-card').forEach(el => {
@@ -1525,6 +1563,84 @@
       });
 
       updateUploadedCountBadge();
+    }
+
+    function createNodeCardElement(node) {
+      const card = document.createElement('article');
+      card.id = `node-${node.id}`;
+      card.dataset.id = node.id;
+
+      const topLeftSlotHtml = buildTopLeftImageSlot(node.id);
+
+      let cardStyle = '';
+      let badgeStyle = '';
+
+      if (node.type === 'main') {
+        cardStyle = 'bg-[#F2F8F3] border-[1.8px] border-[#6B9E78] hover:border-[#3D6B4C]';
+        badgeStyle = 'bg-[#4A7C59] text-white';
+      } else if (node.type === 'branch') {
+        cardStyle = 'bg-[#FDF2ED] border-[1.8px] border-[#DF8968] hover:border-[#B84A24]';
+        badgeStyle = 'bg-[#C85A32] text-white';
+      } else if (node.type === 'ending') {
+        if (node.endingVariant === 'green') {
+          cardStyle = 'bg-[#EAF4EC] border-2 border-[#4A7C59] shadow-md';
+          badgeStyle = 'bg-[#2E5E3E] text-white';
+        } else if (node.endingVariant === 'blue') {
+          cardStyle = 'bg-[#EBF2FA] border-2 border-[#3B6998] shadow-md';
+          badgeStyle = 'bg-[#27496D] text-white';
+        } else if (node.endingVariant === 'purple') {
+          cardStyle = 'bg-[#F3EFFA] border-2 border-[#6B4C9A] shadow-md';
+          badgeStyle = 'bg-[#4C3278] text-white';
+        } else {
+          cardStyle = 'bg-[#FDF0EA] border-2 border-[#C85A32] shadow-md';
+          badgeStyle = 'bg-[#9E3520] text-white';
+        }
+      }
+
+      card.className = `node-card rounded-2xl p-3.5 shadow-sm ${cardStyle}`;
+
+      if (node.type === 'ending') {
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5 mb-2">
+            ${topLeftSlotHtml}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeStyle}">${node.code}</span>
+                <span class="text-[11px] font-serif-tc font-bold text-[#4A3E33] truncate">${node.asset}</span>
+              </div>
+              <h3 class="font-serif-tc font-bold text-[14.5px] text-[#2E251D] leading-snug">
+                ${node.title}
+              </h3>
+            </div>
+          </div>
+          <p class="text-xs text-[#3F352C] leading-relaxed mb-2 bg-white/75 rounded-xl p-2.5 border border-black/5">
+            ${node.storybookText}
+          </p>
+          <div class="text-[11px] text-[#5C4B3B] leading-snug">
+            ${node.shortDesc}
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5 mb-1.5">
+            ${topLeftSlotHtml}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${badgeStyle}">${node.code}</span>
+                <span class="text-[10.5px] font-mono text-[#6E5D4F] bg-white/75 px-1.5 py-0.5 rounded truncate">${node.asset}</span>
+              </div>
+              <h3 class="font-bold text-[13.5px] text-[#2E251D] leading-snug">
+                ${node.title}
+              </h3>
+            </div>
+          </div>
+          <p class="text-[11.5px] text-[#4E4136] leading-relaxed">
+            ${node.shortDesc}
+          </p>
+        `;
+      }
+
+      return card;
     }
 
     function updateUploadedCountBadge() {
@@ -1625,15 +1741,32 @@
       svg.innerHTML = '';
 
       const colorMap = {
-        'main': '#5D916D',
-        'branch': '#D97B59',
-        'ending-green': '#3D6B4C',
-        'ending-blue': '#3B6998',
-        'ending-purple': '#6B4C9A',
-        'ending-amber': '#C85A32'
+        'main': '#3E7A52',
+        'branch': '#C85A32',
+        'ending-green': '#2B5B3B',
+        'ending-blue': '#2D5986',
+        'ending-purple': '#5B3D8A',
+        'ending-amber': '#B84322'
       };
 
-      EDGES.forEach((edge, idx) => {
+      const widthMap = {
+        'main': 2.6,
+        'branch': 1.9,
+        'ending-green': 3.2,
+        'ending-blue': 3.2,
+        'ending-purple': 2.8,
+        'ending-amber': 2.5
+      };
+
+      // Draw branch lines first so main and ending lines sit cleanly on top
+      const orderedEdges = EDGES
+        .map((edge, idx) => ({ edge, idx }))
+        .sort((a, b) => {
+          const priority = { 'branch': 0, 'main': 1, 'ending-amber': 2, 'ending-purple': 2, 'ending-blue': 3, 'ending-green': 3 };
+          return (priority[a.edge.kind] || 1) - (priority[b.edge.kind] || 1);
+        });
+
+      orderedEdges.forEach(({ edge, idx }) => {
         const fromEl = document.getElementById(`node-${edge.from}`);
         const toEl = document.getElementById(`node-${edge.to}`);
         if (!fromEl || !toEl) return;
@@ -1646,22 +1779,56 @@
         const x2 = toRect.left;
         const y2 = toRect.top + toRect.height / 2;
 
-        const dx = Math.max(48, (x2 - x1) * 0.5);
+        // Tiered horizontal control offset so parallel paths separate cleanly by layer
+        const tierSpread = edge.kind === 'branch' ? 0.62 : (edge.kind.startsWith('ending') ? 0.56 : 0.46);
+        const dx = Math.max(54, (x2 - x1) * tierSpread);
         const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+        const strokeColor = colorMap[edge.kind] || '#8C7A68';
+        const strokeWidth = widthMap[edge.kind] || 2.2;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('edge-path');
+        g.dataset.routes = edge.routes.join(',');
+        g.id = `edge-${idx}`;
+
+        // Soft halo under main & ending paths to separate crossing branches
+        if (edge.kind !== 'branch') {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          halo.setAttribute('d', d);
+          halo.setAttribute('stroke', '#FAF7F2');
+          halo.setAttribute('stroke-width', String(strokeWidth + 3.4));
+          halo.setAttribute('fill', 'none');
+          halo.setAttribute('opacity', '0.88');
+          g.appendChild(halo);
+        }
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', d);
-        path.setAttribute('stroke', colorMap[edge.kind] || '#8C7A68');
-        path.setAttribute('stroke-width', edge.kind.startsWith('ending') ? '2.5' : '2.0');
-        path.setAttribute('opacity', '0.78');
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', String(strokeWidth));
+        path.setAttribute('fill', 'none');
+        path.setAttribute('opacity', edge.kind === 'branch' ? '0.68' : '0.92');
         if (edge.kind === 'branch') {
-          path.setAttribute('stroke-dasharray', '5,4');
+          path.setAttribute('stroke-dasharray', '6,5');
         }
-        path.classList.add('edge-path');
-        path.dataset.routes = edge.routes.join(',');
-        path.id = `edge-${idx}`;
+        g.appendChild(path);
 
-        svg.appendChild(path);
+        const startDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        startDot.setAttribute('cx', String(x1));
+        startDot.setAttribute('cy', String(y1));
+        startDot.setAttribute('r', edge.kind === 'branch' ? '3' : '4');
+        startDot.setAttribute('fill', strokeColor);
+        g.appendChild(startDot);
+
+        const endDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        endDot.setAttribute('cx', String(x2));
+        endDot.setAttribute('cy', String(y2));
+        endDot.setAttribute('r', edge.kind.startsWith('ending') ? '4.5' : '3.5');
+        endDot.setAttribute('fill', strokeColor);
+        g.appendChild(endDot);
+
+        svg.appendChild(g);
       });
 
       applyRouteFilterVisuals();
@@ -1754,13 +1921,19 @@
       document.getElementById('drawer-asset').textContent = node.asset;
 
       const content = document.getElementById('drawer-content');
+      const activeEl = document.activeElement;
       const activeField = (
-        document.activeElement &&
-        document.activeElement.dataset &&
-        document.activeElement.dataset.editNode === nodeId
-      ) ? document.activeElement.dataset.editField : null;
-      const selStart = activeField ? document.activeElement.selectionStart : null;
-      const selEnd = activeField ? document.activeElement.selectionEnd : null;
+        activeEl &&
+        activeEl.dataset &&
+        activeEl.dataset.editNode === nodeId
+      ) ? activeEl.dataset.editField : null;
+      const activeItemIdx = (
+        activeEl &&
+        activeEl.dataset &&
+        activeEl.dataset.editItemNode === nodeId
+      ) ? Number(activeEl.dataset.editItemIdx) : null;
+      const selStart = (activeField || activeItemIdx !== null) ? activeEl.selectionStart : null;
+      const selEnd = (activeField || activeItemIdx !== null) ? activeEl.selectionEnd : null;
 
       const currentImgData = uploadedImages[node.id] || '';
       const imageSectionHtml = `
@@ -1830,20 +2003,27 @@
           </button>
           <div id="item-body-${idx}" class="px-3.5 pb-3 pt-1.5 border-t border-[#F0E9DE] bg-[#FCFBF8] space-y-2 text-[11px]">
             <div class="grid grid-cols-1 gap-1.5">
-              <div class="px-2.5 py-1.5 rounded-lg bg-[#EDF5EE] text-[#254E32]">
-                ${item.leftChoice}
+              <div class="rounded-lg bg-[#F2F8F3] border border-[#CFE3D4] px-2.5 py-1.5 text-[#254E32]">
+                ${escapeHtmlText(item.leftChoice || '')}
               </div>
-              <div class="px-2.5 py-1.5 rounded-lg bg-[#FDF1EC] text-[#7D2B1D]">
-                ${item.rightChoice}
+              <div class="rounded-lg bg-[#FDF2ED] border border-[#EBC6B7] px-2.5 py-1.5 text-[#7A2517]">
+                ${escapeHtmlText(item.rightChoice || '')}
               </div>
             </div>
-            <div class="pt-1 flex items-center justify-between gap-2">
-              <span class="text-[10px] text-[#7A6552]">物品局部／動畫生圖提示詞：</span>
-              <button type="button" id="copy-item-btn-${idx}"
-                onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(item.itemPrompt)}'), '複製物品提示詞')"
-                class="px-2.5 py-1 rounded-lg bg-[#EFE8DC] hover:bg-[#E2D6C3] text-[#2E251D] font-medium text-[10px] transition">
-                📋 複製物品提示詞
-              </button>
+            <div class="pt-1 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[10px] font-semibold text-[#7A6552]">物品局部／動畫生圖提示詞（可編輯）：</label>
+                <button type="button" id="copy-item-btn-${idx}"
+                  onclick="copyItemPromptFromNode('${node.id}', ${idx}, this)"
+                  class="px-2.5 py-1 rounded-lg bg-[#EFE8DC] hover:bg-[#E2D6C3] text-[#2E251D] font-medium text-[10px] transition">
+                  📋 複製物品提示詞
+                </button>
+              </div>
+              <textarea rows="3" data-edit-item-node="${node.id}" data-edit-item-idx="${idx}"
+                onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()"
+                onfocus="setActiveEditingActivity('${node.id}', '正在修改物品提示詞')"
+                oninput="onEditItemPrompt('${node.id}', ${idx}, this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-[#DCD2C2] bg-white focus:border-[#4A7C59] outline-none text-[11px] text-[#3F352C] leading-relaxed select-text resize-y">${escapeHtmlText(item.itemPrompt)}</textarea>
             </div>
           </div>
         </div>
@@ -1897,16 +2077,18 @@
 
           <div class="rounded-2xl bg-[#F5F1E9] border border-[#DCD2C2] p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#2E251D]">🎨 本頁完整生圖提示詞（含機位・人物・光影）</span>
+              <span class="text-xs font-bold text-[#2E251D]">🎨 本頁完整生圖提示詞（可編輯）</span>
               <button type="button"
-                onclick="copyTextToClipboard(this, decodeURIComponent('${encodeURIComponent(node.fullPrompt)}'), '複製完整提示詞')"
+                onclick="copyFullPromptFromNode('${node.id}', this)"
                 class="shrink-0 px-3 py-1.5 rounded-xl bg-[#2E251D] hover:bg-[#46382C] active:scale-95 text-white text-xs font-medium shadow-xs transition">
                 📋 複製完整提示詞
               </button>
             </div>
-            <p class="text-xs text-[#3F352C] leading-relaxed bg-white/85 rounded-xl p-3 border border-[#E6DDD0] select-text">
-              ${node.fullPrompt}
-            </p>
+            <textarea rows="5" data-edit-node="${node.id}" data-edit-field="fullPrompt"
+              onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()"
+              onfocus="setActiveEditingActivity('${node.id}', '正在修改完整提示詞')"
+              oninput="onEditNodeField('${node.id}', 'fullPrompt', this.value)"
+              class="w-full text-xs text-[#3F352C] leading-relaxed bg-white/90 focus:bg-white rounded-xl p-3 border border-[#E6DDD0] focus:border-[#4A7C59] outline-none select-text resize-y">${escapeHtmlText(node.fullPrompt)}</textarea>
           </div>
         `;
       }
@@ -1916,12 +2098,22 @@
       }
 
       if (activeField) {
-        const targetInput = content.querySelector(`input[data-edit-node="${node.id}"][data-edit-field="${activeField}"]`);
+        const targetInput = content.querySelector(`[data-edit-node="${node.id}"][data-edit-field="${activeField}"]`);
         if (targetInput) {
           targetInput.focus();
           if (typeof selStart === 'number' && typeof selEnd === 'number') {
             try {
               targetInput.setSelectionRange(selStart, selEnd);
+            } catch (e) {}
+          }
+        }
+      } else if (activeItemIdx !== null && !Number.isNaN(activeItemIdx)) {
+        const targetItemArea = content.querySelector(`textarea[data-edit-item-node="${node.id}"][data-edit-item-idx="${activeItemIdx}"]`);
+        if (targetItemArea) {
+          targetItemArea.focus();
+          if (typeof selStart === 'number' && typeof selEnd === 'number') {
+            try {
+              targetItemArea.setSelectionRange(selStart, selEnd);
             } catch (e) {}
           }
         }
@@ -1933,6 +2125,175 @@
 
       document.getElementById('detail-drawer').classList.remove('translate-x-full');
       setActiveEditingActivity(nodeId, '檢視中');
+    }
+
+    function loadStoredPositions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_POSITIONS_KEY);
+        customNodePositions = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        customNodePositions = {};
+      }
+    }
+
+    function saveStoredPositions() {
+      try {
+        localStorage.setItem(STORAGE_POSITIONS_KEY, JSON.stringify(customNodePositions));
+      } catch (e) {}
+    }
+
+    function applyCustomCardPosition(cardEl, nodeId) {
+      if (!cardEl) return;
+      const pos = customNodePositions[nodeId];
+      if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+        cardEl.style.position = 'relative';
+        cardEl.style.left = `${pos.x}px`;
+        cardEl.style.top = `${pos.y}px`;
+      }
+    }
+
+    async function pushNodePositionToFirebase(nodeId, pos) {
+      if (!FIREBASE_SYNC_ROOT) return;
+      try {
+        await fetch(`${FIREBASE_SYNC_ROOT}/positions/${encodeURIComponent(nodeId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pos)
+        });
+      } catch (e) {}
+    }
+
+    function handleSceneImageUpload(event, nodeId) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      setActiveEditingActivity(nodeId, '正在上傳圖片');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+          uploadedImages[nodeId] = compressedDataUrl;
+          saveStoredImages();
+          pushNodeImageToFirebase(nodeId, compressedDataUrl);
+          renderNodes();
+          requestAnimationFrame(() => drawConnectors());
+          if (selectedNodeId === nodeId) {
+            openDrawer(nodeId, true);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function requestDeleteSceneImage(nodeId) {
+      delete uploadedImages[nodeId];
+      saveStoredImages();
+      pushNodeImageToFirebase(nodeId, null);
+      renderNodes();
+      requestAnimationFrame(() => drawConnectors());
+      if (selectedNodeId === nodeId) {
+        openDrawer(nodeId, true);
+      }
+    }
+
+    function openImageLightbox(nodeId) {
+      const imgData = uploadedImages[nodeId];
+      if (!imgData) return;
+      const node = NODES.find(n => n.id === nodeId);
+      const modal = document.getElementById('image-lightbox');
+      const imgEl = document.getElementById('lightbox-img');
+      const capEl = document.getElementById('lightbox-caption');
+      if (imgEl) imgEl.src = imgData;
+      if (capEl) capEl.textContent = node ? `${node.code}｜${node.title}` : nodeId;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      const modal = document.getElementById('image-lightbox');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function navigateRelativeNode(step) {
+      if (!selectedNodeId) return;
+      const idx = NODES.findIndex(n => n.id === selectedNodeId);
+      const nextIdx = idx + step;
+      if (nextIdx >= 0 && nextIdx < NODES.length) {
+        const nextNode = NODES[nextIdx];
+        openDrawer(nextNode.id, false);
+        centerOnNode(nextNode.id);
+      }
+    }
+
+    function exportHtmlWithImages(btnEl) {
+      const savedEdits = {};
+      NODES.forEach(n => {
+        savedEdits[n.id] = {
+          asset: n.asset,
+          title: n.title,
+          concept: n.concept,
+          fullPrompt: n.fullPrompt,
+          items: (n.items || []).map(it => ({ itemPrompt: it.itemPrompt || '' }))
+        };
+      });
+
+      let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      htmlSource = htmlSource.replace(
+        /const EMBEDDED_IMAGES = \{[\s\S]*?\};/,
+        `const EMBEDDED_IMAGES = ${JSON.stringify(uploadedImages)};`
+      );
+      htmlSource = htmlSource.replace(
+        /const EMBEDDED_EDITS = \{[\s\S]*?\};/,
+        `const EMBEDDED_EDITS = ${JSON.stringify(savedEdits)};`
+      );
+
+      const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'goodnight_mindmap.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (btnEl) {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = '<span>✅ 已匯出網頁</span>';
+        setTimeout(() => {
+          btnEl.innerHTML = orig;
+        }, 1800);
+      }
+    }
+
+    function copyFullPromptFromNode(nodeId, btnEl) {
+      const node = NODES.find(n => n.id === nodeId);
+      if (!node) return;
+      copyTextToClipboard(btnEl, node.fullPrompt || '', '複製完整提示詞');
+    }
+
+    function copyItemPromptFromNode(nodeId, itemIdx, btnEl) {
+      const node = NODES.find(n => n.id === nodeId);
+      if (!node || !Array.isArray(node.items) || !node.items[itemIdx]) return;
+      copyTextToClipboard(btnEl, node.items[itemIdx].itemPrompt || '', '複製物品提示詞');
     }
 
     function toggleSceneImageCollapse() {
@@ -1983,120 +2344,22 @@
       }
     }
 
-    function handleSceneImageUpload(event, nodeId) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      setActiveEditingActivity(nodeId, '正在上傳圖片');
-
-      const reader = new FileReader();
-      reader.onload = function (loadEvent) {
-        const img = new Image();
-        img.onload = function () {
-          const maxDim = 1100;
-          let targetW = img.width;
-          let targetH = img.height;
-          if (targetW > maxDim || targetH > maxDim) {
-            if (targetW >= targetH) {
-              targetH = Math.round((targetH * maxDim) / targetW);
-              targetW = maxDim;
-            } else {
-              targetW = Math.round((targetW * maxDim) / targetH);
-              targetH = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, targetW, targetH);
-
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-          uploadedImages[nodeId] = compressedDataUrl;
-          saveStoredImages();
-          pushNodeImageToFirebase(nodeId, compressedDataUrl);
-          setActiveEditingActivity(nodeId, '檢視中');
-          isSceneImgCollapsed = false;
-
-          renderNodes();
-          renderPresenceUI();
-          requestAnimationFrame(() => {
-            drawConnectors();
-            openDrawer(nodeId, true);
-          });
-        };
-        img.src = loadEvent.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function requestDeleteSceneImage(nodeId) {
-      const btn = document.getElementById(`delete-img-btn-${nodeId}`);
-      if (pendingDeleteNodeId !== nodeId) {
-        pendingDeleteNodeId = nodeId;
-        if (btn) {
-          btn.textContent = '再點一次確認移除';
-          btn.classList.add('font-bold');
-        }
-        return;
-      }
-      delete uploadedImages[nodeId];
-      pendingDeleteNodeId = null;
-      saveStoredImages();
-      pushNodeImageToFirebase(nodeId, null);
-      renderNodes();
-      requestAnimationFrame(() => {
-        drawConnectors();
-        openDrawer(nodeId, true);
-      });
-    }
-
-    function openImageLightbox(nodeId) {
-      const src = uploadedImages[nodeId];
+    function onEditItemPrompt(nodeId, itemIdx, value) {
       const node = NODES.find(n => n.id === nodeId);
-      if (!src || !node) return;
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-caption').textContent = `${node.code}｜${node.title}`;
-      document.getElementById('image-lightbox').classList.remove('hidden');
-    }
+      if (!node || !Array.isArray(node.items) || !node.items[itemIdx]) return;
+      setActiveEditingActivity(nodeId, '正在修改物品提示詞');
+      node.items[itemIdx].itemPrompt = value;
 
-    function closeImageLightbox() {
-      document.getElementById('image-lightbox').classList.add('hidden');
-      document.getElementById('lightbox-img').src = '';
-    }
+      persistNodeTextEdit(nodeId, { items: node.items }, true);
+      renderPresenceUI();
 
-    function exportHtmlWithImages(btnEl) {
-      const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const serializedImgs = JSON.stringify(uploadedImages);
-      const currentEdits = {};
-      NODES.forEach(n => {
-        currentEdits[n.id] = {
-          asset: n.asset,
-          title: n.title,
-          shortDesc: n.shortDesc,
-          storybookText: n.storybookText,
-          concept: n.concept
-        };
-      });
-      const serializedEdits = JSON.stringify(currentEdits);
-      const updatedHtml = rawHtml
-        .replace(/const EMBEDDED_IMAGES = \{[\s\S]*?\};/, `const EMBEDDED_IMAGES = ${serializedImgs};`)
-        .replace(/const EMBEDDED_EDITS = \{[\s\S]*?\};/, `const EMBEDDED_EDITS = ${serializedEdits};`);
-      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'goodnight_mindmap.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      if (btnEl) {
-        const orig = btnEl.innerHTML;
-        btnEl.innerHTML = '<span>✅ 已匯出含圖檔</span>';
-        setTimeout(() => {
-          btnEl.innerHTML = orig;
-        }, 2000);
+      const hint = document.getElementById('edit-saved-hint');
+      if (hint) {
+        hint.textContent = '✅ 已同步至雲端';
+        clearTimeout(hint._timer);
+        hint._timer = setTimeout(() => {
+          hint.textContent = '雲端即時同步中';
+        }, 1400);
       }
     }
 
@@ -2340,6 +2603,25 @@
       });
 
       window.addEventListener('pointermove', (e) => {
+        if (draggingCardId) {
+          const cardEl = document.getElementById(`node-${draggingCardId}`);
+          const dx = (e.clientX - cardDragStartClientX) / scale;
+          const dy = (e.clientY - cardDragStartClientY) / scale;
+          cardDragMoved = Math.hypot(dx, dy);
+
+          if (cardEl) {
+            const nextX = Math.round(cardOriginOffsetX + dx);
+            const nextY = Math.round(cardOriginOffsetY + dy);
+            cardEl.style.position = 'relative';
+            cardEl.style.left = `${nextX}px`;
+            cardEl.style.top = `${nextY}px`;
+            cardEl.style.zIndex = '25';
+            customNodePositions[draggingCardId] = { x: nextX, y: nextY };
+            requestAnimationFrame(() => drawConnectors());
+          }
+          return;
+        }
+
         if (!isDragging) return;
         const nextX = e.clientX - startX;
         const nextY = e.clientY - startY;
@@ -2350,6 +2632,24 @@
       });
 
       window.addEventListener('pointerup', () => {
+        if (draggingCardId) {
+          const finishedId = draggingCardId;
+          const cardEl = document.getElementById(`node-${finishedId}`);
+          if (cardEl) {
+            cardEl.classList.remove('dragging-card');
+            cardEl.style.zIndex = '6';
+          }
+          const finalPos = customNodePositions[finishedId];
+          if (finalPos && cardDragMoved > 2) {
+            saveStoredPositions();
+            pushNodePositionToFirebase(finishedId, finalPos);
+          }
+          setActiveEditingActivity(selectedNodeId, selectedNodeId ? '檢視中' : '瀏覽中');
+          draggingCardId = null;
+          setTimeout(() => {
+            cardDragMoved = 0;
+          }, 50);
+        }
         isDragging = false;
       });
 
@@ -2385,6 +2685,7 @@
 
     window.addEventListener('load', () => {
       applySavedTextEdits();
+      loadStoredPositions();
       loadStoredImages();
       renderNodes();
       initInteractions();
