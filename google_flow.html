@@ -1,721 +1,342 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>《火場逃生》Google Flow 角色一致性與生圖提示詞指南</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火場逃生・Google Flow 生成教程（心智圖＋角色表情完整版）</title>
 <style>
-  :root {
-    --bg: #0e0b0a;
-    --card: #181310;
-    --card-hi: #211915;
-    --border: #3a2f28;
-    --text: #eee7db;
-    --muted: #a89d8e;
-    --accent: #e0584a;
-    --gold: #f2c14e;
-    --green: #58c982;
-    --blue: #6cb8ff;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans TC', sans-serif;
-    line-height: 1.65;
-    padding-bottom: 60px;
-  }
-  header {
-    background: linear-gradient(180deg, #26120e 0%, #120d0b 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 28px 20px 22px;
-  }
-  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 18px; }
-  h1 {
-    font-family: 'Noto Serif TC', serif;
-    font-size: 28px;
-    margin: 0 0 8px;
-    color: #f6e3ba;
-    letter-spacing: 0.08em;
-  }
-  .subtitle { color: var(--muted); font-size: 15px; margin: 0; }
-  .alert-box {
-    margin-top: 18px;
-    background: rgba(224, 88, 74, 0.13);
-    border: 1px solid var(--accent);
-    border-left: 5px solid var(--accent);
-    border-radius: 6px;
-    padding: 14px 18px;
-    font-size: 15px;
-  }
-  .alert-box strong { color: #ff9c90; }
+:root{--bg:#faf8f4;--fg:#26211c;--mut:#7a7168;--card:#fff;--bd:#e4ddd2;--ac:#b3402f;--ok:#2f6f4e;--new:#4a3fb5;--code:#f3eee6}
+@media(prefers-color-scheme:dark){:root{--bg:#171412;--fg:#efe8dc;--mut:#a39a8e;--card:#221e1a;--bd:#3a332c;--ac:#ef7a68;--ok:#6ec496;--new:#9d92f7;--code:#2b2622}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"Noto Sans TC","PingFang TC",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 100px}
+h1{font-size:26px;margin:8px 0}h2{font-size:21px;margin:36px 0 8px;padding-top:12px;border-top:1px solid var(--bd)}h3{font-size:17px;margin:20px 0 6px}
+.sub{color:var(--mut)}ol,ul{padding-left:22px}li{margin:4px 0}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin:12px 0}
+.warn{border-left:4px solid var(--ac)}
+.good{border-left:4px solid var(--ok)}
+.sync{border-left:4px solid var(--new)}
+code,.k{background:var(--code);border-radius:4px;padding:1px 6px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.pr{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin:10px 0}
+.pr.is-new{border-color:var(--new)}
+.pr summary{cursor:pointer;padding:10px 14px;font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pr .b{padding:0 14px 14px}
+.ref-note{font-size:13px;color:var(--ok);background:var(--code);padding:4px 10px;border-radius:6px;margin-bottom:8px;display:inline-block}
+textarea{width:100%;box-sizing:border-box;min-height:165px;font:14px/1.6 inherit;background:var(--code);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:10px}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:16px;padding:5px 18px;cursor:pointer;margin:8px 8px 0 0;font-weight:500}
+button:hover{opacity:.9}
+button.g{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:10px;padding:1px 8px;color:var(--mut);font-weight:normal}
+.tag.ref{border-color:var(--ok);color:var(--ok)}
+.tag.new{border-color:var(--new);color:var(--new);font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+nav a{color:var(--ac);text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline}
+.filter-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.filter-bar button{margin:0;padding:4px 12px;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.filter-bar button.active{background:var(--ac);color:#fff;border-color:var(--ac)}
+.filter-bar button.new-tab{border-color:var(--new);color:var(--new);font-weight:600}
+.filter-bar button.new-tab.active{background:var(--new);color:#fff;border-color:var(--new)}
+</style></head><body><main>
+<h1>火場逃生・Google Flow 生成教程（心智圖＋角色表情完整版）</h1>
+<p class="sub">給組員：本頁已全面<strong>停用舊版實景照 <code>e1.jpg</code></strong>，改以目前提供的三張角色立繪（<code>char_f_walk.png</code>、<code>face_f_normal.png</code>、<code>face_f_smile.png</code>）作為唯一畫風與長相基準；並對齊 <code>index.html</code> 遊戲程式新增<strong>「批次 H：逃難表情變化頭像（難過、嗆煙、流淚、求救、驚恐、燙傷、慶幸｜8 張）」</strong>與<strong>「批次 I：主角穿睡衣逃生＆沾滿煙灰狼狽畫面（7 張）」</strong>，共計 47 張靜態圖與 33 支短片。</p>
+<nav><a href="#s0">0 新增對照總覽</a><a href="#s1">1 核心修正與鐵則</a><a href="#s2">2 參考圖掛載規則</a><a href="#s3">3 Flow 設定</a><a href="#s4">4 生成場景與角色圖（47張）</a><a href="#s5">5 生成影片（33支・3秒快節奏）</a><a href="#s6">6 命名與交付</a><a href="#s7">7 檢查與排錯</a></nav>
 
-  /* 基準圖區 */
-  .ref-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 14px;
-    margin: 22px 0;
-  }
-  .ref-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    display: flex;
-    gap: 14px;
-    align-items: center;
-  }
-  .ref-thumb {
-    width: 74px;
-    height: 74px;
-    border-radius: 6px;
-    background: #fff;
-    border: 1px solid #55483e;
-    flex-shrink: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #333;
-    font-size: 12px;
-    text-align: center;
-  }
-  .ref-thumb img { width: 100%; height: 100%; object-fit: contain; }
-  .ref-info h3 { margin: 0 0 4px; font-size: 16px; color: var(--gold); }
-  .ref-info p { margin: 0; font-size: 13.5px; color: var(--muted); }
-
-  /* 統一規格橫幅 */
-  .spec-bar {
-    background: #1a1612;
-    border: 1px solid #4a3d2f;
-    border-radius: 8px;
-    padding: 14px 18px;
-    margin-bottom: 22px;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 12px;
-    font-size: 14px;
-  }
-  .spec-item b { color: var(--gold); display: block; margin-bottom: 2px; }
-
-  /* 分頁與搜尋 */
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: rgba(14, 11, 10, 0.94);
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tab {
-    background: var(--card);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 8px 15px;
-    border-radius: 99px;
-    cursor: pointer;
-    font-size: 14.5px;
-    font-family: inherit;
-    transition: 0.15s;
-  }
-  .tab:hover { border-color: var(--gold); color: var(--text); }
-  .tab.active {
-    background: #6e1f18;
-    border-color: var(--accent);
-    color: #fff;
-    font-weight: 700;
-  }
-  .search-box {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .search-box input {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 14px;
-    width: 220px;
-    font-family: inherit;
-  }
-  .prog { font-size: 13.5px; color: var(--green); font-weight: 700; }
-
-  /* 提示詞卡片 */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(510px, 1fr));
-    gap: 16px;
-  }
-  @media (max-width: 600px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: border-color 0.2s;
-  }
-  .card.done { border-color: #2c6e46; background: #131a15; }
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .badge {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
-  .b-cat { background: #2b221c; color: var(--gold); border: 1px solid #594636; }
-  .b-file {
-    background: #1b2836;
-    color: var(--blue);
-    border: 1px solid #355475;
-    font-family: monospace;
-    cursor: pointer;
-  }
-  .b-ratio { background: #261b29; color: #dca8ff; border: 1px solid #4e3554; }
-  .chk-lbl {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    color: var(--muted);
-    cursor: pointer;
-    user-select: none;
-    white-space: nowrap;
-  }
-  .card h2 {
-    margin: 0;
-    font-size: 18px;
-    color: #fff3da;
-  }
-  .desc { margin: 0; font-size: 14px; color: var(--muted); }
-  .ref-note {
-    font-size: 13px;
-    color: #d9c39e;
-    background: rgba(242, 193, 78, 0.08);
-    padding: 6px 10px;
-    border-radius: 5px;
-  }
-  .prompt-box {
-    background: #0d0a09;
-    border: 1px solid #2e2620;
-    border-radius: 6px;
-    padding: 10px 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 13px;
-    color: #e6dfd5;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .dialogue-box {
-    background: rgba(125, 32, 24, 0.16);
-    border-left: 3px solid var(--accent);
-    padding: 8px 12px;
-    font-size: 13.5px;
-    color: #f3dcd8;
-    border-radius: 0 5px 5px 0;
-  }
-  .dialogue-box b { color: #ff9c90; }
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 4px;
-  }
-  .btn {
-    background: #28201b;
-    color: var(--text);
-    border: 1px solid #524338;
-    padding: 7px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13.5px;
-    font-family: inherit;
-    font-weight: 500;
-    transition: 0.15s;
-  }
-  .btn:hover { border-color: var(--gold); background: #362a22; }
-  .btn.primary {
-    background: #7d2018;
-    border-color: var(--accent);
-    color: #fff;
-    font-weight: 700;
-  }
-  .btn.primary:hover { background: #9c291f; }
-  .btn.copied {
-    background: #246b40 !important;
-    border-color: var(--green) !important;
-    color: #fff !important;
-  }
-
-  /* 台詞對照表格 */
-  .table-wrap {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px;
-    overflow-x: auto;
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-  th, td {
-    padding: 11px 12px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-    vertical-align: top;
-  }
-  th { color: var(--gold); background: #14100d; white-space: nowrap; }
-  code {
-    background: #261f1a;
-    color: var(--blue);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-size: 13px;
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <div class="wrap">
-    <h1>《火場逃生》Google Flow 角色與場景生圖指南</h1>
-    <p class="subtitle">已全面取消 <code>e1.jpg</code> 參照｜改以主角「林小安」3 張官方基準圖鎖定畫風與五官，並對齊 <code>index.html</code> 程式架構</p>
-
-    <div class="alert-box">
-      <strong>⚠️ 組員生圖重要規則（請務必遵守）：</strong><br>
-      1. <strong>停止上傳 <code>e1.jpg</code></strong>：<code>e1.jpg</code> 為一樓公布欄背景圖，作為參考圖會導致人物臉型與畫風跑偏。<br>
-      2. <strong>改為鎖定 3 張主角基準圖</strong>：在 Google Flow（Ingredients / Reference）中，請固定上傳 <code>char_f_walk.png</code> 與 <code>face_f_normal.png</code>（喜悅或獲救表情可加放 <code>face_f_smile.png</code>）。<br>
-      3. <strong>睡衣與素顏連戲規則</strong>：依 <code>index.html</code> 劇情，林小安在睡前（<code>exDaily</code>）已換下白襯衫與藕粉裙、卸妝洗完澡才睡覺。因此<strong>所有「火警發生後」的逃生與結局圖片，主角皆須穿著「淺藍色純棉兩件式長袖睡衣褲、素顏」</strong>。
-    </div>
-
-    <div class="ref-grid">
-      <div class="ref-card">
-        <div class="ref-thumb">
-          <img src="img/char_f_walk.png" alt="char_f_walk" onerror="this.replaceWith(document.createTextNode('char_f_walk.png'))">
-        </div>
-        <div class="ref-info">
-          <h3>基準圖 ①：char_f_walk.png</h3>
-          <p>全身比例、頭身比、日系平塗賽璐璐線條、齊肩深棕微捲短髮基準。生成全身／半身逃生動作時必放。</p>
-        </div>
-      </div>
-      <div class="ref-card">
-        <div class="ref-thumb">
-          <img src="img/face_f_normal.png" alt="face_f_normal" onerror="this.replaceWith(document.createTextNode('face_f_normal.png'))">
-        </div>
-        <div class="ref-info">
-          <h3>基準圖 ②：face_f_normal.png</h3>
-          <p>臉型、斜瀏海、琥珀深棕眼眸與胸像構圖基準。生成所有大頭貼表情與特寫時必放。</p>
-        </div>
-      </div>
-      <div class="ref-card">
-        <div class="ref-thumb">
-          <img src="img/face_f_smile.png" alt="face_f_smile" onerror="this.replaceWith(document.createTextNode('face_f_smile.png'))">
-        </div>
-        <div class="ref-info">
-          <h3>基準圖 ③：face_f_smile.png</h3>
-          <p>神韻與柔和光影基準。生成「劫後餘生微笑（relieved）」或獲救結局時建議一同放入。</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="spec-bar">
-      <div class="spec-item">
-        <b>👕 統一逃生服裝（睡衣設定）</b>
-        淺藍色純棉兩件式長袖睡衣褲（白色滾邊、鈕扣領）、素顏、赤腳或穿室內軟拖鞋。
-      </div>
-      <div class="spec-item">
-        <b>🖼️ 大頭貼輸出規格（1:1）</b>
-        胸像構圖、<strong>純白背景（#FFFFFF）</strong>方便去背、人物置中，直接存進 <code>img/face_f_xxx.png</code>。
-      </div>
-      <div class="spec-item">
-        <b>🎬 場景與結局 CG 規格（16:9）</b>
-        深夜公寓火場光影（紅橘火光＋灰黑濃煙），直接存進 <code>img/P1.jpg</code>、<code>B1.jpg</code>、<code>E1.jpg</code> 等。
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="wrap">
-  <div class="toolbar">
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-cat="all">全部項目</button>
-      <button class="tab" data-cat="face">1. 逃難表情變化（大頭貼）</button>
-      <button class="tab" data-cat="pajama">2. 主角穿著睡衣逃生畫面</button>
-      <button class="tab" data-cat="soot">3. 煙灰髒亂狼狽與結局 CG</button>
-      <button class="tab" data-cat="dialogue">4. 豐富台詞設計對照表</button>
-    </div>
-    <div class="search-box">
-      <input type="text" id="q" placeholder="搜尋檔名或關鍵字（如 cough、P3）">
-      <span class="prog" id="prog">進度 0 / 0</span>
-    </div>
-  </div>
-
-  <div id="content"></div>
+<h2 id="s0">0 心智圖與角色表情新增欄位（本次補齊項目一覽）</h2>
+<div class="box sync"><b>以《火場逃生》24 頁劇情心智圖與 <code>index.html</code> 對話系統為基準，本次補齊以下項目（卡片右上角標有紫色 <code>新增</code> 標籤）：</b>
+<table>
+  <tr><th>類型</th><th>對應遊戲系統／心智圖節點</th><th>新增檔名</th><th>補齊的內容與設計重點</th></tr>
+  <tr><td><b>逃難表情頭像（批次 H・8 張）</b></td><td><code>index.html</code> 左下角對話頭像 <code>faceSet()</code></td><td><code>face_f_surprised.png</code>、<code>face_f_worried.png</code>、<code>face_f_cough.png</code>、<code>face_f_scared.png</code>、<code>face_f_shout.png</code>、<code>face_f_pain.png</code>、<code>face_f_sad.png</code>、<code>face_f_relieved.png</code></td><td>比照 <code>face_f_normal.png</code> 與 <code>face_f_smile.png</code> 的白底半身頭像規格，換穿<strong>鼠尾草綠短袖睡衣</strong>，呈現<strong>驚醒、緊張、被濃煙嗆到掩鼻咳嗽、泛淚、滿臉煙灰狼狽、大聲求救、燙傷痛苦、難過哽咽、劫後餘生</strong>等表情，豐富台詞演出。</td></tr>
+  <tr><td><b>睡衣逃生＆沾灰狼狽圖（批次 I・7 張）</b></td><td>角色立繪與關鍵逃生劇情插畫</td><td><code>char_f_pajama.png</code>、<code>char_f_pajama_soot.png</code>、<code>ev_wake_pajama.jpg</code>、<code>ev_corridor_pajama.jpg</code>、<code>ev_door_smoke_soot.jpg</code>、<code>ev_balcony_sos_soot.jpg</code>、<code>ev_rescued_soot.jpg</code></td><td>包含<strong>睡衣乾淨版／沾滿煙灰狼狽版全身立繪</strong>（白底去背），以及主角<strong>穿睡衣驚醒抓手機、低姿勢掩鼻逃生、塞縫後靠門嗆淚、陽台滿臉煙灰揮手求救、逃出獲救狼狽喘息</strong> 5 張第三人稱劇情插畫。</td></tr>
+  <tr><td><b>場景圖（批次 G・5 張）</b></td><td>序章 <code>S1～S4</code> 互動物品</td><td><code>e1_board.jpg</code>、<code>e2_balcony.jpg</code>、<code>e_dress.jpg</code>、<code>e_shower.jpg</code>、<code>e_netflix.jpg</code></td><td>一樓公布欄特寫（已改純韓漫重繪，不參照 <code>e1.jpg</code>）、檢查陽台落地窗、床邊換睡衣、浴室熱水龍頭、睡前看劇。</td></tr>
+  <tr><td><b>核心第 19 支影片</b></td><td>總綱／<code>S1→S2</code> 過場</td><td><code>elevator_ride.mp4</code></td><td><b>電梯上樓過場</b>（補齊 1 樓搭電梯至 5 樓過場）。</td></tr>
+  <tr><td><b>序章互動影片（6 支）</b></td><td><code>S1～S4</code> 操作練習</td><td><code>check_board.mp4</code>、<code>put_key.mp4</code>、<code>check_balcony.mp4</code>、<code>wash_face.mp4</code>、<code>turn_faucet.mp4</code>、<code>send_voice_msg.mp4</code></td><td>看公布欄公告、鑰匙放進玄關小碟、確認陽台窗戶、洗手台洗臉卸妝、右轉熱水龍頭、對媽媽傳語音訊息。</td></tr>
+  <tr><td><b>主線／分支影片（8 支）</b></td><td><code>B1、P4、P8、B2～B6</code></td><td><code>wet_towel.mp4</code>、<code>close_apt_door.mp4</code>、<code>open_balcony_door.mp4</code>、<code>open_door_smoke.mp4</code>、<code>bathroom_smoke_trap.mp4</code>、<code>elevator_blackout.mp4</code>、<code>push_locked_roof_door.mp4</code>、<code>remove_towel_open.mp4</code></td><td>水龍頭沾濕擰乾毛巾、發現濃煙急關大門、拉開陽台落地門逃出，以及五大失敗分支 <code>B2～B6</code> 危機動態。</td></tr>
+</table>
 </div>
 
+<h2 id="s1">1 核心修正與三大鐵則</h2>
+<div class="box good"><b>為什麼全面停用 <code>e1.jpg</code>、並統一以三張角色立繪為基準？</b>
+<ul>
+<li><b>全面棄用 <code>e1.jpg</code> 實景照片</b>：過去掛載 <code>e1.jpg</code> 容易讓 AI 畫風偏回寫實照片或混入錯誤的門窗透視。新版已將 <code>e0</code>、<code>e1_new</code>、<code>e1_board</code> 全部改為參照 <code>char_f_walk.png</code> 與 <code>face_f_normal.png</code>，並以文字精準鎖定 <code>index.html</code> 的點擊熱區位置，確保全遊戲 100% 統一為韓漫細線稿漸層畫風。</li>
+<li><b>第一人稱場景 vs. 角色劇情插畫明確區隔</b>：原本 32 張探索與逃生場景圖（批次 A～G）維持「純第一人稱視角、畫面不出現人臉」以利玩家代入；新增的<strong>批次 H（大頭貼）</strong>與<strong>批次 I（睡衣逃生與沾灰狼狽插畫）</strong>則專門呈現女主角「林小安」的表情變化、睡衣造型與滿身煙灰狼狽神態，搭配台詞強化情緒張力。</li>
+<li><b>移除跨房間關鍵字污染</b>：臥室（<code>P1</code>）嚴格限定封閉式實心白牆與半身橫拉窗，絕不長出陽台或落地門。</li>
+</ul></div>
+
+<div class="box warn"><b>三個一定要守的視覺規定</b><ol>
+<li><b>門的顏色與服裝階段固定</b>：租屋處大門是深炭灰（<code>#3a3d40</code>）、防火門是消光灰綠（<code>#5d6b62</code>）、電梯門是拉絲不鏽鋼銀、浴室與臥室門是白色。女主角白天回家穿「白色蕾絲泡泡袖上衣＋米色長裙」，洗澡後與半夜火警逃生一律穿「<strong>鼠尾草綠棉質短袖睡衣（<code>#8fa893</code>）</strong>」。</li>
+<li><b>平面圖方位固定</b>：臥室（左上）僅通往右方客廳與下方浴室；浴室（左下）無窗、右牆通往陽台；客廳面向大門時，左側是鞋櫃、右側是陽台玻璃落地門。</li>
+<li><b>沒有文字、沒有浮水印、沒有多餘手指</b>：所有手機螢幕、公布欄白紙、電梯按鍵均避免出現可辨識文字或亂碼；所有手部動作必須為自然五指。</li></ol></div>
+
+<h2 id="s2">2 準備素材與「階段式參考圖」規則（最關鍵！）</h2>
+<table><tr><th>檔案</th><th>正確用途與掛載時機</th></tr>
+<tr><td><code>char_f_walk.png</code><br>（女主角全身立繪・外出服）</td><td><b>所有 47 張圖都要掛載</b>，用來鎖定女主角的頭身比例、纖細四肢、韓漫極細深棕色輪廓線、柔和粉彩漸層筆觸與暖白膚色。</td></tr>
+<tr><td><code>face_f_normal.png</code><br>（女主角平靜表情大頭貼）</td><td><b>所有表情頭像（批次 H）、睡衣逃生插畫（批次 I）以及一樓大廳場景（<code>e0, e1_new, e1_board</code>）必掛</b>，鎖定林小安的深棕色長髮、空氣瀏海、五官比例與半身頭像構圖。</td></tr>
+<tr><td><code>face_f_smile.png</code><br>（女主角微笑表情大頭貼）</td><td><b>製作批次 H（8 張表情變化頭像）與批次 I（角色立繪／插畫）時與 <code>face_f_normal.png</code> 一起掛載</b>，讓 AI 精準掌握五官在哭泣、咳嗽、驚恐、吶喊時的神韻變化而不跑臉。</td></tr>
+<tr><td>第一張合格的 <code>P1.jpg</code></td><td><b>5 樓室內畫風錨點</b>：做完 <code>P1</code> 後存檔，接著做 <code>e_msg</code>、<code>e_netflix</code>、<code>e_dress</code>、<code>e_room</code>、<code>e_shower</code>、<code>P2</code> 與 <code>ev_wake_pajama</code> 時掛上它，鎖定米白牆與木地板質感。</td></tr>
+<tr><td>第一張合格的 <code>P3.jpg</code></td><td><b>大門標準錨點</b>：所有出現租屋處大門特寫或開啟的圖（<code>e2, P4, P7, P9b, B2, B6</code>）都掛上它，鎖定深炭灰門板與右側把手位置；<code>e2_balcony</code> 則掛 <code>P2.jpg</code>。</td></tr></table>
+
+<h2 id="s3">3 Google Flow 建議設定</h2>
+<table><tr><th>設定項目</th><th>建議值</th><th>原因</th></tr>
+<tr><td>生成模式</td><td>圖片（Image）→ 確認後再做影片（Video）</td><td>先鎖定靜態場景與角色表情一致性，再用起始畫面轉動態</td></tr>
+<tr><td>模型</td><td>Nano Banana 2.1（或 3）</td><td>對韓漫細輪廓線、五官一致性與粉彩漸層還原度最穩</td></tr>
+<tr><td>顯示比例</td><td>場景與插畫用 <code>16:9</code>；頭像（批次 H）與全身立繪（<code>char_f_pajama*</code>）用 <code>1:1</code> 或 <code>3:4</code>（與附件原圖比例一致）</td><td>場景遊戲畫面固定 16:9；頭像與立繪維持白底去背比例最不易裁切頭頂</td></tr>
+<tr><td>單次生成張數</td><td><code>x2</code>（測試時 <code>x1</code>）</td><td><b>務必一張一張生成</b>，單次生兩張挑五官與構圖最準的一張</td></tr>
+<tr><td>解析度</td><td>先 1k 測試，確認無誤後最終輸出 2k</td><td>節省額度且避免重複重抽</td></tr></table>
+
+<h2 id="s4">4 生成場景與角色圖（依分組製作最穩｜共 47 張）</h2>
+<div class="box"><b>建議製作順序（每張卡片上方皆已標註「本張應掛載的參考圖」）：</b>
+<ol>
+<li><b>臥室基準與序章 S3/S4</b>：先只掛 <code>char_f_walk.png</code> 生成 <code>P1</code>（確認無陽台、無落地門），存為 <code>P1.jpg</code> → 掛 <code>char_f_walk.png + P1.jpg</code> 生成 <code>e_msg</code>、<code>e_netflix</code>、<code>e_dress</code>。</li>
+<li><b>浴室組（含序章 S3 淋浴練習）</b>：掛 <code>char_f_walk.png + P1.jpg</code> 生成 <code>e_room</code>（存為 <code>e_room.jpg</code>）→ 改掛 <code>char_f_walk.png + e_room.jpg</code> 生成 <code>e_shower</code>、<code>B1</code>、<code>B3</code>。</li>
+<li><b>客廳與大門基準</b>：掛 <code>char_f_walk.png + P1.jpg</code> 生成 <code>P2</code>（存為 <code>P2.jpg</code>）→ 掛 <code>char_f_walk.png + P2.jpg</code> 生成 <code>P3</code>（存為 <code>P3.jpg</code>）與 <code>e2_balcony</code>。</li>
+<li><b>大門變化與客廳組</b>：掛 <code>char_f_walk.png + P3.jpg</code> 生成 <code>e2、P4、P7、P9b、B2、B6</code>；掛 <code>char_f_walk.png + P2.jpg</code> 生成 <code>P8</code>。</li>
+<li><b>陽台組</b>：掛 <code>char_f_walk.png + P2.jpg</code> 生成 <code>P9</code>（存為 <code>P9.jpg</code>）→ 掛 <code>char_f_walk.png + P9.jpg</code> 生成 <code>P10</code>。</li>
+<li><b>公共區域（走廊／樓梯／電梯）</b>：掛 <code>char_f_walk.png + P3.jpg</code> 生成 <code>P5</code>（存為 <code>P5.jpg</code>）→ 掛 <code>char_f_walk.png + P5.jpg</code> 生成 <code>P6、B5、e_elev、B4</code>。</li>
+<li><b>一樓大廳與結局組（已移除 <code>e1.jpg</code>）</b>：<code>e0</code>、<code>e1_new</code> 與 <code>e1_board</code> 改掛 <code>char_f_walk.png + face_f_normal.png</code>；<code>end_E1 ～ end_E4</code> 僅掛 <code>char_f_walk.png</code>。</li>
+<li><b>逃難表情頭像（批次 H・8 張）</b>：全程掛載 <code>face_f_normal.png + face_f_smile.png + char_f_walk.png</code>，生成 <code>face_f_surprised.png</code> ～ <code>face_f_relieved.png</code>（純白底半身頭像，存檔後請用去背工具轉為透明底 PNG）。</li>
+<li><b>睡衣逃生與沾灰狼狽圖（批次 I・7 張）</b>：全身立繪掛 <code>char_f_walk.png + face_f_normal.png + face_f_smile.png</code>；5 張逃生劇情插畫（<code>ev_*.jpg</code>）額外加掛對應場景圖（如 <code>P1.jpg</code>、<code>P5.jpg</code>、<code>P9b.jpg</code>、<code>P10.jpg</code>、<code>end_E1.jpg</code>），讓主角穿睡衣完美融入火場環境。</li>
+</ol></div>
+
+<h3 id="list">提示詞清單（47 張・已整合畫風前綴，一鍵複製即可貼上）</h3>
+<div class="filter-bar" id="fbar">
+  <button class="active" data-b="ALL">全部 (47)</button>
+  <button data-b="A">批次 A：大門外/電梯/玄關/浴室 (4)</button>
+  <button data-b="B">批次 B：睡前/臥室/客廳/陽台 (4)</button>
+  <button data-b="C">批次 C：毛巾/大門特寫/走廊 (4)</button>
+  <button data-b="D">批次 D：樓梯/塞縫/打119 (4)</button>
+  <button data-b="E">批次 E：危險分支 B2~B6/P10 (6)</button>
+  <button data-b="F">批次 F：一樓大廳/四大結局 (5)</button>
+  <button class="new-tab" data-b="G">✨ 批次 G：心智圖補齊・序章日常 (5)</button>
+  <button class="new-tab" data-b="H">✨ 批次 H：逃難表情變化頭像 (8)</button>
+  <button class="new-tab" data-b="I">✨ 批次 I：穿睡衣逃生＆沾灰狼狽 (7)</button>
+</div>
+<div id="rows"></div>
+
+<h3>批次整段文字（僅供快速測試風格用，正式版請逐張生成）</h3>
+<div id="bat"></div>
+
+<h2 id="s5">5 用場景圖生成影片（33 支・3 秒內快節奏完成動作）</h2>
+<div class="box good"><b>為什麼要寫「5 秒片長、前 2.5～3 秒內做完並定格」？</b>
+<ul>
+<li>Google Flow 預設生成約 5 秒的影片，若只寫「動作平穩流暢」，AI 會把伸手動作放慢拉長成 5～6 秒慢動作，在互動遊戲裡會顯得非常拖沓。</li>
+<li>底下全部 33 支提示詞（原 18 支 ＋ 心智圖補齊「電梯過場」與序章／分支動作 15 支）皆已加入<b>「影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格」</b>，既能避免片尾畫面崩壞，又能讓遊戲內 3 秒內爽快播完核心動作！</li>
+</ul></div>
+
+<details class="pr" open>
+  <summary>⚡ 萬用「3 秒快節奏動作」提示詞公式（自訂新動作可直接套用）<span class="tag ref">通用模板</span></summary>
+  <div class="b">
+    <div class="ref-note">📌 使用方式：把【】內的動作換成你想讓玩家或消防員做的動作即可</div>
+    <textarea readonly>三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。【白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）從畫面下方快速伸入，俐落完成抓取／插鑰匙轉門把／塞門縫／揮手動作並收回，物品原位變空】。其餘背景格局、門窗顏色材質、煙霧濃度、光影與韓漫細線稿漸層畫風必須與第一格完全一致，不出現多餘手指或可辨識文字。</textarea>
+    <button onclick="cp(this.previousElementSibling,this)">複製完整提示詞</button>
+  </div>
+</details>
+
+<ol><li>切到 Flow 的「影片（Video）」功能，選「<b>用圖片生成影片（起始畫面 / First Frame）</b>」。</li>
+<li>起始畫面選擇下表對應的合格場景圖（例如 <code>P1.jpg</code>、<code>P3.jpg</code>、<code>e_elev.jpg</code>、<code>e1_board.jpg</code>）。</li>
+<li>貼上對應的快節奏動作提示詞（可依下方分類按鈕篩選，點選紫色「✨ 心智圖補齊」可單獨檢視新增影片）。</li>
+<li>檢查：鏡頭是否完全靜止？動作是否在 3 秒內俐落完成？手指是否為五根？物品拿走或放下後狀態是否一致？</li>
+<li>合格影片存成對應檔名（如 <code>elevator_ride.mp4</code>、<code>pick_phone.mp4</code>、<code>unlock_apt_door.mp4</code>）。</li></ol>
+
+<div class="filter-bar" id="afbar">
+  <button class="active" data-c="ALL">全部動作 (33)</button>
+  <button class="new-tab" data-c="mindmap">✨ 心智圖補齊・電梯過場／序章／分支 (15)</button>
+  <button data-c="grab">伸手抓取物品 (5)</button>
+  <button data-c="door">插鑰匙・轉門把・測溫 (6)</button>
+  <button data-c="seal">物品塞縫・關門隔煙 (3)</button>
+  <button data-c="rescue">揮手呼救・消防員救援 (2)</button>
+  <button data-c="other">撥打119・按電梯 (2)</button>
+</div>
+<div id="anim"></div>
+
+<h2 id="s6">6 命名與交付規範（完全對齊 <code>index.html</code>）</h2>
+<table><tr><th>種類</th><th>檔名範例</th><th>放置資料夾</th></tr>
+<tr><td>場景圖與劇情插畫（1920×1080 jpg｜共 37 張）</td><td><code>P1.jpg</code>～<code>P10.jpg</code>、<code>B1.jpg</code>～<code>B6.jpg</code>、<code>e0.jpg</code>、<code>e1_new.jpg</code>、<code>e1_board.jpg</code>、<code>e2_balcony.jpg</code>、<code>e_dress.jpg</code>、<code>e_shower.jpg</code>、<code>e_netflix.jpg</code>、<code>end_E1.jpg</code>～<code>end_E4.jpg</code>、<code>ev_wake_pajama.jpg</code>～<code>ev_rescued_soot.jpg</code></td><td><code>FireEscape/img/</code></td></tr>
+<tr><td>角色表情頭像與全身立繪（透明底 png｜共 10 張）</td><td><code>face_f_surprised.png</code>、<code>face_f_worried.png</code>、<code>face_f_cough.png</code>、<code>face_f_scared.png</code>、<code>face_f_shout.png</code>、<code>face_f_pain.png</code>、<code>face_f_sad.png</code>、<code>face_f_relieved.png</code>、<code>char_f_pajama.png</code>、<code>char_f_pajama_soot.png</code></td><td><code>FireEscape/img/</code></td></tr>
+<tr><td>動作短影片（5 秒 mp4｜共 33 支）</td><td><code>elevator_ride.mp4</code>、<code>pick_phone.mp4</code>、<code>check_board.mp4</code>、<code>put_key.mp4</code>、<code>wet_towel.mp4</code>、<code>open_balcony_door.mp4</code></td><td><code>FireEscape/video/</code></td></tr></table>
+<ul><li><b>與 <code>index.html</code> 自動連動說明</b>：<code>index.html</code> 內建的 <code>faceSet()</code> 函式已寫好讀取 <code>img/face_f_worried.png</code>、<code>face_f_cough.png</code>、<code>face_f_scared.png</code>、<code>face_f_shout.png</code>、<code>face_f_surprised.png</code>、<code>face_f_pain.png</code>、<code>face_f_relieved.png</code>（會隨煙霧濃度 30 / 60 / 90 自動切換表情！），只要把去背好的 PNG 放進 <code>FireEscape/img/</code> 就會自動生效；若要使用 <code>face_f_sad.png</code>，僅需在 <code>index.html</code> 的 <code>FACE_FALL</code> 加上 <code>sad:['worried','normal']</code> 即可。</li>
+<li>檔名大小寫必須完全一致（GitHub Pages 區分大小寫）。</li>
+<li>全部完成後打包傳給負責整合程式的佳宜。</li></ul>
+
+<h2 id="s7">7 檢查清單與常見問題排錯</h2>
+<table><tr><th>常見問題</th><th>解決方式</th></tr>
+<tr><td>臥室或浴室出現多餘的落地門或走道</td><td>確認沒有掛載任何室外／客廳參考圖，只留 <code>char_f_walk.png</code> 重抽 <code>P1</code> 即可。</td></tr>
+<tr><td>表情頭像（批次 H）五官長得不像林小安</td><td>確認同時掛載 <code>face_f_normal.png + face_f_smile.png + char_f_walk.png</code>，並保留提示詞開頭的「五官臉型、深棕色長髮與空氣瀏海必須與前兩張參考圖完全一致」。</td></tr>
+<tr><td>表情頭像背景不是純白或衣服顏色跑掉</td><td>確認提示詞中有「純白色背景（#FFFFFF）」與「鼠尾草綠棉質短袖圓領睡衣（#8fa893）」，生成後用去背工具移除白底再存成 PNG。</td></tr>
+<tr><td>大門顏色變木頭色或綠色</td><td>確認已掛載合格的 <code>P3.jpg</code>，並在開頭加上「<code>大門顏色與右側銀色把手位置必須與第二張參考圖完全一致。</code>」</td></tr>
+<tr><td>手指變形或出現 6 根手指</td><td>直接按重生（通常 2 次內可出正常五指）。</td></tr>
+<tr><td>影片鏡頭自己推近或晃動</td><td>在影片提示詞最前面加上「<code>三腳架完全固定機位，鏡頭零移動、不縮放。</code>」</td></tr></table>
+
 <script>
-var STYLE_BASE = "2D Japanese anime visual novel illustration style, clean dark brown lineart, soft cel-shading, matching the exact character design, facial features, dark brown eyes, and chin-length wavy dark brown bob hair with side-swept bangs of the young Taiwanese woman in the reference images.";
-var PAJAMA_BASE = "wearing a loose light-blue cotton two-piece long-sleeve pajama set with white piping and buttons, bare face with no makeup, barefoot.";
-var FACE_BG = "Chest-up bust portrait centered on a pure solid white background (#FFFFFF), clean edges for sprite cutout, no background clutter.";
+var STYLE_ROOM="韓國 Webtoon 韓漫風格的半寫實數位插畫，畫面比例 16:9（1920x1080），第一人稱視角，視線高度約 160 公分，24mm 廣角構圖，鏡頭水平完全固定。畫風完全比照參考圖女主角立繪：乾淨細緻的深棕色極細輪廓線、柔和細膩的漸層上色與明暗過渡、乾淨明亮的粉彩色調（柔和米白、淺木色、霧面鼠尾草綠、淡藍灰），皮膚與布料帶有柔和光澤。僅參考立繪的筆觸與上色質感，絕對不要將立繪中的人物或白色背景畫入場景。地點為台灣台北一棟屋齡約 30 年公寓 5 樓重新粉刷的整潔現代一房一廳小套房（牆面平整米白、淺橡木紋塑膠地板、無污漬裂縫或雜物）。畫面中不要有任何文字、數字亂碼、商標、人物臉孔、浮水印或介面元素。避免：照片寫實感、3D 渲染、厚塗油畫、粗黑線條、日系賽璐珞平塗、髒亂破舊、魚眼變形。\n\n";
+var STYLE_PUB="韓國 Webtoon 韓漫風格的半寫實數位插畫，畫面比例 16:9（1920x1080），第一人稱視角，視線高度約 160 公分，24mm 廣角構圖，鏡頭水平完全固定。畫風完全比照參考圖女主角立繪：乾淨細緻的深棕色極細輪廓線、柔和細膩的漸層上色與明暗過渡、乾淨明亮的粉彩色調，比例寫實精緻。僅參考立繪的筆觸與上色質感，絕對不要將立繪中的人物或白色背景畫入場景。地點為台灣台北屋齡約 30 年住宅公寓的公共區域（維護乾淨整齊、無垃圾塗鴉）。畫面中不要有任何文字、數字亂碼、商標、人物臉孔、浮水印或介面元素。避免：照片寫實感、3D 渲染、厚塗油畫、粗黑線條、日系賽璐珞平塗、髒亂破舊、魚眼變形。\n\n";
+var STYLE_END="韓國 Webtoon 韓漫風格的半寫實數位插畫，畫面比例 16:9（1920x1080），第一人稱視角，24mm 廣角構圖，鏡頭固定。畫風完全比照參考圖女主角立繪：乾淨細緻的深棕色極細輪廓線、柔和細膩的漸層上色與明暗過渡。僅參考立繪的筆觸與手臂畫法（白皙偏暖膚色、手腕纖細、每隻手五根自然手指），絕對不要將立繪人物全身畫入場景。畫面中不要有任何人物臉孔、可辨識文字、商標、浮水印或介面元素。避免：照片寫實感、3D 渲染、厚塗油畫、粗黑線條、日系賽璐珞平塗、多餘手指、血腥畫面。\n\n";
+var STYLE_FACE="韓國 Webtoon 韓漫風格的半寫實數位插畫，純白色背景（#FFFFFF），胸部以上半身頭像立繪構圖（位置、比例與裁切線完全對齊參考圖 face_f_normal.png 與 face_f_smile.png）。畫風完全比照參考圖：乾淨細緻的深棕色極細輪廓線、柔和細膩的漸層上色與明暗過渡、暖白通透膚色。主角「林小安」的臉型五官、深棕色長直髮與輕薄空氣瀏海必須與參考圖完全一致，服裝已換成一件柔和的鼠尾草綠棉質短袖圓領睡衣（#8fa893）。畫面中不要有任何文字、邊框、背景雜物或浮水印。避免：照片寫實感、3D 渲染、粗黑線條、日系賽璐珞平塗、五官變形。\n\n";
+var STYLE_EV="韓國 Webtoon 韓漫風格的半寫實數位插畫，畫面比例 16:9（1920x1080），電影感第三人稱劇情插畫鏡頭。畫風與女主角「林小安」的外貌（深棕色長髮、輕薄空氣瀏海、暖白膚色、細緻五官）完全比照參考圖 char_f_walk.png、face_f_normal.png 與 face_f_smile.png，但服裝改穿柔和的鼠尾草綠棉質短袖睡衣與睡褲（#8fa893）。乾淨細緻的深棕色極細輪廓線、柔和細膩的漸層光影與煙霧質感。畫面中不要有任何可辨識文字、商標、浮水印或介面元素。避免：照片寫實感、3D 渲染、粗黑線條、日系賽璐珞平塗、多餘手指、血腥畫面。\n\n";
 
-var ITEMS = [
-  /* ===== 1. 逃難時的表情變化（對應 index.html 左下角 #face 大頭貼） ===== */
-  {
-    cat: "face",
-    title: "表情①：焦慮不安・聞到焦味（smoke 30~59）",
-    file: "img/face_f_worried.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "濃煙初期（smoke ≥ 30）或剛驚醒發現異常時顯示。眉頭緊鎖、眼神緊張游移、微張嘴呼吸。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: anxious and worried, furrowed eyebrows, wide nervous dark brown eyes glancing slightly to the side, lips slightly parted in tension, subtle sweat drop on temple, faint warm orange flicker light reflecting on one side of her face.",
-    dialogue: "搭配台詞擴充（n0w / n1）：「咳……這股刺鼻的塑膠燒焦味是哪裡來的？門外警報器怎麼響得這麼急……冷靜，先確認門把溫度！」"
-  },
-  {
-    cat: "face",
-    title: "表情②：被濃煙嗆到・捂口咳嗽（smoke 60~89）",
-    file: "img/face_f_cough.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "濃煙中期（smoke ≥ 60）或開門縫吸入黑煙時顯示。單手或雙手捂住口鼻、眉頭痛苦緊皺、眼眶泛紅含淚劇烈咳嗽。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: choking on thick smoke and coughing painfully, pressing both hands tightly over her mouth and nose, eyes squeezed shut in distress with red-rimmed watery teary eyes, deeply furrowed brows, messy strands of dark brown hair sticking to her sweaty forehead, light smudges of dark grey ash on her cheeks.",
-    dialogue: "搭配台詞擴充（n3t / 濃煙達 60）：「咳咳咳——！喉嚨好辣、眼睛完全睜不開……煙全從門縫鑽進來了，快把毛巾塞緊！」"
-  },
-  {
-    cat: "face",
-    title: "表情③：難過・流淚・委屈哽咽",
-    file: "img/face_f_cry.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "受困屋內感到害怕無助、或聽到消防車聲卻怕來不及、以及結局感動落淚時顯示。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: sad, frightened and crying, large glistening dark brown eyes brimming with tears, clear tear drops streaming down her cheeks, trembling lower lip, vulnerable and emotional expression, slightly disheveled dark brown bob hair.",
-    dialogue: "搭配台詞擴充（n3s / n5s）：「嗚……火勢已經燒進客廳了，熱氣一直逼過來……爸爸、媽媽，我好怕，雲梯車一定要趕上啊……」"
-  },
-  {
-    cat: "face",
-    title: "表情④：極度驚恐・冷汗直流（smoke ≥ 90 / 危急）",
-    file: "img/face_f_scared.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "濃煙達 90 以上或面對高溫火浪逼近時顯示。瞳孔縮小、臉色蒼白、冷汗直流、呼吸急促。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: terrified and panicked, pale face, constricted pupils in wide-open dark brown eyes, cold sweat running down her cheek, gasping for air with trembling open mouth, messy hair and dark soot smudges on face.",
-    dialogue: "搭配台詞擴充（濃煙達 90 / B2 / B6）：「呼吸不到空氣了……頭好暈、視線越來越黑……不行，不能倒在這裡！」"
-  },
-  {
-    cat: "face",
-    title: "表情⑤：大聲求救・張嘴呼喊（陽台揮手關卡）",
-    file: "img/face_f_shout.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "進入 voiceGate（對麥克風大聲呼救）與 n4s 退到陽台求救時顯示。雙手攏在嘴邊向外大喊、神情焦急拼命。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: shouting desperately for help, hands cupped around her wide-open mouth, urgent and determined eyes looking slightly downward toward rescuers below, flushed cheeks with light soot marks, windswept dark brown hair.",
-    dialogue: "搭配台詞擴充（n4s / voiceGate）：「救命——！我在五樓陽台這裡！消防員叔叔看這邊，我受困在五樓！」"
-  },
-  {
-    cat: "face",
-    title: "表情⑥：高溫灼傷・刺痛閉眼（未測溫開門／未關窗）",
-    file: "img/face_f_pain.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "未測溫直接開門（B2/B6）或陽台未關落地窗被熱浪襲擊時顯示。緊閉雙眼、痛苦咬牙閃避。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: wincing in sharp heat pain, eyes tightly shut, gritting teeth, raising one forearm defensively in front of face against intense heat wave, strong warm orange rim light on skin and hair, soot smudges.",
-    dialogue: "搭配台詞擴充（n2c 選錯 / n5s 未關窗）：「啊——好燙！門把跟熱浪像火一樣撲過來，手臂被燙到了！」"
-  },
-  {
-    cat: "face",
-    title: "表情⑦：劫後餘生・含淚安心微笑（E1 / E2 結局）",
-    file: "img/face_f_relieved.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_smile.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "成功逃出一樓大門（E1）或雲梯車平安落地（E2）時顯示。臉上還沾著一點煙灰，卻露出釋懷又感動的微笑。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " " + FACE_BG + " Expression: deeply relieved gentle smile with tears of gratitude in her eyes, relaxed eyebrows, soft warm dawn morning light on her face, a faint smudge of black soot on her cheek and messy hair after surviving a fire.",
-    dialogue: "搭配台詞擴充（E1 / E2 結局）：「太好了……我真的活下來了。謝謝你們救了我，冷靜做對每一步真的救了自己一命。」"
-  },
+var DATA={
+  "rows": [
+    {"b": "A", "id": "e0", "ref": "char_f_walk.png + face_f_normal.png（純韓漫風格・已停用 e1.jpg）", "p": STYLE_PUB+"【場景：一樓大門外（煙霧等級 0）】\n時間：晚上約 10 點，空氣清澈無煙。站在台灣台北老公寓一樓大門外的街上，正對雙開大門，距離約 1.5 公尺。大門為深綠色烤漆鐵格柵加霧面玻璃的雙開門，門扇緊閉，右側門板手部高度有一個鑰匙孔門鎖；透過霧面玻璃隱約可見大廳右側牆上一排金屬信箱。左側有溫暖的街燈光照過來，人行道磁磚乾淨乾燥，畫面中不出現雙手與人物，氣氛平靜普通。"},
+    {"b": "A", "id": "e_elev", "ref": "char_f_walk.png + P5.jpg", "p": STYLE_PUB+"【場景：電梯內（煙霧等級 0）】\n時間：晚上約 10 點，空氣清澈無煙，溫和暖白光。站在台灣老公寓小型住宅電梯車廂中央，面向後牆（小巧有生活感，非貨運電梯）。後牆上半部是一面微霧拉絲不鏽鋼與鏡面飾板（僅映出電梯天花板燈與壁面，鏡中絕對不要出現人物倒影或相機），下半部為淺木紋貼面板配一道不鏽鋼扶手；地板為米色 PVC 地磚。右側牆操作面板有一排圓形發光按鈕，僅「5」樓按鈕清楚亮起，其餘按鍵無亂碼文字。畫面中不出現雙手，乾淨安靜。"},
+    {"b": "A", "id": "e2", "ref": "char_f_walk.png + P3.jpg", "p": STYLE_ROOM+"【場景：玄關面向屋內（煙霧等級 0）】\n時間：晚上約 10 點，室內溫暖吸頂燈光，空氣清澈無煙。站在 5 樓租屋處大門內的玄關，面向屋內客廳方向。左側靠牆是一個低矮的白色加淺木色鞋櫃，櫃面上放著一個小陶瓷碟，碟內躺著一把普通鑰匙圈的備用鑰匙，鞋櫃旁地上整齊擺著一雙休閒球鞋。正前方通往明亮整潔的客廳，客廳盡頭南側是白色鋁框推拉式玻璃落地門，玻璃外是台北夜色與城市燈火；右側牆面有一扇半開的白色木質平面臥室門。畫面中不出現雙手，整潔溫馨。"},
+    {"b": "A", "id": "e_room", "ref": "char_f_walk.png + P1.jpg", "p": STYLE_ROOM+"【場景：浴室洗手台（煙霧等級 0）】\n時間：晚上約 10 點，溫暖柔和的浴室燈光，空氣清澈無煙。站在乾淨的無窗小浴室洗手台前，視線微向下俯視檯面（鏡頭上緣切在圓框鏡子下緣，避免鏡面反射出人物）。牆面為一塵不染的白色壁磚搭配淺灰填縫；白色洗手台與層架上隨手放著一條洗面乳、牙刷杯與一盆迷你綠色小盆栽。右側牆面有一根鍍鉻毛巾桿掛著對折浴巾，以及一扇緊閉的白色 PVC 浴室門（銀色喇叭鎖把手，通往陽台側）。畫面中不出現雙手，沒有對外窗戶，乾淨整潔。"},
+    {"b": "B", "id": "e_msg", "ref": "char_f_walk.png + P1.jpg", "p": STYLE_ROOM+"【場景：臥室睡前傳訊息（煙霧等級 0）】\n完全維持第二張參考圖的臥室空間材質與封閉式實心白牆結構（絕無陽台或落地門）。時間：晚上約 10 點，室內溫暖柔和燈光，空氣清澈無煙。坐在單人床沿，視線微向下，觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）在胸前握著一支智慧型手機，螢幕發出柔和微光（空白淺色畫面，無任何文字）。手機後方為霧面鼠尾草綠寢具、左側白色床頭櫃與開著暖黃微光的小夜燈、淺橡木紋地板，以及書桌上方離地 90 公分的半身薄紗窗簾橫拉窗，溫馨整齊。"},
+    {"b": "B", "id": "P1", "ref": "僅 char_f_walk.png（建立室內基準）", "p": STYLE_ROOM+"【場景：臥室遊戲起點（煙霧等級 0）】\n時間：凌晨約 2 點，夜間昏暗，火災警報剛剛響起，空氣清澈無煙。空間結構（封閉式臥室，四面皆為實心粉刷米白牆與淺橡木地板，絕無落地門、絕無陽台或通往陽台的走道）：左側前景是單人床，鋪著霧面鼠尾草綠寢具，被子自然掀開像剛起床；床頭旁白色床頭櫃上斜放一支智慧型手機，充電線垂落桌緣。正前方實心牆面靠著一張淺木色書桌，書桌正上方是一扇離地約 90 公分的半身白色鋁框橫拉窗（窗下為實心水泥粉刷白牆，非落地窗），掛著灰色與鼠尾草綠薄紗窗簾，窗外深藍夜色。書桌右側偏邊緣放著一台闔起的灰色筆電與馬克杯，桌緣有一本筆記本半蓋著一個小皮夾。最右側實心牆面有一扇微開的白色木質平面臥室門，門縫透出微弱昏暗的客廳光線。房間乾淨整齊，畫面中不出現雙手，這裡只出現臥室物品，任何地方都不要出現鑰匙。"},
+    {"b": "B", "id": "P2", "ref": "char_f_walk.png + P1.jpg", "p": STYLE_ROOM+"【場景：客廳面對大門（煙霧等級 1）】\n時間：凌晨約 2 點，夜間昏暗，火災警報剛響起。站在客廳中央（距離大門約 3.5 公尺），面向東南側入口牆面。牆面正中偏左是一扇緊閉的深炭灰色（#3a3d40）消光烤漆實心鋼製大門（門框同色、無貓眼、無圖案裝飾，銀色直立式把手在門板右側、上方有銀色橫式門閂）。大門左側靠牆放著低矮的白色加淺木色鞋櫃，櫃面上有一個小陶瓷碟，碟內躺著一把容易被忽略的備用鑰匙，地上整齊擺著一雙球鞋；大門右側牆掛勾掛著一件外套。更右側的南側牆面是整面白色鋁框推拉式玻璃落地門，掛著灰綠色薄紗窗簾，玻璃外是夜色中的露天陽台。前景邊緣帶到一小角布沙發扶手與低矮茶几。天花板附近飄著非常淡的灰色薄煙，房間依然清晰，畫面中不出現雙手。"},
+    {"b": "B", "id": "P9", "ref": "char_f_walk.png + P2.jpg", "p": STYLE_ROOM+"【場景：露天陽台（煙霧等級 1）】\n時間：凌晨約 2 點，夜間微涼。站在 5 樓露天陽台外側（剛走出客廳白色鋁框玻璃推拉門的位置），正面面向南側齊腰高的白色烤漆金屬欄杆與半截矮牆，欄杆外是台北住宅區夜景與遠處零星街燈。陽台左側靠牆放著一台小型洗衣機與白色折疊曬衣架（掛著幾件整齊衣物），地上有一盆小盆栽。陽台右側牆面是一扇緊閉的白色 PVC 浴室門（銀色喇叭鎖把手）。空氣中僅有極淡的薄霧，陽台地面乾淨整齊，畫面中不出現雙手。"},
+    {"b": "C", "id": "B1", "ref": "char_f_walk.png + e_room.jpg", "p": STYLE_ROOM+"【場景：浴室拿毛巾（煙霧等級 1）】\n維持第二張參考圖的浴室白磚材質與韓漫畫風。時間：凌晨約 2 點，昏暗燈光。站在沒有對外窗戶的小浴室內，面向白色洗手台與白磚牆面。右側牆上鍍鉻毛巾桿自然掛著一條對折的淺色浴巾（一端較長），角落有一個白色塑膠洗衣籃，畫面左緣可見通往臥室的白色木質門框。天花板附近飄著非常淡的灰色薄煙，空間依然清楚，畫面中不出現雙手。"},
+    {"b": "C", "id": "P3", "ref": "char_f_walk.png + P2.jpg（鎖定大門標準樣貌）", "p": STYLE_ROOM+"【場景：大門前測溫（煙霧等級 1）】\n維持第二張參考圖的深炭灰色大門材質與韓漫畫風。時間：凌晨約 2 點，夜間昏暗。站在屋內玄關，離大門約 1 公尺，鏡頭正對大門。畫面中央為深炭灰色（#3a3d40）消光烤漆實心鋼製大門（門板佔畫面中央約三分之一寬），門框同為深炭灰色，無貓眼、無圖案裝飾；門板右側離地約 100 公分處有銀色直立式把手與上方銀色橫式門閂，左側為門鉸鏈，門往屋內開。門底縫隙透出一道極細的昏黃走廊光，周圍米白牆面與淺橡木地板乾淨整齊（鞋櫃剛好在畫面左側之外），天花板附近有極淡薄煙，畫面中不出現雙手。"},
+    {"b": "C", "id": "P4", "ref": "char_f_walk.png + P3.jpg", "p": STYLE_ROOM+"【場景：大門開一道縫（煙霧等級 2）】\n完全維持第二張參考圖的深炭灰色大門外觀、鏡頭高度與位置，僅門板狀態改變。時間：凌晨約 2 點，夜間昏暗。深炭灰色鋼製大門往屋內只拉開約 3 公分的一道細縫，從垂直門縫看出去是昏暗的 5 樓走廊，有一支閃爍的日光燈管與淡灰色煙霧。畫面下方中央伸出觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指），右手握在門板右側把手上、左手輕扶著門緣。畫面上三分之一飄著一層看得見的淡灰色煙霧，周圍牆面地板乾淨。"},
+    {"b": "C", "id": "P5", "ref": "char_f_walk.png + P3.jpg", "p": STYLE_PUB+"【場景：5 樓公共走廊（煙霧等級 2）】\n時間：凌晨約 2 點，夜間昏暗，火災警報剛響起。站在 5 樓自家門口，面向狹窄的公共走廊盡頭。走廊牆面為重新粉刷的米色，下方有一圈霧面綠色腰帶，地面是乾淨的花崗岩地磚，兩側是一排關著的深炭灰色（#3a3d40）鋼製住戶門（不可出現木色或紅色門）。走廊盡頭左側是拉絲不鏽鋼銀色電梯雙開門與小呼叫按鈕；走廊盡頭右側是一扇消光灰綠色（#5d6b62）鋼製防火門，門框同色、銀灰色橫推把手、門上有小片鐵絲玻璃窗，門上方亮著綠色逃生標示燈。天花板日光燈管閃爍，牆上紅色警示燈閃爍，畫面上三分之一飄著淡灰色煙霧，畫面中不出現雙手。"},
+    {"b": "D", "id": "P6", "ref": "char_f_walk.png + P5.jpg", "p": STYLE_PUB+"【場景：防火樓梯間平台（煙霧等級 2）】\n時間：凌晨約 2 點，夜間昏暗。站在 5 樓防火樓梯間的轉角平台上，面向往下的階梯。乾淨的水泥與磨石子階梯（邊緣有銅色防滑條），搭配綠色金屬欄杆與紅色扶手（比照老公寓樓梯樣式），樓梯乾淨無堆放雜物。平台左側是通往走廊的消光灰綠色（#5d6b62）鋼製防火門，右側是往上的階梯，上方亮著綠色逃生標示燈。深灰色的煙霧正從下方樓梯間往上冒出（越往下越濃），畫面上三分之一有淡灰色薄煙，畫面中不出現雙手。"},
+    {"b": "D", "id": "P7", "ref": "char_f_walk.png + P3.jpg", "p": STYLE_ROOM+"【場景：大門旁滲煙（煙霧等級 3）】\n維持第二張參考圖的深炭灰色大門與米白牆面材質。時間：凌晨約 2 點，夜間昏暗緊急。站在客廳靠近入口處，面向緊閉上鎖的深炭灰色（#3a3d40）鋼製大門。薄薄的灰煙呈絲狀沿著門框上緣、兩側與門底縫隙滲入屋內，門底縫透出走廊的橘紅色火光光暈。大門右側的牆面高處有一扇帶小通風百葉柵的白色鋁框氣窗。大門附近的淺橡木地板上放著幾條剛抱過來的浴巾與幾件衣物，準備用來塞縫；房間其餘部分整潔乾淨，室內僅有一盞暖色檯燈微光，畫面上半部聚積漸層灰黑色濃煙，畫面中不出現雙手。"},
+    {"b": "D", "id": "P8", "ref": "char_f_walk.png + P2.jpg", "p": STYLE_ROOM+"【場景：客廳面向陽台（煙霧等級 3）】\n維持第二張參考圖的客廳家具配置與韓漫畫風。時間：凌晨約 2 點，昏暗緊急。站在客廳中央面向南側的白色鋁框推拉式玻璃落地門，透過透明玻璃可看到露天陽台與台北夜色，玻璃上映出淡淡暖橘色反光。畫面最左側邊緣可見深炭灰色實心鋼製大門的底部，門底縫隙已經塞滿毛巾。畫面中間偏右是低矮淺木茶几，一支智慧型手機隨意躺在馬克杯旁；前景左下角為布沙發一角。畫面上半部飄著濃密的漸層灰黑色煙霧，一側帶有暖橘色柔邊光暈，畫面中不出現雙手。"},
+    {"b": "D", "id": "P9b", "ref": "char_f_walk.png + P3.jpg", "p": STYLE_ROOM+"【場景：塞好門縫的大門前（煙霧等級 3）】\n完全維持第二張參考圖的深炭灰色大門外觀、鏡頭位置與比例，僅改變門縫與煙霧狀態。時間：凌晨約 2 點，昏暗緊繃。站在屋內玄關離大門約 1 公尺處，正面對著緊閉的深炭灰色（#3a3d40）鋼製大門。門底縫隙已經塞滿厚實的毛巾，門側縫隙也塞了一條捲起的布條。門底毛巾邊緣仍透出一絲閃動的暗橘色火光，深炭灰色門板上半部受高溫影響出現極淡的熱氣空氣扭曲。畫面上半部聚積濃密漸層灰黑色煙霧，周圍牆面地板乾淨，畫面中不出現雙手。"},
+    {"b": "E", "id": "P10", "ref": "char_f_walk.png + P9.jpg", "p": STYLE_ROOM+"【場景：陽台最後關頭（煙霧等級 3）】\n維持第二張參考圖的陽台配置與韓漫畫風。時間：凌晨約 2 點，夜間緊急。站在 5 樓露天陽台欄杆旁往外看。畫面最左緣的白色鋁框玻璃推拉門開著，門內客廳透出橘紅色火光與濃煙捲出門外；陽台右側原本的小型洗衣機與白色折疊曬衣架仍在原位，陽台空氣相對清澈。觀看者面前是齊腰高的白色金屬欄杆，五層樓下的馬路上停著一輛閃爍紅藍警示燈的消防車，雲梯正從車頂往大樓 5 樓升起。畫面下方中央伸出觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）扶在欄杆上。"},
+    {"b": "E", "id": "B2", "ref": "char_f_walk.png + P2.jpg", "p": STYLE_ROOM+"【場景：大門被整個拉開（煙霧等級 3）】\n維持第二張參考圖的客廳視角與家具配置。時間：凌晨約 2 點，極度危急。站在客廳中央，面向被完全往屋內拉開的深炭灰色（#3a3d40）鋼製大門。濃黑的熱煙像海浪一樣從門外走廊沿著天花板瘋狂湧進客廳，門外走廊一片刺眼的暗橘紅色火光光暈（不畫血腥）。客廳左側鞋櫃與右側玻璃落地門輪廓仍可辨認，左前景為沙發一角。畫面下方中央是觀看者下意識微微抬起防禦的雙手（白皙纖細、穿鼠尾草綠睡衣袖口、每手五根自然手指）。"},
+    {"b": "E", "id": "B3", "ref": "char_f_walk.png + e_room.jpg", "p": STYLE_ROOM+"【場景：躲進浴室關門（煙霧等級 3）】\n維持第二張參考圖的浴室白磚材質與韓漫畫風。時間：凌晨約 2 點，昏暗窒息。站在沒有對外窗戶的小浴室內，正面對著緊閉的白色 PVC 浴室門（銀色喇叭鎖把手）。濃密的灰黑色黑煙正從門底與門框縫隙不斷擠進浴室，白色塑膠門板靠近底部出現受熱微黃變色與輕微變形的跡象。白色壁磚與右側毛巾桿清晰可見，黑煙在天花板越積越濃，畫面上半部充滿漸層灰黑濃煙，畫面中不出現雙手。"},
+    {"b": "E", "id": "B4", "ref": "char_f_walk.png + e_elev.jpg", "p": STYLE_PUB+"【場景：電梯停電受困（煙霧等級 3）】\n維持第二張參考圖的電梯車廂材質與韓漫畫風。時間：凌晨約 2 點，停電窒息。在老公寓小型住宅電梯車廂內，面向緊閉的拉絲不鏽鋼銀色電梯雙開門。車廂頂燈已經熄滅，僅剩一盞暗紅橘色的緊急照明微光，上半部不鏽鋼鏡面壁板映出暗紅微光與門縫（鏡中絕對不要出現人物倒影），下半部為木紋貼面板與不鏽鋼扶手。右側按鈕面板微弱發光但所有按鍵皆無反應，天花板上方聚積著灰黑色煙霧，畫面中不出現雙手。"},
+    {"b": "E", "id": "B5", "ref": "char_f_walk.png + P6.jpg", "p": STYLE_PUB+"【場景：頂樓防火門上鎖（煙霧等級 3）】\n維持第二張參考圖的樓梯間水泥牆與防火門材質。時間：凌晨約 2 點，昏暗緊繃。站在防火樓梯間最頂端平台，正面對著一扇緊閉的消光灰綠色（#5d6b62）鋼製頂樓防火門。防火門的銀灰色橫推把手上纏繞著粗鐵鏈並扣著一顆厚重金屬掛鎖（完全鎖死無法推開），門上的小片鐵絲玻璃窗外只有一片漆黑。樓梯間水泥牆面整齊，濃密的灰黑色煙霧正從觀看者背後與下方的樓梯不斷往上翻湧，畫面上半部濃煙密布並帶有一點暗橘色火光反光，畫面中不出現雙手。"},
+    {"b": "E", "id": "B6", "ref": "char_f_walk.png + P2.jpg", "p": STYLE_ROOM+"【場景：拆毛巾開門（煙霧等級 3）】\n維持第二張參考圖的客廳視角與家具配置。時間：凌晨約 2 點，緊急危險。站在客廳中央，面向剛被拉開的深炭灰色（#3a3d40）鋼製大門。原本塞在門縫的幾條濕毛巾散落在玄關地板上，橘黑色的濃烈熱煙沿著天花板成團滾進客廳，敞開的大門外一片明亮的橘紅色火光光暈。客廳左側鞋櫃與右側玻璃落地門輪廓仍看得清楚，畫面中不出現雙手。"},
+    {"b": "F", "id": "e1_new", "ref": "char_f_walk.png + face_f_normal.png（純韓漫繪製・已停用 e1.jpg）", "p": STYLE_PUB+"【場景：一樓公寓大廳（煙霧等級 0）】\n時間：晚上約 10 點，夜間日光燈冷白光，空氣清澈無煙。站在台灣台北 30 年公寓一樓大廳內，鏡頭水平正視前方（構圖位置精準對齊遊戲互動熱點）：最左側為深綠色鐵格柵加霧面玻璃雙開大門，左右牆面為整排金屬信箱；畫面正中央米色牆面上掛著一面銀色鋁框軟木公布欄（約佔畫面中央區域），上面整齊貼著 6 張白紙（紙上僅用模糊灰色線條示意，不可出現可辨識文字）與一張樓層逃生平面圖色塊；公布欄緊鄰左側為窄窄的拉絲銀色電梯門框；畫面右側為往上延伸的水泥樓梯配綠色金屬欄杆與紅色扶手，樓梯下方整齊放著幾個搬家紙箱、一輛舊腳踏車與塑膠籃。為確保遊戲互動點擊熱區精準，畫面中絕對不要出現雙手與人物。"},
+    {"b": "F", "id": "end_E1", "ref": "僅 char_f_walk.png", "p": STYLE_END+"【場景：結局平安逃出（煙霧等級 0）】\n時間：凌晨約 2 點，夜晚空氣清冷，巷口路燈暖黃光。第一人稱視角，站在公寓外巷口的路燈下剛逃出火場。畫面下方中央伸出觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）撐在膝蓋上喘氣；視線抬起望向身後亮著燈的公寓一樓大門，大門敞開，幾位穿睡衣的鄰居背影陸續跑出（只畫背影，絕無臉孔）。遠處街口有消防車的紅藍閃光，夜空中有一點點淡淡灰煙從大樓高處飄出，氣氛疲憊但安心。"},
+    {"b": "F", "id": "end_E2", "ref": "僅 char_f_walk.png", "p": STYLE_END+"【場景：結局雲梯車獲救（煙霧等級 1）】\n時間：凌晨約 2 點，夜間巷道。第一人稱視角，在公寓外的馬路上，消防雲梯車的金屬工作籃剛降到地面、鐵籃小門打開。一位穿著全套消防衣、戴著頭盔與面罩（完全遮住臉部、無臉孔）的消防員伸出戴厚手套的手準備扶住觀看者；畫面下方中央伸出觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）向前迎去。背景是紅藍閃爍的消防車燈光與拉起的黃色警戒線，後方公寓 5 樓陽台飄出淡淡灰煙，氣氛驚魂甫定、得救安心。"},
+    {"b": "F", "id": "end_E3", "ref": "僅 char_f_walk.png", "p": STYLE_END+"【場景：結局電梯撬門獲救（煙霧等級 1）】\n時間：凌晨約 2 點，停電漆黑的電梯車廂內。第一人稱視角，周圍一片昏暗，只有前方拉絲不鏽鋼銀色電梯門被撬開一道垂直縫隙，透進明亮的手電筒白光。兩隻戴著厚重消防手套的手正在門縫處用力把電梯門往兩側撬開，門縫外隱約可見 3 樓走廊與消防員的背影輪廓（無臉孔）。畫面下方中央是觀看者白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）舉在身前微微遮擋刺眼手電筒光線，車廂內僅有極淡灰煙，鏡面壁板只映出光線與門縫，氣氛驚魂未定。"},
+    {"b": "F", "id": "end_E4", "ref": "僅 char_f_walk.png", "p": STYLE_END+"【場景：結局受傷送醫（煙霧等級 0）】\n時間：清晨約 6 點，柔和的早晨窗光，空氣清澈無煙。地點為醫院病房，以躺在病床上的第一人稱視角往上看。畫面最下緣有半透明的氧氣面罩邊緣，畫面下方中央是觀看者纏著白色醫療紗布的雙手與前臂（每隻手五根自然手指），平擺在乾淨的白色病床被單上。背景是淡綠色的病房布質隔簾、床邊不鏽鋼點滴架一角，以及百葉窗透進的柔和晨光，沒有其他人物，氣氛疲憊、安靜、慶幸活下來。"},
+    {"b": "G", "isNew": true, "id": "e1_board", "ref": "char_f_walk.png + face_f_normal.png（純韓漫重繪・已停用 e1.jpg）", "p": STYLE_PUB+"【場景：序章 S1・一樓公布欄近看特寫（煙霧等級 0）】\n時間：晚上約 10 點，夜間日光燈冷白光，空氣清澈無煙。正面平視一樓大廳牆上的銀色鋁框軟木公布欄（距離約 70 公分），公布欄佔畫面中央大部分區域。軟木板上整齊釘著 6 張 A4 大小公告紙（紙面僅以模糊灰色橫線條、紅色重點框線與樓層平面圖色塊示意，絕無可辨識文字或亂碼），方便遊戲程式在 6 張公告紙上疊加亮框選取效果。周圍為乾淨米色粉刷牆面與左側不鏽鋼電梯門框邊緣，畫面中不出現雙手。"},
+    {"b": "G", "isNew": true, "id": "e2_balcony", "ref": "char_f_walk.png + P2.jpg", "p": STYLE_ROOM+"【場景：序章 S2・睡前檢查客廳陽台落地窗（煙霧等級 0）】\n維持第二張參考圖的客廳落地門材質與韓漫畫風。時間：晚上約 10 點，室內溫暖吸頂燈光，空氣清澈無煙。站在客廳靠近南側落地窗處（距離約 1.2 公尺），正面面向整面白色鋁框推拉式玻璃落地門，門鎖扣環清晰可見，灰綠色薄紗窗簾拉開在兩側。透過透明玻璃清楚看見外側露天陽台的白色齊腰金屬欄杆、小型洗衣機與台北夜色燈火，確認窗戶順暢可開、陽台有安全站立空間。畫面中不出現雙手，溫馨整齊。"},
+    {"b": "G", "isNew": true, "id": "e_dress", "ref": "char_f_walk.png + P1.jpg", "p": STYLE_ROOM+"【場景：序章 S3・臥室床邊換居家睡衣（煙霧等級 0）】\n完全維持第二張參考圖的封閉式臥室米白牆面與木地板材質（絕無陽台或落地門）。時間：晚上約 10 點，室內溫暖柔和燈光，空氣清澈無煙。站在單人床旁面向床鋪與白色木質衣櫃一角，床上整齊疊放著一套剛換下的白色蕾絲泡泡袖外出上衣與米色長裙，衣櫃門微開露出幾件衣架上的日常衣物；床頭櫃小夜燈散發暖黃柔光，書桌上方為離地 90 公分的半身白色鋁框橫拉窗與薄紗窗簾。畫面中不出現雙手，整潔溫馨。"},
+    {"b": "G", "isNew": true, "id": "e_shower", "ref": "char_f_walk.png + e_room.jpg", "p": STYLE_ROOM+"【場景：序章 S3・浴室淋浴區與熱水龍頭（煙霧等級 0）】\n維持第二張參考圖的浴室白磚材質與韓漫畫風。時間：晚上約 10 點，溫暖柔和的浴室燈光，空氣清澈無煙。站在無窗小浴室淋浴區前，正面對著潔白壁磚牆面上的鍍鉻冷熱水混合水龍頭與手持蓮蓬頭，不鏽鋼轉角置物架上放著洗髮精與沐浴乳瓶（瓶身無任何文字），旁邊浴簾半拉開。畫面中不出現雙手，沒有對外窗戶，乾淨溫馨。"},
+    {"b": "G", "isNew": true, "id": "e_netflix", "ref": "char_f_walk.png + P1.jpg", "p": STYLE_ROOM+"【場景：序章 S4・睡前躺在床上用筆電看劇（煙霧等級 0）】\n完全維持第二張參考圖的封閉式臥室空間與白牆結構（絕無陽台或落地門）。時間：晚上約 10 點半，房間大燈已關，僅留床頭櫃暖黃小夜燈微光，空氣清澈無煙。半靠在單人床頭蓋著鼠尾草綠棉被，腿上放著打開的灰色筆記型電腦，螢幕發出柔和電影光影（僅呈現抽象色彩光影，無任何文字或商標）。右側實心牆面白色木質臥室門緊閉，窗簾已拉上，氣氛悠閒放鬆，畫面中不出現雙手。"},
+    {"b": "H", "isNew": true, "id": "face_f_surprised.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：驚訝警覺・睡衣版（smokeStage 0 / 警報初響）】\n女主角「林小安」剛被手機震動或刺耳警報驚醒的表情。深棕色雙眼微微睜大、瞳孔略縮，細眉微蹙向上揚起，櫻桃小嘴微張露出驚訝與警覺的神情；深棕色長髮與空氣瀏海自然垂落，身上穿著乾淨的鼠尾草綠棉質短袖圓領睡衣。光線柔和乾淨，臉部無煙灰。"},
+    {"b": "H", "isNew": true, "id": "face_f_worried.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：緊張擔憂・睡衣版（smokeStage 1 / 煙霧 30～59）】\n女主角「林小安」聞到焦味、發現濃煙開始滲入時的緊張不安表情。深棕色眉頭深鎖成八字形，眼神焦急地望向前方，下唇微微緊咬、嘴角下垂，額角滑落一滴細汗，幾縷髮絲略顯凌亂，穿著鼠尾草綠棉質短袖圓領睡衣，臉頰邊緣沾有一絲極淡的灰塵。"},
+    {"b": "H", "isNew": true, "id": "face_f_cough.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：被濃煙嗆到・掩鼻咳嗽泛淚（smokeStage 2 / 煙霧 60～89）】\n女主角「林小安」吸入濃煙後劇烈嗆咳、眼睛刺痛流淚的狼狽表情。雙眼因煙燻緊緊瞇起、眼眶泛紅並含著晶瑩淚水，眉頭痛苦緊皺；她抬起一隻白皙纖細的手背與手腕緊緊掩住口鼻咳嗽（五根自然手指），長髮散亂貼在汗濕的臉頰上，臉頰、鼻樑、手臂與鼠尾草綠短袖睡衣領口沾染了明顯的灰黑色燃燒煙灰。"},
+    {"b": "H", "isNew": true, "id": "face_f_scared.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：極度驚恐・亂髮流淚＋滿臉煙灰狼狽（smokeStage 3 / 煙霧 90+）】\n女主角「林小安」面對高溫濃煙逼近時極度恐懼、狼狽不堪的表情。雙眼驚恐睜大、眼眶通紅，兩道明顯淚痕從眼角滑過沾滿黑灰的臉頰，嘴唇微張急促喘息；原本整齊的深棕色長髮變得凌亂蓬鬆、幾縷濕髮黏在額頭與臉側，額頭、雙頰、脖子與皺巴巴的鼠尾草綠短袖睡衣上沾滿大片黑灰色燃燒煙灰與炭粉。"},
+    {"b": "H", "isNew": true, "id": "face_f_shout.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：大聲呼救・陽台求救＋煙灰淚痕（voiceGate 呼救專用）】\n女主角「林小安」在陽台朝樓下消防人員拚命大聲呼救的表情。微仰起頭、眼神急切而堅定地望向下方，雙眉緊蹙、眼角泛著淚光，嘴巴張開正在大聲吶喊求救；散亂的深棕色長髮被夜風吹動，臉頰、下巴與鼠尾草綠短袖睡衣上沾著黑灰色煙灰與汗水，神情焦急迫切。"},
+    {"b": "H", "isNew": true, "id": "face_f_pain.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：高溫燙傷・痛苦忍耐＋煙灰泛紅（誤觸熱門／濃煙灼傷）】\n女主角「林小安」被高溫門把燙到或遭熱浪灼傷時的痛苦表情。雙眼緊緊閉起、眼角擠出痛楚的淚珠，雙眉劇烈扭曲緊鎖，咬緊牙關忍耐疼痛；臉頰一側因熱浪微微泛紅，與黑灰色煙灰污漬交雜在臉龐與鼠尾草綠短袖睡衣上，頭髮凌亂。"},
+    {"b": "H", "isNew": true, "id": "face_f_sad.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：難過委屈・含淚哽咽＋煙灰（受困無助／思念家人）】\n女主角「林小安」在火場受困時感到無助難過、眼眶含淚哽咽的表情。眉尾無力下垂、眼神濕潤悲傷，眼眶蓄滿淚水、鼻頭與眼角微紅，嘴唇微微顫抖；臉頰與鼠尾草綠短袖睡衣領口沾著灰黑色煙灰，長髮略顯凌亂，令人心疼。"},
+    {"b": "H", "isNew": true, "id": "face_f_relieved.png", "ref": "face_f_normal.png + face_f_smile.png + char_f_walk.png", "p": STYLE_FACE+"【角色頭像：劫後餘生・含淚安心微笑＋殘留煙灰（平安獲救）】\n女主角「林小安」平安逃出火場獲救後、緊繃情緒終於釋放的感動表情。眼角還泛著劫後餘生的淚光，眉眼卻溫柔地彎了起來，露出虛弱但由衷安心的微笑；臉頰與鼠尾草綠短袖睡衣上仍留著逃生時沾到的淡黑灰色煙灰與微亂髮絲，呈現經歷火劫後平安活下來的真實感。"},
+    {"b": "I", "isNew": true, "id": "char_f_pajama.png", "ref": "char_f_walk.png + face_f_normal.png + face_f_smile.png", "p": "韓國 Webtoon 韓漫風格的半寫實數位插畫，純白色背景（#FFFFFF），全身站立角色立繪（頭身比例、站姿角度與構圖完全比照第一張參考圖 char_f_walk.png）。主角「林小安」保留相同的深棕色長直髮、輕薄空氣瀏海與細緻五官（神情帶著夜間被警報吵醒的警覺），服裝改穿一套柔和的鼠尾草綠棉質短袖圓領睡衣上衣與同色系長睡褲（#8fa893），腳穿米白色室內軟底拖鞋。乾淨細緻的深棕色極細輪廓線、柔和粉彩漸層上色，每隻手五根自然手指，無任何文字或陰影雜物。\n\n【用途：主角睡衣版全身立繪（乾淨狀態）】"},
+    {"b": "I", "isNew": true, "id": "char_f_pajama_soot.png", "ref": "char_f_walk.png + face_f_normal.png + face_f_smile.png", "p": "韓國 Webtoon 韓漫風格的半寫實數位插畫，純白色背景（#FFFFFF），全身角色立繪（頭身比例與畫風完全比照第一張參考圖 char_f_walk.png）。主角「林小安」剛經歷火場濃煙逃生，顯得狼狽不堪：深棕色長髮散亂毛躁，眼眶泛紅含淚、眉頭痛苦緊皺，她微微彎腰、抬起右手臂與手背掩住口鼻咳嗽，左手緊握著一支智慧型手機；身上穿的鼠尾草綠棉質短袖睡衣與長睡褲（#8fa893）變得皺巴巴，臉頰、雙臂、膝蓋與睡衣下擺沾滿大片黑灰色燃燒煙灰與炭粉污漬。乾淨細緻的深棕色極細輪廓線、柔和漸層上色，每隻手五根自然手指。\n\n【用途：主角睡衣版全身立繪（逃難沾滿煙灰狼狽狀態）】"},
+    {"b": "I", "isNew": true, "id": "ev_wake_pajama.jpg", "ref": "char_f_walk.png + face_f_normal.png + P1.jpg", "p": STYLE_EV+"【劇情插畫：深夜警報驚醒・穿睡衣抓手機】\n時間：凌晨約 2 點，臥室昏暗，窗外透入微弱夜色與走廊警示紅光。維持第三張參考圖 P1 的封閉式臥室配置（單人床、床頭櫃、書桌與半身橫拉窗，絕無陽台）。女主角「林小安」穿著鼠尾草綠棉質短袖睡衣與長睡褲，剛掀開棉被驚醒坐在床沿，深棕色長髮微亂，臉上帶著驚訝緊張的表情轉頭望向微開的臥室門，纖細的右手正快速抓起床頭櫃上的智慧型手機，空氣中飄著極淡焦煙。"},
+    {"b": "I", "isNew": true, "id": "ev_corridor_pajama.jpg", "ref": "char_f_walk.png + face_f_normal.png + P5.jpg", "p": STYLE_EV+"【劇情插畫：穿睡衣低姿勢掩鼻逃生・濃煙走廊】\n時間：凌晨約 2 點，5 樓公共走廊燈光閃爍、紅色警示燈亮起，天花板聚積灰黑色濃煙。女主角「林小安」穿著鼠尾草綠棉質短袖睡衣與長睡褲，身體壓低彎腰沿著走廊牆邊快速奔逃，左手緊握智慧型手機，右手臂與手背緊緊掩住口鼻抵擋濃煙，側臉眉頭緊皺、眼眶泛淚，長髮向後飄動，臉頰與睡衣肩袖已沾上灰色煙灰，身後是煙霧瀰漫的走廊與綠色逃生指示燈。"},
+    {"b": "I", "isNew": true, "id": "ev_door_smoke_soot.jpg", "ref": "char_f_walk.png + face_f_normal.png + P9b.jpg", "p": STYLE_EV+"【劇情插畫：關門塞縫後靠門喘息・滿身煙灰嗆淚】\n時間：凌晨約 2 點，5 樓客廳玄關昏暗緊繃，天花板聚積濃密灰黑煙霧。在緊閉的深炭灰色（#3a3d40）實心鋼製大門旁（門底與門側縫隙已塞滿厚實毛巾），女主角「林小安」穿著皺巴巴、沾滿黑灰色煙灰的鼠尾草綠棉質短袖睡衣與睡褲，無力地背靠著牆壁蹲坐喘息；她長髮散亂汗濕，臉頰與手臂沾滿明顯黑灰，一邊用手掩著胸口劇烈咳嗽、眼角滑落淚水，旁邊地板放著手機與剩餘毛巾。"},
+    {"b": "I", "isNew": true, "id": "ev_balcony_sos_soot.jpg", "ref": "char_f_walk.png + face_f_normal.png + P10.jpg", "p": STYLE_EV+"【劇情插畫：陽台欄杆邊穿沾灰睡衣・滿臉煙灰淚痕揮手求救】\n時間：凌晨約 2 點，5 樓露天陽台夜晚微涼，身後已關緊的白色鋁框玻璃落地門內透出橘紅色火光與濃煙。女主角「林小安」站在齊腰高的白色金屬欄杆旁，穿著沾滿黑灰色煙灰、皺亂的鼠尾草綠棉質短袖睡衣，凌亂長髮在夜風中飄散；她滿臉煙灰與淚痕，身體微探向欄杆外，高舉右手用力揮舞並張口朝樓下街道大聲呼救，樓下馬路停著紅藍閃爍的消防車，雲梯正緩緩升起。"},
+    {"b": "I", "isNew": true, "id": "ev_rescued_soot.jpg", "ref": "char_f_walk.png + face_f_smile.png + end_E1.jpg", "p": STYLE_EV+"【劇情插畫：逃出火場劫後餘生・穿沾灰睡衣含淚喘息】\n時間：凌晨約 2 點半，公寓外巷口暖黃路燈下，背景遠處有紅藍閃爍的消防車與背對鏡頭的消防員身影（無其他路人正臉）。女主角「林小安」站在安全地帶，穿著皺巴巴且沾滿黑灰色煙灰的鼠尾草綠棉質短袖睡衣與睡褲，一手扶著膝蓋微彎腰喘氣，另一手輕輕擦拭沾滿煙灰的臉頰；她長髮凌亂，眼角還掛著淚珠卻露出劫後餘生的安心微笑。"}
+  ],
+  "batches": [
+    {"name": "批次 A：大門外 / 電梯 / 玄關 / 浴室（4 張）", "ids": ["e0", "e_elev", "e2", "e_room"]},
+    {"name": "批次 B：睡前 / 臥室 / 客廳 / 陽台（4 張）", "ids": ["e_msg", "P1", "P2", "P9"]},
+    {"name": "批次 C：毛巾 / 大門特寫 / 走廊（4 張）", "ids": ["B1", "P3", "P4", "P5"]},
+    {"name": "批次 D：樓梯 / 塞縫 / 打 119（4 張）", "ids": ["P6", "P7", "P8", "P9b"]},
+    {"name": "批次 E：危險分支 B2~B6 / P10（6 張）", "ids": ["P10", "B2", "B3", "B4", "B5", "B6"]},
+    {"name": "批次 F：一樓大廳 / 四大結局（5 張）", "ids": ["e1_new", "end_E1", "end_E2", "end_E3", "end_E4"]},
+    {"name": "✨ 批次 G：心智圖補齊・序章日常與互動特寫（5 張）", "isNew": true, "ids": ["e1_board", "e2_balcony", "e_dress", "e_shower", "e_netflix"]},
+    {"name": "✨ 批次 H：逃難表情變化頭像（8 張）", "isNew": true, "ids": ["face_f_surprised.png", "face_f_worried.png", "face_f_cough.png", "face_f_scared.png", "face_f_shout.png", "face_f_pain.png", "face_f_sad.png", "face_f_relieved.png"]},
+    {"name": "✨ 批次 I：主角穿睡衣逃生＆沾滿煙灰狼狽畫面（7 張）", "isNew": true, "ids": ["char_f_pajama.png", "char_f_pajama_soot.png", "ev_wake_pajama.jpg", "ev_corridor_pajama.jpg", "ev_door_smoke_soot.jpg", "ev_balcony_sos_soot.jpg", "ev_rescued_soot.jpg"]}
+  ],
+  "anim": [
+    {"c": "mindmap", "isNew": true, "id": "elevator_ride.mp4", "src": "e_elev.jpg", "title": "核心第 19 支・搭電梯上 5 樓過場（S1→S2）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並定格（第 3～5 秒保持畫面穩定靜止）。第一人稱視角站在老公寓電梯內，白皙纖細的右手（穿著白色蕾絲泡泡袖上衣袖口，五根自然手指）快速伸向右側按亮「5」樓圓形按鈕並收回；隨即電梯門合上、車廂內光影微動模擬上樓，2.8 秒時拉絲不鏽鋼電梯雙開門俐落向兩側滑開，露出乾淨的 5 樓走廊。其餘電梯壁面材質、無鏡中倒影、無可辨識文字與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "check_board.mp4", "src": "e1_board.jpg", "title": "序章 S1・伸手指確認公布欄公告", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的右手（穿著白色蕾絲泡泡袖上衣袖口，五根自然手指）從畫面下方快速伸出，食指輕點軟木公布欄上貼著的公告紙（紙面無可辨識文字）後俐落收回畫面外。其餘公布欄結構、光影與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "put_key.mp4", "src": "e2.jpg", "title": "序章 S2・回家把鑰匙放進玄關小碟", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的右手（穿著白色蕾絲泡泡袖上衣袖口，五根自然手指）拿著一把金屬鑰匙快速伸向畫面左側鞋櫃上的小陶瓷碟，將鑰匙輕輕放入碟中與備用鑰匙並排後俐落收回。其餘玄關、鞋櫃與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "check_balcony.mp4", "src": "e2_balcony.jpg", "title": "序章 S2・睡前檢查推開一點陽台落地窗", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的右手（穿著白色蕾絲泡泡袖上衣袖口，五根自然手指）快速伸出握住白色鋁框玻璃落地門把手，撥開門鎖並將玻璃門順暢拉開約 15 公分確認可開啟後再輕輕推回關好並收回手。其餘客廳與陽台夜景、韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "wash_face.mp4", "src": "e_room.jpg", "title": "序章 S3・浴室洗手台洗臉卸妝", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速伸向白色洗手台水龍頭撥開水流，捧起清澈水花輕拍洗臉並關上水龍頭收回雙手。其餘白磚浴室背景、無鏡中倒影與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "turn_faucet.mp4", "src": "e_shower.jpg", "title": "序章 S3・右轉淋浴熱水龍頭（練習右轉動作）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的右手（五根自然手指）從畫面下方快速伸出，握住白磚牆上的鍍鉻混合水龍頭把手向右旋轉開啟，蓮蓬頭隨即灑出溫熱水柱，隨後手俐落收回畫面外。其餘浴室壁磚、置物架與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "send_voice_msg.mp4", "src": "e_msg.jpg", "title": "序章 S4・睡前按住手機傳語音訊息給媽媽", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並定格。坐在臥室床沿，白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）握著智慧型手機，右手大拇指按住螢幕下方圓形麥克風圖示（螢幕無任何可辨識文字），發送後鬆開手指，螢幕閃過柔和微光。其餘封閉式臥室背景與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "wet_towel.mp4", "src": "B1.jpg", "title": "錯誤分支 B1・拿毛巾在水龍頭下沾濕擰乾", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並定格。在昏暗小浴室內，白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速從右側毛巾桿抓下淺色浴巾，放到白色洗手台水龍頭下淋濕並用力擰乾，同時天花板淡灰色薄煙略為增加。其餘浴室背景與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "close_apt_door.mp4", "src": "P4.jpg", "title": "主線 P4→P7・發現走廊濃煙急忙關緊大門", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）緊握深炭灰色（#3a3d40）鋼製大門右側把手與門緣，從門縫滲出灰黑煙霧的瞬間用力把大門往內拉緊關死並扣上上方銀色橫閂，隨後收回雙手。其餘門板顏色與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "open_balcony_door.mp4", "src": "P8.jpg", "title": "主線 P8→P9・快速拉開客廳陽台玻璃落地門", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並定格。濃煙瀰漫的客廳內，白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速伸出握住南側白色鋁框玻璃落地門把手，迅速向左推開玻璃落地門，露出外側空氣清澈的露天陽台與夜色。其餘客廳家具、濃煙與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "open_door_smoke.mp4", "src": "P4.jpg", "title": "危險分支 B2・未測溫直接把大門整個拉開", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）握住深炭灰色鋼製大門右側把手猛力往屋內整張拉開，門外走廊瞬間湧出濃密灰黑色熱煙與橘紅色火光光暈沿天花板灌入客廳，雙手下意識抬起遮擋。其餘室內格局與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "bathroom_smoke_trap.mp4", "src": "B3.jpg", "title": "危險分支 B3・躲進無窗浴室關門，黑煙從門底湧入", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內完成。無窗小浴室內，白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）急促關緊白色 PVC 浴室門並反鎖銀色喇叭鎖後收回；隨即濃密灰黑色黑煙不斷從門底與門框縫隙湧入浴室並向上翻騰，門板下方受熱微黃。其餘浴室白磚與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "elevator_blackout.mp4", "src": "e_elev.jpg", "title": "危險分支 B4・搭電梯逃生途中突然斷電受困", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心劇變在開頭 2.5 到 3 秒內完成。老公寓電梯車廂內，頂燈突然閃爍兩下後瞬間熄滅陷入黑暗，僅亮起暗紅橘色緊急照明微光，右側按鈕面板燈號全滅，天花板門縫處開始滲入灰黑色濃煙。不鏽鋼壁板僅映出暗紅微光（絕無人物倒影），韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "push_locked_roof_door.mp4", "src": "B5.jpg", "title": "危險分支 B5・衝上頂樓用力推撞上鎖防火門", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並收回。頂樓樓梯間平台濃煙翻湧，白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）急促伸出用力推壓消光灰綠色（#5d6b62）頂樓防火門的銀色橫推把手，粗鐵鏈與金屬掛鎖死死卡住門扇紋絲不動，雙手無奈收回。其餘樓梯間環境與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "mindmap", "isNew": true, "id": "remove_towel_open.mp4", "src": "P9b.jpg", "title": "危險分支 B6・誤以為警報停了，扯開毛巾拉開大門", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速蹲身扯開塞在深炭灰色鋼製大門門底的毛巾並丟向一旁，隨即轉動把手把大門拉開，橘黑色濃烈熱煙與明亮火光光暈瞬間從門外成團滾進客廳。其餘室內格局與韓漫細線稿漸層畫風與第一格完全一致。"},
+    {"c": "grab", "id": "pick_phone.mp4", "src": "P1.jpg", "title": "抓起床頭櫃手機（P1）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）從畫面下方快速伸向左側白色床頭櫃，一把抓起智慧型手機（拔開充電線）並迅速收回畫面外，床頭櫃原位變空。其餘封閉式臥室格局、門窗、光影與韓漫細線稿漸層畫風必須與第一格完全一致，不出現多餘手指或可辨識文字。"},
+    {"c": "grab", "id": "pick_key.mp4", "src": "P2.jpg", "title": "抓起玄關鞋櫃小碟鑰匙（P2）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）從畫面下方快速伸向大門左側鞋櫃上的小陶瓷碟，抓起碟內的備用鑰匙並迅速收回畫面外，小陶瓷碟內變空。其餘客廳格局、深炭灰色大門、煙霧濃度與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "grab", "id": "pick_towel.mp4", "src": "B1.jpg", "title": "從毛巾桿扯下浴巾（B1）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）從畫面下方快速伸向右側白磚牆上的鍍鉻毛巾桿，一把抓下對折的淺色浴巾並迅速收回畫面外，毛巾桿變空。其餘浴室背景、光影與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "grab", "id": "pick_wallet.mp4", "src": "P1.jpg", "title": "誤拿書桌皮夾（P1 干擾項）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）快速伸向書桌右緣，撥開筆記本抓起小皮夾並迅速收回畫面外，書桌原位只剩筆記本。其餘封閉式臥室背景與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "grab", "id": "pick_laptop.mp4", "src": "P1.jpg", "title": "誤抱書桌筆電（P1 干擾項）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速伸向書桌右側，抱起闔起的灰色筆記型電腦並迅速收回畫面外，書桌原位變空。其餘封閉式臥室背景與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "unlock_front_door.mp4", "src": "e0.jpg", "title": "插鑰匙開一樓公寓大門（e0）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著白色蕾絲泡泡袖上衣袖口，五根自然手指）拿著鑰匙快速伸向一樓深綠色鐵格柵大門右側鑰匙孔，插入轉動開鎖後迅速收回畫面外，大門微微彈開一條縫。其餘街燈光影與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "touch_door_temp.mp4", "src": "P3.jpg", "title": "手背輕觸大門把手測溫（P3）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）從畫面下方快速伸出，謹慎地用右手背輕觸深炭灰色（#3a3d40）鋼製大門右側的銀色直立把手測試溫度，確認冰涼後迅速收回畫面外。其餘大門外觀、光影與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "unlock_apt_door.mp4", "src": "P3.jpg", "title": "開門閂並將大門拉開一條細縫（P3→P4）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速伸向深炭灰色鋼製大門，左手撥開上方銀色橫式門閂、右手握住右側直立把手將門往屋內僅拉開約 3 公分的一道垂直細縫，門縫透出昏暗走廊與淡灰煙霧。其餘背景與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "push_fire_door.mp4", "src": "P5.jpg", "title": "推開走廊右側安全門（P5）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並定格（第 3～5 秒保持畫面穩定靜止）。煙霧瀰漫的 5 樓走廊盡頭，白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）快速伸向右側消光灰綠色（#5d6b62）鋼製防火門的銀灰色橫推把手，用力向下推開防火門，露出後方防火樓梯間。其餘走廊壁面、綠色逃生指示燈與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "touch_hot_door.mp4", "src": "P9b.jpg", "title": "隔門手背測溫・高溫燙手縮回（P9b）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。濃煙密布的玄關前，白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）伸向塞滿毛巾的深炭灰色鋼製大門，用手背靠近門板感應溫度，感受到門板滾燙高溫後立刻警覺地快速縮回畫面外。其餘門縫毛巾、火光微透與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "door", "id": "close_balcony_door.mp4", "src": "P10.jpg", "title": "陽台反手拉緊落地窗隔煙（P10）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並定格（第 3～5 秒保持畫面穩定靜止）。站在 5 樓陽台，白皙纖細的左手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）快速伸向畫面左側敞開的白色鋁框玻璃推拉門把手，用力向右拉緊關死玻璃門，將客廳內的橘紅火光與濃煙徹底隔絕在門內，隨後雙手穩穩扶住前方白色金屬欄杆。其餘樓下消防車雲梯與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "seal", "id": "seal_door_gap.mp4", "src": "P7.jpg", "title": "用毛巾塞緊大門門底與門側縫隙（P7→P9b）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）快速抓起地板上的浴巾，俐落將厚實毛巾死死塞進深炭灰色鋼製大門門底與門側滲煙縫隙中，阻擋原本絲狀湧入的灰煙後收回雙手。其餘玄關地板、濃煙濃度與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "seal", "id": "seal_vent_gap.mp4", "src": "P7.jpg", "title": "用衣物塞緊大門旁氣窗通風口（P7）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回／定格（第 3～5 秒保持畫面穩定靜止）。白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）高舉柔軟衣物快速伸向大門右側高處的白色鋁框通風百葉氣窗，將衣物緊緊塞住百葉縫隙阻隔滲煙後俐落收回雙手。其餘室內格局與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "seal", "id": "hold_railing.mp4", "src": "P10.jpg", "title": "雙手緊抓陽台欄杆等待雲梯（P10）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內完成並保持穩定定格。站在 5 樓露天陽台，畫面下方白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）牢牢抓緊前方齊腰高的白色金屬欄杆，樓下街道消防車紅藍警示燈持續閃爍，雲梯正穩定往 5 樓陽台方向升起。其餘背景與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "rescue", "id": "wave_sos.mp4", "src": "P10.jpg", "title": "在陽台揮手向樓下消防車呼救（P10）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並扶回欄杆定格。站在 5 樓露天陽台欄杆邊，白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）高舉過欄杆上方朝樓下閃爍紅藍燈的消防車大幅度左右揮舞兩下求救，隨後扶回白色金屬欄杆。其餘陽台與夜景、韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "rescue", "id": "firefighter_rescue.mp4", "src": "end_E2.jpg", "title": "消防員伸手扶住雲梯工作籃獲救（end_E2）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，核心動作在開頭 2.5 到 3 秒內一氣呵成完成並定格。公寓外夜間馬路上，穿著全套消防衣與遮臉頭盔面罩（無臉孔）的消防員伸出戴厚手套的雙手，穩穩扶住觀看者伸出的白皙纖細雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）步出雲梯工作籃。其餘消防車燈光、黃色警戒線與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "other", "id": "call_119.mp4", "src": "P8.jpg", "title": "在客廳拿起手機撥打 119 通報（P8）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並定格。濃煙瀰漫的客廳內，白皙纖細的雙手（穿著鼠尾草綠棉質短袖睡衣，每隻手五根自然手指）從畫面下方快速伸向淺木茶几抓起智慧型手機，拇指迅速點擊螢幕（螢幕僅亮起柔和色塊光影，無任何可辨識文字）舉起通話。其餘客廳、陽台玻璃門與韓漫細線稿漸層畫風必須與第一格完全一致。"},
+    {"c": "other", "id": "press_elev_btn.mp4", "src": "P5.jpg", "title": "危險動作：在走廊按電梯呼叫鈕（P5→B4）", "p": "三腳架完全固定機位，鏡頭零移動、不縮放。影片總長約 5 秒，但所有核心動作必須俐落迅速、絕不拖泥帶水，在開頭 2.5 到 3 秒內一氣呵成完成並收回定格。煙霧瀰漫的 5 樓公共走廊盡頭，白皙纖細的右手（穿著鼠尾草綠棉質短袖睡衣，五根自然手指）快速伸向左側拉絲不鏽鋼電梯門旁的呼叫按鈕，按下亮起紅光後收回畫面外。其餘走廊、紅色警示燈與韓漫細線稿漸層畫風必須與第一格完全一致。"}
+  ]
+};
 
-  /* ===== 2. 主角穿著睡衣逃生的畫面（對應 index.html 主線與誤區場景） ===== */
-  {
-    cat: "pajama",
-    title: "睡衣逃生①：臥室深夜驚醒・抓起手機（P1 / n0w）",
-    file: "img/P1.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "深夜臥室床邊，刺耳警報聲響起，林小安穿著淺藍睡衣從被窩驚醒，一手抓起床頭櫃的手機。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Medium-wide 16:9 anime scene inside a dimly lit cozy Taiwanese apartment bedroom at midnight. The young woman wakes up in shock on her bed, hastily grabbing her smartphone from the nightstand. Faint grey smoke wisps drift under the closed bedroom door, red emergency alarm light glowing dimly from the hallway crack, messy bedsheets, tense midnight atmosphere.",
-    dialogue: "搭配台詞擴充（n0w）：「……什麼聲音？火災警報器！空氣裡有焦味——不能賴床，手機抓著，立刻出去確認！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生②：客廳玄關拿備用鑰匙（P2 / n0s）",
-    file: "img/P2.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "穿著睡衣衝到客廳玄關櫃，伸手抓起小碗裡的備用鑰匙，準備前往大門，不浪費時間拿財物。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Medium 16:9 anime scene in a dimly lit apartment living room entryway at night. The young woman in light-blue pajamas hurriedly grabs a metal house key from a small ceramic dish on the shoe cabinet, holding her smartphone in the other hand, looking anxiously toward the heavy front door. Thin smoke seeps from the door gap, urgent escape atmosphere.",
-    dialogue: "搭配台詞擴充（n0s）：「錢包和筆電都別管了，人命最要緊！拿到玄關櫃的備用鑰匙了，快去大門！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生③：大門前手背輕觸門把測溫（P3 / n1）",
-    file: "img/P3.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "無貓眼實心鐵門前，穿著睡衣側身站立，謹慎地用「手背」輕觸金屬門把測試溫度。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Medium close-up 16:9 anime scene in front of a solid dark grey metal apartment front door without a peephole. The young woman in light-blue pajamas stands cautiously beside the door frame, gently touching the metal doorknob with the back of her hand to test its temperature, focused and nervous expression, dim emergency lighting, thin smoke curling near the top of the door.",
-    dialogue: "搭配台詞擴充（n1）：「這扇實心鐵門沒有貓眼，絕對不能直接拉開……先用手背輕碰門把確認溫度，還好，是冰涼的！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生④：只開一條細縫觀察走廊（P4 / n2c）",
-    file: "img/P4.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "一手握門把、一手抵住門板，只將鐵門拉開一條細縫，窺看走廊只有淡淡薄煙。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Dynamic 16:9 anime scene at the apartment front door. The young woman in light-blue pajamas braces one hand against the metal door and pulls it open by only a narrow crack, peering out cautiously into the apartment corridor filled with light hazy smoke and flashing red alarm lights, ready to slam the door shut at any second.",
-    dialogue: "搭配台詞擴充（n2c）：「只拉開一條細縫就好，隨時準備關門……外面走廊只有淡淡的薄煙，視線還算清楚，趕快往下走！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生⑤：走廊不搭電梯・衝向逃生安全門（P5 / n3o）",
-    file: "img/P5.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "公寓走廊中，左側是危險的電梯門，林小安穿著睡衣毫不猶豫跑向右側亮著綠色逃生標誌的安全門。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Wide 16:9 anime action scene in a smoky apartment hallway. On the left are closed stainless-steel elevator doors; on the right is a fire exit door with a glowing green running-man EXIT sign above it. The young woman in light-blue pajamas runs determinedly toward the right fire exit door, pushing the crash bar open, surrounded by drifting grey smoke and red alarm glow.",
-    dialogue: "搭配台詞擴充（n3o）：「火災隨時會斷電，絕對不能搭電梯！往右手邊綠色逃生指示牌的安全門走！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生⑥：樓梯間遇黑煙湧上・轉身退回五樓（P6 / n4o）",
-    file: "img/P6.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "在逃生樓梯間看到下方湧上滾滾濃黑煙，穿著睡衣捂住口鼻、低姿勢果斷轉身往回退回 5 樓。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Dramatic 16:9 anime scene inside a concrete apartment stairwell. Thick, pitch-black toxic smoke billows rapidly upward from the lower stairs, blocking the downward path. The young woman in light-blue pajamas crouches low, covering her mouth and nose with her sleeve, turning back upward toward the 5th-floor door in urgent retreat.",
-    dialogue: "搭配台詞擴充（n4o）：「糟糕，下面全是濃黑煙，根本看不見路！人絕對跑不過濃煙，不能硬闖也不往頂樓跑，立刻退回五樓！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生⑦：退回五樓關門・雙手塞緊門縫窗縫（P7 / n3t）",
-    file: "img/P7.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "退回客廳反鎖大門後，蹲在地上用毛巾和衣物死死塞住門縫與通風縫隙，阻絕黑煙。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Tense 16:9 anime scene inside the apartment living room. Having locked the heavy front door, the young woman in light-blue pajamas kneels on the floor, frantically stuffing thick folded towels and clothes tightly into the bottom door gap and side cracks to block dark smoke seeping in, sweating and coughing slightly.",
-    dialogue: "搭配台詞擴充（n3t）：「門反鎖了！快拿毛巾跟衣服把門縫、通風口全部塞死，一絲煙都不能讓它鑽進來！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生⑧：客廳手持手機冷靜撥打 119（P8 / n3s）",
-    file: "img/P8.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "站在煙霧漸濃的客廳中，拿著手機撥通 119 報出地址與五樓受困位置，窗外隱約透進紅藍警燈。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Medium 16:9 anime scene in a hazy apartment living room. The young woman in light-blue pajamas holds her glowing smartphone to her ear, speaking urgently yet clearly while looking toward the balcony window where distant red and blue fire truck lights reflect through the night mist, light grey smoke hanging near the ceiling.",
-    dialogue: "搭配台詞擴充（n3s）：「喂、119 嗎！這裡是〇〇路〇〇號 5 樓，樓梯間全是濃煙我下不去，目前關門退到陽台邊等待救援！」"
-  },
-  {
-    cat: "pajama",
-    title: "睡衣逃生⑨：陽台關上落地窗・抓穩欄杆等雲梯（P10 / n5s）",
-    file: "img/P10.jpg",
-    ratio: "16:9（場景 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "身後客廳透過落地窗可見橘紅火光與濃煙，林小安已拉緊玻璃落地窗隔熱，雙手抓穩陽台欄杆仰望雲梯。",
-    prompt: STYLE_BASE + " " + PAJAMA_BASE + " Emotional 16:9 anime scene on a 5th-floor apartment balcony at night. Behind her, the sliding glass balcony door is firmly closed, sealing off bright orange flames and thick black smoke raging inside the living room. The young woman in light-blue pajamas grips the balcony railing tightly with both hands, looking up hopefully toward a rising fire truck aerial ladder illuminated by searchlights.",
-    dialogue: "搭配台詞擴充（n5s）：「落地窗關緊了，熱氣暫時被擋在裡面！抓穩欄杆、絕對不能往下跳，雲梯車已經升上來了！」"
-  },
-
-  /* ===== 3. 身上沾到現場燃燒的煙灰等髒亂、狼狽的樣子與結局 ===== */
-  {
-    cat: "soot",
-    title: "狼狽立繪／頭像：沾滿煙灰、髮絲凌亂汗濕的狼狽模樣",
-    file: "img/face_f_soot.png",
-    ratio: "1:1（純白底胸像）",
-    refs: "上傳：face_f_normal.png ＋ char_f_walk.png（勿放 e1.jpg）",
-    desc: "火場中後期專用狼狽頭像：臉頰與額頭沾滿黑色煤灰指印、睡衣領口燻黑起皺、頭髮凌亂汗濕貼在臉側。",
-    prompt: STYLE_BASE + " " + FACE_BG + " Exhausted and disheveled appearance after surviving thick fire smoke: wearing a wrinkled, soot-stained light-blue cotton pajama top covered in dark grey ash smudges and dust, messy sweat-dampened dark brown bob hair clinging to her face and neck, multiple black soot streaks across her cheeks, forehead, and hands, tired breathing, red watery eyes.",
-    dialogue: "搭配台詞擴充（高煙霧值 / 結局前）：「呼、呼……全身都是黑灰，連呼吸都帶著煙味……只要能撐到救援，狼狽一點沒關係……」"
-  },
-  {
-    cat: "soot",
-    title: "結局 CG ①：沾滿煙灰衝出一樓大門・巷口喘息（E1 完美逃出）",
-    file: "img/E1.jpg",
-    ratio: "16:9（結局 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_smile.png（勿放 e1.jpg）",
-    desc: "穿著沾滿煙灰的淺藍睡衣衝出一樓大門，在深夜巷口路燈下雙手撐膝大口呼吸新鮮空氣，背後有消防車閃燈。",
-    prompt: STYLE_BASE + " " + FACE_BG.replace("Chest-up bust portrait centered on a pure solid white background (#FFFFFF), clean edges for sprite cutout, no background clutter.", "Full-to-three-quarter 16:9 anime ending scene outside an old Taiwanese apartment building at night under a warm streetlight. The young woman wears a wrinkled, soot-smudged light-blue cotton pajama set and slippers, hair messy with light black ash marks on her face and clothes. She leans slightly forward catching her breath in the fresh night air with a relieved, grateful expression, while red flashing fire trucks and neighbors appear softly blurred in the background."),
-    dialogue: "搭配結局台詞（E1）：「你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。睡衣沾滿了煙灰，但只要人還平安，其他什麼都不重要了。」"
-  },
-  {
-    cat: "soot",
-    title: "結局 CG ②：狼狽睡衣搭雲梯平安落地・消防員攙扶（E2 雲梯獲救）",
-    file: "img/E2.jpg",
-    ratio: "16:9（結局 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_smile.png（勿放 e1.jpg）",
-    desc: "雲梯車工作籃降落地面，滿臉煙灰、睡衣髒亂的林小安步出工作籃，身旁消防員貼心攙扶，眼眶含淚微笑。",
-    prompt: STYLE_BASE + " Emotional 16:9 anime ending scene at dawn/night beside a fire truck aerial ladder basket lowered to the ground. The young woman in wrinkled, soot-stained light-blue pajamas with messy dark brown hair and black ash smudges on her cheeks steps safely out of the rescue basket, supported gently by a Taiwanese firefighter in turnout gear. She has tears of relief and a warm smile as floodlights illuminate the scene.",
-    dialogue: "搭配結局台詞（E2）：「雲梯車工作籃緩緩降落地面，你帶著滿臉煙灰平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，迎來最安心的落地。」"
-  },
-  {
-    cat: "soot",
-    title: "結局 CG ③：斷電電梯撬門獲救・滿臉黑灰嗆咳發抖（E3 電梯受困）",
-    file: "img/E3.jpg",
-    ratio: "16:9（結局 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "失敗但獲救結局：消防員撬開卡在 3 樓的電梯門，林小安癱坐在電梯地板上，滿臉煙灰、驚魂未定劇烈咳嗽。",
-    prompt: STYLE_BASE + " Dramatic 16:9 anime ending scene at a pried-open elevator door on a smoky apartment landing. Firefighters with rescue tools shine flashlights into the dark, smoke-filled elevator cabin where the young woman in heavily soot-blackened light-blue pajamas sits slumped against the wall, coughing violently, covered in black ash and sweat, trembling in shock and fear.",
-    dialogue: "搭配結局台詞（E3）：「消防員撬開卡在三樓的電梯門時，你早已在漆黑濃煙裡嗆咳發抖、滿臉黑灰。你才深刻記住火場絕對不能搭電梯。」"
-  },
-  {
-    cat: "soot",
-    title: "結局 CG ④：濃煙嗆傷送醫・戴氧氣面罩與手臂纏白紗布（E4 驚險送醫）",
-    file: "img/E4.jpg",
-    ratio: "16:9（結局 CG）",
-    refs: "上傳：char_f_walk.png ＋ face_f_normal.png（勿放 e1.jpg）",
-    desc: "失敗但獲救結局：躺在醫院急診病床上，臉上殘留煙灰、戴著透明氧氣面罩、手臂纏滿白色紗布，神情虛弱後悔。",
-    prompt: STYLE_BASE + " Somber 16:9 anime ending scene in a bright hospital emergency room. The young woman lies propped up on a hospital bed wearing a hospital gown over her soot-stained collar, a clear medical oxygen mask over her nose and mouth, faint black ash smudges still on her forehead and messy hair, and white medical bandages wrapped around her forearm, looking exhausted and regretful.",
-    dialogue: "搭配結局台詞（E4）：「濃煙與高溫熱浪讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸活了下來，卻也記住了這場慘痛的教訓。」"
-  }
-];
-
-var DIALOGUE_PLAN = [
-  { stage: "半夜驚醒 (n0w)", img: "face_f_worried.png ＋ P1.jpg", oldTxt: "「走廊傳來刺耳的警報聲，空氣裡有一股淡淡的焦味。」", newTxt: "「咳……這股刺鼻的塑膠燒焦味是哪裡來的？門外警報器怎麼響得這麼急……不能當成誤報！」" },
-  { stage: "大門前測溫 (n1 / n2c)", img: "face_f_worried.png ＋ P3.jpg", oldTxt: "「門把是冰涼的。你的手握在上面，準備開門。」", newTxt: "「這扇實心鐵門沒有貓眼，絕對不能直接拉開……先用手背輕碰門把確認溫度，還好，是冰涼的！」" },
-  { stage: "濃煙初期 (smoke ≥ 30)", img: "face_f_worried.png", oldTxt: "（僅畫面微模糊＋咳嗽音效）", newTxt: "新增左下角焦慮表情切換＋內心獨白：「空氣越來越混濁了，不能再猶豫，必須加快腳步！」" },
-  { stage: "濃煙中期 / 塞門縫 (n3t / smoke ≥ 60)", img: "face_f_cough.png ＋ P7.jpg", oldTxt: "「煙正從各處縫隙往裡擠，趁還來得及，用毛巾和衣物堵住。」", newTxt: "「咳咳咳——！喉嚨好辣、眼睛完全睜不開……煙全從門縫鑽進來了，快把毛巾死死塞緊！」" },
-  { stage: "受困等待 / 撥打 119 (n3s / n5s)", img: "face_f_cry.png ＋ P8.jpg / P10.jpg", oldTxt: "「火勢蔓延進客廳，熱氣從身後逼過來。」", newTxt: "「嗚……火勢已經燒進客廳了，熱氣一直逼過來……爸爸、媽媽，我好怕，雲梯車一定要趕上啊……」" },
-  { stage: "陽台揮手呼救 (voiceGate)", img: "face_f_shout.png", oldTxt: "「你站在陽台上，樓下有消防車。大聲喊，讓他們知道你在這裡！」", newTxt: "「救命——！我在五樓陽台這裡！消防員叔叔看這邊，我受困在五樓！」" },
-  { stage: "濃煙危急 (smoke ≥ 90)", img: "face_f_scared.png / face_f_soot.png", oldTxt: "（僅畫面劇烈抖動與變黑）", newTxt: "切換極度驚恐／沾滿煙灰頭像：「呼吸不到空氣了……全身都是黑灰，頭好暈……不行，不能倒在這裡！」" },
-  { stage: "平安獲救結局 (E1 / E2)", img: "face_f_relieved.png ＋ E1.jpg / E2.jpg", oldTxt: "（結尾無大頭貼，僅顯示結局 CG）", newTxt: "結尾前顯示滿臉煙灰卻含淚微笑的特寫：「太好了……我真的活下來了。冷靜做對每一步真的救了自己一命。」" }
-];
-
-var curCat = "all";
-function getDone() {
-  try { return JSON.parse(localStorage.getItem("gf_done_v2") || "{}"); } catch (e) { return {}; }
+var curBatch='ALL',curCat='ALL';
+function cp(ta,btn){
+  ta.select();ta.setSelectionRange(0,99999);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value)}
+  else{document.execCommand('copy')}
+  var old=btn.textContent;btn.textContent='已複製 ✓';btn.style.background='var(--ok)';
+  setTimeout(function(){btn.textContent=old;btn.style.background=''},1400);
 }
-function setDone(map) {
-  try { localStorage.setItem("gf_done_v2", JSON.stringify(map)); } catch (e) {}
+function esc(s){return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>')}
+function renderRows(){
+  var box=document.getElementById('rows'),h='';
+  DATA.rows.forEach(function(r,idx){
+    if(curBatch!=='ALL'&&r.b!==curBatch)return;
+    var title=(r.p.match(/【[^】]+】/)||[''])[0];
+    h+='<details class="pr'+(r.isNew?' is-new':'')+'"'+(r.isNew&&curBatch!=='ALL'?' open':'')+'>'
+      +'<summary><span>'+(idx+1)+'. <code>'+esc(r.id)+'</code> '+esc(title)+'</span>'
+      +'<span class="tag">批次 '+r.b+'</span>'
+      +(r.isNew?'<span class="tag new">✨ 新增</span>':'')
+      +'</summary><div class="b">'
+      +'<div class="ref-note">📎 本張應掛載參考圖：<b>'+esc(r.ref)+'</b></div>'
+      +'<textarea readonly>'+esc(r.p)+'</textarea>'
+      +'<button onclick="cp(this.previousElementSibling,this)">複製完整提示詞</button>'
+      +'</div></details>';
+  });
+  box.innerHTML=h;
 }
-
-function copyText(txt, btn, label) {
-  navigator.clipboard.writeText(txt).then(function() {
-    var orig = btn.textContent;
-    btn.textContent = label || "已複製 ✓";
-    btn.classList.add("copied");
-    setTimeout(function() {
-      btn.textContent = orig;
-      btn.classList.remove("copied");
-    }, 1500);
+function renderBatches(){
+  var box=document.getElementById('bat'),h='';
+  DATA.batches.forEach(function(bt){
+    var txt=bt.ids.map(function(id){
+      var it=DATA.rows.filter(function(r){return r.id===id})[0];
+      return it?('=== '+it.id+'（參考圖：'+it.ref+'）===\n'+it.p):'';
+    }).join('\n\n');
+    h+='<details class="pr'+(bt.isNew?' is-new':'')+'">'
+      +'<summary><span>'+esc(bt.name)+'</span>'+(bt.isNew?'<span class="tag new">✨ 新增</span>':'')+'</summary>'
+      +'<div class="b"><textarea readonly>'+esc(txt)+'</textarea>'
+      +'<button onclick="cp(this.previousElementSibling,this)">複製整批文字</button></div></details>';
   });
+  box.innerHTML=h;
 }
-
-function render() {
-  var doneMap = getDone();
-  var q = (document.getElementById("q").value || "").trim().toLowerCase();
-  var total = ITEMS.length;
-  var doneCount = ITEMS.filter(function(it) { return !!doneMap[it.file]; }).length;
-  document.getElementById("prog").textContent = "生圖進度 " + doneCount + " / " + total;
-
-  var box = document.getElementById("content");
-  if (curCat === "dialogue") {
-    var th = '<div class="table-wrap"><h2 style="margin-top:0;color:#f6e3ba">🎨 圖片表情與《火場逃生》台詞豐富化對照表</h2><p class="desc" style="margin-bottom:14px">組員生成上述圖片並放入 <code>img/</code> 資料夾後，可依下表同步升級 <code>index.html</code> 的角色心理獨白與求救台詞，讓玩家更有代入感：</p><table><thead><tr><th>遊戲階段 / 觸發條件</th><th>對應新增圖片</th><th>原本台詞設計</th><th>搭配新圖片的豐富台詞設計</th></tr></thead><tbody>';
-    DIALOGUE_PLAN.forEach(function(r) {
-      th += "<tr><td><b>" + r.stage + "</b></td><td><code>" + r.img + "</code></td><td style='color:#a89d8e'>" + r.oldTxt + "</td><td>" + r.newTxt + "</td></tr>";
-    });
-    th += "</tbody></table></div>";
-    box.innerHTML = th;
-    return;
-  }
-
-  var list = ITEMS.filter(function(it) {
-    if (curCat !== "all" && it.cat !== curCat) return false;
-    if (!q) return true;
-    return (it.title + " " + it.file + " " + it.desc + " " + it.prompt).toLowerCase().indexOf(q) >= 0;
+function renderAnim(){
+  var box=document.getElementById('anim'),h='';
+  DATA.anim.forEach(function(a,idx){
+    if(curCat!=='ALL'&&a.c!==curCat)return;
+    h+='<details class="pr'+(a.isNew?' is-new':'')+'">'
+      +'<summary><span>'+(idx+1)+'. <code>'+esc(a.id)+'</code> — '+esc(a.title)+'</span>'
+      +'<span class="tag ref">起始圖：'+esc(a.src)+'</span>'
+      +(a.isNew?'<span class="tag new">✨ 心智圖補齊</span>':'')
+      +'</summary><div class="b">'
+      +'<div class="ref-note">🎬 First Frame 起始畫面請選擇：<b>'+esc(a.src)+'</b></div>'
+      +'<textarea readonly>'+esc(a.p)+'</textarea>'
+      +'<button onclick="cp(this.previousElementSibling,this)">複製影片提示詞</button>'
+      +'</div></details>';
   });
-
-  var catName = { face: "表情變化", pajama: "睡衣逃生", soot: "煙灰狼狽與結局" };
-  var h = '<div class="grid">';
-  list.forEach(function(it, idx) {
-    var isDone = !!doneMap[it.file];
-    h += '<div class="card' + (isDone ? ' done' : '') + '">'
-      + '<div class="card-top">'
-      + '<div class="badges">'
-      + '<span class="badge b-cat">' + catName[it.cat] + '</span>'
-      + '<span class="badge b-file" title="點擊複製檔名" data-copy-file="' + it.file + '">' + it.file + '</span>'
-      + '<span class="badge b-ratio">' + it.ratio + '</span>'
-      + '</div>'
-      + '<label class="chk-lbl"><input type="checkbox" data-file="' + it.file + '"' + (isDone ? ' checked' : '') + '> 已生成</label>'
-      + '</div>'
-      + '<h2>' + it.title + '</h2>'
-      + '<p class="desc">' + it.desc + '</p>'
-      + '<div class="ref-note">📌 <b>Google Flow 參考圖：</b>' + it.refs + '</div>'
-      + '<div class="prompt-box" id="pr_' + idx + '">' + it.prompt + '</div>'
-      + '<div class="dialogue-box">💬 <b>' + it.dialogue.split("：")[0] + '：</b>' + it.dialogue.split("：").slice(1).join("：") + '</div>'
-      + '<div class="actions">'
-      + '<button class="btn primary" data-copy-pr="' + idx + '">📋 複製 Google Flow 英文 Prompt</button>'
-      + '<button class="btn" data-copy-fn="' + it.file.replace("img/", "") + '">複製檔名</button>'
-      + '</div>'
-      + '</div>';
-  });
-  h += '</div>';
-  box.innerHTML = h;
-
-  box.querySelectorAll("[data-copy-pr]").forEach(function(btn) {
-    btn.onclick = function() {
-      var t = document.getElementById("pr_" + btn.getAttribute("data-copy-pr")).textContent;
-      copyText(t, btn, "已複製 Prompt ✓");
-    };
-  });
-  box.querySelectorAll("[data-copy-fn]").forEach(function(btn) {
-    btn.onclick = function() {
-      copyText(btn.getAttribute("data-copy-fn"), btn, "已複製檔名 ✓");
-    };
-  });
-  box.querySelectorAll("[data-copy-file]").forEach(function(badge) {
-    badge.onclick = function() {
-      copyText(badge.getAttribute("data-copy-file").replace("img/", ""), badge, "已複製 ✓");
-    };
-  });
-  box.querySelectorAll("input[type=checkbox]").forEach(function(chk) {
-    chk.onchange = function() {
-      var m = getDone();
-      m[chk.getAttribute("data-file")] = chk.checked;
-      setDone(m);
-      render();
-    };
-  });
+  box.innerHTML=h;
 }
-
-document.querySelectorAll(".tab").forEach(function(t) {
-  t.onclick = function() {
-    document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
-    t.classList.add("active");
-    curCat = t.getAttribute("data-cat");
-    render();
-  };
+document.getElementById('fbar').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  curBatch=b.getAttribute('data-b');
+  this.querySelectorAll('button').forEach(function(x){x.classList.remove('active')});
+  b.classList.add('active');renderRows();
 });
-document.getElementById("q").oninput = render;
-render();
+document.getElementById('afbar').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  curCat=b.getAttribute('data-c');
+  this.querySelectorAll('button').forEach(function(x){x.classList.remove('active')});
+  b.classList.add('active');renderAnim();
+});
+renderRows();renderBatches();renderAnim();
 </script>
-</body>
-</html>
+</main></body></html>
