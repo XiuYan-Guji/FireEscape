@@ -117,7 +117,9 @@ input{font:inherit;color:#e8e2d6;background:#14100e;border:1px solid #4a3f36;bor
 .seg button{border:0;border-radius:0;padding:8px 22px;background:#14100e;font-size:18.8px}
 .seg button.on{background:#7d2018;color:#fff}
 .chip small{margin-left:8px;color:#a89f90;font-size:15px}
-.opt .k.kr{color:#8fd0ff;border-color:#4d7ea0}.opt .k.kc{color:#f2c14e;border-color:#8a6d2a}.hw{margin:2px 0 10px;font-size:17px;color:#cfc7b8}.how{display:inline-block;font-weight:700;font-size:19px;padding:5px 14px;margin-right:12px;border-radius:20px;border:1px solid}.how.r{color:#8fd0ff;border-color:#8fd0ff;background:rgba(143,208,255,.1)}.how.c{color:#f2c14e;border-color:#f2c14e;background:rgba(242,193,78,.1)}.opt .k small{display:block;font-size:12px;opacity:.7}
+.meta .lg{color:#f2c14e;letter-spacing:1px}
+.opt .k.kr{color:#8fd0ff;border-color:#4d7ea0}.opt .k.kc{color:#f2c14e;border-color:#8a6d2a}.hw{margin:2px 0 10px;font-size:17px;color:#cfc7b8}.how{display:inline-block;font-weight:700;font-size:19px;padding:5px 14px;margin-right:12px;border-radius:20px;border:1px solid}.how.r{color:#8fd0ff;border-color:#8fd0ff;background:rgba(143,208,255,.1)}.how.c{color:#f2c14e;border-color:#f2c14e;background:rgba(242,193,78,.1)}.chip small.act{display:block;font-size:12px;color:#f2c14e;margin-top:2px;font-weight:700}.swp{position:absolute;right:14px;top:62px;font-size:13px;color:#8fd0ff;background:rgba(10,8,6,.7);border:1px solid #4d7ea0;border-radius:14px;padding:4px 10px;pointer-events:none}
+.opt .k small{display:block;font-size:12px;opacity:.7}
 .opt .k{flex:0 0 auto;min-width:130px;text-align:center;padding:4px 8px;background:#2a2320;border:1px solid #4a3f36;font-size:16.2px;color:#cfc7b8}
 .opt.hot{border-color:#e0584a;background:#2a1612}
 .news{background:#16110e;border:1px solid #3a322b}
@@ -2706,7 +2708,7 @@ n3s:{title:'客廳',img:'P8',scene:'縫隙都堵住了，你站在客廳中央�
  {label:'拿起手機撥打 119，說清楚地址和樓層',q:'good',f:0.95,next:'n4s',via:[],to:[185,240],sm:190,res:'你冷靜地撥通電話，清楚報出公寓地址和所在樓層，然後走向陽台。',why:'撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'},
  {label:'不打電話，先等等看',q:'bad',f:0.60,next:'n4s',via:[],to:[185,240],sm:240,res:'你沒有通報，消防人員一時之間不知道 5 樓還有人受困。',why:'要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.70,next:'n4s',via:[],to:[185,240],sm:230,res:'你呆站了很久才想到要求援，煙又多了一些。',why:'沒有立刻求援，浪費了寶貴的時間。'}},
-n4s:{title:'客廳・大門前',img:'P9',scene:'外面的警報聲突然停了。你不知道是火被撲滅了，還是別的原因。你站在塞好毛巾的出口前，要怎麼辦？',good:0,
+n4s:{title:'客廳・大門前',img:'P9b',scene:'外面的警報聲突然停了。你不知道是火被撲滅了，還是別的原因。你站在塞好毛巾的出口前，要怎麼辦？',good:0,
  opts:[
  {label:'先用手背隔著門板測溫，很燙就不開，退到陽台呼救',shout:true,q:'good',f:0.95,next:'n5s',via:[],to:[185,240],sm:230,res:'你把手背貼近鐵門，板面依然燙手！你立刻打消開門的念頭，留著堵縫的毛巾，退到陽台大聲呼救、揮手。',why:B6W},
  {label:'以為火滅了，拆掉毛巾開門看看',q:'bad',f:0.25,next:'E4',bimg:'B6',via:[[240,110]],to:DOOR,sm:260,res:B6R,why:B6W}],
@@ -3420,7 +3422,7 @@ var AUTOHOT=['e0','e2','e_elev','e_cat','e_msg'];
 /* 還沒有場景圖座標時，先用預設位置排出高亮框；放圖後用 ?hs=1 量好，填進 HS 就會取代預設 */
 function autoHS(n){var P3={1:[[50,46]],2:[[28,46],[72,46]],3:[[20,46],[50,46],[80,46]],4:[[20,40],[80,40],[35,70],[65,70]]}[n]||[[50,46]],w=380,h=330;return P3.map(function(q){return [Math.round(96+q[0]*17.28-w/2),Math.round(q[1]*10.8-h/2),w,h]})}
 function exRender(sceneId,title,cap,items){TITLE_ON=false;if(!CHKMODE){var cn0=el('chkn');if(cn0)cn0.remove();P.classList.remove('chkhide')}P.classList.remove('ovend');BBMODE=false;var bd0=el('bbd');if(bd0)bd0.remove();var sb0=el('stbar');if(sb0)sb0.style.visibility='hidden';mode='explore';locked=false;chipsEl.innerHTML='';stage.classList.remove('zoom');alarmOff();view('stage');setScene(sceneId,title);sCap.textContent=cap;exItems=items;EXN=items.length;
- var keys=['左轉／左孔','右轉／右孔','雙孔','長按左孔'],kk=['A','S','D','F'],ch='',free=items.length>1&&!items.some(function(o){return o.need}),h='<div class="meta">'+(EXHEAD||'回家的路上　｜　沒有倒數，慢慢看')+(free&&!EXHEAD?'<br><span style="font-size:.82em;opacity:.8">轉右邊門把往左／右，或用左手遮左／右孔，都能選擇對應的選項</span>':'')+'</div>';
+ var keys=['左轉／左孔','右轉／右孔','雙孔','長按左孔'],kk=['A','S','D','F'],ch='',free=items.length>1&&!items.some(function(o){return o.need}),h='<div class="meta">'+(EXHEAD||'')+'</div>';
  items.forEach(function(o,i){var at=items.length===1?[72,38]:(items.length===2?[[24,38],[76,38]][i]:DEF_AT[i]);if(o.arw){var ad={down:0,left:90,up:180,right:270}[o.arw.d||'down'];ch+='<div class="chip arw" data-i="'+i+'" style="left:'+o.arw.x+'%;top:'+o.arw.y+'%"><svg class="ar" style="--r:'+ad+'deg" viewBox="0 0 48 48"><path d="M24 5v28M9 22l15 17 15-17"/></svg><b class="kt">'+(o.need?'A':kk[i])+'</b><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>'}else ch+='<div class="chip" data-i="'+i+'" style="left:'+at[0]+'%;top:'+at[1]+'%"><b>'+(o.key||(o.need==='flip'?'轉動門把':o.need==='cover'?'遮感光孔':(items.length===1?'轉門把或遮感光孔':keys[i])))+'</b><small>鍵盤 '+(o.need?'A':kk[i])+'</small><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>';
   h+='<button class="opt" data-i="'+i+'"'+(o.done?' style="opacity:.55"':'')+'><span class="k">'+['門把左轉或遮左孔｜鍵盤 A','門把右轉或遮右孔｜鍵盤 S','兩孔都遮｜鍵盤 D','長按左孔｜鍵盤 F'][i]+'</span><span>'+o.label+(o.done?'（已看過）':'')+'</span></button>'});
  if(EX.log.length>(EX.seen||0)){EX.note=EX.log.slice(EX.seen||0);EX.seen=EX.log.length;EX.noteT=performance.now()}
@@ -3428,7 +3430,7 @@ function exRender(sceneId,title,cap,items){TITLE_ON=false;if(!CHKMODE){var cn0=e
  var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){expPick(k)}})(i);
  var cs=chipsEl.querySelectorAll('.chip');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';cs[j].onclick=(function(k){return function(){expPick(k)}})(j)}
  var hs=HS[sceneId];if(!hs&&AUTOHOT.indexOf(sceneId)>=0&&items.length&&!items.some(function(o){return o.need}))hs=autoHS(items.length);if(hs&&items.length&&hs.length>=items.length&&!items.some(function(o){return o.need})){chipsEl.innerHTML='';P.querySelectorAll('.opt').forEach(function(b){b.style.display='none'});P.querySelectorAll('.meta').forEach(function(m){m.querySelectorAll('br,span').forEach(function(x){x.remove()})});
-  exHot(items.map(function(o,i){return {x:hs[i][0],y:hs[i][1],w:hs[i][2],h:hs[i][3],label:o.short||o.label,go:function(){o.go()}}}),'轉動門把選擇高亮的物件，遮住感光孔確認'+kbh('（鍵盤 A／S 選擇，D 確認）'),{hl:true});items.forEach(function(o,i){if(o.done)BB.rd[i]=1});bbApply()}}
+  exHot(items.map(function(o,i){return {x:hs[i][0],y:hs[i][1],w:hs[i][2],h:hs[i][3],label:o.short||o.label,go:function(){o.go()}}}),HINT,{hl:true});items.forEach(function(o,i){if(o.done)BB.rd[i]=1});bbApply()}}
 function expPick(i){if(mode!=='explore'||locked)return;if(CHKMODE)return;if(BBMODE){bbPick(i);return}if(CSMODE){csConfirm();return}var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&PICKSRC&&PICKSRC!==it.need){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace('（鍵盤 A）','')+'。';return}if(TITLE_ON){var tb=document.querySelector('#csel [data-i="'+i+'"]');if(tb){tb.classList.add('sel');locked=true;beep(660,0.07,0.04);setTimeout(function(){locked=false;it.go()},240);return}}it.go()}
 function exDoor(){faceSet('normal');INV.items=['key'];INV.cap=3;INV.show=true;
  exRender('e0','公寓大門',CH.day+'你站在公寓一樓的大門前，從口袋裡翻出鑰匙。',[
@@ -3445,11 +3447,12 @@ var BBP=[
  {x:780,y:460,w:50,h:80,t:'公告：頂樓水塔老舊，維修與清理期間（下週開工），頂樓防火門暫時上鎖、不對外開放，請住戶勿上頂樓。',bb:1},
  {x:840,y:380,w:50,h:80,t:'住戶投票結果：一樓增設機車停車格（通過）；管理費調整案（討論中，請於下次會議表決）。'},
  {x:903,y:378,w:145,h:132,t:'逃生路線圖：這棟樓只有一座樓梯，出口在一樓大門。'}];
+var HINT='<span class="lg">🔄 轉動＝換方向　✋ 遮孔＝前進</span>';
 function exBoard(cap){
  exRender('e1','一樓公布欄',cap||'公布欄上貼著好幾張紙。',[]);
- var L=BBP.map(function(p,i){return {x:p.x,y:p.y,w:p.w,h:p.h,go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(p);EX.bbr=EX.bbr||{};if(!EX.bbr[i]){EX.bbr[i]=1;EX.log.push(p.t)}if(p.bb)EX.bb=true}}});
- L.push({ex:1,go:function(){EXHEAD='';exElev()}});
- exHot(L,'公布欄　｜　轉動門把選擇，遮一邊感光孔走近閱讀；兩孔都遮，看完去搭電梯'+kbh('（鍵盤 A／S 選擇，Enter 閱讀，D 退出）'))}
+ var L=[{x:622,y:272,w:436,h:348,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
+  {x:496,y:340,w:52,h:478,label:'電梯',go:function(){EXHEAD='';exElev()}}];
+ exHot(L,HINT,{hl:true})}
 /* 通用「熱點＋發光邊框」：list 每項 {x,y,w,h}（1920×1080 圖片座標）＋ go；ex:1 為返回鈕。所有場景圖共用 */
 var HS={/* 場景圖做好後，在這裡填各場景的熱點：場景id:[[x,y,w,h],…]，順序同選項順序。可用網址加 ?hs=1 在畫面上拖曳量座標 */};
 function exHot(L,head,opt){
@@ -3464,20 +3467,26 @@ function exHot(L,head,opt){
  var xb=d.querySelector('.exbtn');if(xb)xb.onclick=function(){if(BBMODE)bbBack()};d.querySelectorAll('.pp').forEach(function(e){e.onclick=function(){if(!BBMODE)return;BB.sel=+e.getAttribute('data-i');bbConfirm()}});
  bbApply()}
 function bbApply(){var d=el('bbd');if(!d||!BB)return;d.querySelectorAll('.pp').forEach(function(e){var i=+e.getAttribute('data-i');e.classList.toggle('sel',i===BB.sel);e.classList.toggle('rd',!!BB.rd[i])});d.querySelectorAll('.mk').forEach(function(e){e.classList.toggle('on',+e.getAttribute('data-i')===BB.sel&&!BB.zoom)})}
-function bbMove(k){if(!BBMODE||!BB||BB.zoom)return;var n=BB.list.length;if(!n)return;if(n===1&&!BB.exit){bbConfirm();return}BB.sel=(BB.sel+k+n)%n;beep(520,0.05,0.025);bbApply()}
-function bbConfirm(){if(!BBMODE||!BB)return;if(BB.zoom){bbUnzoom();return}var p=BB.list[BB.sel];if(!p)return;BB.rd[BB.sel]=1;p.go();bbApply()}
+function bbMove(k){if(BBMODE&&BB&&BB.zoom){beep(520,0.05,0.025);bbPage(BB.zi+(k>0?1:-1));return}if(!BBMODE||!BB)return;var n=BB.list.length;if(!n)return;if(n===1&&!BB.exit){bbConfirm();return}BB.sel=(BB.sel+k+n)%n;beep(520,0.05,0.025);bbApply()}
+function bbConfirm(){if(!BBMODE||!BB)return;if(BB.zoom){if(BB.zi<BBP.length-1){beep(660,0.05,0.03);bbPage(BB.zi+1)}else bbUnzoom();return}var p=BB.list[BB.sel];if(!p)return;BB.rd[BB.sel]=1;p.go();bbApply()}
 function bbBack(){if(!BBMODE||!BB)return;if(BB.zoom){bbUnzoom();return}if(BB.exit){BBMODE=false;var d=el('bbd');if(d)d.remove();beep(440,0.06,0.03);BB.exit.go()}else bbConfirm()}
 function bbPick(i){if(i>=2&&BB&&BB.exit)bbBack();else bbConfirm()}
 /* 走近看整張紙：從公布欄上那張紙的位置放大到畫面中央，像是真的走過去看；再次確認或遮孔／點一下則退回 */
-function bbZoom(p){var r=stage.getBoundingClientRect(),sx=r.width/1728,H=r.height*0.9,asp=Math.max(0.68,Math.min(1.25,p.w/p.h)),W=H*asp,old=el('bbz');if(old)old.remove();
- var t=p.t,i=t.indexOf('：'),ti=i>0?t.slice(0,i):'公告',bd=i>0?t.slice(i+1):t,ls=bd.split(/[；。]/).filter(function(x){return x.trim()});
- var z=document.createElement('div');z.id='bbz';var fs=H*0.058;
- z.innerHTML='<div class="bzbg"></div><div class="bzp" style="width:'+W+'px;height:'+H+'px;font-size:'+fs+'px"><h4 style="font-size:'+(fs*1.35)+'px">'+ti+'</h4><ul>'+ls.map(function(x){return '<li>'+x.trim()+'</li>'}).join('')+'</ul><div class="bzs" style="width:'+(fs*3)+'px;height:'+(fs*3)+'px;font-size:'+(fs*.62)+'px">管理<br>委員會</div></div><div class="bzh">遮任一孔或點一下，退回</div>';
- stage.appendChild(z);BB.zoom=z;var c=z.querySelector('.bzp'),cx=(p.x+p.w/2-96)*sx,cy=(p.y+p.h/2)*sx,k=Math.max(0.03,p.h*sx/H);
- c.animate([{transform:'translate('+(cx-r.width/2)+'px,'+(cy-r.height/2)+'px) scale('+k+')',opacity:.6},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.25,1)',fill:'both'});
+function bbZoom(i0){var r=stage.getBoundingClientRect(),sx=r.width/1728,H=r.height*0.9,W=H*0.8,old=el('bbz');if(old)old.remove();
+ var z=document.createElement('div');z.id='bbz';
+ z.innerHTML='<div class="bzbg"></div><div class="bzp" style="width:'+W+'px;height:'+H+'px"></div><div class="bzh"></div>';
+ stage.appendChild(z);BB.zoom=z;bbPage(i0);
+ var c=z.querySelector('.bzp'),cx=(840-96)*sx,cy=446*sx;
+ c.animate([{transform:'translate('+(cx-r.width/2)+'px,'+(cy-r.height/2)+'px) scale(.3)',opacity:.6},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.25,1)',fill:'both'});
  z.querySelector('.bzbg').animate([{opacity:0},{opacity:1}],{duration:500,fill:'both'});
  z.onclick=function(){bbUnzoom()};
  var sg=el('bbd');if(sg)sg.style.visibility='hidden'}
+function bbPage(i){var z=BB&&BB.zoom;if(!z)return;i=Math.max(0,Math.min(BBP.length-1,i));BB.zi=i;var p=BBP[i],c=z.querySelector('.bzp'),fs=c.offsetHeight*0.058,
+ t=p.t,k=t.indexOf('：'),ti=k>0?t.slice(0,k):'公告',bd=k>0?t.slice(k+1):t,ls=bd.split(/[；。]/).filter(function(x){return x.trim()});
+ c.style.fontSize=fs+'px';
+ c.innerHTML='<h4 style="font-size:'+(fs*1.35)+'px">'+ti+'</h4><ul>'+ls.map(function(x){return '<li>'+x.trim()+'</li>'}).join('')+'</ul><div class="bzs" style="width:'+(fs*3)+'px;height:'+(fs*3)+'px;font-size:'+(fs*.62)+'px">管理<br>委員會</div>';
+ z.querySelector('.bzh').textContent=(i+1)+'／'+BBP.length;
+ EX.bbr=EX.bbr||{};if(!EX.bbr[i]){EX.bbr[i]=1;EX.log.push(p.t)}if(p.bb)EX.bb=true}
 function bbUnzoom(){var z=BB&&BB.zoom;if(!z)return;BB.zoom=null;var a=z.querySelector('.bzp').animate([{transform:'none',opacity:1},{transform:'scale(.6)',opacity:0}],{duration:240,fill:'both'});z.querySelector('.bzbg').animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'});setTimeout(function(){z.remove();var sg=el('bbd');if(sg)sg.style.visibility=''},250);beep(440,0.05,0.025)}
 /* 量座標小工具：網址加 ?hs=1，在場景圖上拖曳畫框，下方即時顯示可貼給我的座標 */
 (function(){if(!/[?&]hs=1/.test(location.search))return;var box=document.createElement('textarea');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;height:110px;z-index:99;background:#111;color:#ffd873;font:13px monospace;padding:6px';box.readOnly=true;document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(box)});if(document.body)document.body.appendChild(box);
@@ -3545,7 +3554,7 @@ function setScene(id,title){curScene=id;
   sVid.onloadeddata=function(){sVid.style.display='block';try{sVid.play()}catch(e){}};sVid.onerror=function(){sVid.style.display='none'};
   sVid.src='video/'+id+'.mp4'}catch(e){}
  var exts=['jpg','png','webp'];
- (function tryImg(i){if(i>=exts.length){sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b><span>尚未放入場景圖：img/'+id+'.jpg</span>';return}
+ (function tryImg(i){if(i>=exts.length){sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b>';return}
   sImg.onload=function(){sImg.style.display='block';sPh.style.display='none'};
   sImg.onerror=function(){tryImg(i+1)};
   sImg.src='img/'+id+'.'+exts[i]})(0)}
@@ -3554,12 +3563,12 @@ var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],
 function sealN(){return (SR.done.seal_door?1:0)+(SR.done.seal_vent?1:0)}
 function searchCap(extra){sCap.textContent=(extra?extra+'　':'')+'（'+(SR.smokeOn?'煙從縫裡滲進來了。':'空氣還算乾淨。')+'）'}
 function searchLeave(n){return n.rooms?(SR.room==='living'):true}
-function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'　｜　倒數 '+LIMIT+' 秒　｜　'+'右手轉門把＝換選項　左手遮左孔＝'+(n.seal?'拿起（堵縫要左孔不放、再加右孔）':'拿起／放下')+'<br><span style="font-size:.82em;opacity:.8">拿東西、換房間都會扣時間；手拿不了太多（最多 3 樣）｜鍵盤：A／S 換、D 拿</span>'+(n.rooms?'<br><b style="color:#f2c14e;font-size:.9em">目前目標：'+n.rooms[SR.room].goal+'</b>':'')+'</div>'+((performance.now()-(SR.hT||0))<7000?'<div class="cap lg" style="margin:6px 0;animation-delay:-'+Math.round(performance.now()-(SR.hT||0))+'ms"><b class="best">操作</b>　右手轉門把＝換選項；左手遮左孔＝'+(n.seal?'拿起／放下，堵縫則要左孔壓住不放、再加遮右孔':'拿起／放下')+'；鍵盤 A／S 換、D 拿（堵縫要按住 D，再加按住 G）</div>':'');
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0;ch+='<div class="chip'+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+(held?'✔ ':'')+(o.nav?'➜ ':'')+o.label+(pr?'　'+pr+'%':'')+'</div>';
+function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0;ch+='<div class="chip'+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+(held?'✔ ':'')+(o.nav?'➜ ':'')+o.label+(pr?'　'+pr+'%':'')+(i===SR.cur?'<small class="act">'+((n.seal&&o.seal)?'✋ 遮左孔不放':(o.nav?'✋ 遮孔前往':(held?'✋ 遮孔放下':'✋ 遮孔拿起')))+'</small>':'')+'</div>';
   h+='<button class="opt" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'><span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
- show(h);chipsEl.innerHTML=nokb(ch);invRender();
+ show(h);ch+='<div class="swp">🔄 轉動換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';cs[j].onclick=bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j)}}
-function nodeSearch(id){mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];cgUnlock(n.rooms?'P1':n.img);saveGame();SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:'bed'};if(n.rooms){n.items=n.rooms.bed.items;n.title='臥室'}
+function nodeSearch(id){LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];cgUnlock(n.rooms?'P1':n.img);saveGame();SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:'bed'};if(n.rooms){n.items=n.rooms.bed.items;n.title='臥室'}
  bgmTitleStart();var sb=el('stbar');if(sb)sb.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene((n.rooms?n.rooms.bed.img:null)||n.img||id,n.title);faceSet('normal');searchRender();searchCap(n.scene);alarmOn()}
 function searchMove(d){if(mode!=='search'||locked)return;var n=NODES[curId].items.length+(searchLeave(NODES[curId])?1:0);SR.hold=null;SR.cur=(SR.cur+d+n)%n;beep(520,0.04,0.02);searchRender()}
 function searchAct(){if(mode!=='search'||locked)return;var n=NODES[curId],its=n.items,o=its[SR.cur];
@@ -3614,7 +3623,7 @@ function finishSearch(n,o,dt,timeout){var q=o.q;sfxResult(o);mode='result';var f
  faceSet(q==='good'?'relieved':'surprised');if(q!=='good')doShake();stage.classList.add('zoom');sCap.textContent=o.res;
  show('<div class="meta">'+n.title+'</div><p class="muted">畫面裡的時間還在走……</p>');
  anim=mk(path,1600,function(){setTimeout(function(){after(o)},1800)})}
-function node(id){mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
+function node(id){LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);sCap.textContent=sceneText(id);
  var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 轉動門把':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){ch+='<div class="chip" data-i="'+i+'" style="left:'+o.at[0]+'%;top:'+o.at[1]+'%"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span></div>'});chipsEl.innerHTML=nokb(ch);
  var h='<div class="meta">'+n.title+'</div>';
@@ -3672,8 +3681,8 @@ function after(o){if(dying)return;var nx=o.next;if(o.sleep){invAdd('phone');invA
  if(o.shout&&o.q==='good'&&nx==='n5s')return voiceGate(function(){node('n5s')});
  if(nx==='escape'||nx==='rescue'||nx==='E3'||nx==='E4')ending(nx);else if(NODES[nx]&&NODES[nx].search)nodeSearch(nx);else node(nx)}
 function dead(o){mode='dead';alarmOff();bgmStop();doneMark();view('none');record('死亡');
- show('<div class="dead"><p style="animation-delay:.3s">'+o.res+'</p>'+(o.end?'<p style="animation-delay:2.4s">'+o.end+'</p>':'')+'<p style="animation-delay:'+(o.end?'4.6':'2.2')+'s">畫面漸漸暗了下去。</p><div class="row" style="justify-content:center;opacity:0;animation:fade 1s '+(o.end?'6.5':'4')+'s forwards"><button class="big" id="go">看新聞報導</button></div></div>');
- el('go').onclick=function(){endNews()}}
+ show('<div class="dead"><p style="animation-delay:.3s">'+o.res+'</p>'+(o.end?'<p style="animation-delay:2.4s">'+o.end+'</p>':'')+'<p style="animation-delay:'+(o.end?'4.6':'2.2')+'s">畫面漸漸暗了下去。</p><div class="row" style="justify-content:center;opacity:0;animation:fade 1s '+(o.end?'6.5':'4')+'s forwards"><button class="big" id="go">看你的行動軌跡</button></div></div>');
+ el('go').onclick=function(){replay(0)}}
 /* 結局：有 end_escape / end_rescue / end_jump 的場景圖或影片就顯示（影片播一次，停在最後一格）；沒有就只顯示文字 */
 function hasScene(id,cb){var n=4,fin=false;function one(r){if(fin)return;if(r){fin=true;return cb(true)}if(--n===0){fin=true;cb(false)}}
  setTimeout(function(){if(!fin){fin=true;cb(false)}},2500);/* 逾時保護：影片／圖片探測沒回應時，不要卡在結局前一頁 */
@@ -3688,11 +3697,11 @@ function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'})
   E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。','消防員撬開了卡在 3 樓的電梯門。'],
   E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。','消防員衝進來，把你從濃煙裡救了出去。']}[END];
  var title=T[0],t=T[1],cap=T[2];
- var html='<h2>'+title+'</h2><p class="scene">'+t+'</p><div class="row"><button class="big" id="go">看新聞報導</button></div>';
+ var html='<h2>'+title+'</h2><p class="scene">'+t+'</p><div class="row"><button class="big" id="go">看你的行動軌跡</button></div>';
  hasScene(END,function(has){if(mode!=='end')return;
   if(has){var sb2=el('stbar');if(sb2)sb2.style.visibility='hidden';view('stage');stage.classList.remove('zoom');setScene(END,title);sVid.loop=false;sCap.textContent=cap;P.classList.add('ovend')}else P.classList.remove('ovend')
-  show(html);el('go').onclick=function(){endNews()}});
- setTimeout(function(){if(mode==='end'&&!el('go')){P.classList.remove('ovend');show(html);el('go').onclick=function(){endNews()}}},4000)/* 保險：不管前面哪一步出錯，4 秒後一定顯示「看新聞報導」 */}
+  show(html);el('go').onclick=function(){replay(0)}});
+ setTimeout(function(){if(mode==='end'&&!el('go')){P.classList.remove('ovend');show(html);el('go').onclick=function(){replay(0)}}},4000)/* 保險：不管前面哪一步出錯，4 秒後一定顯示「看新聞報導」 */}
 
 /* ===== 結局新聞（三種：死亡消息／住戶受訪／擔架送醫）===== */
 function placeOf(h){if(/頂樓/.test(h.opt.label))return'頂樓防火門前';if(/電梯/.test(h.opt.label))return'停在 3 樓的電梯內';var t=h.node.title;return /走廊/.test(t)?'走廊':/樓梯/.test(t)?'樓梯間':/客廳/.test(t)?'客廳':/陽台/.test(t)?'陽台':/大門/.test(t)?'大門附近':'臥室'}
@@ -3858,7 +3867,7 @@ function twPlay(k,els){twFinish(k);var list=els.map(function(el){return {el:el,f
   hp.querySelector('.hb').onclick=function(e){e.stopPropagation();tog()};stage.appendChild(hp);return hp}
  function tog(o){mk();var on=o==null?!hp.classList.contains('open'):o;hp.classList.toggle('open',on);clearTimeout(tm);if(on)tm=setTimeout(function(){hp.classList.remove('open')},9000)}
  function scan(){if(busy)return;busy=true;try{var m=P.classList.contains('ov')?P.querySelector('.meta'):null;
-   if(m&&/鍵盤/.test(m.textContent)){m.textContent=m.textContent.split('｜')[0].replace(/[\s\u3000]+$/,'')/* 操作說明已移除：meta 只留地點 */}
+   if(m&&!m.querySelector('.lg')&&/鍵盤/.test(m.textContent)){var nt=m.textContent.split('｜')[0].replace(/[\s\u3000]+$/,'');if(nt!==m.textContent)m.textContent=nt/* 操作說明已移除：meta 只留地點 */}
    else if(!m&&hp&&!P.classList.contains('ov')){hp.style.display='none';hp.classList.remove('open');lastTxt=''}}finally{busy=false}}
  new MutationObserver(scan).observe(P,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  document.addEventListener('keydown',function(e){if((e.key==='h'||e.key==='H')&&hp&&hp.style.display==='flex'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){tog()}});
