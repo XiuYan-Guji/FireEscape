@@ -1,8 +1,8 @@
-# FireEscape
-
-1151 教學軟體設計與評鑑期末專案
-
-# 直接玩（推薦）不用下載，用瀏覽器開這個網址就能玩：
+# FireEscape 1151 教學軟體設計與評鑑期末專案
+# 1️⃣Github下載程式碼（會持續更新）：
+https://github.com/XiuYan-Guji/FireEscape
+# 2️⃣劇情心智圖：https://xiuyan-guji.github.io/FireEscape/goodnight_mindmap.html
+# 3️⃣直接玩（推薦）不用下載，用瀏覽器開這個網址就能玩：
 https://xiuyan-guji.github.io/FireEscape/
 建議使用電腦版 Chrome。
 ## PS.沒有板子的話，在遊戲開始畫面勾選「鍵盤模式」。進入後畫面上會顯示按鍵說明。
