@@ -42,11 +42,15 @@ body.edit .edit-block{display:block!important}
 #editBanner{display:none;position:fixed;top:var(--head);left:0;right:0;height:var(--banner);z-index:29;background:#FFF4E0;border-bottom:1px solid #EBCB94;color:#7A4B12;font-size:12.5px;align-items:center;gap:8px;padding:0 16px;overflow:hidden}
 body.edit #editBanner{display:flex}
 body.edit{--banner:46px}
-#sheets{position:absolute;top:calc(var(--head) + var(--banner,0px));bottom:var(--tabbar);left:0;right:0}
+#sheets{position:absolute;top:calc(var(--head) + var(--banner,0px) + var(--navh,48px));bottom:0;left:0;right:0}
 .sheet{position:absolute;inset:0;display:none}
 .sheet.active{display:block}
 .sheet.scroll{overflow:auto}
-#tabbar{position:fixed;left:0;right:0;bottom:0;height:var(--tabbar);background:#F1ECE3;border-top:1px solid #DCD2C2;display:flex;align-items:stretch;padding-left:8px;z-index:40;overflow-x:auto}
+#tabbar{position:fixed;left:0;right:0;top:var(--head);min-height:var(--navh,48px);height:auto;background:#F1ECE3;border-bottom:1px solid #DCD2C2;display:flex;align-items:stretch;padding-left:8px;z-index:40;overflow-x:auto;transition:max-height .2s;max-height:90px}
+#tabbar.collapsed{max-height:0;min-height:0;height:0;overflow:hidden;border:0}
+#navToggle{position:fixed;right:12px;top:calc(var(--head) + 5px);z-index:45;border:1px solid #DCD2C2;background:#FFFDF9;border-radius:8px;padding:5px 10px;font-size:12px}
+body.nav-collapsed #sheets{top:calc(var(--head) + var(--banner,0px))}
+body.nav-collapsed #navToggle{top:calc(var(--head) + 4px)}
 .tab{display:inline-flex;align-items:center;gap:6px;padding:0 16px;font-size:13px;color:var(--mut);border-right:1px solid #E2D9CC;white-space:nowrap;position:relative}
 .tab:hover{background:#E9E2D6;color:var(--ink)}
 .tab.active{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--tc,var(--accent))}
@@ -400,15 +404,16 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 
 <nav id="tabbar">
   <button class="tab" data-tab="map" style="--tc:#A8801F"><span data-i="route"></span>劇情心智圖</button>
+  <button class="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
+  <button class="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>AI 驗收中心</button>
   <button class="tab" data-tab="char" style="--tc:#8fa893"><span data-i="user"></span>角色設定</button>
   <button class="tab" data-tab="art" style="--tc:#4A7C59"><span data-i="image"></span>場景美術<span class="cnt" id="cnt-art"></span></button>
   <button class="tab" data-tab="anim" style="--tc:#6B4C9A"><span data-i="clapperboard"></span>動畫<span class="cnt" id="cnt-anim"></span></button>
   <button class="tab" data-tab="audio" style="--tc:#C85A32"><span data-i="music"></span>音樂<span class="cnt" id="cnt-audio"></span></button>
   <button class="tab" data-tab="booth" style="--tc:#5C4B3B"><span data-i="package"></span>實體美工</button>
-  <button class="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
-  <button class="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>AI 驗收中心</button>
   <button class="tab" data-tab="table" style="--tc:#3B6998"><span data-i="table-2"></span>素材總表</button>
 </nav>
+<button id="navToggle" type="button" onclick="toggleNav()">收合目錄 ▲</button>
 
 <aside id="drawer">
   <div class="dh"><span class="badge" id="dBadge"></span><span class="place" id="dPlace"></span><span class="hspace"></span><button onclick="closeDrawer()" title="關閉"><span data-i="x"></span></button></div>
@@ -496,12 +501,12 @@ const VID_NODE = {
   close_balcony_door: 'P10', hold_railing: 'P10', push_locked_roof_door: 'B5', remove_towel_open: 'B6', firefighter_rescue: 'E2'
 };
 const AUDIO = [
-  { file: 'bgm_title.mp3', name: 'Metal Door', use: '標題畫面音樂（循環播放）', nodes: ['ROOT'], icon: 'door-closed', color: '#5C4B3B' },
-  { file: 'burn.mp3', name: 'Close-Up Fire Whoosh', use: '被火燒到：開錯門、不關陽台落地窗（只播前 4 秒）', nodes: ['B2', 'B6', 'P10'], icon: 'flame', color: '#C85A32' },
-  { file: 'end_E1.mp3', name: 'Reunion at Night', use: '結局一：逃出成功；片尾名單', nodes: ['E1'], icon: 'audio-lines', color: '#4A7C59' },
-  { file: 'end_E2.mp3', name: 'Sunrise Rescue', use: '結局二：雲梯獲救', nodes: ['E2'], icon: 'audio-lines', color: '#3B6998' },
-  { file: 'end_E3.mp3', name: 'Alarm in the Night', use: '結局三：電梯受困', nodes: ['E3'], icon: 'audio-lines', color: '#6B4C9A' },
-  { file: 'end_E4.mp3', name: 'Silent Beeping', use: '結局四：受傷送醫', nodes: ['E4'], icon: 'audio-lines', color: '#9E3520' }
+  { file: 'bgm_title.mp3', name: 'Metal Door', use: '標題畫面音樂（循環播放）', nodes: ['ROOT'], icon: 'music', color: '#5C4B3B' },
+  { file: 'burn.mp3', name: 'Close-Up Fire Whoosh', use: '被火燒到：開錯門、不關陽台落地窗（只播前 4 秒）', nodes: ['B2', 'B6', 'P10'], icon: 'music', color: '#C85A32' },
+  { file: 'end_E1.mp3', name: 'Reunion at Night', use: '結局一：逃出成功；片尾名單', nodes: ['E1'], icon: 'music', color: '#4A7C59' },
+  { file: 'end_E2.mp3', name: 'Sunrise Rescue', use: '結局二：雲梯獲救', nodes: ['E2'], icon: 'music', color: '#3B6998' },
+  { file: 'end_E3.mp3', name: 'Alarm in the Night', use: '結局三：電梯受困', nodes: ['E3'], icon: 'music', color: '#6B4C9A' },
+  { file: 'end_E4.mp3', name: 'Silent Beeping', use: '結局四：受傷送醫', nodes: ['E4'], icon: 'music', color: '#9E3520' }
 ];
 const SCENE_GROUPS = [
   ['一樓與公共區域', ['e0.jpg', 'e1_new.jpg', 'e1_board.jpg', 'e_elev.jpg', 'P5.jpg', 'P6.jpg', 'B4.jpg', 'B5.jpg']],
@@ -1121,19 +1126,29 @@ function reviewCard(a) {
   const finalNote = final === 'approved' ? `<div class="rej" style="background:#EAF4EC;border-color:#B8D8C0;color:#254E32">正式定案（${esc(r.finalBy || '宜')}）</div>` : final === 'rejected' ? `<div class="rej">${ic('x')}<div><b>最終退件</b><br>${esc(r.finalReason || '')}</div></div>` : '';
   return `<article class="review-card"><div class="rv-image">${img}</div><div class="rv-content"><div class="at">${esc(a.file)} <span class="hspace"></span>${final ? (final === 'approved' ? '<span class="pill rv-final">正式定案</span>' : '<span class="pill rv-reject">最終退件</span>') : aiPill(a)}</div><div class="am"><span class="pill">${esc(ownerOf(a))} 負責</span><span class="pill">${esc(a.title)}</span>${a.node ? `<span class="pill">${esc(a.node)}</span>` : ''}</div>${finalNote}${aiReport}${actions}</div></article>`;
 }
+function toggleNav(){const collapsed=!document.body.classList.contains('nav-collapsed');document.body.classList.toggle('nav-collapsed',collapsed);document.getElementById('tabbar').classList.toggle('collapsed',collapsed);document.getElementById('navToggle').textContent=collapsed?'展開目錄 ▼':'收合目錄 ▲';}
+async function uploadReviewImage(ev){
+  const input = ev.target;
+  const file = input.files && input.files[0];
+  const name = document.getElementById('reviewUploadAsset')?.value;
+  input.value = '';
+  if (!file) return;
+  if (!name || !A[name]) { toast('請先選擇要送審的素材'); return; }
+  if (!file.type || !file.type.startsWith('image/')) { toast('請選擇圖片檔案'); return; }
+  await uploadImageFile(file, ckey(name));
+}
 function renderReview() {
   const all = reviewAssets(), uploaded = all.filter(a => !!srcOf(a));
   const pending = uploaded.filter(a => aiStatusOf(a) === 'pass' && !finalStatusOf(a)).length;
   const rejected = uploaded.filter(a => aiStatusOf(a) === 'reject' && !finalStatusOf(a)).length;
   const hold = uploaded.filter(a => ['hold','error','unconfigured'].includes(aiStatusOf(a)) && !finalStatusOf(a)).length;
   const approved = uploaded.filter(a => finalStatusOf(a) === 'approved').length;
-  const endpoint = AI_REVIEW_ENDPOINT ? `<span style="color:#28734D">已填入 AI 後端網址</span>` : `<span style="color:#9A6817">尚未設定 AI 後端網址</span>`;
-  document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>AI 逐項初審，宜保留最終驗收與定案權；目前先處理靜態圖片。</p></div>
-    <div class="review-intro"><b>驗收流程</b><p style="margin:5px 0 0">組員上傳圖片 → AI 依素材規格逐項檢查 → AI 通過／退件／待人工確認 → 宜檢視報告與原圖 → 宜正式定案或最終退件。</p>
+  document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>AI 逐項初審，羽、崙可在此自行上傳及檢查圖片；目前先處理靜態圖片。</p></div>
+    <div class="review-intro"><b>驗收流程</b><p style="margin:5px 0 0">組員可直接在本中心選擇素材並上傳圖片 → AI 依素材規格逐項檢查 → 組員依結果自行確認與修正 → 確認符合後再放回劇情處心智圖。</p>
     <p style="margin:5px 0 0">AI 初審通過不代表完成；只有宜按下「正式定案」才算完成。AI 不得提供提示詞、生成方式或修改方向。動畫尚未納入此階段。</p></div>
-    <div class="rv-config"><b>AI 服務連線：${endpoint}</b><br>為保護 API Key，AI 模型必須透過安全後端呼叫。請先部署後端，再將 HTTPS API 網址填入程式設定區的 <code>AI_REVIEW_ENDPOINT</code>。目前若未設定，網站只會顯示待設定，不會偽稱 AI 已審核。<br>後端回傳格式與欄位需求已寫在程式設定註解中。</div>
+    <div class="box" style="margin:14px 0;border:1px solid var(--line)"><b>直接上傳圖片進行 AI 審查</b><p style="margin:5px 0 10px;color:var(--mut);font-size:13px">先選擇對應素材，再選取圖片；圖片會上傳至該素材的雲端位置，並自動開始 AI 初審。</p><div class="tools"><select id="reviewUploadAsset" class="sbtn" style="max-width:100%;min-width:220px">${all.map(a=>`<option value="${esc(a.file)}">${esc(a.title)}｜${esc(a.file)}（${esc(ownerOf(a))}）</option>`).join('')}</select><label class="sbtn g" for="reviewImageFile">${ic('upload')}選擇圖片並送審</label><input id="reviewImageFile" type="file" accept="image/*" style="max-width:min(100%,300px)" onchange="uploadReviewImage(event)"></div></div>
     <div class="review-stats"><div class="review-stat">待宜最終驗收<b>${pending}</b></div><div class="review-stat">AI 初審退件<b>${rejected}</b></div><div class="review-stat">待人工確認／待設定<b>${hold}</b></div><div class="review-stat">正式定案<b>${approved}</b></div></div>
-    <div class="tools"><span class="rvl">負責人：</span>${[['all','全部'],...TEAM.map(t=>[t,t])].map(([v,l])=>`<button class="fchip ${reviewOwnerFilter===v?'on':''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}</div>
+    <div class="tools"><span class="rvl">負責人：</span>${[['all','全部'],...['羽','崙'].map(t=>[t,t])].map(([v,l])=>`<button class="fchip ${reviewOwnerFilter===v?'on':''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}</div>
     <div class="review-grid">${all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter).map(reviewCard).join('')}</div>`;
 }
 let reviewOwnerFilter = 'all';
@@ -1172,31 +1187,52 @@ function toggleEdit() {
 
 /* ================= 雲端上傳／刪除（編輯模式） ================= */
 function uploadImg(ev, key) {
-  const file = ev.target.files && ev.target.files[0]; if (!file) return;
-  const rd = new FileReader();
-  rd.onload = e => {
-    const img = new Image();
-    img.onload = async () => {
-      const max = 1400; let w = img.width, h = img.height;
-      if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
-      const png = file.type === 'image/png'; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); } x.drawImage(img, 0, 0, w, h);
-      const data = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85);
-      try {
-        const r = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-        if (!r.ok) throw 0;
-        CLOUD[key] = data;
-        const fileName = ASSETS.find(x => ckey(x.file) === key)?.file;
-        if (fileName && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
-          await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, finalStatus: '', finalReason: '', uploadedAt: new Date().toISOString() });
-        }
-        toast('已上傳到雲端'); renderAll();
-        if (fileName && AI_REVIEW_ENDPOINT && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) runAiReview(fileName, data);
-      }
-      catch (err) { toast('上傳失敗，請檢查網路'); }
-    };
-    img.src = e.target.result;
-  };
-  rd.readAsDataURL(file);
+  const file = ev.target.files && ev.target.files[0];
+  if (file) uploadImageFile(file, key);
+}
+async function uploadImageFile(file, key) {
+  try {
+    const raw = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.onerror = () => reject(new Error('讀取圖片失敗'));
+      reader.readAsDataURL(file);
+    });
+    const data = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1400; let w = img.width, h = img.height;
+        if (w > max || h > max) { const scale = max / Math.max(w, h); w = Math.round(w * scale); h = Math.round(h * scale); }
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (file.type !== 'image/png') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(img, 0, 0, w, h);
+        try { resolve(file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', .85)); }
+        catch (err) { reject(err); }
+      };
+      img.onerror = () => reject(new Error('圖片格式無法讀取'));
+      img.src = raw;
+    });
+    const response = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`雲端儲存失敗（${response.status}）`);
+    CLOUD[key] = data;
+    const fileName = ASSETS.find(asset => ckey(asset.file) === key)?.file;
+    if (fileName && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
+      await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, finalStatus: '', finalReason: '', uploadedAt: new Date().toISOString() });
+    }
+    toast('圖片已上傳，正在送交 AI 初審');
+    renderAll();
+    if (fileName && AI_REVIEW_ENDPOINT && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
+      await runAiReview(fileName, data);
+    } else if (fileName && !AI_REVIEW_ENDPOINT) {
+      toast('圖片已保存；AI 後端尚未設定，暫時無法自動初審');
+    }
+  } catch (err) {
+    console.error('圖片上傳／送審失敗：', err);
+    toast(`圖片上傳失敗：${err.message || '請檢查網路或雲端權限'}`);
+  }
 }
 async function deleteImg(key, label) {
   if (!confirm(`確定要刪除雲端上的「${label}」嗎？\n刪除前會先複製一份到雲端回收桶（trash）。`)) return;
