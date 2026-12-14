@@ -62,6 +62,9 @@ html,body{margin:0;height:100%;background:#120d0a;color:var(--txt);-webkit-text-
 #ov img{width:100%;max-width:520px;height:auto;-webkit-flex:none;flex:none;border-radius:10px;border:1px solid var(--line);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #pbtn{position:-webkit-sticky;position:sticky;bottom:0;width:100%;text-align:center;margin-top:auto;padding:14px 0 14px;padding-bottom:calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(rgba(10,7,5,0),#0a0705 40%)}
 #ov p{font-size:15px;color:var(--mut);text-align:center;margin:12px 0;max-width:420px}
+.nmbox{margin:14px 0 4px}.nmbox label{display:block;font-size:15px;color:var(--gold);letter-spacing:.12em;margin-bottom:6px}
+.nmbox input{width:100%;max-width:340px;font:inherit;font-size:20px;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;-webkit-appearance:none;appearance:none;outline:none}
+.nmbox input:focus{border-color:var(--gold)}.nmbox small{display:block;margin-top:6px;font-size:13px;color:var(--mut)}
 </style></head><body>
 <div id="app"><div class="glow" id="glow"></div><div id="prog"><i id="pb"></i></div><div id="stage"></div>
 <span id="cnt"></span></div>
@@ -114,12 +117,15 @@ function typeOf(){var bad=ST.n-ST.ok,fast=ST.avg<=8,slow=ST.avg>=20;
  if(bad>=3&&ST.avg<6)return{e:'⚡',n:'憑直覺衝刺的行動派',tag:'你動作很快，但有些決定來不及想。',tr:['反應快是優點，警報一響你就動了','不過「先測溫、再開門」要比快更重要','快一秒，也要快得對']};
  return{e:'🌱',n:'正在學習的逃生新手',tag:'有幾個選擇可以做得更好。',tr:['你已經做對了一部分','看看每一步的「為什麼」，下次就會更穩','知道原因，比背規則更有用']}}
 var T=D?typeOf():null,slides=[],cur=0,quiz={score:0,done:0};
+var NAME='';
+function nm(def,suf){return '<span class="nm" data-d="'+def+'" data-s="'+suf+'">'+def+'</span>'}
+function updateNames(){Array.prototype.forEach.call(document.querySelectorAll('.nm'),function(e){e.textContent=NAME?NAME+e.getAttribute('data-s'):e.getAttribute('data-d')})}
 function S(html,o){slides.push({h:html,o:o||{}})}
 (function build(){
  var dt=(D&&D.t)?new Date(D.t*60000):null,ds=dt?(dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
  if(D&&ENDS[D.end]){
-  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">你的<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p>'+(ds?'<p class="mut">'+ds+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
-  S('<div class="rv"><p class="kick">你的結局</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
+  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">'+nm('你的','的')+'<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p><div class="nmbox"><label for="nmi">你的名字（可以不填）</label><input id="nmi" type="text" maxlength="10" placeholder="輸入名字或暱稱" autocomplete="off" autocapitalize="off"><small>只會顯示在你的手機上，不會傳給任何人。</small></div>'+(ds?'<p class="mut">'+ds+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
+  S('<div class="rv"><p class="kick">'+nm('你的結局','的結局')+'</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
   S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b data-n="'+ST.ok+'">0</b><span>個最佳解</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">'+(ST.ok===ST.n?'每一個選擇都是最佳解。':'其中 '+(ST.n-ST.ok)+' 個選擇，還有更好的做法。')+'</p></div>',{count:1});
   var spd=Math.max(.08,Math.min(1,1-ST.avg/40)),acc=ST.n?ST.ok/ST.n:0;
   S('<div class="rv"><p class="kick">如果把這個夜晚當成一個測驗</p><p class="mid">在火場裡的你，是⋯⋯</p><h2 class="big gold">'+T.e+' '+T.n+'</h2><p class="txt">'+T.tag+'</p><div><div class="meter"><p>反應速度</p><div class="bar"><i data-w="'+Math.round(spd*100)+'"></i></div></div><div class="meter"><p>做對的比例</p><div class="bar"><i data-w="'+Math.round(acc*100)+'"></i></div></div></div></div>',{bars:1});
@@ -135,11 +141,11 @@ function S(html,o){slides.push({h:html,o:o||{}})}
  S('<div class="rv"><p class="kick">最後一關</p><h2 class="big">防災迷思<br>小測驗</h2><p class="txt">一共 '+QS.length+' 題，每題點一個答案，馬上告訴你對不對。</p></div>',{});
  QS.forEach(function(x,i){S('<div class="q" id="q'+i+'"><p class="kick">第 '+(i+1)+' 題／共 '+QS.length+' 題</p><h2 class="mid">'+x[0]+'</h2>'+x[1].map(function(o,j){return '<button class="opt" type="button" data-i="'+i+'" data-j="'+j+'">'+o+'</button>'}).join('')+'<div class="ex">'+(x[3]||'')+'</div></div>',{quiz:1})});
  S('<div class="rv"><p class="kick">測驗完成</p><h2 class="big gold" id="qs">⋯</h2><p class="txt" id="qt"></p></div>',{qres:1});
- S('<div class="rv"><p class="kick">帶走你的火場紀錄</p><h2 class="mid">'+(D?'把這份紀錄存進相簿':'想了解更多')+'</h2>'+(D?'<p class="txt">包含結局、你的類型和每一步的結果。</p><div><button class="btn" id="dl" type="button">下載我的火場紀錄（圖片）</button></div>':'<p class="txt">想看完整、最新的防災資訊，請看消防署官方網站。</p>')+'<p class="mut" style="margin-top:10px">遊戲內容是教學模擬，真實火場請以消防人員的指示為準。</p><div><a class="btn alt" href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署官方資訊</a></div></div>',{});
- S('<div class="rv"><p class="kick">製作名單</p><h2 class="mid">《火場逃生》</h2><p class="txt" style="font-size:16px">用兩塊 Web:Bit 板子（轉動門把、雙感光孔）加上筆電麥克風操作的火災逃生互動遊戲：用「轉」、「遮」、「喊」做出逃生選擇。</p><p class="mut" style="line-height:1.9">遊戲企劃・劇情發想・程式設計　黃佳宜（國文碩一）<br>美術設計　張依帆（課程博二）<br>圖片生成　陳姿羽（大傳碩二）<br>報告・擺攤統籌　陳崴崙（資教碩二）<br>音樂　Suno AI 生成（Generated with Suno）<br>知識參考　消防署宣導資料，引自聯合新聞網、健康醫療網、TVBS<br>課程　教學軟體設計</p></div>',{last:1});
+ S('<div class="rv"><p class="kick">帶走你的火場紀錄</p><h2 class="mid">'+(D?'把這份紀錄存進相簿':'想了解更多')+'</h2>'+(D?'<p class="txt">包含結局、你的類型和每一步的結果。</p><div><button class="btn" id="dl" type="button">下載我的火場紀錄（圖片）</button></div>':'<p class="txt">想看完整、最新的防災資訊，請看消防署官方網站。</p>')+'<p class="mut" style="margin-top:10px">遊戲內容是教學模擬，真實火場請以消防人員的指示為準。</p><div><a class="btn alt" href="https://www.nfa.gov.tw/" target="_blank" rel="noopener">內政部消防署官方資訊</a></div></div>',{last:1});
 })();
 var stage=document.getElementById('stage'),els=[];
 slides.forEach(function(sl,i){var d=document.createElement('div');d.className='slide';d.innerHTML=sl.h+(sl.o.last?'':'<div class="more">往下滑，解鎖下一段<i>⌄</i></div>');stage.appendChild(d);els.push(d)});
+(function(){var i=document.getElementById('nmi');if(i)i.addEventListener('input',function(){NAME=i.value.replace(/[<>&"]/g,'').trim();updateNames()})})();
 function countUp(root){Array.prototype.forEach.call(root.querySelectorAll('[data-n]'),function(b){var to=+b.getAttribute('data-n'),dec=b.getAttribute('data-d')?1:0,t0=Date.now();(function f(){var p=Math.min(1,(Date.now()-t0)/1100),v=to*(1-Math.pow(1-p,3));b.textContent=dec?v.toFixed(1):Math.round(v);if(p<1)requestAnimationFrame(f)})()})}
 function unlock(n){var root=els[n],o=slides[n].o;
  if(!root.classList.contains('on')){root.classList.add('on');
@@ -159,7 +165,7 @@ function drawPoster(H){var W=1080,rows=Math.min(INFO.length,12),cv=document.crea
  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1f140e');g.addColorStop(1,'#0c0806');c.fillStyle=g;c.fillRect(0,0,W,H);
  var rg=c.createRadialGradient(W/2,H,50,W/2,H,H*.7);rg.addColorStop(0,D.end==='E1'?'rgba(70,170,140,.55)':D.end==='E2'?'rgba(232,170,70,.5)':'rgba(226,92,52,.55)');rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(0,0,W,H);
  c.textAlign='left';c.fillStyle='#f2c14e';c.font='700 34px '+F;c.fillText('《火場逃生》教學互動遊戲',72,110);
- c.fillStyle='#f4eee3';c.font='900 78px '+F;c.fillText('我的火場紀錄',72,215);
+ c.fillStyle='#f4eee3';var ttl=NAME?NAME+'的火場紀錄':'我的火場紀錄',fs=78;c.font='900 '+fs+'px '+F;while(c.measureText(ttl).width>W-144&&fs>36){fs-=4;c.font='900 '+fs+'px '+F}c.fillText(ttl,72,215);
  c.fillStyle=D.end==='E1'?'#74d49a':D.end==='E2'?'#f2c14e':'#ff7a66';c.font='900 64px '+F;var y=wrapText(c,ENDS[D.end][0],72,330,W-144,80,2);
  c.fillStyle='#e6dccb';c.font='500 34px '+F;y=wrapText(c,ENDS[D.end][1],72,y+10,W-144,52,5);
  y+=24;var bw=(W-144-40)/3;[[ST.n,'個選擇'],[ST.ok,'個最佳解'],[ST.avg.toFixed(1),'平均判斷秒數']].forEach(function(a,i){var x=72+i*(bw+20);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x,y,bw,170);c.strokeStyle='rgba(255,255,255,.2)';c.strokeRect(x,y,bw,170);c.textAlign='center';c.fillStyle='#f2c14e';c.font='900 76px '+F;c.fillText(String(a[0]),x+bw/2,y+95);c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText(a[1],x+bw/2,y+142)});
@@ -174,7 +180,7 @@ function drawPoster(H){var W=1080,rows=Math.min(INFO.length,12),cv=document.crea
 function poster(){var a=drawPoster(6000);return drawPoster(Math.ceil(a.end+130)).cv}
 function makePoster(cb){var txt=ENDS[D.end][0]+ENDS[D.end][1]+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步✓✗記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('900 60px "Noto Serif TC"',txt),document.fonts.load('500 30px "Noto Serif TC"',txt)]).then(run,run);setTimeout(run,3500)}else run()}catch(e){run()}}
-var posterBlob=null;
+var posterBlob=null;function fname(){var n=NAME.replace(/[\\\/:*?"<>|.]/g,'');return (n?n+'的':'')+'火場逃生紀錄.png'}
 function openPoster(){var b=document.getElementById('dl');b.textContent='產生中⋯';makePoster(function(cv){b.textContent='下載我的火場紀錄（圖片）';if(!cv){alert('產生圖片失敗，請重新整理後再試。');return}
  cv.toBlob(function(bl){posterBlob=bl;var u=URL.createObjectURL(bl);document.getElementById('pimg').src=u;
   var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -182,7 +188,7 @@ function openPoster(){var b=document.getElementById('dl');b.textContent='產生�
   document.getElementById('ov').className='on'},'image/png')})}
 document.addEventListener('click',function(e){if(e.target&&e.target.id==='dl')openPoster()});
 document.getElementById('pclose').onclick=function(){document.getElementById('ov').className=''};
-document.getElementById('psave').onclick=function(){if(!posterBlob)return;var file;try{file=new File([posterBlob],'火場逃生紀錄.png',{type:'image/png'})}catch(e){file=null}
- if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){navigator.share({files:[file],title:'我的火場逃生紀錄'}).catch(function(){})}
- else{var a=document.createElement('a');a.href=document.getElementById('pimg').src;a.download='火場逃生紀錄.png';document.body.appendChild(a);a.click();document.body.removeChild(a)}};
+document.getElementById('psave').onclick=function(){if(!posterBlob)return;var file;try{file=new File([posterBlob],fname(),{type:'image/png'})}catch(e){file=null}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){navigator.share({files:[file],title:(NAME?NAME+'的':'我的')+'火場逃生紀錄'}).catch(function(){})}
+ else{var a=document.createElement('a');a.href=document.getElementById('pimg').src;a.download=fname();document.body.appendChild(a);a.click();document.body.removeChild(a)}};
 </script></body></html>
