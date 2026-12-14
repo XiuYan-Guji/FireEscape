@@ -265,6 +265,24 @@ ul.rules li{margin:3px 0}
 .cd-bar i{display:block;height:100%;width:0;background:var(--cc);border-radius:4px}
 .cd-time{font-size:11.5px;color:var(--mut);min-width:72px;text-align:right}
 
+
+/* ===== AI review center ===== */
+.review-intro{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.review-stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.review-stat b{display:block;font-size:22px}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.review-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.review-card .rv-image{aspect-ratio:16/9;background:#EFE8DC;display:grid;place-items:center;overflow:hidden}
+.review-card .rv-image img{width:100%;height:100%;object-fit:contain}
+.review-card .rv-content{padding:12px 14px}
+.rv-check{display:grid;grid-template-columns:1fr auto;gap:5px 10px;border-top:1px solid var(--line2);padding:7px 0;font-size:12px}
+.rv-check small{grid-column:1/-1;color:var(--mut);line-height:1.5}
+.rv-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rv-actions button{font-size:12px}
+.rv-config{background:#FFF8E8;border:1px solid #EBCB94;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.7}
+@media(max-width:760px){.review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* table */
 .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
 .fchip{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px}
@@ -309,7 +327,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
   <button class="hbtn" id="editBtn" onclick="toggleEdit()"><span data-i="pencil"></span><span>編輯模式</span></button>
 </header>
 
-<div id="editBanner"><span data-i="upload"></span><span><b>編輯模式</b>：還沒放進 repo 的圖片，可以先上傳到雲端讓組員看到。到「場景美術」「角色設定」「實體美工」，或點心智圖卡片打開詳情，空白的圖框直接點一下就能上傳；已上傳的圖下方有「更換／刪除」。正式檔案仍請放進 repo 的 img/、video/、audio/。</span></div>
+<div id="editBanner"><span data-i="upload"></span><span><b>編輯模式</b>：圖片請直接在對應素材卡上傳到網站；已上傳的圖片可在「素材總表」使用「一鍵打包圖片」下載 ZIP，不必另外傳原檔。影片請另行上傳至專案指定的雲端資料夾，並將雲端檔案連結提供給宜；音樂正式檔仍依 repo 規範放置。</span></div>
 <div id="sheets">
   <!-- 1 劇情心智圖 -->
   <section class="sheet" id="sh-map">
@@ -375,6 +393,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
   <section class="sheet scroll" id="sh-anim"><div class="page" id="pg-anim"></div></section>
   <section class="sheet scroll" id="sh-audio"><div class="page" id="pg-audio"></div></section>
   <section class="sheet scroll" id="sh-check"><div class="page" id="pg-check"></div></section>
+  <section class="sheet scroll" id="sh-review"><div class="page" id="pg-review"></div></section>
   <section class="sheet scroll" id="sh-booth"><div class="page" id="pg-booth"></div></section>
   <section class="sheet scroll" id="sh-table"><div class="page" id="pg-table"></div></section>
 </div>
@@ -387,6 +406,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
   <button class="tab" data-tab="audio" style="--tc:#C85A32"><span data-i="music"></span>音樂<span class="cnt" id="cnt-audio"></span></button>
   <button class="tab" data-tab="booth" style="--tc:#5C4B3B"><span data-i="package"></span>實體美工</button>
   <button class="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
+  <button class="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>AI 驗收中心</button>
   <button class="tab" data-tab="table" style="--tc:#3B6998"><span data-i="table-2"></span>素材總表</button>
 </nav>
 
@@ -403,6 +423,14 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 <script>
 /* ================= 設定 ================= */
 const FB = 'https://fireescape-c5587-default-rtdb.asia-southeast1.firebasedatabase.app/fire_escape_mindmap_v1';
+/*
+ * AI 視覺初審後端網址。部署安全後端後，填入 HTTPS endpoint。
+ * 不可把 OpenAI API Key 寫在這個 HTML。空白時只顯示「尚未連接」，不會假裝已完成 AI 審核。
+ * 後端請回傳：{ decision: "pass"|"reject"|"hold", summary: string,
+ *   checks: [{criterion:string,result:"pass"|"fail"|"uncertain",evidence:string,reason?:string}],
+ *   model?:string, reviewedAt?:string }
+ */
+const AI_REVIEW_ENDPOINT = 'https://fireescape.yaruci0723.workers.dev';
 const PATH = { img: 'img/', video: 'video/', audio: 'audio/' };
 /* 組員名單：可以改成真實姓名（改這裡就好） */
 const TEAM = ['宜', '羽', '崙', '帆'];
@@ -578,6 +606,19 @@ const SEED_REV = {
 ['close_apt_door.mp4', 'open_door_smoke.mp4', 'touch_hot_door.mp4', 'remove_towel_open.mp4', 'wet_towel.mp4', 'pick_towel.mp4', 'open_balcony_door.mp4', 'call_119.mp4', 'put_key.mp4'].forEach(f => SEED_REV[f] = ['hold', '起始圖退回重做中，等起始圖通過再做']);
 function getRev(file) { const c = REV[ckey(file)]; if (c) return c; const sd = SEED_REV[file]; return sd ? { status: sd[0], reason: sd[1], by: '宜 12/14 檢查' } : {}; }
 const REVLAB = { todo: '待製作', pending: 'AI 檢查中', pass: 'AI 檢查通過', final: '規格通過・可交付', reject: '需修正', hold: '待釐清' };
+const AI_LAB = { unconfigured: '待設定 AI 後端', checking: 'AI 初審中', pass: 'AI 初審通過・待宜驗收', reject: 'AI 初審退件', hold: '待人工確認', error: 'AI 初審失敗' };
+function aiStatusOf(a) { return getRev(a.file).aiStatus || 'unconfigured'; }
+function finalStatusOf(a) { return getRev(a.file).finalStatus || ''; }
+function aiPill(a) {
+  const st = aiStatusOf(a), cls = st === 'pass' ? 'rv-pass' : st === 'reject' ? 'rv-reject' : st === 'checking' ? 'rv-pending' : 'rv-hold';
+  return `<span class="pill ${cls}">${esc(AI_LAB[st] || '尚未初審')}</span>`;
+}
+function finalPill(a) {
+  const st = finalStatusOf(a);
+  if (st === 'approved') return '<span class="pill rv-final">正式定案</span>';
+  if (st === 'rejected') return '<span class="pill rv-reject">最終退件</span>';
+  return '<span class="pill rv-pending">待宜最終驗收</span>';
+}
 
 const reviewable = a => !a.base && a.kind !== 'audio';
 const ownerOf = a => getRev(a.file).owner || defaultOwner(a);
@@ -876,7 +917,7 @@ function renderTable() {
   const rows = ASSETS.filter(a => (tKind === 'all' || a.kind === tKind) && (tState === 'all' || stateOf(a) === tState) && (tOwner === 'all' || ownerOf(a) === tOwner) && (tRev === 'all' || (reviewable(a) && revOf(a) === tRev) || (tRev === 'ratio' && ratioIssue(a))));
   const chips = (arr, cur, fn) => arr.map(([v, l]) => `<button class="fchip ${cur === v ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('');
   document.getElementById('pg-table').innerHTML = `<div class="page-h"><h2>素材總表</h2><p>全部 ${ASSETS.length} 項素材，狀態依 repo 檔案自動判斷</p></div>
-  <div class="sum">${sums}</div>${repoCheckHtml()}
+  <div class="sum">${sums}</div><div class="tools" style="align-items:center"><button class="sbtn g" onclick="downloadImageZip(this)">${ic('download')}一鍵打包圖片（ZIP）</button><span class="muted" style="font-size:12px">打包目前已上傳至網站的圖片；尚未上傳及影片不會包含在內。</span></div>${repoCheckHtml()}
   <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['video', '動畫'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
   <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', 'AI 檢查中'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
   <div class="tbl-wrap"><table class="xsheet"><thead><tr><th class="rn"></th><th>狀態</th><th>負責人</th><th>審核</th><th>類型</th><th>檔名</th><th>尺寸</th><th>內容</th><th>所屬劇情</th><th>參考圖／起始圖</th></tr></thead><tbody>
@@ -984,6 +1025,120 @@ function renderCheck() {
   <p style="margin:10px 0 0;color:var(--mut)">素材總表的狀態欄只用來記錄 AI 自主檢查的結果，不代表宜或其他組員必須逐張初審、總驗收或代替 AI 判斷。每項素材應保留需求規格卡、提示詞、生成版本、檢查結果與最終檔案，以便追溯品質。</p></div>`;
 }
 
+
+/* ================= AI 初審＋宜最終驗收 ================= */
+const IMAGE_REVIEW_KINDS = ['scene', 'char', 'face'];
+const REVIEW_CRITERIA = [
+  '檔名、檔案格式、像素尺寸、長寬比及透明背景是否符合素材規格',
+  '空間格局、門窗位置、家具位置與觀看方向是否符合場景平面圖',
+  '角色臉型、髮型、服裝、配色及污損狀態是否符合角色設定',
+  '劇情節點、角色動作、物件數量、門窗開合是否符合當下情節',
+  '火焰、煙霧、光線及室內外位置是否符合設定',
+  '與指定參考圖及同角色／同空間其他素材是否一致'
+];
+function reviewAssets() { return ASSETS.filter(a => IMAGE_REVIEW_KINDS.includes(a.kind) && !a.base && !a.legacy); }
+function reviewImageSource(a) {
+  const src = srcOf(a);
+  if (!src) return Promise.reject(new Error('找不到已上傳圖片'));
+  if (src.startsWith('data:')) return Promise.resolve(src);
+  return fetch(src).then(r => { if (!r.ok) throw new Error('無法讀取圖片'); return r.blob(); }).then(blob => new Promise((resolve, reject) => {
+    const fr = new FileReader(); fr.onload = () => resolve(fr.result); fr.onerror = () => reject(new Error('圖片讀取失敗')); fr.readAsDataURL(blob);
+  }));
+}
+async function runAiReview(file, suppliedImage) {
+  const a = A[file]; if (!a || !IMAGE_REVIEW_KINDS.includes(a.kind)) return;
+  if (!AI_REVIEW_ENDPOINT) { toast('AI 後端尚未設定；目前不會假裝已完成 AI 初審'); return; }
+  const current = getRev(file);
+  await saveRev(file, { aiStatus: 'checking', aiReport: null, finalStatus: '', finalReason: '' });
+  try {
+    const imageData = suppliedImage || await reviewImageSource(a);
+    const refNames = [...new Set((a.ref || '').match(/[A-Za-z0-9_.-]+\\.(?:png|jpe?g)/gi) || [])];
+    const referenceImages = [];
+    const missingReferences = [];
+    for (const refName of refNames) {
+      const refAsset = A[refName];
+      if (!refAsset || !srcOf(refAsset)) { missingReferences.push(refName); continue; }
+      try { referenceImages.push({ file: refName, imageDataUrl: await reviewImageSource(refAsset) }); }
+      catch (e) { missingReferences.push(refName); }
+    }
+    const payload = {
+      file: a.file, kind: a.kind, title: a.title, owner: ownerOf(a), node: a.node || '',
+      reference: a.ref || '', referenceImages, missingReferences, sourceSpecification: a.prompt || '',
+      criteria: REVIEW_CRITERIA,
+      imageDataUrl: imageData,
+      policy: '逐項檢查並回報可見證據。比較時以設定集與實際參考圖為依據；只指出不符合的規格、實際畫面問題與原因；不得提供提示詞、生成方法或修改方向。缺少參考圖或資訊不足一律標示 uncertain，不得猜測。AI 初審通過不等於最終定案。'
+    };
+    const res = await fetch(AI_REVIEW_ENDPOINT, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`AI 後端回應 ${res.status}`);
+    const report = await res.json();
+    const decision = ['pass', 'reject', 'hold'].includes(report.decision) ? report.decision : 'hold';
+    const cleanReport = {
+      decision, summary: String(report.summary || '模型未提供摘要'),
+      checks: Array.isArray(report.checks) ? report.checks.map(c => ({
+        criterion: String(c.criterion || '未命名檢核項目'),
+        result: ['pass','fail','uncertain'].includes(c.result) ? c.result : 'uncertain',
+        evidence: String(c.evidence || ''),
+        reason: String(c.reason || '')
+      })) : [],
+      model: String(report.model || ''), reviewedAt: report.reviewedAt || new Date().toISOString()
+    };
+    const finalDecision = cleanReport.checks.some(c => c.result === 'uncertain') && decision === 'pass' ? 'hold' : decision;
+    cleanReport.decision = finalDecision;
+    await saveRev(file, { aiStatus: finalDecision, aiReport: cleanReport, finalStatus: '', finalReason: '' });
+    toast(finalDecision === 'pass' ? 'AI 初審通過，已送宜最終驗收' : finalDecision === 'reject' ? 'AI 初審退件' : 'AI 無法確認，已轉人工確認');
+  } catch (err) {
+    await saveRev(file, { aiStatus: 'error', aiReport: { decision: 'hold', summary: err.message || 'AI 初審連線失敗', checks: [], reviewedAt: new Date().toISOString() } });
+    toast('AI 初審失敗：請檢查後端服務');
+  }
+}
+async function setFinalReview(file, decision) {
+  const a = A[file]; if (!a) return;
+  if (decision === 'rejected') {
+    const reason = prompt(`記錄 ${file} 的最終退件原因（只記錄不符合項目與原因）：`);
+    if (!reason || !reason.trim()) return;
+    const ok = await saveRev(file, { finalStatus: 'rejected', finalReason: reason.trim(), finalBy: '宜', finalAt: new Date().toISOString() });
+    if (ok) toast('已記錄最終退件');
+  } else {
+    if (!confirm(`確認 ${file} 已符合設定集要求，正式定案？`)) return;
+    const ok = await saveRev(file, { finalStatus: 'approved', finalReason: '', finalBy: '宜', finalAt: new Date().toISOString() });
+    if (ok) toast('已正式定案');
+  }
+}
+function reviewCard(a) {
+  const r = getRev(a.file), st = aiStatusOf(a), final = finalStatusOf(a), src = srcOf(a);
+  const report = r.aiReport || {};
+  const checks = Array.isArray(report.checks) ? report.checks : [];
+  const img = src ? `<img src="${src}" alt="${esc(a.title)}">` : `<div class="ph">${ic('image')}<span>尚未上傳圖片</span></div>`;
+  const checkHtml = checks.map(c => `<div class="rv-check"><b>${esc(c.criterion)}</b><span class="pill ${c.result === 'pass' ? 'rv-pass' : c.result === 'fail' ? 'rv-reject' : 'rv-hold'}">${c.result === 'pass' ? '符合' : c.result === 'fail' ? '不符合' : '未確認'}</span>${c.evidence || c.reason ? `<small>${esc([c.evidence,c.reason].filter(Boolean).join('｜'))}</small>` : ''}</div>`).join('');
+  const aiReport = report.summary ? `<div class="rej ${report.decision === 'reject' ? 'reject' : 'hold'}" style="margin-top:8px"><div><b>AI 初審報告</b><br>${esc(report.summary)}${report.model ? `<br><small>模型：${esc(report.model)}</small>` : ''}</div></div>${checkHtml}` : '';
+  const actions = document.body.classList.contains('edit') ? `<div class="rv-actions">
+    <button class="sbtn g" ${!AI_REVIEW_ENDPOINT || !src ? 'disabled title="需先設定 AI_REVIEW_ENDPOINT 並上傳圖片"' : ''} onclick="runAiReview('${a.file}')">${ic('scan-eye')}${st === 'checking' ? '檢查中…' : '執行／重跑 AI 初審'}</button>
+    <button class="sbtn" ${!src ? 'disabled' : ''} onclick="setFinalReview('${a.file}','approved')">${ic('check')}宜：正式定案</button>
+    <button class="sbtn red" ${!src ? 'disabled' : ''} onclick="setFinalReview('${a.file}','rejected')">${ic('x')}宜：最終退件</button>
+  </div>` : '';
+  const finalNote = final === 'approved' ? `<div class="rej" style="background:#EAF4EC;border-color:#B8D8C0;color:#254E32">正式定案（${esc(r.finalBy || '宜')}）</div>` : final === 'rejected' ? `<div class="rej">${ic('x')}<div><b>最終退件</b><br>${esc(r.finalReason || '')}</div></div>` : '';
+  return `<article class="review-card"><div class="rv-image">${img}</div><div class="rv-content"><div class="at">${esc(a.file)} <span class="hspace"></span>${final ? (final === 'approved' ? '<span class="pill rv-final">正式定案</span>' : '<span class="pill rv-reject">最終退件</span>') : aiPill(a)}</div><div class="am"><span class="pill">${esc(ownerOf(a))} 負責</span><span class="pill">${esc(a.title)}</span>${a.node ? `<span class="pill">${esc(a.node)}</span>` : ''}</div>${finalNote}${aiReport}${actions}</div></article>`;
+}
+function renderReview() {
+  const all = reviewAssets(), uploaded = all.filter(a => !!srcOf(a));
+  const pending = uploaded.filter(a => aiStatusOf(a) === 'pass' && !finalStatusOf(a)).length;
+  const rejected = uploaded.filter(a => aiStatusOf(a) === 'reject' && !finalStatusOf(a)).length;
+  const hold = uploaded.filter(a => ['hold','error','unconfigured'].includes(aiStatusOf(a)) && !finalStatusOf(a)).length;
+  const approved = uploaded.filter(a => finalStatusOf(a) === 'approved').length;
+  const endpoint = AI_REVIEW_ENDPOINT ? `<span style="color:#28734D">已填入 AI 後端網址</span>` : `<span style="color:#9A6817">尚未設定 AI 後端網址</span>`;
+  document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>AI 逐項初審，宜保留最終驗收與定案權；目前先處理靜態圖片。</p></div>
+    <div class="review-intro"><b>驗收流程</b><p style="margin:5px 0 0">組員上傳圖片 → AI 依素材規格逐項檢查 → AI 通過／退件／待人工確認 → 宜檢視報告與原圖 → 宜正式定案或最終退件。</p>
+    <p style="margin:5px 0 0">AI 初審通過不代表完成；只有宜按下「正式定案」才算完成。AI 不得提供提示詞、生成方式或修改方向。動畫尚未納入此階段。</p></div>
+    <div class="rv-config"><b>AI 服務連線：${endpoint}</b><br>為保護 API Key，AI 模型必須透過安全後端呼叫。請先部署後端，再將 HTTPS API 網址填入程式設定區的 <code>AI_REVIEW_ENDPOINT</code>。目前若未設定，網站只會顯示待設定，不會偽稱 AI 已審核。<br>後端回傳格式與欄位需求已寫在程式設定註解中。</div>
+    <div class="review-stats"><div class="review-stat">待宜最終驗收<b>${pending}</b></div><div class="review-stat">AI 初審退件<b>${rejected}</b></div><div class="review-stat">待人工確認／待設定<b>${hold}</b></div><div class="review-stat">正式定案<b>${approved}</b></div></div>
+    <div class="tools"><span class="rvl">負責人：</span>${[['all','全部'],...TEAM.map(t=>[t,t])].map(([v,l])=>`<button class="fchip ${reviewOwnerFilter===v?'on':''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}</div>
+    <div class="review-grid">${all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter).map(reviewCard).join('')}</div>`;
+}
+let reviewOwnerFilter = 'all';
+function setReviewOwner(v) { reviewOwnerFilter = v; renderReview(); }
+
 /* ================= 側欄進度 + 分頁數字 ================= */
 function renderProg() {
   const g = (lab, L) => { const r = L.filter(a => stateOf(a) === 'repo').length, c = L.filter(a => stateOf(a) === 'cloud').length, t = L.length; return `<div class="prog">${lab}　<b>${r}</b>/${t}${c ? `（雲端 ${c}）` : ''}<div class="bar"><i style="width:${r / t * 100}%;background:var(--ok)"></i><i style="width:${c / t * 100}%;background:var(--cloud)"></i></div></div>`; };
@@ -1026,7 +1181,17 @@ function uploadImg(ev, key) {
       if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
       const png = file.type === 'image/png'; const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); } x.drawImage(img, 0, 0, w, h);
       const data = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85);
-      try { const r = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (!r.ok) throw 0; CLOUD[key] = data; toast('已上傳到雲端'); renderAll(); }
+      try {
+        const r = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!r.ok) throw 0;
+        CLOUD[key] = data;
+        const fileName = ASSETS.find(x => ckey(x.file) === key)?.file;
+        if (fileName && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
+          await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, finalStatus: '', finalReason: '', uploadedAt: new Date().toISOString() });
+        }
+        toast('已上傳到雲端'); renderAll();
+        if (fileName && AI_REVIEW_ENDPOINT && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) runAiReview(fileName, data);
+      }
       catch (err) { toast('上傳失敗，請檢查網路'); }
     };
     img.src = e.target.result;
@@ -1048,6 +1213,44 @@ async function assignLegacy(nodeId) {
   if (CLOUD[key] && !confirm(`${f} 已經有雲端圖，要用這張取代嗎？`)) return;
   try { const r = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(CLOUD[nodeId]) }); if (!r.ok) throw 0; CLOUD[key] = CLOUD[nodeId]; toast(`已指定為 ${f}（舊版上傳圖仍保留）`); renderAll(); } catch (e) { toast('指定失敗'); }
 }
+/* ================= 雲端圖片一鍵打包 ================= */
+function zipCrc32(bytes) {
+  let c = -1;
+  for (let i = 0; i < bytes.length; i++) { c ^= bytes[i]; for (let j = 0; j < 8; j++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return (c ^ -1) >>> 0;
+}
+function zipU16(v) { return [v & 255, (v >>> 8) & 255]; }
+function zipU32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+async function downloadImageZip(btn) {
+  const files = ASSETS.filter(a => ['scene','char','face','item','booth'].includes(a.kind) && CLOUD[ckey(a.file)]);
+  if (!files.length) { toast('目前沒有已上傳的雲端圖片'); return; }
+  const old = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = '打包中…'; }
+  try {
+    const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+    for (const a of files) {
+      const data = CLOUD[ckey(a.file)];
+      const b64 = (data.split(',')[1] || '');
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const name = enc.encode(a.file), crc = zipCrc32(bytes), size = bytes.length;
+      const local = new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,...name]);
+      chunks.push(local, bytes);
+      const cen = new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,0,0,0,0,0,0,...zipU32(0),...zipU32(offset),...name]);
+      central.push(cen); offset += local.length + size;
+    }
+    const centralSize = central.reduce((n,x)=>n+x.length,0);
+    const end = new Uint8Array([0x50,0x4b,0x05,0x06,0,0,0,0,...zipU16(files.length),...zipU16(files.length),...zipU32(centralSize),...zipU32(offset),0,0]);
+    const blob = new Blob([...chunks,...central,end], {type:'application/zip'});
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    const d = new Date(), p = x => String(x).padStart(2,'0');
+    a.href = url; a.download = `fire_escape_images_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast(`已打包 ${files.length} 張雲端圖片`);
+  } catch (e) { console.error(e); toast('打包失敗，請重新整理網站後再試'); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = old; hydrate(btn); } }
+}
+
 async function backupCloud(btn) {
   btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '備份中…';
   try { const r = await fetch(FB + '.json'); const j = await r.json(); const b = new Blob([JSON.stringify(j, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); const d = new Date(), p = x => String(x).padStart(2, '0'); a.href = URL.createObjectURL(b); a.download = `fire_escape_backup_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`; document.body.appendChild(a); a.click(); a.remove(); toast('已下載備份'); }
@@ -1191,7 +1394,7 @@ function renderBooth() {
 }
 
 function renderAll() {
-  renderMap(); renderChar(); renderArt(); renderAnim(); renderAudio(); renderCheck(); renderBooth(); renderTable(); renderProg();
+  renderMap(); renderChar(); renderArt(); renderAnim(); renderAudio(); renderCheck(); renderReview(); renderBooth(); renderTable(); renderProg();
   if (selId && document.getElementById('drawer').classList.contains('open')) { document.getElementById('dBody').innerHTML = drawerHtml(nodeById(selId)); }
   hydrate(); syncPlayBtns();
 }
@@ -1200,7 +1403,7 @@ window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
   const t = (location.hash || '').slice(1) || load('tab') || 'map';
-  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'table'].includes(t) ? t : 'map');
+  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'table'].includes(t) ? t : 'map');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
   syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadRepo(); loadBooth();
 });
