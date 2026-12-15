@@ -1097,7 +1097,7 @@ function renderTable() {
   const rows = ASSETS.filter(a => (tKind === 'all' || a.kind === tKind) && (tState === 'all' || stateOf(a) === tState) && (tOwner === 'all' || ownerOf(a) === tOwner) && (tRev === 'all' || (reviewable(a) && revOf(a) === tRev) || (tRev === 'ratio' && ratioIssue(a))));
   const chips = (arr, cur, fn) => arr.map(([v, l]) => `<button class="fchip ${cur === v ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('');
   document.getElementById('pg-table').innerHTML = `<div class="page-h"><h2>素材總表</h2><p>全部 ${ASSETS.length} 項素材，狀態依 repo 檔案自動判斷</p></div>
-  <div class="sum">${sums}</div><div class="tools" style="align-items:center"><span class="muted" style="font-size:12px">打包請到 AI 驗收中心使用「一鍵打包已通過圖片」，只打包人工通過定案圖，避免未定案圖混入 repo。</span></div>${repoCheckHtml()}
+  <div class="sum">${sums}</div><div class="tools" style="align-items:center"><span class="muted" style="font-size:12px">人工通過後，由負責該圖的組員自己把定案圖上傳到 GitHub 專案 img/（檔名照清單、只能放 img/、上傳後群組說一聲）；一鍵打包保留作備援。</span></div>${repoCheckHtml()}
   <div class="tools"><label class="searchbox">${ic('search')}<input type="search" placeholder="搜尋檔名、內容、負責人（例：face、睡衣、羽）" aria-label="搜尋素材總表" oninput="filterTableRows(this.value)"></label></div>
   <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['video', '動畫'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
   <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', '待檢查'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
@@ -1386,6 +1386,12 @@ async function uploadImageFile(file, key) {
       img.onerror = () => reject(new Error('圖片格式無法讀取'));
       img.src = raw;
     });
+    const fn0 = ASSETS.find(asset => ckey(asset.file) === key)?.file;
+    const prevRev = fn0 ? getRev(fn0) : null, prevImg = CLOUD[key];
+    if (fn0 && prevRev && prevRev.finalStatus === 'approved' && prevImg && prevImg !== data) {
+      if (!confirm('「' + fn0 + '」已有人工通過的定案圖。直接上傳會覆蓋雲端圖，舊定案圖會先封存到版本紀錄。確定要覆蓋嗎？（建議改走 AI 驗收中心送審，通過後才取代）')) { toast('已取消上傳，定案圖保留'); return; }
+      try { await putSubmission(fn0, 'archived-' + Date.now(), { file: fn0, image: prevImg, status: 'superseded', submittedAt: new Date().toISOString(), submittedBy: '系統封存（直接上傳覆蓋前的定案圖）', reviewedBy: prevRev.finalBy || '', reviewedAt: prevRev.finalAt || '' }); } catch (e) { }
+    }
     const response = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     });
@@ -1393,7 +1399,7 @@ async function uploadImageFile(file, key) {
     CLOUD[key] = data;
     const fileName = ASSETS.find(asset => ckey(asset.file) === key)?.file;
     if (fileName && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
-      await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, finalStatus: '', finalReason: '', uploadedAt: new Date().toISOString() });
+      await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, uploadedAt: new Date().toISOString() }); /* 不清 finalStatus：已通過定案狀態保留，新圖仍需人工審核 */
     }
     toast('圖片已上傳，正在送交 AI 初審');
     renderAll();
