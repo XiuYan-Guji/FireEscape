@@ -713,7 +713,12 @@ function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') 
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
+<<<<<<< HEAD
   return urlOf(a); /* 已進 repo 即正式圖；全頁統一直接讀 repo，載入失敗由 onerror 顯示佔位 */
+=======
+  if (ST[a.file] === 'repo' || finalStatusOf(a) === 'approved') return urlOf(a);
+  return null;
+>>>>>>> 1717e79a6ecd1599b69bccdeed835e81a48f3e5e
 }
 function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
 const STLAB = { repo: '已放入', cloud: '雲端上傳', none: '尚缺', wait: '檢查中' };
