@@ -451,6 +451,12 @@ select.sbtn{cursor:pointer}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .cd.playing .cd-spin{animation:none!important}
 }
+/* ===== 報告展示模式（功能 A，純顯示層，不改既有邏輯） ===== */
+body.present .tab[data-tab="review"],body.present .tab[data-tab="table"],body.present .tab[data-tab="check"],
+body.present #editBtn,body.present #editBanner,body.present .edit-only{display:none!important}
+body.present{font-size:17px}
+body.present .sub{font-size:14px}
+#presentBtn.on{background:#2E8B57;color:#fff}
 </style>
 </head>
 <body class="l-game l-art">
@@ -463,6 +469,7 @@ select.sbtn{cursor:pointer}
   </div>
   <div class="hspace"></div>
   <button class="hbtn edit-only" onclick="backupCloud(this)"><span data-i="download"></span>備份雲端資料</button>
+  <button class="hbtn" id="presentBtn" onclick="togglePresent()" aria-pressed="false"><span>報告展示模式</span></button>
   <button class="hbtn" id="editBtn" onclick="toggleEdit()"><span data-i="pencil"></span><span>編輯模式</span></button>
 </header>
 
@@ -1284,6 +1291,19 @@ function toggleEdit() {
   document.querySelector('#editBtn span:last-child').textContent = on ? '編輯模式：開' : '編輯模式';
   renderAll(); if (curTab === 'map') requestAnimationFrame(drawWires);
 }
+
+/* ===== 報告展示模式切換（功能 A） ===== */
+const PRESENT_HIDDEN_TABS = ['review', 'table', 'check'];
+function setPresent(on) {
+  document.body.classList.toggle('present', on);
+  const b = document.getElementById('presentBtn');
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.querySelector('span').textContent = on ? '回到組員作業模式' : '報告展示模式';
+  if (on && document.body.classList.contains('edit')) toggleEdit();
+  if (on && PRESENT_HIDDEN_TABS.includes(curTab)) showTab('game');
+}
+function togglePresent() { setPresent(!document.body.classList.contains('present')); }
+if (new URLSearchParams(location.search).get('present') === '1') setTimeout(() => setPresent(true), 350);
 
 /* ================= 雲端上傳／刪除（編輯模式） ================= */
 async function uploadImageFile(file, key) {
