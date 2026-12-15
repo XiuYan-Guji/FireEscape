@@ -709,11 +709,11 @@ const ST = {}, DIM = {}; let CLOUD = {}, REV = {}, REPO = null, REPO_MSG = '';
 const ckey = f => 'a_' + f.replace(/[.#$\[\]\/ ]/g, '_');
 const urlOf = a => (a.kind === 'video' ? PATH.video : a.kind === 'audio' ? PATH.audio : PATH.img) + encodeURI(a.file);
 function stateOf(a) { if (ST[a.file] === 'repo') return 'repo'; if (CLOUD[ckey(a.file)]) return 'cloud'; return ST[a.file] === 'wait' ? 'wait' : 'none'; }
-function srcOf(a) { const s = stateOf(a); return s === 'repo' ? urlOf(a) : s === 'cloud' ? CLOUD[ckey(a.file)] : null; }
+function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; const s = stateOf(a); return s === 'repo' ? urlOf(a) : s === 'cloud' ? CLOUD[ckey(a.file)] : null; } /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
-  if (ST[a.file] === 'repo') return urlOf(a);
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
+  if (ST[a.file] === 'repo') return urlOf(a);
   return null;
 }
 function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
