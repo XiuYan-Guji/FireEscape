@@ -338,10 +338,10 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 .sub-history{margin-top:10px;font-size:13px}
 .sub-history summary{cursor:pointer;color:var(--mut)}
 .sub-item{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}
-.sub-item img{width:96px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:#111;flex:0 0 auto}
+.sub-item img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#111;flex:0 0 auto}
 .sub-item .grow{flex:1;min-width:0;line-height:1.6}
 /* 正式遊戲舞台 UI（依 FireEscape index.html 的 #stage 規格重建） */
-.gp-stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;border:1px solid #2e2722;container-type:inline-size;font-family:'Noto Sans TC',sans-serif}
+.gp-stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #2e2722;container-type:inline-size;font-family:'Noto Sans TC',sans-serif}
 .gp-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .gp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#2a211b,#0b0908);color:#8a8174;text-align:center;padding:20px}
 .gp-ph b{font-family:'Noto Serif TC','Songti TC',serif;font-size:27px;font-size:2.7cqw;color:#cfc7b8;font-weight:500}
@@ -1527,7 +1527,7 @@ function renderBooth() {
  *       → 組員按「送審」才上傳為待審版本並跑 AI 初審 → 羽／崙／宜人工通過或退回。
  * 通過前，目前雲端圖（舊版／已定案圖）保持不變；退件原因與每一版都保留在 submissions。
  * 遊戲 UI 依 GitHub FireEscape index.html 的 #stage 規格重建：
- * 16:10、場景 cover、左下表情高度 32%、選項 chips、底部字幕、物品欄、頂部狀態條。
+ * 16:9、場景 cover、左下表情高度 32%、選項 chips、底部字幕、物品欄、頂部狀態條。
  */
 let SUB = {};
 let PV = null;
@@ -1688,7 +1688,7 @@ function gameStageHtml(a, src, opt) {
 }
 function cropBands(w, h) {
   if (!w || !h) return null;
-  const imgR = w / h, boxR = 16 / 10;
+  const imgR = w / h, boxR = 16 / 9;
   if (Math.abs(imgR - boxR) < 0.01) return { x: 0, y: 0, note: '比例與遊戲畫面相同，不裁切' };
   if (imgR > boxR) { const visible = boxR / imgR, side = (1 - visible) / 2 * 100; return { x: side, y: 0, note: `左右各裁掉約 ${side.toFixed(1)}%` }; }
   const visible = imgR / boxR, side = (1 - visible) / 2 * 100; return { x: 0, y: side, note: `上下各裁掉約 ${side.toFixed(1)}%` };
@@ -1703,7 +1703,7 @@ function specChecksHtml() {
     if (a.kind === 'scene') out.push([Math.abs(r - 16 / 9) <= 0.08, Math.abs(r - 16 / 9) <= 0.08 ? '場景圖 16:9 符合規格' : '場景圖應為 16:9 橫式']);
     if (a.kind === 'char') out.push([r < 1, r < 1 ? '立繪直式符合規格' : '立繪應為直式']);
     const cb = cropBands(PV.w, PV.h);
-    if (cb && a.kind === 'scene') out.push([cb.x < 8 && cb.y < 8, '進遊戲 16:10 後：' + cb.note]);
+    if (cb && a.kind === 'scene') out.push([cb.x < 8 && cb.y < 8, '進遊戲 16:9 後：' + cb.note]);
   } else out.push([false, '無法讀取圖片尺寸']);
   if (a.kind === 'char' || a.kind === 'face' || a.kind === 'item')
     out.push([PV.hasAlpha, PV.hasAlpha ? '含透明背景' : '未偵測到透明背景（白底不可假裝透明）']);
@@ -1726,7 +1726,7 @@ function previewPanelHtml() {
     origHtml = `<div class="gp-orig" style="margin-top:10px"><img src="${PV.url}" alt="">
       ${cb && cb.x ? `<div class="cropband" style="left:0;width:${cb.x}%"></div><div class="cropband" style="right:0;width:${cb.x}%"></div>` : ''}
       ${cb && cb.y ? `<div class="cropband" style="left:0;right:0;top:0;bottom:auto;height:${cb.y}%"></div><div class="cropband" style="left:0;right:0;bottom:0;top:auto;height:${cb.y}%"></div>` : ''}
-      <div class="croplab">原圖對照：紅色斜線＝進遊戲 16:10 後被裁掉的範圍${cb ? '（' + esc(cb.note) + '）' : ''}</div></div>`;
+      <div class="croplab">原圖對照：紅色斜線＝進遊戲 16:9 後被裁掉的範圍${cb ? '（' + esc(cb.note) + '）' : ''}</div></div>`;
   }
   const oldSrc = PV.exact ? srcOf(a) : null;
   const oldHtml = PV_OLD ? `<div class="pv-compare">
