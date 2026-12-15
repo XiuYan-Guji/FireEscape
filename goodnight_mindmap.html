@@ -460,7 +460,7 @@ select.sbtn{cursor:pointer}
   <div class="logo" data-i="flame"></div>
   <div>
     <h1 class="serif">《火場逃生》遊戲設定集</h1>
-    <div class="sub">組內進度管理・劇情・角色・場景美術・動畫・音樂・實體美工（報告展示請用獨立的 report.html）</div>
+    <div class="sub">組內進度管理・劇情・角色・場景美術・程式特效・音樂・實體美工（報告展示請用獨立的 report.html）</div>
   </div>
   <div class="hspace"></div>
   <button class="hbtn edit-only" onclick="backupCloud(this)"><span data-i="download"></span>備份雲端資料</button>
@@ -548,7 +548,7 @@ select.sbtn{cursor:pointer}
   <button class="tab" role="tab" data-tab="table" style="--tc:#3B6998"><span data-i="table-2"></span>素材總表</button>
   <button class="tab" role="tab" data-tab="char" style="--tc:#8fa893"><span data-i="user"></span>角色設定</button>
   <button class="tab" role="tab" data-tab="art" style="--tc:#4A7C59"><span data-i="image"></span>場景美術<span class="cnt" id="cnt-art"></span></button>
-  <button class="tab" role="tab" data-tab="anim" style="--tc:#6B4C9A"><span data-i="clapperboard"></span>動畫<span class="cnt" id="cnt-anim"></span></button>
+  <button class="tab" role="tab" data-tab="anim" style="--tc:#6B4C9A"><span data-i="clapperboard"></span>程式特效<span class="cnt" id="cnt-anim"></span></button>
   <button class="tab" role="tab" data-tab="audio" style="--tc:#C85A32"><span data-i="music"></span>音樂<span class="cnt" id="cnt-audio"></span></button>
   <button class="tab" role="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
   <button class="tab" role="tab" data-tab="booth" style="--tc:#5C4B3B"><span data-i="package"></span>實體美工</button>
@@ -1039,14 +1039,10 @@ function renderArt() {
 
 /* ================= 4 動畫 ================= */
 function renderAnim() {
-  const phases = [['序章', ['S1', 'S2', 'S3', 'S4'], '#A8801F'], ['主線', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'], '#4A7C59'], ['危險分支', ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'], '#C85A32'], ['結局', ['E1', 'E2', 'E3', 'E4'], '#3B6998']];
-  const vids = ASSETS.filter(a => a.kind === 'video');
   document.getElementById('pg-anim').innerHTML = `
-  <div class="page-h"><h2>動畫</h2><p>語意檔名短片（以素材清單為準；已刪除 check_balcony／pick_laptop／seal_vent_gap），放進 repo 的 video/ 即自動播放；玩家操作判定成功後播放，錯誤後果前 2 秒不可跳過，之後顯示「再操作一次可跳過」</p></div>
-  <div class="box" style="border-left:4px solid #A8801F"><b style="font-size:13px">本專區的分工原則｜製作責任完整交由負責人</b><p style="margin:6px 0 0"><b>宜（程式設計・組長）：</b>負責專案統籌、正式遊戲程式開發、設定集與素材審核系統建置及素材整合匯入；動畫製作不逐支設計動作、不代寫生成提示詞、不代為操作生成或修補成品，交付結果依既有劇情、設定集與共同畫面規格由製作者自主檢查。</p><p style="margin:6px 0 0"><b>羽、崙：各自獨立完成整支動畫。</b>負責人必須自行閱讀本支劇情節點、起始場景圖及設定集，理解玩家操作與互動目的；自行構思動作流程、撰寫提示詞、選擇生成方式、生成影片、檢查問題、調整提示詞並重新生成。從理解需求到交付成品，整個製作流程由負責人承擔，不得要求宜代寫提示詞、拆解動作或代做修正。</p><p style="margin:6px 0 0"><b>遇到問題時：</b>先自行查閱設定集、劇情與參考素材並提出可行方案。只有在劇情事實、角色設定或驗收標準確實存在歧義，且自行查證後仍無法判斷時，才向宜提出具體問題；不得把創意發想與提示詞工作轉交宜。</p><p style="margin:6px 0 0"><b>現行分配：</b>主線 P1–P10 共 17 支由崙負責；序章、危險分支與結局共 16 支由羽負責。<b>交付標準：</b>影片須能直接放入遊戲使用；若有動作不清楚、互動感不足、物件錯位或場景變形，負責人應自行診斷並重生，不以「已生成」視為完成。</p></div>
-  <div class="box"><b style="font-size:13px">製作者自主完成流程</b><ol class="rules" style="margin-top:6px"><li><b>理解：</b>閱讀本支劇情、玩家操作、起始圖與相關設定，不等待宜逐支交代動作。</li><li><b>構思：</b>自行決定如何呈現操作過程、動作節奏、接觸回饋及結束狀態，讓玩家看得懂也感受得到互動。</li><li><b>生成：</b>自行撰寫完整提示詞並生成，不使用宜代寫的提示詞作為前置條件。</li><li><b>自檢與修正：</b>逐項檢查動作連貫性、手部與物件、場景一致性、鏡頭穩定及互動效果；不合格就自行調整、重生。</li><li><b>交付：</b>提交可直接放入遊戲的影片，並簡要說明已檢查的項目及仍存在的限制。</li></ol></div>
-  <div class="box"><b style="font-size:13px">共同畫面規格</b><ul class="rules" style="margin-top:6px"><li>三腳架固定機位，鏡頭不移動、不縮放</li><li>動作俐落，前 2.5～3 秒內完成並收回，之後畫面靜止</li><li>序章 S1–S2 手部穿白色蕾絲泡泡袖；S3 起為鼠尾草綠睡衣袖口</li><li>背景、門窗顏色、煙霧濃度與第一格完全一致</li><li>不得自行增加角色、手指、道具或場景物件；不得讓物件瞬間消失、穿模或無故變形</li></ul></div>
-  ${phases.map(([p, ids, col]) => { const list = ids.flatMap(id => vids.filter(v => v.node === id)); return list.length ? `<div class="ptitle"><span class="stage-tag" style="background:${col}">${p}</span><span class="n">${list.length} 支</span></div><div class="grid g3">${list.map(a => `<div class="anim-brief">${assetCard(a)}</div></div>`).join('')}</div>` : ''; }).join('')}`;
+  <div class="page-h"><h2>程式特效</h2><p>動畫影片已取消，不需再產任何影片。全部轉場與四個結局改由程式特效呈現，羽、崙專心把場景圖生成好即可。</p></div>
+  <div class="box" style="border-left:4px solid #6B4C9A"><b style="font-size:13px">分工調整（2026-12-16 定案）</b><p style="margin:6px 0 0"><b>羽、崙：</b>專心製作場景圖與劇情插畫，不用再產動畫影片。已經做好的動畫不要丟掉，傳給宜放進報告版成果畫廊當製作過程展示。</p><p style="margin:6px 0 0"><b>宜：</b>負責程式特效系統（GSAP 推鏡、粒子煙霧與火星、熱浪扭曲、心跳暗角、噪點故障、手電筒光錐、電影黑邊等），已寫進正式遊戲，離線可跑。</p></div>
+  <div class="box"><b style="font-size:13px">特效對應場景</b><ul class="rules" style="margin-top:6px"><li>推鏡／平移：看布告欄、拿物品、走廊移動</li><li>震動／閃爍：推不開門、摸燙門把、電梯停電</li><li>煙霧粒子：開門煙衝入、浴室灌煙、塞門縫</li><li>紅光／聲波／蒸氣／光圈：警報、傳語音與打 119、洗澡、陽台呼救</li><li>電影黑邊＋各自特效：四個結局</li></ul></div>`;
 }
 
 /* ================= 5 音樂（CD 網格） ================= */
@@ -1073,13 +1069,13 @@ function renderAudio() {
 let tKind = 'all', tState = 'all', tOwner = 'all', tRev = 'all';
 function renderTable() {
   const cnt = k => { const L = ASSETS.filter(a => k === 'img' ? ['scene', 'char', 'face'].includes(a.kind) : a.kind === k); return [L.filter(a => stateOf(a) === 'repo').length, L.filter(a => stateOf(a) === 'cloud').length, L.length]; };
-  const sums = [['img', '圖片', 'image'], ['video', '動畫', 'clapperboard'], ['audio', '音樂', 'music']].map(([k, n, i]) => { const [r, c, t] = cnt(k); return `<div class="box">${ic(i)} ${n}<br><b>${r}</b> / ${t}<span style="font-size:12px;color:var(--mut)">${c ? `　另有 ${c} 張雲端上傳` : ''}</span></div>`; }).join('');
+  const sums = [['img', '圖片', 'image'], ['audio', '音樂', 'music']].map(([k, n, i]) => { const [r, c, t] = cnt(k); return `<div class="box">${ic(i)} ${n}<br><b>${r}</b> / ${t}<span style="font-size:12px;color:var(--mut)">${c ? `　另有 ${c} 張雲端上傳` : ''}</span></div>`; }).join('');
   const rows = ASSETS.filter(a => (tKind === 'all' || a.kind === tKind) && (tState === 'all' || stateOf(a) === tState) && (tOwner === 'all' || ownerOf(a) === tOwner) && (tRev === 'all' || (reviewable(a) && revOf(a) === tRev) || (tRev === 'ratio' && ratioIssue(a))));
   const chips = (arr, cur, fn) => arr.map(([v, l]) => `<button class="fchip ${cur === v ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('');
   document.getElementById('pg-table').innerHTML = `<div class="page-h"><h2>素材總表</h2><p>全部 ${ASSETS.length} 項素材，狀態依 repo 檔案自動判斷</p></div>
   <div class="sum">${sums}</div><div class="tools" style="align-items:center"><span class="muted" style="font-size:12px">人工通過後，由負責該圖的組員自己把定案圖上傳到 GitHub 專案 img/（檔名照清單、只能放 img/、上傳後群組說一聲）；一鍵打包保留作備援。</span></div>${repoCheckHtml()}
   <div class="tools"><label class="searchbox">${ic('search')}<input type="search" placeholder="搜尋檔名、內容、負責人（例：face、睡衣、羽）" aria-label="搜尋素材總表" oninput="filterTableRows(this.value)"></label></div>
-  <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['video', '動畫'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
+  <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
   <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', '待檢查'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
   <div class="tbl-wrap"><table class="xsheet"><thead><tr><th class="rn"></th><th>狀態</th><th>負責人</th><th>審核</th><th>類型</th><th>檔名</th><th>尺寸</th><th>內容</th><th>所屬劇情</th><th>參考圖／起始圖</th></tr></thead><tbody>
   ${rows.map((a, i) => { const n = a.node && nodeById(a.node); const r = getRev(a.file), st = reviewable(a) ? revOf(a) : ''; const d = DIM[a.file], bad = ratioIssue(a); return `<tr data-search="${esc((a.file + ' ' + a.title + ' ' + ownerOf(a) + ' ' + KIND_LAB[a.kind]).toLowerCase())}"><td class="rn">${i + 1}</td><td>${statePill(a)}</td><td>${esc(ownerOf(a))}</td><td>${st ? `<span class="pill rv-${st}">${REVLAB[st]}</span>${(st === 'reject' || st === 'hold') && r.reason ? `<div class="rsn">${esc(r.reason)}</div>` : ''}` : '—'}</td><td>${KIND_LAB[a.kind]}</td><td class="file mono">${esc(a.file)}</td><td class="mono" style="${bad ? 'color:#B84A24;font-weight:700' : ''}">${d ? d[0] + '×' + d[1] : '—'}${bad ? '<br>' + bad : ''}</td><td>${esc(a.title)}</td><td>${n ? `<a href="#" onclick="event.preventDefault();gotoNode('${n.id}')">${esc(n.code)}</a>` : '—'}</td><td>${esc(a.ref || '—')}</td></tr>`; }).join('')}
@@ -1261,9 +1257,9 @@ function filterReviewCards() {
 function renderProg() {
   const g = (lab, L) => { const r = L.filter(a => stateOf(a) === 'repo').length, c = L.filter(a => approvedStateOf(a) === 'cloud').length, t = L.length; return `<div class="prog">${lab}　<b>${r}</b>/${t}${c ? `（已通過 ${c}）` : ''}<div class="bar"><i style="width:${r / t * 100}%;background:var(--ok)"></i><i style="width:${c / t * 100}%;background:var(--cloud)"></i></div></div>`; };
   const imgs = ASSETS.filter(a => ['scene', 'char', 'face'].includes(a.kind));
-  document.getElementById('sideProg').innerHTML = g('圖片', imgs) + g('動畫', ASSETS.filter(a => a.kind === 'video')) + g('音樂', ASSETS.filter(a => a.kind === 'audio'));
+  document.getElementById('sideProg').innerHTML = g('圖片', imgs) + g('音樂', ASSETS.filter(a => a.kind === 'audio'));
   const k = kind => { const L = ASSETS.filter(a => kind.includes(a.kind)); return L.filter(a => stateOf(a) === 'repo').length + '/' + L.length; };
-  document.getElementById('cnt-art').textContent = k(['scene']); document.getElementById('cnt-anim').textContent = k(['video']); document.getElementById('cnt-audio').textContent = k(['audio']);
+  document.getElementById('cnt-art').textContent = k(['scene']); document.getElementById('cnt-anim').textContent = ''; document.getElementById('cnt-audio').textContent = k(['audio']);
 }
 
 /* ================= 分頁、圖層、編輯模式 ================= */
@@ -2185,7 +2181,7 @@ function initGameTab() {
         <li><b>結局：</b>總結頁「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步。</li>
         <li><b>QR 紀錄與試算表分工：</b>QR code 把整局紀錄編碼進 result.html 網址讓玩家掃碼帶走；同一局以相同 sessionId 同時送一筆到 Google 試算表供團隊統計，詳見「遊戲紀錄」分頁。</li>
         <li><b>劇情精簡版：</b>公布欄只剩頂樓上鎖公告、入門立刻洗澡、卸妝洗澡一步完成、堵住所有縫隙一次、警報停了不拆毛巾退陽台呼救；無摸貓、無陽台窗檢查、無換居家服、無筆電誘惑。</li>
-        <li><b>動畫：</b>語意檔名放進 <span class="mono">video/</span>，玩家操作判定成功後播放；已刪除 check_balcony／pick_laptop／seal_vent_gap，場景已刪除 e2_balcony／e_dress。</li>
+        <li><b>動畫：</b>已取消，不需產影片；全部轉場與結局以程式特效呈現，美術集中產場景圖。場景已刪除 e2_balcony／e_dress。</li>
       </ul></details>`;
   }
   updateGamePreview();
