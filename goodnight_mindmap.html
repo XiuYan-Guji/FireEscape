@@ -1336,13 +1336,13 @@ async function uploadImageFile(file, key) {
     const data = await new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const max = 1400; let w = img.width, h = img.height;
+        const max = 2048; let w = img.width, h = img.height;
         if (w > max || h > max) { const scale = max / Math.max(w, h); w = Math.round(w * scale); h = Math.round(h * scale); }
         const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         if (file.type !== 'image/png') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
         ctx.drawImage(img, 0, 0, w, h);
-        try { resolve(file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', .85)); }
+        try { resolve(file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', .92)); }
         catch (err) { reject(err); }
       };
       img.onerror = () => reject(new Error('圖片格式無法讀取'));
@@ -1418,6 +1418,50 @@ async function downloadImageZip(btn) {
     a.href = url; a.download = `fire_escape_images_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.zip`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);
     toast(`已打包 ${files.length} 張雲端圖片`);
+  } catch (e) { console.error(e); toast('打包失敗，請重新整理網站後再試'); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = old; hydrate(btn); } }
+}
+
+function approvedPackAssets() {
+  return ASSETS.filter(a => ['scene', 'char', 'face', 'item'].includes(a.kind) && !a.legacy
+    && finalStatusOf(a) === 'approved' && CLOUD[ckey(a.file)]);
+}
+async function downloadApprovedZip(btn) {
+  const files = approvedPackAssets();
+  if (!files.length) { toast('目前沒有已人工通過、且在雲端有圖的素材'); return; }
+  const old = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = '打包中…'; }
+  try {
+    const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+    const manifest = ['《火場逃生》已通過圖片打包清單', '',
+      '使用方式：把這個 ZIP 解壓到 FireEscape-repo 資料夾（與 index.html 同一層），',
+      '選擇「取代」同名檔案；img/ 裡的圖片會一次全部更新。',
+      '解壓後請刪除這個清單檔，再用 GitHub Desktop Commit → Push origin。', '',
+      '注意：雲端存的是網站顯示版（最長邊 2048px）；若手邊有更高解析原檔，優先用原檔取代同名檔案。', '',
+      ...files.map(a => { const r = getRev(a.file); return `img/${a.file}｜${a.title}｜通過：${r.finalBy || ''} ${String(r.finalAt || '').slice(0, 16).replace('T', ' ')}`; })
+    ].join('\n');
+    const entries = [{ name: '_通過清單.txt', bytes: enc.encode(manifest) }];
+    for (const a of files) {
+      const b64 = (String(CLOUD[ckey(a.file)]).split(',')[1] || '');
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      entries.push({ name: 'img/' + a.file, bytes });
+    }
+    for (const e of entries) {
+      const name = enc.encode(e.name), crc = zipCrc32(e.bytes), size = e.bytes.length;
+      const local = new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,...name]);
+      chunks.push(local, e.bytes);
+      const cen = new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,0,0,0,0,0,0,...zipU32(0),...zipU32(offset),...name]);
+      central.push(cen); offset += local.length + size;
+    }
+    const centralSize = central.reduce((n, x) => n + x.length, 0);
+    const end = new Uint8Array([0x50,0x4b,0x05,0x06,0,0,0,0,...zipU16(entries.length),...zipU16(entries.length),...zipU32(centralSize),...zipU32(offset),0,0]);
+    const blob = new Blob([...chunks, ...central, end], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    const d = new Date(), pad = x => String(x).padStart(2, '0');
+    link.href = url; link.download = `fire_escape_approved_img_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.zip`;
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast(`已打包 ${files.length} 張已通過圖片（img/ 結構）`);
   } catch (e) { console.error(e); toast('打包失敗，請重新整理網站後再試'); }
   finally { if (btn) { btn.disabled = false; btn.innerHTML = old; hydrate(btn); } }
 }
@@ -2060,6 +2104,7 @@ function renderReview() {
   const approved = uploaded.filter(a => finalStatusOf(a) === 'approved').length;
   document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>羽、崙負責圖片與影片：丟圖先套進遊戲 UI 本機預覽，確認後送審；AI 初審後由人工決定通過或退回修改。</p></div>
     <div class="repo-warn">正式檔放進 repo 的 img/，遊戲才讀得到新圖</div>
+    <div class="tools" style="margin-bottom:10px"><button class="sbtn g" onclick="downloadApprovedZip(this)">${ic('download')}一鍵打包已通過圖片（${approvedPackAssets().length} 張，img/ 結構）</button><span class="muted" style="font-size:12px">只打包人工通過定案的圖；下載後解壓到 FireEscape-repo 取代同名檔，再 Commit → Push，一次全部進遊戲。</span></div>
     <div class="review-intro"><b>驗收流程</b>
     <p style="margin:5px 0 0">丟圖依檔名自動套進遊戲 UI 本機預覽（不上傳、不覆蓋）→ 按「送審」上傳待審版本並跑 AI 初審 → 人工通過或退回修改，舊圖、退件原因與版本紀錄都保留。檔名須與素材總表完全一致。</p></div>
     <div class="tools" style="margin-bottom:10px"><span class="rvl">審核人（通過／退回前先選）：</span>
@@ -2098,11 +2143,13 @@ function showApprovalPopup(file) {
       正式檔放進 repo 的 img/，<br>遊戲才讀得到新圖</div>
     <div style="color:var(--mut);line-height:1.9;margin:0 0 18px;text-align:left">
       雲端定案不等於遊戲已更新，還差最後一步（由負責 repo 的人做）：<br>
-      1. 拿<b>原始正式檔</b>（不要用截圖；雲端存的是壓縮顯示版）<br>
-      2. 放進電腦上 <span class="mono">FireEscape-repo/img/</span>，檔名保持 <span class="mono">${esc(file)}</span> 完全一致（同名直接取代）<br>
+      1. 按下方「一鍵打包全部已通過圖片」，下載 ZIP（裡面已是 <span class="mono">img/</span> 結構）<br>
+      2. 解壓到電腦上的 <span class="mono">FireEscape-repo</span> 資料夾，選擇取代同名檔案，刪掉清單檔<br>
       3. 在 GitHub Desktop 按 Commit → Push origin<br>
-      4. 等一兩分鐘，到「遊戲預覽」分頁重新整理確認新圖出現</div>
-    <button class="sbtn" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="downloadApprovedImage('${esc(file)}')">下載雲端定案圖（顯示版）</button>
+      4. 等一兩分鐘，到「遊戲預覽」分頁重新整理確認新圖出現<br>
+      （雲端是顯示版；手邊有更高解析原檔時，優先用原檔取代同名檔。）</div>
+    <button class="sbtn g" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="downloadApprovedZip(this)">一鍵打包全部已通過圖片</button>
+    <button class="sbtn" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="downloadApprovedImage('${esc(file)}')">下載這一張</button>
     <button class="sbtn g" style="font-size:15px;padding:10px 28px" onclick="document.getElementById('mModal').classList.remove('open')">知道了</button></div>`;
   document.getElementById('mModal').classList.add('open');
 }
