@@ -315,6 +315,119 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 .cap{color:#fff;font-size:12px;margin-top:10px;text-align:center}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:10px;font-size:13px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
+
+/* ===== 遊戲預覽套用（AI 驗收中心） ===== */
+.dropzone{border:2px dashed #B9A888;background:#FFFDF7;border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.drag{border-color:#2E8B57;background:#F0F7F1}
+.dropzone b{font-size:17px}
+.dropzone p{margin:6px 0 0;color:var(--mut);font-size:13.5px;line-height:1.7}
+.pv-panel{margin-top:14px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px}
+.pv-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pv-head b{font-size:16px}
+.pv-warn{border:1px solid #EBC6B7;background:#FFF4EF;color:#8A3B1E;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;margin-bottom:10px}
+.pv-ok{border:1px solid #B8D8C0;background:#EAF4EC;color:#254E32;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;margin-bottom:10px}
+.pv-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.pv-checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pv-check{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#FAF6EE}
+.pv-check.bad{background:#FDECEC;border-color:#E5B4B4;color:#8A2B2B}
+.pv-check.good{background:#EAF4EC;border-color:#B8D8C0;color:#254E32}
+.pv-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:760px){.pv-compare{grid-template-columns:1fr}}
+.pv-compare figure{margin:0}
+.pv-compare figcaption{font-size:13px;color:var(--mut);margin-bottom:6px}
+.sub-history{margin-top:10px;font-size:13px}
+.sub-history summary{cursor:pointer;color:var(--mut)}
+.sub-item{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}
+.sub-item img{width:96px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;background:#111;flex:0 0 auto}
+.sub-item .grow{flex:1;min-width:0;line-height:1.6}
+/* 正式遊戲舞台 UI（依 FireEscape index.html 的 #stage 規格重建） */
+.gp-stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000;border:1px solid #2e2722;container-type:inline-size;font-family:'Noto Sans TC',sans-serif}
+.gp-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gp-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#2a211b,#0b0908);color:#8a8174;text-align:center;padding:20px}
+.gp-ph b{font-family:'Noto Serif TC','Songti TC',serif;font-size:27px;font-size:2.7cqw;color:#cfc7b8;font-weight:500}
+.gp-stbar{position:absolute;top:0;left:0;right:0;height:6px;height:.6cqw;background:rgba(0,0,0,.5);z-index:4}
+.gp-stbar i{display:block;height:100%;width:100%;background:#e0584a}
+.gp-face{position:absolute;left:1%;bottom:0;height:32%;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.gp-face img{height:100%;display:block}
+.gp-char{position:absolute;left:1%;bottom:0;height:32%;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.gp-char img{height:100%;display:block}
+.gp-meta{position:absolute;z-index:4;left:26%;right:2%;top:1.4%;pointer-events:none}
+.gp-meta span{display:inline-block;padding:.6cqw 1.2cqw;background:rgba(11,9,8,.72);border-radius:3px;font-size:16px;font-size:1.62cqw;color:#e8e2d6;text-shadow:0 1px 3px #000;letter-spacing:.05em}
+.gp-inv{position:absolute;left:1.2%;top:4.6%;z-index:3;pointer-events:none}
+.gp-inv .t{font-size:15px;font-size:1.5cqw;color:rgba(242,236,224,.92);margin-bottom:.4cqw;text-shadow:0 1px 3px #000}
+.gp-inv .r{display:flex;gap:.6cqw}
+.gp-inv .sl{width:7cqw;aspect-ratio:1;background:rgba(11,9,8,.62);border:1px solid rgba(232,226,214,.5);display:flex;align-items:center;justify-content:center;font-size:3cqw;overflow:hidden;color:#f2ece0}
+.gp-inv .sl img{width:92%;height:92%;object-fit:contain}
+.gp-swp{position:absolute;right:1.4%;top:6.2%;z-index:4;font-size:13px;font-size:1.3cqw;color:#8fd0ff;background:rgba(10,8,6,.7);border:1px solid #4d7ea0;border-radius:14px;padding:.4cqw 1cqw;pointer-events:none}
+.gp-chip{position:absolute;z-index:3;transform:translate(-50%,-50%);max-width:34%;padding:1cqw 1.6cqw;background:rgba(11,9,8,.74);border:1px solid rgba(232,226,214,.55);color:#f2ece0;line-height:1.35;text-align:left;pointer-events:none}
+.gp-chip.cur{background:rgba(120,80,20,.88);border-color:#f2c14e}
+.gp-chip b{color:#ff8a7a;font-weight:500;font-size:16px;font-size:1.62cqw}
+.gp-chip small{margin-left:.8cqw;color:#a89f90;font-size:14px;font-size:1.4cqw}
+.gp-chip .lb{display:block;margin-top:.3cqw;font-size:21px;font-size:2.1cqw}
+.gp-scap{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:1.2cqw 1.6cqw 2.8cqw;background:linear-gradient(transparent,rgba(0,0,0,.88) 35%);font-family:'Noto Serif TC','Songti TC',serif;font-size:21px;font-size:2.12cqw;line-height:1.75;color:#f2ece0;pointer-events:none}
+.gp-scap.hf{padding-left:calc(40% - 2cqw)}
+.gp-csel{position:absolute;inset:0;z-index:5;overflow:hidden;background:radial-gradient(ellipse 45% 70% at 50% 28%,rgba(255,226,170,.16),rgba(0,0,0,0) 70%);pointer-events:none}
+.gp-csel .pt{position:absolute;bottom:27%;height:64%;aspect-ratio:200/480;left:50%;transform:translateX(-50%)}
+.gp-csel .pt img{width:100%;height:100%;object-fit:contain;display:block}
+.gp-csel .nm{position:absolute;left:0;right:0;bottom:8%;text-align:center;color:#f2d38a;font-size:22px;font-size:2.2cqw;text-shadow:0 1px 6px #000}
+.gp-csel .nm small{display:block;color:#bba67a;font-size:15px;font-size:1.5cqw;margin-top:.2cqw}
+.gp-safe{position:absolute;inset:0;z-index:6;pointer-events:none}
+.gp-safe i{position:absolute;border:2px dashed rgba(242,193,78,.9);background:rgba(242,193,78,.08);color:#ffe9a8;font-style:normal;font-size:12px;font-size:1.2cqw;padding:.2cqw .6cqw;text-shadow:0 1px 2px #000}
+.gp-orig{position:relative;background:#111;border:1px solid #2e2722;overflow:hidden}
+.gp-orig img{width:100%;display:block}
+.gp-orig .cropband{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(224,88,74,.45) 0 10px,rgba(224,88,74,.25) 10px 20px);border-left:2px solid #e0584a;border-right:2px solid #e0584a}
+.gp-orig .croplab{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#ffd9d2;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.game-frame-wrap{border:1px solid #2e2722;background:#000;border-radius:10px;overflow:hidden}
+.game-frame{width:100%;height:min(78vh,900px);border:0;display:block;background:#000}
+
+.modal .gp-stage img{max-width:none;max-height:none;border-radius:0;background:transparent}
+
+/* ===== v2：一頁式版面（驗收中心＋遊戲預覽不需上下捲動） ===== */
+#sh-review,#sh-game{overflow:hidden}
+#pg-review,#pg-game{height:100%;max-width:none;margin:0;padding:10px 16px 12px;display:flex;flex-direction:column;box-sizing:border-box}
+.review-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.review-top h2{font-family:'Noto Serif TC',serif;font-size:22px;margin:0}
+.review-stat-inline{color:var(--mut);font-size:13px}
+.repo-warn{color:#D91616;font-size:clamp(19px,2.6vw,28px);font-weight:900;text-align:center;line-height:1.3;padding:4px 8px 8px;letter-spacing:.02em}
+.review-main{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px}
+.review-side{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.review-side .dropzone{padding:16px 12px;flex:0 0 auto}
+.review-side .dropzone p{font-size:12.5px}
+.pv-side-note{color:var(--mut);font-size:13px;line-height:1.8;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.pv-submit{font-size:14px;padding:8px 22px}
+#pg-review .pv-panel{margin-top:0;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:10px 14px}
+#pg-review .pv-head{margin-bottom:6px}
+#pg-review .pv-ok,#pg-review .pv-warn{padding:6px 10px;margin-bottom:8px;font-size:13px}
+.pv-stage-wrap{margin:0 auto;max-width:100%}
+#pg-review .pv-stage-wrap{flex:0 1 auto;min-height:0}
+#pg-review .pv-stage-wrap{max-width:calc((100vh - 480px)*1.6)}
+#pg-review .pv-empty .gp-stage{max-width:calc((100vh - 480px)*1.6)}
+.pv-empty{align-items:center;justify-content:center}
+.pv-empty .gp-stage{width:80%}
+.asset-strip{flex:0 0 auto;margin-top:10px}
+.asset-strip-h{font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.asset-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.asset-thumb{position:relative;padding:0;border:2px solid var(--line);border-radius:8px;background:#111;overflow:hidden;text-align:left;cursor:pointer}
+.asset-thumb.pend{border-color:#E8A13A}
+.asset-thumb.ok{border-color:#2E8B57}
+.asset-thumb.bad{border-color:#D91616}
+.asset-thumb img{width:100%;height:38px;object-fit:cover;display:block}
+.thumb-ph{display:flex;align-items:center;justify-content:center;height:38px;background:#EFE8DC;color:var(--mut);font-size:11px;padding:2px;text-align:center;word-break:break-all}
+.thumb-name{display:block;background:#FFFDF9;font-size:10px;line-height:1.3;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb-lab{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px}
+#pg-game .game-frame-wrap{flex:1;min-height:0;position:relative}
+#pg-game .game-frame{position:absolute;left:0;top:0;width:125%;height:125%;transform:scale(.8);transform-origin:top left}
+@media(max-width:900px){
+  #sh-review,#sh-game{overflow:auto}
+  #pg-review,#pg-game{height:auto}
+  .review-main{grid-template-columns:1fr}
+  #pg-review .gp-stage{max-height:none}
+  #pg-game .game-frame-wrap{height:72vh;flex:none}
+}
+#pg-review .gp-orig{flex:1;min-height:0}
+#pg-review .gp-orig img{height:100%;object-fit:contain}
+#pg-review .pv-compare{flex:1;min-height:0;margin-top:0}
+
 </style>
 </head>
 <body class="l-game l-art">
@@ -398,6 +511,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
   <section class="sheet scroll" id="sh-audio"><div class="page" id="pg-audio"></div></section>
   <section class="sheet scroll" id="sh-check"><div class="page" id="pg-check"></div></section>
   <section class="sheet scroll" id="sh-review"><div class="page" id="pg-review"></div></section>
+  <section class="sheet scroll" id="sh-game"><div class="page" id="pg-game"></div></section>
   <section class="sheet scroll" id="sh-booth"><div class="page" id="pg-booth"></div></section>
   <section class="sheet scroll" id="sh-table"><div class="page" id="pg-table"></div></section>
 </div>
@@ -406,6 +520,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
   <button class="tab" data-tab="map" style="--tc:#A8801F"><span data-i="route"></span>劇情心智圖</button>
   <button class="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
   <button class="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>AI 驗收中心</button>
+  <button class="tab" data-tab="game" style="--tc:#C85A32"><span data-i="gamepad-2"></span>遊戲預覽</button>
   <button class="tab" data-tab="char" style="--tc:#8fa893"><span data-i="user"></span>角色設定</button>
   <button class="tab" data-tab="art" style="--tc:#4A7C59"><span data-i="image"></span>場景美術<span class="cnt" id="cnt-art"></span></button>
   <button class="tab" data-tab="anim" style="--tc:#6B4C9A"><span data-i="clapperboard"></span>動畫<span class="cnt" id="cnt-anim"></span></button>
@@ -611,7 +726,7 @@ const SEED_REV = {
 ['close_apt_door.mp4', 'open_door_smoke.mp4', 'touch_hot_door.mp4', 'remove_towel_open.mp4', 'wet_towel.mp4', 'pick_towel.mp4', 'open_balcony_door.mp4', 'call_119.mp4', 'put_key.mp4'].forEach(f => SEED_REV[f] = ['hold', '起始圖退回重做中，等起始圖通過再做']);
 function getRev(file) { const c = REV[ckey(file)]; if (c) return c; const sd = SEED_REV[file]; return sd ? { status: sd[0], reason: sd[1], by: '宜 12/14 檢查' } : {}; }
 const REVLAB = { todo: '待製作', pending: 'AI 檢查中', pass: 'AI 檢查通過', final: '規格通過・可交付', reject: '需修正', hold: '待釐清' };
-const AI_LAB = { unconfigured: '待設定 AI 後端', checking: 'AI 初審中', pass: 'AI 初審通過・待宜驗收', reject: 'AI 初審退件', hold: '待人工確認', error: 'AI 初審失敗' };
+const AI_LAB = { unconfigured: '待設定 AI 後端', checking: 'AI 初審中', pass: 'AI 初審通過・待人工驗收', reject: 'AI 初審退件', hold: '待人工確認', error: 'AI 初審失敗' };
 function aiStatusOf(a) { return getRev(a.file).aiStatus || 'unconfigured'; }
 function finalStatusOf(a) { return getRev(a.file).finalStatus || ''; }
 function aiPill(a) {
@@ -622,7 +737,7 @@ function finalPill(a) {
   const st = finalStatusOf(a);
   if (st === 'approved') return '<span class="pill rv-final">正式定案</span>';
   if (st === 'rejected') return '<span class="pill rv-reject">最終退件</span>';
-  return '<span class="pill rv-pending">待宜最終驗收</span>';
+  return '<span class="pill rv-pending">待人工最終驗收</span>';
 }
 
 const reviewable = a => !a.base && a.kind !== 'audio';
@@ -646,7 +761,7 @@ function revBlock(a) {
 }
 function statePill(a) { const s = stateOf(a); return `<span class="pill st-${s}"><span class="dot d-${s}"></span>${STLAB[s]}</span>`; }
 function phHtml(a, iconName) {
-  if (document.body.classList.contains('edit') && ['scene', 'char', 'face'].includes(a.kind)) return `<label class="ph up">${ic('upload')}<span class="mono">${esc(a.file)}</span><span>點這裡上傳到雲端</span><input type="file" accept="image/*" onchange="uploadImg(event,'${ckey(a.file)}')"></label>`;
+  if (document.body.classList.contains('edit') && ['scene', 'char', 'face'].includes(a.kind)) return `<label class="ph up">${ic('upload')}<span class="mono">${esc(a.file)}</span><span>點這裡丟圖預覽</span><input type="file" accept="image/*" onchange="uploadImg(event,'${ckey(a.file)}')"></label>`;
   return `<div class="ph">${ic(iconName || 'circle-dashed')}<span class="mono">${esc(a.file)}</span><span>${stateOf(a) === 'wait' ? '檢查中…' : '尚未放入'}</span></div>`; }
 function lightbox(file) { const a = A[file]; const s = a && srcOf(a); if (!s) return; document.getElementById('lbImg').src = s; document.getElementById('lbCap').textContent = a.file + '｜' + a.title; document.getElementById('lightbox').classList.add('open'); }
 
@@ -671,7 +786,7 @@ function editButtons(a) {
   if (a.base) return '';
   if (a.kind === 'video' || a.kind === 'audio') return `<span class="pill">影片與音樂請直接放進 repo 的 ${a.kind === 'video' ? 'video/' : 'audio/'}</span>`;
   const k = ckey(a.file);
-  let h = `<label class="sbtn g">${ic('upload')}${CLOUD[k] ? '更換雲端圖' : '上傳到雲端'}<input type="file" accept="image/*" onchange="uploadImg(event,'${k}')"></label>`;
+  let h = `<label class="sbtn g">${ic('upload')}丟圖預覽／送審<input type="file" accept="image/*" onchange="uploadImg(event,'${k}')"></label>`;
   if (CLOUD[k]) h += `<button class="sbtn red" onclick="deleteImg('${k}','${esc(a.file)}')">${ic('trash-2')}刪除雲端圖</button>`;
   return h;
 }
@@ -1032,7 +1147,7 @@ function renderCheck() {
 
 
 /* ================= AI 初審＋宜最終驗收 ================= */
-const IMAGE_REVIEW_KINDS = ['scene', 'char', 'face'];
+const IMAGE_REVIEW_KINDS = ['scene', 'char', 'face', 'item'];
 const REVIEW_CRITERIA = [
   '檔名、檔案格式、像素尺寸、長寬比及透明背景是否符合素材規格',
   '空間格局、門窗位置、家具位置與觀看方向是否符合場景平面圖',
@@ -1041,7 +1156,7 @@ const REVIEW_CRITERIA = [
   '火焰、煙霧、光線及室內外位置是否符合設定',
   '與指定參考圖及同角色／同空間其他素材是否一致'
 ];
-function reviewAssets() { return ASSETS.filter(a => IMAGE_REVIEW_KINDS.includes(a.kind) && !a.base && !a.legacy); }
+function reviewAssets() { return ASSETS.filter(a => IMAGE_REVIEW_KINDS.includes(a.kind) && !a.legacy); }
 function reviewImageSource(a) {
   const src = srcOf(a);
   if (!src) return Promise.reject(new Error('找不到已上傳圖片'));
@@ -1147,7 +1262,7 @@ function renderReview() {
     <div class="review-intro"><b>驗收流程</b><p style="margin:5px 0 0">組員可直接在本中心選擇素材並上傳圖片 → AI 依素材規格逐項檢查 → 組員依結果自行確認與修正 → 確認符合後再放回劇情處心智圖。</p>
     <p style="margin:5px 0 0">AI 初審通過不代表完成；只有宜按下「正式定案」才算完成。AI 不得提供提示詞、生成方式或修改方向。動畫尚未納入此階段。</p></div>
     <div class="box" style="margin:14px 0;border:1px solid var(--line)"><b>直接上傳圖片進行 AI 審查</b><p style="margin:5px 0 10px;color:var(--mut);font-size:13px">先選擇對應素材，再選取圖片；圖片會上傳至該素材的雲端位置，並自動開始 AI 初審。</p><div class="tools"><select id="reviewUploadAsset" class="sbtn" style="max-width:100%;min-width:220px">${all.map(a=>`<option value="${esc(a.file)}">${esc(a.title)}｜${esc(a.file)}（${esc(ownerOf(a))}）</option>`).join('')}</select><label class="sbtn g" for="reviewImageFile">${ic('upload')}選擇圖片並送審</label><input id="reviewImageFile" type="file" accept="image/*" style="max-width:min(100%,300px)" onchange="uploadReviewImage(event)"></div></div>
-    <div class="review-stats"><div class="review-stat">待宜最終驗收<b>${pending}</b></div><div class="review-stat">AI 初審退件<b>${rejected}</b></div><div class="review-stat">待人工確認／待設定<b>${hold}</b></div><div class="review-stat">正式定案<b>${approved}</b></div></div>
+    <div class="review-stats"><div class="review-stat">待人工最終驗收<b>${pending}</b></div><div class="review-stat">AI 初審退件<b>${rejected}</b></div><div class="review-stat">待人工確認／待設定<b>${hold}</b></div><div class="review-stat">正式定案<b>${approved}</b></div></div>
     <div class="tools"><span class="rvl">負責人：</span>${[['all','全部'],...['羽','崙'].map(t=>[t,t])].map(([v,l])=>`<button class="fchip ${reviewOwnerFilter===v?'on':''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}</div>
     <div class="review-grid">${all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter).map(reviewCard).join('')}</div>`;
 }
@@ -1171,6 +1286,7 @@ function showTab(t) {
   curTab = t; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', s.id === 'sh-' + t));
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   if (t !== 'map') closeDrawer(); else requestAnimationFrame(drawWires);
+  if (t === 'game') initGameTab();
   store('tab', t); if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1429,6 +1545,637 @@ function renderBooth() {
   </div>`;
 }
 
+/* ================= 遊戲預覽套用＋送審版本紀錄 =================
+ * 流程：丟圖 → 依檔名精確判斷素材 → 本機套進正式遊戲 UI 預覽（不上傳、不覆蓋）
+ *       → 組員按「送審」才上傳為待審版本並跑 AI 初審 → 羽／崙／宜人工通過或退回。
+ * 通過前，目前雲端圖（舊版／已定案圖）保持不變；退件原因與每一版都保留在 submissions。
+ * 遊戲 UI 依 GitHub FireEscape index.html 的 #stage 規格重建：
+ * 16:10、場景 cover、左下表情高度 32%、選項 chips、底部字幕、物品欄、頂部狀態條。
+ */
+let SUB = {};
+let PV = null;
+let PV_BG = 'P3.jpg';
+let PV_MODE = 'dialogue';
+let PV_CROP = true, PV_SAFE = false, PV_ORIG = false, PV_OLD = false;
+let reviewer = '';
+let submitter = '';
+try { reviewer = localStorage.getItem('fe_reviewer') || ''; submitter = localStorage.getItem('fe_submitter') || ''; } catch (e) { }
+function setReviewer(v) { reviewer = v; try { localStorage.setItem('fe_reviewer', v); } catch (e) { } renderReview(); hydrate(); }
+function setSubmitter(v) { submitter = v; try { localStorage.setItem('fe_submitter', v); } catch (e) { } }
+
+/* 各素材在正式遊戲畫面上的文字與選項（取自 index.html 劇情節點；未進遊戲的素材用設定集節點資料） */
+const GAME_UI = {
+  'e0.jpg': { meta: '公寓大門', cap: '深夜，你回到住了好幾年的老公寓門口。', chips: [['遮感光孔', '走近大門']], face: 'smile', inv: false },
+  'e1_new.jpg': { meta: '一樓公布欄', cap: '大門旁的公布欄貼滿了公告，有幾張看起來很重要。', chips: [['遮左孔', '停下來看公布欄'], ['遮右孔', '直接搭電梯上樓']], face: 'normal', inv: false },
+  'e1_board.jpg': { meta: '一樓公布欄', cap: '公布欄上有 6 張公告，右轉門把依序選取，遮孔走近讀。', chips: [['門把右轉', '選下一張公告'], ['遮感光孔', '走近讀公告']], face: 'normal', inv: false },
+  'e_elev.jpg': { meta: '電梯', cap: '你搭電梯上到五樓。', chips: [['遮感光孔', '走出電梯']], face: 'normal', inv: false },
+  'e2.jpg': { meta: '玄關', cap: '回到家，你習慣把大門反鎖，鑰匙放進玄關櫃的小碟裡。', chips: [['遮感光孔', '把鑰匙放進小碟']], face: 'smile', inv: false },
+  'e2_balcony.jpg': { meta: '陽台', cap: '睡前，你看了一眼陽台的落地窗。', chips: [['遮左孔', '看看陽台窗戶'], ['遮右孔', '直接進房間']], face: 'normal', inv: false },
+  'e_dress.jpg': { meta: '房間', cap: '換上睡衣，準備結束這一天。', chips: [['遮感光孔', '換衣服']], face: 'smile', inv: false },
+  'e_room.jpg': { meta: '浴室', cap: '卸妝、洗臉，每天固定的日常。', chips: [['遮感光孔', '卸妝洗臉']], face: 'normal', inv: false },
+  'e_shower.jpg': { meta: '浴室', cap: '打開熱水，調好水溫。', chips: [['門把右轉', '開熱水、調水溫']], face: 'normal', inv: false },
+  'e_msg.jpg': { meta: '睡前訊息', cap: '睡前，你想傳一則語音訊息給媽媽。', chips: [['麥克風', '說「我愛你媽媽～」']], face: 'smile', inv: false },
+  'e_netflix.jpg': { meta: '臥室', cap: '躺在床上追劇，警報聲被筆電的聲音蓋過。', chips: [['遮左孔', '關燈睡覺'], ['遮右孔', '繼續追劇']], face: 'normal', inv: false },
+  'P1.jpg': { meta: '臥室', cap: '大門平常就是關緊上鎖的，你被刺耳的警報聲驚醒，空氣裡已經瀰漫著焦味。你的手只能拿得動 3 樣東西。', chips: [['遮左孔', '手機（床頭櫃）'], ['遮左孔', '錢包（書桌）'], ['遮左孔', '筆電（書桌）'], ['遮孔前往', '走出房間，到客廳']], face: 'surprised', inv: true },
+  'P2.jpg': { meta: '客廳', cap: '備用鑰匙在玄關櫃的小碟裡；拿到鑰匙就能開大門離開。', chips: [['遮左孔', '備用鑰匙（玄關櫃）'], ['遮孔前往', '到陽台'], ['遮孔前往', '回臥室']], face: 'worried', inv: true },
+  'B1.jpg': { meta: '浴室', cap: '浴室只通陽台，要原路走回客廳。濕毛巾擋不住有毒濃煙。', chips: [['遮左孔', '毛巾（沾濕）'], ['遮孔前往', '回陽台']], face: 'worried', inv: true },
+  'P9.jpg': { meta: '陽台', cap: '陽台連著浴室；這裡沒有東西可拿。', chips: [['遮孔前往', '到浴室'], ['遮孔前往', '回客廳']], face: 'worried', inv: true },
+  'P3.jpg': { meta: '大門前', cap: '你拿好鑰匙，來到大門前。這是一扇沒有貓眼的實心鐵門，看不到外面的情況，只聽得到急促的警報聲和鄰居的腳步聲。', chips: [['門把右轉', '手背測溫'], ['遮感光孔', '直接拉開']], face: 'worried', inv: true },
+  'P4.jpg': { meta: '大門前', cap: '門把是冰涼的。你的手握在上面，準備開門。外面傳來警報聲和人聲。', chips: [['遮左孔', '只開細縫'], ['遮右孔', '整個拉開']], face: 'worried', inv: true },
+  'P5.jpg': { meta: '走廊', cap: '走廊裡有淡淡的煙，警報聲很吵。盡頭的電梯就在眼前，右手邊是標著綠色逃生指示牌的安全門。', chips: [['遮左孔', '搭電梯'], ['遮右孔', '走安全門樓梯']], face: 'worried', inv: true },
+  'P6.jpg': { meta: '樓梯間', cap: '三樓樓梯間已經被濃煙堵住，要往哪裡逃？', chips: [['遮左孔', '往下衝'], ['遮右孔', '退回 5 樓'], ['雙孔', '往頂樓']], face: 'scared', inv: true },
+  'P7.jpg': { meta: '客廳', cap: '你退回五樓，立刻把大門關緊反鎖。煙正從各處縫隙往裡擠，趁還來得及，用毛巾和衣物堵住。', chips: [['遮左孔不放', '塞緊門縫'], ['雙孔', '塞緊窗縫和通風口']], face: 'worried', inv: true },
+  'P8.jpg': { meta: '客廳', cap: '縫隙都堵住了，你站在客廳中央。樓下隱約傳來消防車的鳴笛聲，卻仍有煙一點一點擠進來。', chips: [['遮左孔', '撥打 119'], ['遮右孔', '先不打']], face: 'worried', inv: true },
+  'P9b.jpg': { meta: '客廳・大門前', cap: '外面的警報聲突然停了。你不知道是火被撲滅了，還是別的原因。你站在塞好毛巾的出口前，要怎麼辦？', chips: [['遮左孔', '先隔門測溫'], ['遮右孔', '拆毛巾開門']], face: 'worried', inv: true },
+  'P10.jpg': { meta: '陽台・最後關頭', cap: '火勢蔓延進客廳，熱氣從身後逼過來。樓下的消防員正在架設雲梯，但還需要一點時間。你抓著陽台欄杆往下看，是 5 樓的高度。', chips: [['遮左孔', '關上落地窗'], ['遮右孔', '不關窗']], face: 'shout', inv: true },
+  'B2.jpg': { meta: '大門前', cap: '門縫滲煙仍整張拉開大門，高溫濃煙瞬間灌入。', chips: [['遮感光孔', '繼續']], face: 'cough', inv: true },
+  'B3.jpg': { meta: '浴室', cap: '躲進沒有對外窗的浴室關門，濃煙從通風口灌入。', chips: [['遮感光孔', '繼續']], face: 'scared', inv: true },
+  'B4.jpg': { meta: '電梯', cap: '選擇搭電梯，下降至三樓斷電受困。', chips: [['遮感光孔', '繼續']], face: 'scared', inv: true },
+  'B5.jpg': { meta: '頂樓', cap: '往頂樓跑，灰綠防火門因水塔維修上鎖。', chips: [['遮感光孔', '繼續']], face: 'scared', inv: true },
+  'B6.jpg': { meta: '客廳大門前', cap: '誤以為警報停響就是火滅了，未測溫就拆縫開門。', chips: [['遮感光孔', '繼續']], face: 'cough', inv: true },
+  'end_E1.jpg': { meta: '結局一｜逃出成功', cap: '人還在就好。你毫髮無傷衝出一樓大門，站在深夜巷口大口呼吸。', chips: [['門把右轉', '回到標題']], face: null, inv: false },
+  'end_E2.jpg': { meta: '結局二｜雲梯獲救', cap: '等到了救援。雲梯車工作籃降落地面，你平安落地。', chips: [['門把右轉', '回到標題']], face: null, inv: false },
+  'end_E3.jpg': { meta: '結局三｜電梯受困', cap: '絕對不能搭。消防員撬開斷電電梯門，你驚魂未定獲救。', chips: [['門把右轉', '回到標題']], face: null, inv: false },
+  'end_E4.jpg': { meta: '結局四｜受傷送醫', cap: '慘痛的教訓。消防員破門救出送醫，病床視角、氧氣面罩與雙手纏白紗布。', chips: [['門把右轉', '回到標題']], face: null, inv: false }
+};
+function gameUiFor(a) {
+  if (!a) return { meta: '遊戲預覽', cap: '', chips: [], face: 'normal', inv: true };
+  if (GAME_UI[a.file]) return GAME_UI[a.file];
+  const n = a.node && nodeById(a.node);
+  if (n) return {
+    meta: (n.code || n.id) + '｜' + (n.place || ''),
+    cap: (n.storybookText || n.shortDesc || '').replace(/^[「"]|[」"]$/g, ''),
+    chips: (OPS[n.id] || []).map(o => [OPLAB[o[0]][1], o[1]]),
+    face: 'normal', inv: true
+  };
+  return { meta: a.title || a.file, cap: a.title || '', chips: [['遮感光孔', '繼續']], face: 'normal', inv: true };
+}
+function previewableAssets() { return ASSETS.filter(a => ['scene', 'char', 'face', 'item'].includes(a.kind) && !a.legacy); }
+function levDist(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+function suggestFile(name) {
+  const stem = name.replace(/\.[^.]+$/, '').toLowerCase().replace(/(_v\d+|_final|_new|\(\d+\)|副本|拷貝)/g, '');
+  let best = null, bestScore = 1e9;
+  previewableAssets().forEach(a => {
+    const f = a.file, fst = f.replace(/\.[^.]+$/, '').toLowerCase();
+    let score = levDist(name.toLowerCase(), f.toLowerCase());
+    if (fst === stem) score = Math.min(score, 1);
+    if (fst.startsWith(stem) || stem.startsWith(fst)) score = Math.min(score, 2);
+    if (score < bestScore) { bestScore = score; best = f; }
+  });
+  return bestScore <= Math.max(3, Math.ceil(name.length * 0.4)) ? best : null;
+}
+async function handlePreviewFiles(files) {
+  const file = files && files[0];
+  if (!file) return;
+  if (files.length > 1) toast('一次先預覽一張，已取第一張；其餘請逐張丟入');
+  if (!file.type || !file.type.startsWith('image/')) { toast('請丟入圖片檔案（JPG／PNG）'); return; }
+  const exactAsset = A[file.name] && ['scene', 'char', 'face', 'item'].includes(A[file.name].kind) && !A[file.name].legacy ? A[file.name] : null;
+  const suggestion = exactAsset ? null : suggestFile(file.name);
+  const asset = exactAsset || (suggestion ? A[suggestion] : { file: file.name, kind: 'scene', title: '未知素材' });
+  const url = URL.createObjectURL(file);
+  const info = await new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      let hasAlpha = false;
+      try {
+        const c = document.createElement('canvas'); c.width = Math.min(96, img.naturalWidth); c.height = Math.max(1, Math.round(c.width * img.naturalHeight / img.naturalWidth));
+        const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, c.width, c.height);
+        const px = ctx.getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < px.length; i += 4) if (px[i] < 250) { hasAlpha = true; break; }
+      } catch (e) { }
+      resolve({ w: img.naturalWidth, h: img.naturalHeight, hasAlpha });
+    };
+    img.onerror = () => resolve({ w: 0, h: 0, hasAlpha: false });
+    img.src = url;
+  });
+  if (PV && PV.url) URL.revokeObjectURL(PV.url);
+  PV = { file, url, asset, exact: !!exactAsset, suggestion, w: info.w, h: info.h, hasAlpha: info.hasAlpha, submitted: false };
+  PV_ORIG = false; PV_OLD = false;
+  showTab('review'); renderReview(); hydrate();
+  const panel = document.getElementById('pvPanel');
+  if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function clearPreview() { if (PV && PV.url) URL.revokeObjectURL(PV.url); PV = null; renderReview(); hydrate(); }
+function pvToggle(k) {
+  if (k === 'crop') PV_CROP = !PV_CROP;
+  if (k === 'safe') PV_SAFE = !PV_SAFE;
+  if (k === 'orig') PV_ORIG = !PV_ORIG;
+  if (k === 'old') PV_OLD = !PV_OLD;
+  renderReview(); hydrate();
+}
+function faceSrcFor(expr) {
+  const a = A['face_f_' + (expr || 'normal') + '.png'];
+  return (a && srcOf(a)) || ('img/face_f_' + (expr || 'normal') + '.png');
+}
+function gameStageHtml(a, src, opt) {
+  opt = opt || {};
+  const ui = gameUiFor(a);
+  const isOverlay = a && (a.kind === 'char' || a.kind === 'face' || a.kind === 'item');
+  const bgAsset = A[PV_BG] || A['P3.jpg'];
+  const bgSrc = isOverlay ? ((bgAsset && srcOf(bgAsset)) || 'img/' + PV_BG) : src;
+  const chipPos = [[24, 38], [76, 38], [24, 54], [76, 54]];
+  const chips = (ui.chips || []).slice(0, 4).map((c, i) =>
+    `<div class="gp-chip${i === 0 ? ' cur' : ''}" style="left:${chipPos[i][0]}%;top:${chipPos[i][1]}%"><b>${esc(c[0])}</b><small>鍵盤 ${'ASDF'[i]}</small><span class="lb">${esc(c[1])}</span></div>`).join('');
+  let faceHtml = '';
+  if (a && a.kind === 'face') faceHtml = `<div class="gp-face"><img src="${src}" alt=""></div>`;
+  else if (ui.face) faceHtml = `<div class="gp-face"><img src="${faceSrcFor(ui.face)}" alt="" onerror="this.parentNode.style.display='none'"></div>`;
+  let charHtml = '';
+  if (a && a.kind === 'char') {
+    charHtml = PV_MODE === 'select'
+      ? `<div class="gp-csel"><div class="pt"><img src="${src}" alt=""></div><div class="nm">林小安<small>角色選擇畫面預覽（200:480）</small></div></div>`
+      : `<div class="gp-char"><img src="${src}" alt=""></div>`;
+  }
+  const invHtml = ui.inv ? `<div class="gp-inv"><div class="t">物品</div><div class="r">${[0, 1, 2].map(i =>
+    `<div class="sl">${a && a.kind === 'item' && i === 0 ? `<img src="${src}" alt="">` : i === 0 ? '🔑' : ''}</div>`).join('')}</div></div>` : '';
+  const safeHtml = PV_SAFE && !opt.noSafe ? `<div class="gp-safe">
+    <i style="left:1%;top:4%;width:24%;height:16%">物品欄</i>
+    <i style="left:26%;top:1%;width:55%;height:10%">狀態／提示文字</i>
+    <i style="left:8%;top:28%;width:84%;height:34%">選項 chips</i>
+    <i style="left:1%;bottom:0;width:20%;height:32%">表情／立繪</i>
+    <i style="left:0;right:0;bottom:0;height:24%">底部字幕（重要內容勿放此區）</i></div>` : '';
+  return `<div class="gp-stage">
+    <div class="gp-ph"><b>${esc(ui.meta || '')}</b><span>場景圖尚未放入時，正式遊戲會顯示此佔位畫面</span></div>
+    ${bgSrc ? `<img class="gp-scene" src="${bgSrc}" alt="" onerror="this.style.display='none'">` : ''}
+    <div class="gp-stbar"><i></i></div>
+    ${invHtml}<div class="gp-swp">🔄 門把右轉換選項</div>
+    <div class="gp-meta"><span>${esc(ui.meta || '')}</span></div>
+    ${chips}${charHtml}${faceHtml}
+    <div class="gp-scap${faceHtml ? ' hf' : ''}">${esc(ui.cap || '')}</div>
+    ${safeHtml}</div>`;
+}
+function cropBands(w, h) {
+  if (!w || !h) return null;
+  const imgR = w / h, boxR = 16 / 10;
+  if (Math.abs(imgR - boxR) < 0.01) return { x: 0, y: 0, note: '比例與遊戲畫面相同，不裁切' };
+  if (imgR > boxR) { const visible = boxR / imgR, side = (1 - visible) / 2 * 100; return { x: side, y: 0, note: `左右各裁掉約 ${side.toFixed(1)}%` }; }
+  const visible = imgR / boxR, side = (1 - visible) / 2 * 100; return { x: 0, y: side, note: `上下各裁掉約 ${side.toFixed(1)}%` };
+}
+function specChecksHtml() {
+  if (!PV) return '';
+  const a = PV.asset, out = [];
+  out.push([PV.exact, PV.exact ? `檔名完全符合：${PV.file.name}` : `檔名不符合正式清單：${PV.file.name}`]);
+  if (PV.w && PV.h) {
+    const r = PV.w / PV.h;
+    out.push([true, `尺寸 ${PV.w}×${PV.h}（${r.toFixed(2)}:1）`]);
+    if (a.kind === 'scene') out.push([Math.abs(r - 16 / 9) <= 0.08, Math.abs(r - 16 / 9) <= 0.08 ? '場景圖 16:9 符合規格' : '場景圖應為 16:9 橫式']);
+    if (a.kind === 'char') out.push([r < 1, r < 1 ? '立繪直式符合規格' : '立繪應為直式']);
+    const cb = cropBands(PV.w, PV.h);
+    if (cb && a.kind === 'scene') out.push([cb.x < 8 && cb.y < 8, '進遊戲 16:10 後：' + cb.note]);
+  } else out.push([false, '無法讀取圖片尺寸']);
+  if (a.kind === 'char' || a.kind === 'face' || a.kind === 'item')
+    out.push([PV.hasAlpha, PV.hasAlpha ? '含透明背景' : '未偵測到透明背景（白底不可假裝透明）']);
+  out.push([PV.file.size <= 8 * 1024 * 1024, `檔案 ${(PV.file.size / 1024).toFixed(0)} KB${PV.file.size > 8 * 1024 * 1024 ? '（偏大，送審會壓縮顯示版）' : ''}`]);
+  return `<div class="pv-checks">${out.map(c => `<span class="pv-check ${c[0] ? 'good' : 'bad'}">${c[0] ? '✓' : '✕'} ${esc(c[1])}</span>`).join('')}</div>`;
+}
+function previewPanelHtml() {
+  if (!PV) return '';
+  const a = PV.asset, node = a.node && nodeById(a.node);
+  const warn = PV.exact
+    ? `<div class="pv-ok">✓ 檔名完全符合，已自動套用到 <b>${esc(a.file)}</b>${node ? `（${esc(node.code)}｜${esc(node.place)}）` : ''}。這是本機預覽，尚未上傳、不會覆蓋目前雲端圖；確認後再按「送審」。</div>`
+    : `<div class="pv-warn">✕ 檔名 <b>${esc(PV.file.name)}</b> 不在正式清單內，不能直接送審。${PV.suggestion ? `最接近的正式檔名是 <b>${esc(PV.suggestion)}</b>，下方先用該場景預覽；請把檔案改成這個名字後重新丟入。` : '找不到接近的正式檔名，請對照素材總表確認檔名後重新丟入。'}</div>`;
+  const bgSelect = (a.kind === 'char' || a.kind === 'face' || a.kind === 'item')
+    ? `<label>疊加背景場景 <select class="sbtn" onchange="PV_BG=this.value;renderReview();hydrate()">${previewableAssets().filter(x => x.kind === 'scene').map(x => `<option value="${esc(x.file)}" ${x.file === PV_BG ? 'selected' : ''}>${esc(x.file)}｜${esc(x.title)}</option>`).join('')}</select></label>` : '';
+  const modeSelect = a.kind === 'char'
+    ? `<label>立繪預覽方式 <select class="sbtn" onchange="PV_MODE=this.value;renderReview();hydrate()"><option value="dialogue" ${PV_MODE === 'dialogue' ? 'selected' : ''}>對話左下（高度 32%）</option><option value="select" ${PV_MODE === 'select' ? 'selected' : ''}>角色選擇畫面（200:480）</option></select></label>` : '';
+  let origHtml = '';
+  if (PV_ORIG) {
+    const cb = cropBands(PV.w, PV.h);
+    origHtml = `<div class="gp-orig" style="margin-top:10px"><img src="${PV.url}" alt="">
+      ${cb && cb.x ? `<div class="cropband" style="left:0;width:${cb.x}%"></div><div class="cropband" style="right:0;width:${cb.x}%"></div>` : ''}
+      ${cb && cb.y ? `<div class="cropband" style="left:0;right:0;top:0;bottom:auto;height:${cb.y}%"></div><div class="cropband" style="left:0;right:0;bottom:0;top:auto;height:${cb.y}%"></div>` : ''}
+      <div class="croplab">原圖對照：紅色斜線＝進遊戲 16:10 後被裁掉的範圍${cb ? '（' + esc(cb.note) + '）' : ''}</div></div>`;
+  }
+  const oldSrc = PV.exact ? srcOf(a) : null;
+  const oldHtml = PV_OLD ? `<div class="pv-compare">
+      <figure><figcaption>新圖（本機預覽）</figcaption>${gameStageHtml(a, PV.url, { noSafe: true })}</figure>
+      <figure><figcaption>目前雲端／repo 圖（送審與審核期間保留）</figcaption>${oldSrc ? gameStageHtml(a, oldSrc, { noSafe: true }) : '<div class="box">目前尚無舊圖</div>'}</figure></div>` : '';
+  return `<div class="pv-panel" id="pvPanel">
+    <div class="pv-head"><b>遊戲畫面預覽</b><span class="pill mono">${esc(PV.file.name)}</span>
+      <span class="pill">${esc(KIND_LAB[a.kind] || a.kind)}</span>${node ? `<span class="pill">${esc(node.code)}</span>` : ''}
+      <span class="pill">負責人 ${esc(ownerOf(a))}</span><span style="flex:1"></span>
+      <button class="sbtn" onclick="clearPreview()">清除預覽</button></div>
+    ${warn}
+    ${gameStageHtml(a, PV.url)}
+    ${specChecksHtml()}
+    <div class="pv-tools">${bgSelect}${modeSelect}
+      <button class="sbtn ${PV_SAFE ? 'g' : ''}" onclick="pvToggle('safe')">${PV_SAFE ? '✓ ' : ''}顯示 UI 遮擋／安全區</button>
+      <button class="sbtn ${PV_ORIG ? 'g' : ''}" onclick="pvToggle('orig')">${PV_ORIG ? '✓ ' : ''}原圖與裁切範圍對照</button>
+      <button class="sbtn ${PV_OLD ? 'g' : ''}" onclick="pvToggle('old')">${PV_OLD ? '✓ ' : ''}與目前舊圖並排比較</button>
+      <span style="flex:1"></span>
+      <label>送審人 <select class="sbtn" onchange="setSubmitter(this.value)">${['羽', '崙', '宜'].map(t => `<option ${t === (submitter || ownerOf(a)) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <button class="sbtn g" ${PV.exact && !PV.submitted ? '' : 'disabled'} onclick="submitPreview()">${PV.submitted ? '已送審（待人工審核）' : '確認無誤，送審'}</button>
+    </div>
+    <p style="margin:0;color:var(--mut);font-size:13px;line-height:1.7">裁切鎖定正式遊戲的置中 cover，不開放拖移位置，避免預覽與進遊戲後不一致。送審後會上傳為「待審版本」並自動跑 AI 初審；人工通過前，舊圖仍是目前版本。</p>
+    ${origHtml}${oldHtml}</div>`;
+}
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1400; let w = img.width, h = img.height;
+        if (w > max || h > max) { const scale = max / Math.max(w, h); w = Math.round(w * scale); h = Math.round(h * scale); }
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (file.type !== 'image/png') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(img, 0, 0, w, h);
+        try { resolve(file.type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', .85)); }
+        catch (err) { reject(err); }
+      };
+      img.onerror = () => reject(new Error('圖片格式無法讀取'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('讀取圖片失敗'));
+    reader.readAsDataURL(file);
+  });
+}
+async function loadSubmissions() {
+  try { const r = await fetch(FB + '/submissions.json'); if (r.ok) { SUB = (await r.json()) || {}; scheduleRender(); } } catch (e) { }
+}
+function submissionsOf(file) {
+  const box = SUB[ckey(file)] || {};
+  return Object.entries(box).map(([id, v]) => Object.assign({ id }, v)).sort((x, y) => String(y.submittedAt || y.id).localeCompare(String(x.submittedAt || x.id)));
+}
+function pendingSubmission(file) { return submissionsOf(file).find(s => s.status === 'pending') || null; }
+async function putSubmission(file, id, data) {
+  const r = await fetch(`${FB}/submissions/${encodeURIComponent(ckey(file))}/${encodeURIComponent(id)}.json`,
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  if (!r.ok) throw new Error('雲端儲存失敗（' + r.status + '）');
+  if (!SUB[ckey(file)]) SUB[ckey(file)] = {};
+  SUB[ckey(file)][id] = data;
+}
+async function updateSubmission(file, id, patch) {
+  const cur = (SUB[ckey(file)] || {})[id];
+  if (!cur) return false;
+  try { await putSubmission(file, id, Object.assign({}, cur, patch)); return true; }
+  catch (e) { toast('版本紀錄儲存失敗，請檢查網路'); return false; }
+}
+async function submitPreview() {
+  if (!PV || !PV.exact || PV.submitted) return;
+  const a = PV.asset, by = submitter || ownerOf(a);
+  try {
+    toast('正在上傳待審版本…');
+    const data = await compressImageFile(PV.file);
+    const id = String(Date.now());
+    const sub = {
+      file: a.file, image: data, status: 'pending', aiStatus: 'checking',
+      submittedAt: new Date().toISOString(), submittedBy: by,
+      originalName: PV.file.name, originalSize: PV.file.size, width: PV.w, height: PV.h
+    };
+    await putSubmission(a.file, id, sub);
+    await saveRev(a.file, { aiStatus: 'checking', aiReport: null, pendingSubmission: id, submittedAt: sub.submittedAt, submittedBy: by });
+    PV.submitted = true;
+    toast('已送審：舊圖保留，等待 AI 初審與人工審核');
+    renderReview(); hydrate();
+    await runAiReview(a.file, data, id);
+  } catch (err) {
+    console.error('送審失敗：', err);
+    toast('送審失敗：' + (err.message || '請檢查網路或雲端權限'));
+  }
+}
+function openGamePreview(file, src, label) {
+  const a = A[file]; if (!a || !src) return;
+  document.getElementById('mBox').innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <b>${esc(file)}</b><span class="pill">${esc(label || '遊戲畫面預覽')}</span><span style="flex:1"></span>
+    <button class="sbtn" onclick="document.getElementById('mModal').classList.remove('open')">關閉 ✕</button></div>
+    ${gameStageHtml(a, src)}
+    <p style="color:var(--mut);font-size:13px;line-height:1.7;margin:10px 0 0">正式遊戲 UI：16:10、場景 cover 裁切、左下表情、選項 chips、底部字幕與物品欄皆已套上。</p>`;
+  document.getElementById('mModal').classList.add('open');
+  hydrate();
+}
+function initGameTab() {
+  const el = document.getElementById('pg-game');
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  let src = 'https://xiuyan-guji.github.io/FireEscape/';
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    src = location.pathname.includes('/img/') ? '../index.html' : 'index.html';
+  }
+  el.innerHTML = `<div class="page-h"><h2>遊戲預覽</h2>
+    <p>這裡直接載入正式遊戲，可在設定集網頁裡線上遊玩。沒有 Web:Bit 板子時，請在遊戲開始畫面勾選「鍵盤模式」；需要板子的關卡按 <b>S</b> 跳過，呼救關卡按 <b>V</b> 或畫面上的「模擬呼救」。</p></div>
+    <div class="tools" style="margin-bottom:10px">
+      <button class="sbtn g" onclick="reloadGame()">重新載入遊戲</button>
+      <button class="sbtn" onclick="fullscreenGame()">全螢幕遊玩</button>
+      <a class="sbtn" href="https://xiuyan-guji.github.io/FireEscape/" target="_blank" rel="noopener">在新分頁開啟正式版</a>
+    </div>
+    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen"></iframe></div>
+    <p style="color:var(--mut);font-size:13px;line-height:1.8">注意：AI 驗收中心送審／通過的雲端圖，不會自動出現在正式遊戲裡；人工通過後，仍需把正式檔放進 repo 的 <span class="mono">img/</span>（檔名須完全一致），遊戲才會讀到新圖。本分頁用來確認正式版目前的 UI 與遊玩流程。</p>`;
+}
+function reloadGame() { const f = document.getElementById('gameFrame'); if (f) f.src = f.src; }
+function fullscreenGame() { const f = document.getElementById('gameFrame'); if (f && f.requestFullscreen) f.requestFullscreen(); }
+
+/* ===== 以下覆寫舊版函式：送審不覆蓋舊圖、人工審核保留版本紀錄 ===== */
+async function runAiReview(file, suppliedImage, submissionId) {
+  const a = A[file]; if (!a || !IMAGE_REVIEW_KINDS.includes(a.kind)) return;
+  if (!AI_REVIEW_ENDPOINT) { toast('AI 後端尚未設定；目前不會假裝已完成 AI 初審'); return; }
+  await saveRev(file, { aiStatus: 'checking', aiReport: null });
+  if (submissionId) await updateSubmission(file, submissionId, { aiStatus: 'checking', aiReport: null });
+  try {
+    const imageData = suppliedImage || await reviewImageSource(a);
+    const refNames = [...new Set((a.ref || '').match(/[A-Za-z0-9_.-]+\.(?:png|jpe?g)/gi) || [])];
+    const referenceImages = [], missingReferences = [];
+    for (const refName of refNames) {
+      const refAsset = A[refName];
+      if (!refAsset || !srcOf(refAsset)) { missingReferences.push(refName); continue; }
+      try { referenceImages.push({ file: refName, imageDataUrl: await reviewImageSource(refAsset) }); }
+      catch (e) { missingReferences.push(refName); }
+    }
+    const payload = {
+      file: a.file, kind: a.kind, title: a.title, owner: ownerOf(a), node: a.node || '',
+      reference: a.ref || '', referenceImages, missingReferences, sourceSpecification: a.prompt || '',
+      criteria: REVIEW_CRITERIA, imageDataUrl: imageData,
+      policy: '逐項檢查並回報可見證據。比較時以設定集與實際參考圖為依據；只指出不符合的規格、實際畫面問題與原因；不得提供提示詞、生成方法或修改方向。缺少參考圖或資訊不足一律標示 uncertain，不得猜測。AI 初審通過不等於最終定案。'
+    };
+    const res = await fetch(AI_REVIEW_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error(`AI 後端回應 ${res.status}`);
+    const report = await res.json();
+    const decision = ['pass', 'reject', 'hold'].includes(report.decision) ? report.decision : 'hold';
+    const cleanReport = {
+      decision, summary: String(report.summary || '模型未提供摘要'),
+      checks: Array.isArray(report.checks) ? report.checks.map(c => ({
+        criterion: String(c.criterion || '未命名檢核項目'),
+        result: ['pass', 'fail', 'uncertain'].includes(c.result) ? c.result : 'uncertain',
+        evidence: String(c.evidence || ''), reason: String(c.reason || '')
+      })) : [],
+      model: String(report.model || ''), reviewedAt: report.reviewedAt || new Date().toISOString()
+    };
+    const finalDecision = cleanReport.checks.some(c => c.result === 'uncertain') && decision === 'pass' ? 'hold' : decision;
+    cleanReport.decision = finalDecision;
+    if (submissionId) await updateSubmission(file, submissionId, { aiStatus: finalDecision, aiReport: cleanReport });
+    await saveRev(file, { aiStatus: finalDecision, aiReport: cleanReport });
+    toast(finalDecision === 'pass' ? 'AI 初審通過，已送人工最終驗收' : finalDecision === 'reject' ? 'AI 初審退件（舊圖仍保留）' : 'AI 無法確認，已轉人工確認');
+  } catch (err) {
+    const report = { decision: 'hold', summary: err.message || 'AI 初審連線失敗', checks: [], reviewedAt: new Date().toISOString() };
+    if (submissionId) await updateSubmission(file, submissionId, { aiStatus: 'error', aiReport: report });
+    await saveRev(file, { aiStatus: 'error', aiReport: report });
+    toast('AI 初審失敗：請檢查後端服務');
+  }
+}
+async function setFinalReview(file, decision) {
+  const a = A[file]; if (!a) return;
+  if (!reviewer) { toast('請先在驗收中心上方選擇審核人（羽／崙／宜）'); showTab('review'); return; }
+  const pend = pendingSubmission(file);
+  const now = new Date().toISOString();
+  if (decision === 'rejected') {
+    const reason = prompt(`記錄 ${file} 的退回修改原因（只記錄不符合項目、畫面位置與正確標準）：`);
+    if (!reason || !reason.trim()) return;
+    if (pend) {
+      await updateSubmission(file, pend.id, { status: 'rejected', rejectReason: reason.trim(), reviewedBy: reviewer, reviewedAt: now });
+      await saveRev(file, { pendingSubmission: '', lastRejectedAt: now, lastRejectedBy: reviewer, lastRejectReason: reason.trim() });
+      toast('已退回修改：原因與該版本已保留，目前舊圖不變');
+    } else {
+      const ok = await saveRev(file, { finalStatus: 'rejected', finalReason: reason.trim(), finalBy: reviewer, finalAt: now });
+      if (ok) toast('已記錄最終退件');
+    }
+    renderAll(); return;
+  }
+  if (!confirm(pend
+    ? `確認 ${file} 的待審版本已符合設定集要求？\n通過後新版將成為目前雲端圖；舊版會封存到版本紀錄。`
+    : `確認 ${file} 已符合設定集要求，正式定案？`)) return;
+  if (pend) {
+    try {
+      const old = CLOUD[ckey(file)];
+      if (old && old !== pend.image) {
+        const archiveId = 'archived-' + Date.now();
+        await putSubmission(file, archiveId, {
+          file, image: old, status: 'superseded', submittedAt: now, submittedBy: '系統封存（通過新版前的舊圖）',
+          reviewedBy: reviewer, reviewedAt: now
+        });
+      }
+      const r = await fetch(`${FB}/images/${encodeURIComponent(ckey(file))}.json`,
+        { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pend.image) });
+      if (!r.ok) throw new Error('雲端儲存失敗（' + r.status + '）');
+      CLOUD[ckey(file)] = pend.image;
+      await updateSubmission(file, pend.id, { status: 'approved', reviewedBy: reviewer, reviewedAt: now });
+    } catch (err) { toast('定案失敗：' + err.message); return; }
+  }
+  const ok = await saveRev(file, { finalStatus: 'approved', finalReason: '', finalBy: reviewer, finalAt: now, pendingSubmission: '' });
+  renderAll();
+  if (ok) showApprovalPopup(file);
+}
+function subStatusLab(s) {
+  return { pending: '待人工審核', approved: '已通過定案', rejected: '已退回修改', superseded: '舊版封存' }[s.status] || s.status;
+}
+function reviewCard(a) {
+  const r = getRev(a.file), st = aiStatusOf(a), final = finalStatusOf(a);
+  const pend = pendingSubmission(a.file);
+  const src = pend ? pend.image : srcOf(a);
+  const report = (pend && pend.aiReport) || r.aiReport || {};
+  const checks = Array.isArray(report.checks) ? report.checks : [];
+  const stage = src ? gameStageHtml(a, src, { noSafe: true })
+    : `<div class="gp-stage"><div class="gp-ph"><b>${esc(a.file)}</b><span>尚未上傳圖片</span></div></div>`;
+  const checkHtml = checks.map(c => `<div class="rv-check"><b>${esc(c.criterion)}</b><span class="pill ${c.result === 'pass' ? 'rv-pass' : c.result === 'fail' ? 'rv-reject' : 'rv-hold'}">${c.result === 'pass' ? '符合' : c.result === 'fail' ? '不符合' : '未確認'}</span>${c.evidence || c.reason ? `<small>${esc([c.evidence, c.reason].filter(Boolean).join('｜'))}</small>` : ''}</div>`).join('');
+  const aiReport = report.summary ? `<div class="rej ${report.decision === 'reject' ? 'reject' : 'hold'}" style="margin-top:8px"><div><b>AI 初審報告</b><br>${esc(report.summary)}${report.model ? `<br><small>模型：${esc(report.model)}</small>` : ''}</div></div>${checkHtml}` : '';
+  const pendNote = pend ? `<div class="rej hold" style="margin-top:8px"><div><b>待審新版</b>：${esc(pend.submittedBy || '')} 送審於 ${esc(String(pend.submittedAt || '').slice(0, 16).replace('T', ' '))}。上方是新版套進遊戲 UI 的畫面；人工通過前，目前舊圖仍保留。</div></div>` : '';
+  const actions = `<div class="rv-actions">
+    ${src ? `<button class="sbtn" onclick="openGamePreview('${a.file}', ${pend ? `pendingSubmission('${a.file}').image` : `srcOf(A['${a.file}'])`}, '${pend ? '待審新版' : '目前版本'}')">${ic('gamepad-2')}放大遊戲預覽</button>` : ''}
+    <button class="sbtn g" ${!AI_REVIEW_ENDPOINT || !src ? 'disabled title="需先設定 AI 後端並有圖片"' : ''} onclick="runAiReview('${a.file}', ${pend ? `pendingSubmission('${a.file}').image` : 'null'}, ${pend ? `'${pend.id}'` : 'null'})">${ic('scan-eye')}${st === 'checking' ? '檢查中…' : '執行／重跑 AI 初審'}</button>
+    <button class="sbtn" ${!src ? 'disabled' : ''} onclick="setFinalReview('${a.file}','approved')">${ic('check')}人工通過・正式定案</button>
+    <button class="sbtn red" ${!src ? 'disabled' : ''} onclick="setFinalReview('${a.file}','rejected')">${ic('x')}退回修改</button>
+  </div>`;
+  const finalNote = final === 'approved' ? `<div class="rej" style="background:#EAF4EC;border-color:#B8D8C0;color:#254E32">正式定案（${esc(r.finalBy || '')}）</div>`
+    : final === 'rejected' ? `<div class="rej"><div><b>最終退件</b><br>${esc(r.finalReason || '')}</div></div>` : '';
+  const subs = submissionsOf(a.file);
+  const history = subs.length ? `<details class="sub-history"><summary>版本紀錄（${subs.length} 版，含退件原因）</summary>${subs.map(s => `
+    <div class="sub-item">${s.image ? `<img src="${s.image}" alt="">` : ''}
+      <div class="grow"><b>${esc(subStatusLab(s))}</b>｜${esc(s.submittedBy || '')}｜${esc(String(s.submittedAt || '').slice(0, 16).replace('T', ' '))}
+      ${s.width ? `<br>原始尺寸 ${s.width}×${s.height}` : ''}
+      ${s.aiStatus ? `<br>AI：${esc(AI_LAB[s.aiStatus] || s.aiStatus)}` : ''}
+      ${s.reviewedBy ? `<br>審核：${esc(s.reviewedBy)} ${esc(String(s.reviewedAt || '').slice(0, 16).replace('T', ' '))}` : ''}
+      ${s.rejectReason ? `<br><span style="color:#8A2B2B">退回原因：${esc(s.rejectReason)}</span>` : ''}
+      </div>
+      ${s.image ? `<button class="sbtn" onclick="openGamePreview('${a.file}', submissionsOf('${a.file}').find(x=>x.id==='${s.id}').image, '${esc(subStatusLab(s))}')">預覽</button>` : ''}
+    </div>`).join('')}</details>` : '';
+  return `<article class="review-card"><div>${stage}</div><div class="rv-content">
+    <div class="at">${esc(a.file)} <span class="hspace"></span>${pend ? '<span class="pill rv-pending">待審新版</span>' : final ? (final === 'approved' ? '<span class="pill rv-final">正式定案</span>' : '<span class="pill rv-reject">最終退件</span>') : aiPill(a)}</div>
+    <div class="am"><span class="pill">${esc(ownerOf(a))} 負責</span><span class="pill">${esc(a.title)}</span>${a.node ? `<span class="pill">${esc(a.node)}</span>` : ''}</div>
+    ${pendNote}${finalNote}${aiReport}${actions}${history}</div></article>`;
+}
+function renderReview() {
+  const all = reviewAssets(), uploaded = all.filter(a => !!srcOf(a) || !!pendingSubmission(a.file));
+  const pending = all.filter(a => !!pendingSubmission(a.file)).length;
+  const rejected = uploaded.filter(a => aiStatusOf(a) === 'reject' && !finalStatusOf(a)).length;
+  const hold = uploaded.filter(a => ['hold', 'error', 'unconfigured'].includes(aiStatusOf(a)) && !finalStatusOf(a)).length;
+  const approved = uploaded.filter(a => finalStatusOf(a) === 'approved').length;
+  document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>羽、崙負責圖片與影片：丟圖先套進遊戲 UI 本機預覽，確認後送審；AI 初審後由人工決定通過或退回修改。</p></div>
+    <div class="review-intro"><b>驗收流程</b>
+    <p style="margin:5px 0 0">① 把圖片丟進下方區域，系統依檔名判斷素材與劇情節點，套進正式遊戲 UI 預覽（16:10、cover 裁切、表情、選項、字幕、物品欄）。檔名必須與素材總表完全一致，不符合會警告並提示建議檔名，不能直接送審。</p>
+    <p style="margin:5px 0 0">② 本機預覽不會上傳、不會覆蓋舊圖。按「送審」後才上傳為待審版本並跑 AI 初審；人工通過前舊圖保留，退回修改的原因與每一版都留在版本紀錄。</p>
+    <p style="margin:5px 0 0">③ AI 初審通過不代表完成；人工按「通過・正式定案」才算完成。通過後仍需把正式檔放進 repo 的 <span class="mono">img/</span>，正式遊戲才會讀到新圖。</p></div>
+    <div class="tools" style="margin-bottom:10px"><span class="rvl">審核人（通過／退回前先選）：</span>
+      <select class="sbtn" onchange="setReviewer(this.value)"><option value="">尚未選擇</option>${['羽', '崙', '宜'].map(t => `<option ${t === reviewer ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <span class="rvl">負責人篩選：</span>${[['all', '全部'], ...['羽', '崙'].map(t => [t, t])].map(([v, l]) => `<button class="fchip ${reviewOwnerFilter === v ? 'on' : ''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}
+    </div>
+    <label class="dropzone" id="pvDrop" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')"
+      ondrop="event.preventDefault();this.classList.remove('drag');handlePreviewFiles(event.dataTransfer.files)">
+      <b>把美術素材丟到這裡，或點一下選擇圖片</b>
+      <p>支援場景圖／劇情插畫 JPG、角色立繪／表情／道具 PNG。系統會依檔名自動判斷場景位置並套進遊戲畫面。<br>
+      例：<span class="mono">P3.jpg</span>、<span class="mono">ev_corridor_pajama.jpg</span>、<span class="mono">face_f_worried.png</span>、<span class="mono">char_f_pajama.png</span></p>
+      <input type="file" accept="image/*" style="display:none" onchange="handlePreviewFiles(this.files);this.value=''">
+    </label>
+    ${previewPanelHtml()}
+    <div class="review-stats"><div class="review-stat">待人工審核（待審新版）<b>${pending}</b></div><div class="review-stat">AI 初審退件<b>${rejected}</b></div><div class="review-stat">待人工確認／待設定<b>${hold}</b></div><div class="review-stat">正式定案<b>${approved}</b></div></div>
+    <div class="review-grid">${all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter).map(reviewCard).join('')}</div>`;
+}
+/* 舊上傳入口改走預覽送審，避免一上傳就覆蓋雲端圖 */
+function uploadImg(ev, key) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (file) handlePreviewFiles([file]);
+}
+async function uploadReviewImage(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (file) handlePreviewFiles([file]);
+}
+
+/* ===== v2：一頁式驗收中心、預覽預設 80%、通過後紅色大字提醒 ===== */
+let PV_ZOOM = 80;
+function showApprovalPopup(file) {
+  document.getElementById('mBox').innerHTML = `<div style="text-align:center;padding:8px 4px">
+    <div style="font-size:15px;color:#254E32;font-weight:700">✓ ${esc(file)} 已正式定案</div>
+    <div style="color:#D91616;font-size:clamp(24px,4.5vw,38px);font-weight:900;line-height:1.35;margin:16px 0">
+      正式檔放進 repo 的 img/，<br>遊戲才讀得到新圖</div>
+    <p style="color:var(--mut);line-height:1.8;margin:0 0 18px">雲端定案不等於遊戲已更新。請把原始正式檔以相同檔名放進 repo 的 <span class="mono">img/</span> 並 push，再到「遊戲預覽」分頁確認。</p>
+    <button class="sbtn" style="font-size:15px;padding:10px 28px" onclick="document.getElementById('mModal').classList.remove('open')">知道了</button></div>`;
+  document.getElementById('mModal').classList.add('open');
+}
+function previewControlsHtml() {
+  if (!PV) return `<div class="pv-side-note">丟入圖片後，這裡會顯示規格檢查與送審按鈕。<br>檔名須與素材總表完全一致。</div>`;
+  const a = PV.asset;
+  const bgSelect = (a.kind === 'char' || a.kind === 'face' || a.kind === 'item')
+    ? `<label>背景場景 <select class="sbtn" onchange="PV_BG=this.value;renderReview();hydrate()">${previewableAssets().filter(x => x.kind === 'scene').map(x => `<option value="${esc(x.file)}" ${x.file === PV_BG ? 'selected' : ''}>${esc(x.file)}</option>`).join('')}</select></label>` : '';
+  const modeSelect = a.kind === 'char'
+    ? `<label>立繪方式 <select class="sbtn" onchange="PV_MODE=this.value;renderReview();hydrate()"><option value="dialogue" ${PV_MODE === 'dialogue' ? 'selected' : ''}>對話左下</option><option value="select" ${PV_MODE === 'select' ? 'selected' : ''}>角色選擇</option></select></label>` : '';
+  return `${specChecksHtml()}
+    <div class="pv-tools">${bgSelect}${modeSelect}
+      <button class="sbtn ${PV_SAFE ? 'g' : ''}" onclick="pvToggle('safe')">安全區</button>
+      <button class="sbtn ${PV_ORIG ? 'g' : ''}" onclick="pvToggle('orig')">裁切對照</button>
+      <button class="sbtn ${PV_OLD ? 'g' : ''}" onclick="pvToggle('old')">舊圖比較</button>
+    </div>
+    <div class="pv-tools">
+      <label>送審人 <select class="sbtn" onchange="setSubmitter(this.value)">${['羽', '崙', '宜'].map(t => `<option ${t === (submitter || ownerOf(a)) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <button class="sbtn" onclick="clearPreview()">清除</button>
+      <button class="sbtn g pv-submit" ${PV.exact && !PV.submitted ? '' : 'disabled'} onclick="submitPreview()">${PV.submitted ? '已送審' : '送審'}</button>
+    </div>`;
+}
+function previewPanelHtml() {
+  if (!PV) return `<div class="pv-panel pv-empty" id="pvPanel">
+    <div class="gp-stage" style="width:${PV_ZOOM}%">
+      <div class="gp-ph"><b>遊戲畫面預覽</b><span>丟入圖片後自動套進正式遊戲 UI（預設 ${PV_ZOOM}%）</span></div>
+      <div class="gp-stbar"><i></i></div>
+      <div class="gp-scap">場景、表情、選項、字幕與物品欄都會一起顯示。</div>
+    </div></div>`;
+  const a = PV.asset, node = a.node && nodeById(a.node);
+  const warn = PV.exact
+    ? `<div class="pv-ok">✓ ${esc(a.file)}${node ? `（${esc(node.code)}｜${esc(node.place)}）` : ''} 本機預覽中，尚未上傳。</div>`
+    : `<div class="pv-warn">✕ ${esc(PV.file.name)} 不在正式清單，不能送審。${PV.suggestion ? `請改名為 <b>${esc(PV.suggestion)}</b> 後重新丟入（下方先以該場景預覽）。` : '請對照素材總表確認檔名。'}</div>`;
+  let origHtml = '';
+  if (PV_ORIG) {
+    const cb = cropBands(PV.w, PV.h);
+    origHtml = `<div class="gp-orig"><img src="${PV.url}" alt="">
+      ${cb && cb.x ? `<div class="cropband" style="left:0;width:${cb.x}%"></div><div class="cropband" style="right:0;width:${cb.x}%"></div>` : ''}
+      ${cb && cb.y ? `<div class="cropband" style="left:0;right:0;top:0;bottom:auto;height:${cb.y}%"></div><div class="cropband" style="left:0;right:0;bottom:0;top:auto;height:${cb.y}%"></div>` : ''}
+      <div class="croplab">紅色斜線＝進遊戲後被裁掉的範圍${cb ? '（' + esc(cb.note) + '）' : ''}</div></div>`;
+  }
+  const oldSrc = PV.exact ? srcOf(a) : null;
+  const oldHtml = PV_OLD ? `<div class="pv-compare">
+      <figure><figcaption>新圖</figcaption>${gameStageHtml(a, PV.url, { noSafe: true })}</figure>
+      <figure><figcaption>目前舊圖</figcaption>${oldSrc ? gameStageHtml(a, oldSrc, { noSafe: true }) : '<div class="box">尚無舊圖</div>'}</figure></div>` : '';
+  const mainStage = (PV_ORIG || PV_OLD) ? '' : `<div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${gameStageHtml(a, PV.url)}</div>`;
+  return `<div class="pv-panel" id="pvPanel">
+    <div class="pv-head"><b>遊戲畫面預覽</b><span class="pill mono">${esc(PV.file.name)}</span>
+      <span class="pill">${esc(KIND_LAB[a.kind] || a.kind)}</span>${node ? `<span class="pill">${esc(node.code)}</span>` : ''}
+      <span style="flex:1"></span>
+      <label>縮放 <select class="sbtn" onchange="PV_ZOOM=+this.value;renderReview();hydrate()">${[60, 80, 100].map(z => `<option value="${z}" ${z === PV_ZOOM ? 'selected' : ''}>${z}%</option>`).join('')}</select></label>
+    </div>
+    ${warn}${mainStage}${origHtml}${oldHtml}</div>`;
+}
+function assetThumbHtml(a) {
+  const pend = pendingSubmission(a.file), src = pend ? pend.image : srcOf(a);
+  const final = finalStatusOf(a), ai = aiStatusOf(a);
+  const cls = pend ? 'pend' : final === 'approved' ? 'ok' : final === 'rejected' || ai === 'reject' ? 'bad' : '';
+  const lab = pend ? '待審' : final === 'approved' ? '定案' : final === 'rejected' ? '退件' : ai === 'pass' ? 'AI通過' : '';
+  return `<button class="asset-thumb ${cls}" title="${esc(a.file)}｜${esc(a.title)}｜${esc(ownerOf(a))} 負責" onclick="openReviewModal('${a.file}')">
+    ${src ? `<img src="${src}" alt="" loading="lazy">` : `<span class="thumb-ph">${esc(a.file.replace(/\.(jpg|png)$/, ''))}</span>`}
+    <span class="thumb-name">${esc(a.file)}</span>${lab ? `<span class="thumb-lab">${lab}</span>` : ''}</button>`;
+}
+function openReviewModal(file) {
+  const a = A[file]; if (!a) return;
+  const pend = pendingSubmission(file), src = pend ? pend.image : srcOf(a);
+  const r = getRev(file), report = (pend && pend.aiReport) || r.aiReport || {};
+  const subs = submissionsOf(file);
+  document.getElementById('mBox').innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <b>${esc(file)}</b><span class="pill">${esc(a.title)}</span><span class="pill">${esc(ownerOf(a))} 負責</span>
+      ${pend ? '<span class="pill rv-pending">待審新版</span>' : ''}<span style="flex:1"></span>
+      <button class="sbtn" onclick="document.getElementById('mModal').classList.remove('open')">關閉 ✕</button></div>
+    <div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${src ? gameStageHtml(a, src, { noSafe: true }) : `<div class="gp-stage"><div class="gp-ph"><b>${esc(file)}</b><span>尚未上傳圖片</span></div></div>`}</div>
+    ${report.summary ? `<div class="rej ${report.decision === 'reject' ? 'reject' : 'hold'}" style="margin-top:8px"><div><b>AI 初審</b><br>${esc(report.summary)}</div></div>` : ''}
+    <div class="rv-actions" style="margin-top:10px">
+      <button class="sbtn g" ${!src ? 'disabled' : ''} onclick="runAiReview('${file}', ${pend ? `pendingSubmission('${file}').image` : 'null'}, ${pend ? `'${pend.id}'` : 'null'}).then(()=>openReviewModal('${file}'))">AI 初審</button>
+      <button class="sbtn" ${!src ? 'disabled' : ''} onclick="setFinalReview('${file}','approved')">人工通過・正式定案</button>
+      <button class="sbtn red" ${!src ? 'disabled' : ''} onclick="setFinalReview('${file}','rejected').then(()=>openReviewModal('${file}'))">退回修改</button>
+    </div>
+    ${subs.length ? `<details class="sub-history"><summary>版本紀錄（${subs.length} 版）</summary>${subs.map(s => `
+      <div class="sub-item">${s.image ? `<img src="${s.image}" alt="">` : ''}
+      <div class="grow"><b>${esc(subStatusLab(s))}</b>｜${esc(s.submittedBy || '')}｜${esc(String(s.submittedAt || '').slice(0, 16).replace('T', ' '))}
+      ${s.reviewedBy ? `<br>審核：${esc(s.reviewedBy)}` : ''}${s.rejectReason ? `<br><span style="color:#8A2B2B">退回原因：${esc(s.rejectReason)}</span>` : ''}</div></div>`).join('')}</details>` : ''}`;
+  document.getElementById('mModal').classList.add('open');
+  hydrate();
+}
+function renderReview() {
+  const all = reviewAssets();
+  const pending = all.filter(a => !!pendingSubmission(a.file)).length;
+  const approved = all.filter(a => finalStatusOf(a) === 'approved').length;
+  const list = all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter);
+  document.getElementById('pg-review').innerHTML = `
+    <div class="review-top">
+      <h2>AI 驗收中心</h2>
+      <span class="review-stat-inline">待審 <b>${pending}</b>｜定案 <b>${approved}</b>／${all.length}</span>
+      <span style="flex:1"></span>
+      <label>審核人 <select class="sbtn" onchange="setReviewer(this.value)"><option value="">尚未選擇</option>${['羽', '崙', '宜'].map(t => `<option ${t === reviewer ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${[['all', '全部'], ...['羽', '崙'].map(t => [t, t])].map(([v, l]) => `<button class="fchip ${reviewOwnerFilter === v ? 'on' : ''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}
+    </div>
+    <div class="repo-warn">正式檔放進 repo 的 img/，遊戲才讀得到新圖</div>
+    <div class="review-main">
+      <div class="review-side">
+        <label class="dropzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')"
+          ondrop="event.preventDefault();this.classList.remove('drag');handlePreviewFiles(event.dataTransfer.files)">
+          <b>丟圖到這裡，或點選圖片</b>
+          <p>依檔名自動判斷場景並套進遊戲 UI<br><span class="mono">P3.jpg</span>・<span class="mono">face_f_worried.png</span>・<span class="mono">char_f_pajama.png</span></p>
+          <input type="file" accept="image/*" style="display:none" onchange="handlePreviewFiles(this.files);this.value=''">
+        </label>
+        ${previewControlsHtml()}
+      </div>
+      ${previewPanelHtml()}
+    </div>
+    <div class="asset-strip">
+      <div class="asset-strip-h">全部素材（點縮圖看遊戲預覽與審核）</div>
+      <div class="asset-thumbs">${list.map(assetThumbHtml).join('')}</div>
+    </div>`;
+}
+function initGameTab() {
+  const el = document.getElementById('pg-game');
+  if (!el || el.dataset.done) return;
+  el.dataset.done = '1';
+  let src = 'https://xiuyan-guji.github.io/FireEscape/';
+  if (location.protocol === 'http:' || location.protocol === 'https:')
+    src = location.pathname.includes('/img/') ? '../index.html' : 'index.html';
+  el.innerHTML = `<div class="review-top"><h2>遊戲預覽</h2>
+      <span class="review-stat-inline">正式遊戲・預設 80%・無板子請勾「鍵盤模式」，S 跳過、V 模擬呼救</span>
+      <span style="flex:1"></span>
+      <button class="sbtn" onclick="reloadGame()">重新載入</button>
+      <button class="sbtn g" onclick="fullscreenGame()">全螢幕</button></div>
+    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen"></iframe></div>`;
+}
+
 function renderAll() {
   renderMap(); renderChar(); renderArt(); renderAnim(); renderAudio(); renderCheck(); renderReview(); renderBooth(); renderTable(); renderProg();
   if (selId && document.getElementById('drawer').classList.contains('open')) { document.getElementById('dBody').innerHTML = drawerHtml(nodeById(selId)); }
@@ -1439,9 +2186,9 @@ window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
   const t = (location.hash || '').slice(1) || load('tab') || 'map';
-  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'table'].includes(t) ? t : 'map');
+  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table'].includes(t) ? t : 'map');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
-  syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadRepo(); loadBooth();
+  syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadSubmissions(); loadRepo(); loadBooth();
 });
 </script>
 </body>
