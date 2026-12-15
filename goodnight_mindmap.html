@@ -1330,13 +1330,13 @@ function renderOverview() {
   const cards = groups.map(([lab, f]) => { const st = stat(ASSETS.filter(f)); return `<div class="ov-card"><h3>${lab}</h3><div class="ov-num">${st.done}<span style="font-size:18px"> / ${st.total}</span></div><div>完成率 ${st.pct}%</div><div class="ov-bar"><i style="width:${st.pct}%"></i></div></div>`; }).join('');
   const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && approvedSrcOf(a)).length;
   const MEMBERS = [
-    ['宜', '組長', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
-    ['羽', '美術・動畫', ['場景圖與劇情插畫生成與修正', '角色立繪與表情圖製作', '依五項規格自主檢查（檔名／比例／空間／劇情／一致性）', '依退件原因修正並重新送審', `已定案 ${own('羽')} 張`]],
-    ['崙', '美術・動畫', ['場景圖與劇情插畫生成與修正', '轉場動畫影片製作', '去背透明與尺寸比例調整', '依退件原因修正並重新送審', `已定案 ${own('崙')} 張`]],
-    ['帆', '實體美工', ['實體板件設計與尺寸規劃', '印刷檔案製作（300 dpi）', '互動機構與感光孔平台製作', '設備尺寸量測與擺攤配置', '現場組裝與展示布置']]];
+    ['宜', '程式設計（組長）', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整', '12/24 10:20 實際擺攤展示與解說'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
+    ['羽', '美術・動畫', ['場景圖與劇情插畫生成與修正', '角色立繪與表情圖製作', '依五項規格自主檢查（檔名／比例／空間／劇情／一致性）', '依退件原因修正並重新送審', `已定案 ${own('羽')} 張`, '擺攤前置製作加量：展示素材提前全數完成', '備用圖與備用影片準備', '製作交接清單（擺攤當天不克出席，以前置製作補足）']],
+    ['崙', '美術・動畫', ['場景圖與劇情插畫生成與修正', '轉場動畫影片製作', '去背透明與尺寸比例調整', '依退件原因修正並重新送審', `已定案 ${own('崙')} 張`, '12/24 10:20 實際擺攤展示與解說']],
+    ['帆', '實體美工', ['實體板件設計與尺寸規劃', '印刷檔案製作（300 dpi）', '互動機構與感光孔平台製作', '設備尺寸量測與擺攤配置', '現場組裝與展示布置', '12/24 10:20 實際擺攤展示與解說']]];
   const canEditAva = document.body.classList.contains('edit') && !document.body.classList.contains('present');
   const team = MEMBERS.map(([n, role, desc, tech]) => { const av = AVATARS[n] || load('ava_' + n); const list = Array.isArray(desc) ? `<ul>${desc.map(d => `<li>${d}</li>`).join('')}</ul>` : desc; const techHtml = tech ? `<div class="ov-tech"><b>技術串接</b><ul>${tech.map(d => `<li>${d}</li>`).join('')}</ul></div>` : ''; return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" ${canEditAva ? `title="點一下更換頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>` : `<div class="ov-ava" ${canEditAva ? `title="點一下上傳頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${list}</div>${techHtml}</div>`; }).join('');
-  document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
+  document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>1151 教學軟體設計與評鑑（Courseware Design and Evaluation）專案製作｜互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。12/24 10:20 實際擺攤展示。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
 }
 PAGE_RENDER.overview = () => renderOverview();
 let AVATARS = {};
