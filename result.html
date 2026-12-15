@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120d0a">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <title>火場逃生｜你的火場紀錄</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -75,7 +76,7 @@ var ENDS={E1:['毫髮無傷逃出來了','你毫髮無傷衝出一樓大門，�
  E2:['雲梯救援，平安落地','雲梯車的工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。'],
  E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。'],
  E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。']};
-var ITM={p:'手機',k:'鑰匙',w:'錢包',l:'筆電',c:'麻糬',t:'毛巾'};
+var ITM={p:'手機',k:'鑰匙',w:'錢包',t:'毛巾'};
 var GEN={n0s:{g:'只帶手機和鑰匙、立刻行動，是逃生的正確做法。',x:'逃生要帶的只有手機和鑰匙。手機、錢包可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。'},
  n3t:{g:'把門縫、窗縫都堵住，煙就少很多。',x:'煙從任何一道縫都能進來，要把門縫、窗縫、通風口都堵住。別為了財物耽誤時間，東西可以補，人只有一個。'}};
 var QN={g:'g',d:'d',b:'b',f:'b'};
@@ -85,8 +86,9 @@ function tbl(key,idx,q,fv,ph){
  return TB[key]}
 function pick(t,idx){if(!t)return null;for(var i=0;i<t.o.length;i++)if(t.o[i].i===idx)return t.o[i];return null}
 function parse(){var m=location.hash.match(/d=([^&]+)/);if(!m)return null;var s=decodeURIComponent(m[1]).split('~');if(s.length<3)return null;
- var o={end:s[0],fv:s[1]==='f1',t:+s[2]||0,steps:[]};
- for(var i=3;i<s.length;i++){var a=s[i].split(':');o.steps.push({k:a[0],i:+a[1],q:a[2]||'b',dt:(+a[3]||0)/10,x:a[4]||''})}return o}
+ var o={end:s[0],fv:s[1]==='f1',t:+s[2]||0,sid:'',steps:[]},si=3;
+ if(s.length>3&&s[3].indexOf(':')<0){o.sid=s[3];si=4}
+ for(var i=si;i<s.length;i++){var a=s[i].split(':');o.steps.push({k:a[0],i:+a[1],q:a[2]||'b',dt:(+a[3]||0)/10,x:a[4]||''})}return o}
 var QS=[
  ['開門前，應該怎麼確認門外安不安全？',['用手背輕觸門把測溫','直接把門整個拉開看','用手掌握住門把'],0,'先用手背摸門把，手背比手心敏感，就算燙到也不影響之後抓握；只開一條細縫觀察，有高溫濃煙就立刻關門。'],
  ['火災時，可以搭電梯下樓嗎？',['可以，比較快','不行，要走逃生樓梯往下'],1,'火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，絕對不搭電梯。'],
@@ -109,11 +111,11 @@ function stepInfo(s,d){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),tit
  else{var o=pick(t,s.i);lab=o?o.l:'（沒有做出選擇）';why=o?o.w:'';if(!good&&t){var b=pick(t,t.g);if(b&&b!==o)best=b.l}}
  return{title:title,lab:lab,why:why,best:best,good:good,search:search,hes:s.i===-2}}
 var D=parse(),INFO=[],ST={n:0,ok:0,avg:0,hes:0,val:0};
-if(D){var sum=0,cn=0;D.steps.forEach(function(s){var f=stepInfo(s,D);INFO.push(f);ST.n++;if(f.good)ST.ok++;if(!f.search){sum+=s.dt;cn++}if(f.hes)ST.hes++;if(/[wlc]/.test(s.x)&&s.k==='n0s')ST.val=1});ST.avg=cn?sum/cn:0}
+if(D){var sum=0,cn=0;D.steps.forEach(function(s){var f=stepInfo(s,D);INFO.push(f);ST.n++;if(f.good)ST.ok++;if(!f.search){sum+=s.dt;cn++}if(f.hes)ST.hes++;if(/w/.test(s.x)&&s.k==='n0s')ST.val=1});ST.avg=cn?sum/cn:0}
 function typeOf(){var bad=ST.n-ST.ok,fast=ST.avg<=8,slow=ST.avg>=20;
  if(ST.n&&bad===0)return fast?{e:'🧭',n:'沉著的逃生指揮官',tag:'每一步都選對，而且反應很快。',tr:['聽到警報，你沒有賴床','開門前，你先確認了溫度','火場裡你的腦袋是清楚的']}:{e:'🔍',n:'穩紮穩打的觀察家',tag:'每一步都選對，你習慣想清楚再行動。',tr:['你不衝動，每個決定都有依據','多花一點時間確認，換來全部做對','下次再快一點，就是完美逃生']};
  if(ST.hes>0)return{e:'🧊',n:'壓力下會定格的人',tag:'在最關鍵的時刻，你愣住了一下。',tr:['這很正常，大多數人遇到火災都會先僵住','但是火場裡每一秒煙都在逼近','平時先想好「第一步做什麼」，就能少愣一下']};
- if(ST.val)return{e:'🎒',n:'捨不得放手的守護者',tag:'你想把重要的東西一起帶走。',tr:['手機、錢包、筆電、毛孩，都是你在乎的','但火場裡每多拿一樣，煙就靠近一步','東西可以補，人只有一個']};
+ if(ST.val)return{e:'🎒',n:'捨不得放手的守護者',tag:'你想把重要的東西一起帶走。',tr:['手機、錢包，都是你在乎的','但火場裡每多拿一樣，煙就靠近一步','東西可以補，人只有一個']};
  if(bad>=3&&ST.avg<6)return{e:'⚡',n:'憑直覺衝刺的行動派',tag:'你動作很快，但有些決定來不及想。',tr:['反應快是優點，警報一響你就動了','不過「先測溫、再開門」要比快更重要','快一秒，也要快得對']};
  return{e:'🌱',n:'正在學習的逃生新手',tag:'有幾個選擇可以做得更好。',tr:['你已經做對了一部分','看看每一步的「為什麼」，下次就會更穩','知道原因，比背規則更有用']}}
 var T=D?typeOf():null,slides=[],cur=0,quiz={score:0,done:0};
@@ -124,7 +126,7 @@ function S(html,o){slides.push({h:html,o:o||{}})}
 (function build(){
  var dt=(D&&D.t)?new Date(D.t*60000):null,ds=dt?(dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
  if(D&&ENDS[D.end]){
-  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">'+nm('你的','的')+'<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p><div class="nmbox"><label for="nmi">你的名字（可以不填）</label><input id="nmi" type="text" maxlength="10" placeholder="輸入名字或暱稱" autocomplete="off" autocapitalize="off"><small>只會顯示在你的手機上，不會傳給任何人。</small></div>'+(ds?'<p class="mut">'+ds+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
+  S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">'+nm('你的','的')+'<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p><div class="nmbox"><label for="nmi">你的名字（可以不填）</label><input id="nmi" type="text" maxlength="10" placeholder="輸入名字或暱稱" autocomplete="off" autocapitalize="off"><small>只會顯示在你的手機上，不會傳給任何人。</small></div>'+(ds?'<p class="mut">'+ds+'</p>':'')+(D.sid?'<p class="mut" style="font-size:13px">紀錄編號 '+esc(D.sid)+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
   S('<div class="rv"><p class="kick">'+nm('你的結局','的結局')+'</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
   S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b data-n="'+ST.ok+'">0</b><span>個最佳解</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">'+(ST.ok===ST.n?'每一個選擇都是最佳解。':'其中 '+(ST.n-ST.ok)+' 個選擇，還有更好的做法。')+'</p></div>',{count:1});
   var spd=Math.max(.08,Math.min(1,1-ST.avg/40)),acc=ST.n?ST.ok/ST.n:0;
