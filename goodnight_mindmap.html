@@ -722,7 +722,7 @@ const SEED_REV = {
 ['face_f_surprised.png', 'face_f_worried.png', 'face_f_cough.png', 'face_f_scared.png', 'face_f_shout.png', 'face_f_pain.png', 'face_f_sad.png', 'face_f_relieved.png'].forEach(f => SEED_REV[f] = ['pending', '已去背成透明 PNG；仍須依素材規格完成自主檢查，不以等待宜驗收作為完成條件。']);
 ['close_apt_door.mp4', 'open_door_smoke.mp4', 'touch_hot_door.mp4', 'remove_towel_open.mp4', 'wet_towel.mp4', 'pick_towel.mp4', 'open_balcony_door.mp4', 'call_119.mp4', 'put_key.mp4'].forEach(f => SEED_REV[f] = ['hold', '起始圖退回重做中，等起始圖通過再做']);
 function getRev(file) { const c = REV[ckey(file)]; if (c) return c; const sd = SEED_REV[file]; return sd ? { status: sd[0], reason: sd[1], by: '宜 12/14 檢查' } : {}; }
-const REVLAB = { todo: '待製作', pending: 'AI 檢查中', pass: 'AI 檢查通過', final: '規格通過・可交付', reject: '需修正', hold: '待釐清' };
+const REVLAB = { todo: '待製作', pending: '待檢查', pass: 'AI 檢查通過', final: '規格通過・可交付', reject: '需修正', hold: '待釐清' };
 const AI_LAB = { unconfigured: '待設定 AI 後端', checking: 'AI 初審中', pass: 'AI 初審通過・待人工驗收', reject: 'AI 初審退件', hold: '待人工確認', error: 'AI 初審失敗' };
 function aiStatusOf(a) { return getRev(a.file).aiStatus || 'unconfigured'; }
 function finalStatusOf(a) { return getRev(a.file).finalStatus || ''; }
@@ -739,7 +739,18 @@ function finalPill(a) {
 
 const reviewable = a => !a.base && a.kind !== 'audio';
 const ownerOf = a => getRev(a.file).owner || defaultOwner(a);
-function revOf(a) { const r = getRev(a.file); const has = stateOf(a) === 'repo' || stateOf(a) === 'cloud'; if (!has && r.status !== 'reject' && r.status !== 'hold' && r.status !== 'final') return 'todo'; return r.status || 'pending'; }
+function revOf(a) {
+  const r = getRev(a.file);
+  if (r.finalStatus === 'approved') return 'final';
+  if (r.finalStatus === 'rejected') return 'reject';
+  if (r.aiStatus === 'pass') return 'pass';
+  if (r.aiStatus === 'reject') return 'reject';
+  if (r.aiStatus === 'hold' || r.aiStatus === 'error') return 'hold';
+  if (r.aiStatus === 'checking') return 'pending';
+  const has = stateOf(a) === 'repo' || stateOf(a) === 'cloud';
+  if (!has && r.status !== 'reject' && r.status !== 'hold' && r.status !== 'final') return 'todo';
+  return r.status || 'pending';
+}
 function revPills(a) {
   if (!reviewable(a)) return `<span class="pill">${ic('user')}${esc(ownerOf(a))}</span>`;
   const st = revOf(a);
@@ -1036,7 +1047,7 @@ function renderTable() {
   document.getElementById('pg-table').innerHTML = `<div class="page-h"><h2>素材總表</h2><p>全部 ${ASSETS.length} 項素材，狀態依 repo 檔案自動判斷</p></div>
   <div class="sum">${sums}</div><div class="tools" style="align-items:center"><button class="sbtn g" onclick="downloadImageZip(this)">${ic('download')}一鍵打包圖片（ZIP）</button><span class="muted" style="font-size:12px">打包目前已上傳至網站的圖片；尚未上傳及影片不會包含在內。</span></div>${repoCheckHtml()}
   <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['video', '動畫'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
-  <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', 'AI 檢查中'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
+  <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', '待檢查'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
   <div class="tbl-wrap"><table class="xsheet"><thead><tr><th class="rn"></th><th>狀態</th><th>負責人</th><th>審核</th><th>類型</th><th>檔名</th><th>尺寸</th><th>內容</th><th>所屬劇情</th><th>參考圖／起始圖</th></tr></thead><tbody>
   ${rows.map((a, i) => { const n = a.node && nodeById(a.node); const r = getRev(a.file), st = reviewable(a) ? revOf(a) : ''; const d = DIM[a.file], bad = ratioIssue(a); return `<tr><td class="rn">${i + 1}</td><td>${statePill(a)}</td><td>${esc(ownerOf(a))}</td><td>${st ? `<span class="pill rv-${st}">${REVLAB[st]}</span>${(st === 'reject' || st === 'hold') && r.reason ? `<div class="rsn">${esc(r.reason)}</div>` : ''}` : '—'}</td><td>${KIND_LAB[a.kind]}</td><td class="file mono">${esc(a.file)}</td><td class="mono" style="${bad ? 'color:#B84A24;font-weight:700' : ''}">${d ? d[0] + '×' + d[1] : '—'}${bad ? '<br>' + bad : ''}</td><td>${esc(a.title)}</td><td>${n ? `<a href="#" onclick="event.preventDefault();gotoNode('${n.id}')">${esc(n.code)}</a>` : '—'}</td><td>${esc(a.ref || '—')}</td></tr>`; }).join('')}
   </tbody></table></div>`;
@@ -1913,7 +1924,7 @@ async function submitPreview() {
       originalName: PV.file.name, originalSize: PV.file.size, width: PV.w, height: PV.h
     };
     await putSubmission(a.file, id, sub);
-    await saveRev(a.file, { aiStatus: 'checking', aiReport: null, pendingSubmission: id, submittedAt: sub.submittedAt, submittedBy: by });
+    await saveRev(a.file, { aiStatus: 'checking', aiReport: null, status: 'pending', pendingSubmission: id, submittedAt: sub.submittedAt, submittedBy: by });
     PV.submitted = true;
     toast('已送審：舊圖保留，等待 AI 初審與人工審核');
     renderReview(); hydrate();
@@ -2002,7 +2013,7 @@ async function runAiReview(file, suppliedImage, submissionId) {
     const finalDecision = cleanReport.checks.some(c => c.result === 'uncertain') && decision === 'pass' ? 'hold' : decision;
     cleanReport.decision = finalDecision;
     if (submissionId) await updateSubmission(file, submissionId, { aiStatus: finalDecision, aiReport: cleanReport });
-    await saveRev(file, { aiStatus: finalDecision, aiReport: cleanReport });
+    await saveRev(file, { aiStatus: finalDecision, aiReport: cleanReport, status: finalDecision === 'pass' ? 'pass' : finalDecision === 'reject' ? 'reject' : 'hold' });
     toast(finalDecision === 'pass' ? 'AI 初審通過，已送人工最終驗收' : finalDecision === 'reject' ? 'AI 初審退件（舊圖仍保留）' : 'AI 無法確認，已轉人工確認');
   } catch (err) {
     const report = { decision: 'hold', summary: err.message || 'AI 初審連線失敗', checks: [], reviewedAt: new Date().toISOString() };
@@ -2021,7 +2032,7 @@ async function setFinalReview(file, decision) {
     if (!reason || !reason.trim()) return;
     if (pend) {
       await updateSubmission(file, pend.id, { status: 'rejected', rejectReason: reason.trim(), reviewedBy: reviewer, reviewedAt: now });
-      await saveRev(file, { pendingSubmission: '', lastRejectedAt: now, lastRejectedBy: reviewer, lastRejectReason: reason.trim() });
+      await saveRev(file, { pendingSubmission: '', status: 'reject', lastRejectedAt: now, lastRejectedBy: reviewer, lastRejectReason: reason.trim() });
       toast('已退回修改：原因與該版本已保留，目前舊圖不變');
     } else {
       const ok = await saveRev(file, { finalStatus: 'rejected', finalReason: reason.trim(), finalBy: reviewer, finalAt: now });
@@ -2049,7 +2060,7 @@ async function setFinalReview(file, decision) {
       await updateSubmission(file, pend.id, { status: 'approved', reviewedBy: reviewer, reviewedAt: now });
     } catch (err) { toast('定案失敗：' + err.message); return; }
   }
-  const ok = await saveRev(file, { finalStatus: 'approved', finalReason: '', finalBy: reviewer, finalAt: now, pendingSubmission: '' });
+  const ok = await saveRev(file, { finalStatus: 'approved', finalReason: '', finalBy: reviewer, finalAt: now, pendingSubmission: '', status: 'final' });
   renderAll();
   if (ok) showApprovalPopup(file);
 }
