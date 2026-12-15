@@ -459,7 +459,8 @@ body.present .sub{font-size:14px}
 #presentBtn.on{background:#2E8B57;color:#fff}
 /* ===== 成果總覽（功能 B，僅報告模式顯示） ===== */
 .tab[data-tab="overview"]{display:none}
-body.present .tab[data-tab="overview"]{display:inline-flex}
+body.present .tab[data-tab="overview"],body.edit .tab[data-tab="overview"]{display:inline-flex}
+body.present .ov-ava{cursor:default}
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
 .ov-card{background:#fff;border:1px solid #e3d9c8;border-radius:14px;padding:18px}
 .ov-card h3{margin:0 0 6px;font-size:20px}
@@ -1330,10 +1331,11 @@ function renderOverview() {
   const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && approvedSrcOf(a)).length;
   const MEMBERS = [
     ['宜', '組長', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
-    ['羽', '美術・動畫', `圖片與影片製作（已定案 ${own('羽')} 張）`],
-    ['崙', '美術・動畫', `圖片與影片製作（已定案 ${own('崙')} 張）`],
-    ['帆', '實體美工', '實體板件、印刷與擺攤製作']];
-  const team = MEMBERS.map(([n, role, desc, tech]) => { const av = AVATARS[n] || load('ava_' + n); const list = Array.isArray(desc) ? `<ul>${desc.map(d => `<li>${d}</li>`).join('')}</ul>` : desc; const techHtml = tech ? `<div class="ov-tech"><b>技術串接</b><ul>${tech.map(d => `<li>${d}</li>`).join('')}</ul></div>` : ''; return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" title="點一下更換頭像" onclick="uploadAvatar('${n}')">` : `<div class="ov-ava" title="點一下上傳頭像" onclick="uploadAvatar('${n}')">${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${list}</div>${techHtml}</div>`; }).join('');
+    ['羽', '美術・動畫', ['場景圖與劇情插畫生成與修正', '角色立繪與表情圖製作', '依五項規格自主檢查（檔名／比例／空間／劇情／一致性）', '依退件原因修正並重新送審', `已定案 ${own('羽')} 張`]],
+    ['崙', '美術・動畫', ['場景圖與劇情插畫生成與修正', '轉場動畫影片製作', '去背透明與尺寸比例調整', '依退件原因修正並重新送審', `已定案 ${own('崙')} 張`]],
+    ['帆', '實體美工', ['實體板件設計與尺寸規劃', '印刷檔案製作（300 dpi）', '互動機構與感光孔平台製作', '設備尺寸量測與擺攤配置', '現場組裝與展示布置']]];
+  const canEditAva = document.body.classList.contains('edit') && !document.body.classList.contains('present');
+  const team = MEMBERS.map(([n, role, desc, tech]) => { const av = AVATARS[n] || load('ava_' + n); const list = Array.isArray(desc) ? `<ul>${desc.map(d => `<li>${d}</li>`).join('')}</ul>` : desc; const techHtml = tech ? `<div class="ov-tech"><b>技術串接</b><ul>${tech.map(d => `<li>${d}</li>`).join('')}</ul></div>` : ''; return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" ${canEditAva ? `title="點一下更換頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>` : `<div class="ov-ava" ${canEditAva ? `title="點一下上傳頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${list}</div>${techHtml}</div>`; }).join('');
   document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
 }
 PAGE_RENDER.overview = () => renderOverview();
@@ -1343,6 +1345,7 @@ async function loadAvatars() {
 }
 loadAvatars(); setInterval(loadAvatars, 15000);
 function uploadAvatar(name) {
+  if (!document.body.classList.contains('edit') || document.body.classList.contains('present')) { toast('頭像只能在編輯模式上傳'); return; }
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
   inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image();
     img.onload = async () => { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); const m = Math.min(img.width, img.height); x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240); const url = c.toDataURL('image/jpeg', .85);
