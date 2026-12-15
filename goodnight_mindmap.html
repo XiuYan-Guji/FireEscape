@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <title>《火場逃生》遊戲設定集</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -560,6 +561,7 @@ body.present .ov-ava{cursor:default}
   <section class="sheet scroll" id="sh-booth"><div class="page" id="pg-booth"></div></section>
   <section class="sheet scroll" id="sh-table"><div class="page" id="pg-table"></div></section>
   <section class="sheet scroll" id="sh-overview"><div class="page" id="pg-overview"></div></section>
+  <section class="sheet scroll" id="sh-records"><div class="page" id="pg-records"></div></section>
 </div>
 
 <nav id="tabbar" role="tablist" aria-label="設定集分頁">
@@ -574,6 +576,7 @@ body.present .ov-ava{cursor:default}
   <button class="tab" role="tab" data-tab="audio" style="--tc:#C85A32"><span data-i="music"></span>音樂<span class="cnt" id="cnt-audio"></span></button>
   <button class="tab" role="tab" data-tab="check" style="--tc:#B84A24"><span data-i="check"></span>檢核表</button>
   <button class="tab" role="tab" data-tab="booth" style="--tc:#5C4B3B"><span data-i="package"></span>實體美工</button>
+  <button class="tab" role="tab" data-tab="records" style="--tc:#2E8B57"><span data-i="table-2"></span>遊戲紀錄</button>
 </nav>
 <button id="navToggle" type="button" aria-label="收合或展開分頁目錄" onclick="toggleNav()">收合目錄 ▲</button>
 
@@ -614,15 +617,15 @@ const ROOT = NODES.find(n => n.id === 'ROOT');
 Object.assign(ROOT, {
   code: '故事核心', place: '世界觀', title: '《火場逃生》',
   shortDesc: '深夜台北 30 年老公寓 5 樓，1 樓樓梯間起火。主角林小安獨居，回家習慣反鎖大門。玩家用 Web:Bit 門把與感光孔做出每一個逃生選擇，結局為 2 生還＋2 代價。',
-  items: [{ name: '操作方式', tag: 'Web:Bit', leftChoice: '右轉門把：切換選項、決定前進方向（只右轉）', rightChoice: '遮左孔＝要、遮右孔＝不要；對麥克風大聲說話＝呼救' }]
+  items: [{ name: '操作方式', tag: 'Web:Bit', leftChoice: '藍點提示可互動物件（與物件綁定）；右轉門把切換選項（只右轉）、遮孔確認；選項順序每局隨機、標籤只寫物件名', rightChoice: '滑鼠／觸控點藍點第一次選取浮標籤、第二次執行；對麥克風大聲說話＝呼救，舞台右下角有跳過／模擬按鈕' }]
 });
 
 /* 每一頁的遊戲操作（只保留操作方式） */
 const OPS = {
-  S1: [['flip', '右轉門把，依序選公布欄上的 6 張公告'], ['cover', '遮一孔走近讀公告；雙孔都遮退出公布欄']],
-  S2: [['cover', '可選「看看陽台窗戶」，P10 會浮出「這裡有地方站」的記憶']],
-  S3: [['cover', '遮孔 3 次：卸眼妝、卸唇妝、洗臉'], ['flip', '右轉門把 3 次：開浴室門、開熱水、調水溫']],
-  S4: [['mic', '對麥克風說「我愛你媽媽～」，聲音夠大就送出']],
+  S1: [['cover', '藍點高光公布欄上「頂樓防火門上鎖」公告，走近閱讀']],
+  S2: [['cover', '入門後立刻想洗澡']],
+  S3: [['cover', '卸妝一次完成'], ['flip', '右轉門把一次：轉開水龍頭洗澡']],
+  S4: [['mic', '對麥克風說「我愛你媽媽～」，聲音夠大就送出；舞台右下角浮動「跳過／模擬說話」按鈕一律可見']],
   P1: [['flip', '右轉門把換選項（臥室／客廳／陽台／浴室）'], ['cover', '遮左孔拿起、遮右孔放下（最多 3 樣）']],
   P2: [['cover', '拿起玄關櫃小碟裡的備用鑰匙']],
   B1: [['cover', '去浴室拿濕毛巾＝耽誤時間，濃煙加重']],
@@ -633,21 +636,21 @@ const OPS = {
   B3: [['cover', '躲進無窗浴室關門']],
   B4: [['flip', '選擇搭電梯，下降至 3 樓斷電']],
   P6: [['flip', '三選一：往下衝／退回 5 樓／往頂樓；讀過公布欄的玩家看不到「往頂樓」']],
-  P7: [['cover', '左孔按住 6 秒塞門縫'], ['both', '窗縫與通風口需雙孔一起遮']],
+  P7: [['both', '雙孔按住一次，堵住所有縫隙（關鍵動作按鈕醒目；抉擇全部選項同等醒目、不洩題）']],
   P8: [['cover', '左孔：撥 119；右孔：不撥']],
-  P9: [['cover', '左孔：手背隔門測溫；右孔：拆毛巾開門'], ['mic', '退到陽台，對麥克風大聲呼救']],
+  P9: [['mic', '警報停了也不拆毛巾開門，退到陽台對麥克風大聲呼救；舞台右下角浮動「跳過／模擬呼救」按鈕一律可見']],
   P10: [['cover', '左孔：關上陽台落地窗；右孔：不關']],
   B5: [['flip', '選擇往頂樓跑']],
   B6: [['cover', '未測溫就拆毛巾開門']],
-  E1: [['flip', '右轉門把或遮任一孔，回到標題']], E2: [['flip', '右轉門把或遮任一孔，回到標題']],
-  E3: [['flip', '右轉門把或遮任一孔，回到標題']], E4: [['flip', '右轉門把或遮任一孔，回到標題']]
+  E1: [['flip', '結局總結頁：「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步；顯示分支探索率']], E2: [['flip', '結局總結頁：「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步；顯示分支探索率']],
+  E3: [['flip', '結局總結頁：「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步；顯示分支探索率']], E4: [['flip', '結局總結頁：「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步；顯示分支探索率']]
 };
 const OPLAB = { flip: ['rotate-cw', '右轉門把'], cover: ['hand', '遮孔'], both: ['hand', '雙孔'], mic: ['mic', '麥克風'] };
 
 /* 每一頁對應的場景圖與劇情插畫 */
 const NODE_ART = {
-  S1: ['e0.jpg', 'e1_new.jpg', 'e1_board.jpg', 'e_elev.jpg'], S2: ['e2.jpg', 'e2_balcony.jpg'],
-  S3: ['e_dress.jpg', 'e_room.jpg', 'e_shower.jpg'], S4: ['e_msg.jpg', 'e_netflix.jpg'],
+  S1: ['e0.jpg', 'e1_new.jpg', 'e1_board.jpg', 'e_elev.jpg'], S2: ['e2.jpg'],
+  S3: ['e_room.jpg', 'e_shower.jpg'], S4: ['e_msg.jpg', 'e_netflix.jpg'],
   P1: ['P1.jpg', 'ev_wake_pajama.jpg'], P2: ['P2.jpg'], B1: ['B1.jpg'], P3: ['P3.jpg'], P4: ['P4.jpg'],
   P5: ['P5.jpg', 'ev_corridor_pajama.jpg'], B2: ['B2.jpg'], B3: ['B3.jpg'], B4: ['B4.jpg'], P6: ['P6.jpg'],
   P7: ['P7.jpg', 'ev_door_smoke_soot.jpg'], P8: ['P8.jpg'], P9: ['P9b.jpg', 'P9.jpg'],
@@ -655,11 +658,11 @@ const NODE_ART = {
   E1: ['end_E1.jpg', 'ev_rescued_soot.jpg'], E2: ['end_E2.jpg'], E3: ['end_E3.jpg'], E4: ['end_E4.jpg']
 };
 const VID_NODE = {
-  elevator_ride: 'S1', check_board: 'S1', unlock_front_door: 'S1', put_key: 'S2', check_balcony: 'S2',
-  wash_face: 'S3', turn_faucet: 'S3', send_voice_msg: 'S4', pick_phone: 'P1', pick_wallet: 'P1', pick_laptop: 'P1',
+  elevator_ride: 'S1', check_board: 'S1', unlock_front_door: 'S1', put_key: 'S2',
+  wash_face: 'S3', turn_faucet: 'S3', send_voice_msg: 'S4', pick_phone: 'P1', pick_wallet: 'P1',
   pick_key: 'P2', wet_towel: 'B1', pick_towel: 'B1', touch_door_temp: 'P3', unlock_apt_door: 'P3', close_apt_door: 'P4',
   open_door_smoke: 'B2', push_fire_door: 'P5', press_elev_btn: 'P5', bathroom_smoke_trap: 'B3', elevator_blackout: 'B4',
-  seal_door_gap: 'P7', seal_vent_gap: 'P7', call_119: 'P8', open_balcony_door: 'P8', touch_hot_door: 'P9', wave_sos: 'P9',
+  seal_door_gap: 'P7', call_119: 'P8', open_balcony_door: 'P8', touch_hot_door: 'P9', wave_sos: 'P9',
   close_balcony_door: 'P10', hold_railing: 'P10', push_locked_roof_door: 'B5', remove_towel_open: 'B6', firefighter_rescue: 'E2'
 };
 const AUDIO = [
@@ -672,8 +675,8 @@ const AUDIO = [
 ];
 const SCENE_GROUPS = [
   ['一樓與公共區域', ['e0.jpg', 'e1_new.jpg', 'e1_board.jpg', 'e_elev.jpg', 'P5.jpg', 'P6.jpg', 'B4.jpg', 'B5.jpg']],
-  ['玄關與客廳', ['e2.jpg', 'e2_balcony.jpg', 'P2.jpg', 'P3.jpg', 'P4.jpg', 'P7.jpg', 'P8.jpg', 'P9b.jpg', 'B2.jpg', 'B6.jpg']],
-  ['臥室', ['P1.jpg', 'e_msg.jpg', 'e_dress.jpg', 'e_netflix.jpg']],
+  ['玄關與客廳', ['e2.jpg', 'P2.jpg', 'P3.jpg', 'P4.jpg', 'P7.jpg', 'P8.jpg', 'P9b.jpg', 'B2.jpg', 'B6.jpg']],
+  ['臥室', ['P1.jpg', 'e_msg.jpg', 'e_netflix.jpg']],
   ['浴室', ['e_room.jpg', 'e_shower.jpg', 'B1.jpg', 'B3.jpg']],
   ['露天陽台', ['P9.jpg', 'P10.jpg']],
   ['劇情插畫（第三人稱）', ['ev_wake_pajama.jpg', 'ev_corridor_pajama.jpg', 'ev_door_smoke_soot.jpg', 'ev_balcony_sos_soot.jpg', 'ev_rescued_soot.jpg']],
@@ -688,14 +691,16 @@ addA({ file: 'char_f_walk.png', kind: 'char', title: '外出服全身立繪（�
 addA({ file: 'face_f_smile.png', kind: 'face', title: '微笑・外出服（序章日常）', base: true });
 addA({ file: 'char_f.png', kind: 'char', title: '舊版居家服（白 T＋黑色七分褲，已不使用）', base: true, legacy: true });
 addA({ file: 'item_key.png', kind: 'item', title: '道具：備用鑰匙（古銅色＋星星吊飾）', base: true });
-D.ROWS.forEach(r => {
+const DELETED_ASSETS=new Set(['e2_balcony.jpg','e_dress.jpg']);
+D.ROWS.filter(r=>!DELETED_ASSETS.has(r.id.includes('.')?r.id:r.id+'.jpg')).forEach(r => {
   const file = r.id.includes('.') ? r.id : r.id + '.jpg';
   const kind = r.b === 'H' ? 'face' : (file.startsWith('char_') ? 'char' : 'scene');
   const t = ((r.p.match(/【([^】]+)】/) || [, ''])[1]).replace(/^(場景|劇情插畫|角色頭像|用途)：/, '').replace(/（煙霧等級 \d）/, '');
   const sm = (r.p.match(/煙霧等級 (\d)/) || [])[1];
   addA({ file, kind, title: t, ref: r.ref.replace(/（[^）]*）/g, '').trim(), prompt: r.p, smoke: sm, node: nodeOfArt[file] });
 });
-D.ANIM.forEach(v => addA({ file: v.id, kind: 'video', title: v.title, ref: v.src, prompt: v.p, node: VID_NODE[v.id.replace('.mp4', '')] }));
+const DELETED_ANIM=new Set(['check_balcony.mp4','pick_laptop.mp4','seal_vent_gap.mp4']);
+D.ANIM.filter(v=>!DELETED_ANIM.has(v.id)).forEach(v => addA({ file: v.id, kind: 'video', title: v.id==='seal_door_gap.mp4'?'堵住所有縫隙':v.title, ref: v.src, prompt: v.p, node: VID_NODE[v.id.replace('.mp4', '')] }));
 AUDIO.forEach(a => addA(Object.assign({ kind: 'audio', title: a.name, node: a.nodes[0] }, a)));
 const KIND_LAB = { scene: '場景圖', char: '全身立繪', face: '表情頭像', item: '道具', booth: '實體美工', video: '動畫', audio: '音樂' };
 
@@ -704,11 +709,11 @@ const ST = {}, DIM = {}; let CLOUD = {}, REV = {}, REPO = null, REPO_MSG = '';
 const ckey = f => 'a_' + f.replace(/[.#$\[\]\/ ]/g, '_');
 const urlOf = a => (a.kind === 'video' ? PATH.video : a.kind === 'audio' ? PATH.audio : PATH.img) + encodeURI(a.file);
 function stateOf(a) { if (ST[a.file] === 'repo') return 'repo'; if (CLOUD[ckey(a.file)]) return 'cloud'; return ST[a.file] === 'wait' ? 'wait' : 'none'; }
-function srcOf(a) { const s = stateOf(a); return s === 'repo' ? urlOf(a) : s === 'cloud' ? CLOUD[ckey(a.file)] : null; }
+function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; const s = stateOf(a); return s === 'repo' ? urlOf(a) : s === 'cloud' ? CLOUD[ckey(a.file)] : null; } /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
-  if (ST[a.file] === 'repo') return urlOf(a);
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
+  if (ST[a.file] === 'repo') return urlOf(a);
   return null;
 }
 function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
@@ -736,6 +741,7 @@ let rt = 0; function scheduleRender() { clearTimeout(rt); rt = setTimeout(render
 function ic(n) { const p = ICONS[n]; return p ? `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>` : ''; }
 function hydrate(root) { (root || document).querySelectorAll('[data-i]').forEach(el => { if (!el.dataset.done) { el.innerHTML = ic(el.dataset.i); el.dataset.done = 1; } }); }
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function fmtT(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,16).replace('T',' ');try{return d.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).replace(/\//g,'-')}catch(e){return String(iso).slice(0,16).replace('T',' ')}}
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1600); }
 function copyText(t) {
   const ok = () => toast('已複製提示詞');
@@ -774,7 +780,7 @@ const SEED_REV = {
   'char_f_pajama_soot.png': ['reject', '要重做：等 char_f_pajama.png 定稿後，以它為參考重做沾灰版（高馬尾、圓領無鈕扣、純白背景後去背）'],
   'face_f_normal.png': ['reject', '要重做：居家服改成鼠尾草綠睡衣（提示詞已新增）'],
 };
-['e0', 'e1_new', 'e1_board', 'e_elev', 'e2_balcony', 'e_room', 'e_shower', 'e_msg', 'e_netflix', 'P1', 'P2', 'P3', 'P5', 'P6', 'P7', 'P9', 'P10', 'B2', 'B3', 'B4', 'B5', 'B6', 'end_E1', 'end_E2', 'end_E3', 'end_E4'].forEach(f => SEED_REV[f + '.jpg'] = ['pending', '待完成：依素材規格自行整理需求、生成、檢查與修正；不可把提示詞撰寫或錯誤判斷外包給宜。']);
+['e0', 'e1_new', 'e1_board', 'e_elev', 'e_room', 'e_shower', 'e_msg', 'e_netflix', 'P1', 'P2', 'P3', 'P5', 'P6', 'P7', 'P9', 'P10', 'B2', 'B3', 'B4', 'B5', 'B6', 'end_E1', 'end_E2', 'end_E3', 'end_E4'].forEach(f => SEED_REV[f + '.jpg'] = ['pending', '待完成：依素材規格自行整理需求、生成、檢查與修正；不可把提示詞撰寫或錯誤判斷外包給宜。']);
 ['face_f_surprised.png', 'face_f_worried.png', 'face_f_cough.png', 'face_f_scared.png', 'face_f_shout.png', 'face_f_pain.png', 'face_f_sad.png', 'face_f_relieved.png'].forEach(f => SEED_REV[f] = ['pending', '已去背成透明 PNG；仍須依素材規格完成自主檢查，不以等待宜驗收作為完成條件。']);
 ['close_apt_door.mp4', 'open_door_smoke.mp4', 'touch_hot_door.mp4', 'remove_towel_open.mp4', 'wet_towel.mp4', 'pick_towel.mp4', 'open_balcony_door.mp4', 'call_119.mp4', 'put_key.mp4'].forEach(f => SEED_REV[f] = ['hold', '起始圖退回重做中，等起始圖通過再做']);
 function getRev(file) { const c = REV[ckey(file)]; if (c) return c; const sd = SEED_REV[file]; return sd ? { status: sd[0], reason: sd[1], by: '宜 12/14 檢查' } : {}; }
@@ -813,7 +819,10 @@ function revBlock(a, opt = {}) {
   h += `<div class="erow edit-block rvctl"><span class="rvl">素材負責人</span><select class="sbtn g" aria-label="${esc(a.file)} 負責人" onchange="setOwner('${a.file}',this.value)">${TEAM.map(t => `<option ${t === ownerOf(a) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="rvl">審核狀態請到 AI 驗收中心處理</span></div>`;
   return h;
 }
-function statePill(a) { const s = stateOf(a); return `<span class="pill st-${s}"><span class="dot d-${s}"></span>${STLAB[s]}</span>`; }
+function statePill(a) { const inRepo = ST[a.file] === 'repo', cloudOk = CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved';
+  const lab = inRepo && cloudOk ? 'repo 已有・雲端定案' : inRepo ? '已放入 repo' : cloudOk ? '雲端定案・未進 repo' : CLOUD[ckey(a.file)] ? '雲端上傳' : ST[a.file] === 'wait' ? '檢查中' : '尚缺';
+  const s = inRepo ? 'repo' : cloudOk || CLOUD[ckey(a.file)] ? 'cloud' : ST[a.file] === 'wait' ? 'wait' : 'none';
+  return `<span class="pill st-${s}"><span class="dot d-${s}"></span>${lab}</span>`; }
 function phHtml(a, iconName) {
   if (document.body.classList.contains('edit') && ['scene', 'char', 'face'].includes(a.kind)) return `<label class="ph up">${ic('upload')}<span class="mono">${esc(a.file)}</span><span>點這裡丟圖預覽</span><input type="file" accept="image/*" onchange="uploadImg(event,'${ckey(a.file)}')"></label>`;
   return `<div class="ph">${ic(iconName || 'circle-dashed')}<span class="mono">${esc(a.file)}</span><span>${stateOf(a) === 'wait' ? '檢查中…' : '尚未放入'}</span></div>`; }
@@ -1044,7 +1053,7 @@ function floorPlan() {
 }
 function renderArt() {
   document.getElementById('pg-art').innerHTML = `
-  <div class="page-h"><h2>場景美術</h2><p>37 張場景圖與劇情插畫，依空間分組</p></div>
+  <div class="page-h"><h2>場景美術</h2><p>場景圖與劇情插畫（以素材清單為準；已刪除 e2_balcony.jpg、e_dress.jpg），依空間分組</p></div>
   <div class="two"><div class="box">${floorPlan()}</div>
   <div class="box"><b style="font-size:13px">空間規則</b><ul class="rules" style="margin-top:6px"><li>臥室（左上）只通往右側客廳，和浴室之間是實心牆，不出現陽台或落地門</li><li>浴室（左下）沒有對外窗，唯一的門在右牆、通往陽台；和臥室之間是實心牆</li><li>面向大門時，左側是鞋櫃，右側是陽台玻璃落地門</li><li>大門深炭灰、防火門灰綠、電梯門拉絲不鏽鋼、浴室與臥室門白色</li><li>同一個空間的圖沿用同一張基準圖：P1（臥室）、P2（客廳）、P3（大門）、P5（走廊）、P9（陽台）、e_room（浴室）</li></ul></div></div>
   <div class="ptitle">${ic('layers')}道具<span class="n">出現在 e2、P2 與 put_key、pick_key 影片</span></div><div class="grid g4" style="max-width:600px">${assetCard(A['item_key.png'])}</div>
@@ -1056,7 +1065,7 @@ function renderAnim() {
   const phases = [['序章', ['S1', 'S2', 'S3', 'S4'], '#A8801F'], ['主線', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'], '#4A7C59'], ['危險分支', ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'], '#C85A32'], ['結局', ['E1', 'E2', 'E3', 'E4'], '#3B6998']];
   const vids = ASSETS.filter(a => a.kind === 'video');
   document.getElementById('pg-anim').innerHTML = `
-  <div class="page-h"><h2>動畫</h2><p>33 支短片，以場景圖為起始畫面生成；片長約 5 秒，核心互動動作在前 2.5～3 秒內完成</p></div>
+  <div class="page-h"><h2>動畫</h2><p>語意檔名短片（以素材清單為準；已刪除 check_balcony／pick_laptop／seal_vent_gap），放進 repo 的 video/ 即自動播放；玩家操作判定成功後播放，錯誤後果前 2 秒不可跳過，之後顯示「再操作一次可跳過」</p></div>
   <div class="box" style="border-left:4px solid #A8801F"><b style="font-size:13px">本專區的分工原則｜製作責任完整交由負責人</b><p style="margin:6px 0 0"><b>宜（程式設計・組長）：</b>負責專案統籌、正式遊戲程式開發、設定集與素材審核系統建置及素材整合匯入；動畫製作不逐支設計動作、不代寫生成提示詞、不代為操作生成或修補成品，交付結果依既有劇情、設定集與共同畫面規格由製作者自主檢查。</p><p style="margin:6px 0 0"><b>羽、崙：各自獨立完成整支動畫。</b>負責人必須自行閱讀本支劇情節點、起始場景圖及設定集，理解玩家操作與互動目的；自行構思動作流程、撰寫提示詞、選擇生成方式、生成影片、檢查問題、調整提示詞並重新生成。從理解需求到交付成品，整個製作流程由負責人承擔，不得要求宜代寫提示詞、拆解動作或代做修正。</p><p style="margin:6px 0 0"><b>遇到問題時：</b>先自行查閱設定集、劇情與參考素材並提出可行方案。只有在劇情事實、角色設定或驗收標準確實存在歧義，且自行查證後仍無法判斷時，才向宜提出具體問題；不得把創意發想與提示詞工作轉交宜。</p><p style="margin:6px 0 0"><b>現行分配：</b>主線 P1–P10 共 17 支由崙負責；序章、危險分支與結局共 16 支由羽負責。<b>交付標準：</b>影片須能直接放入遊戲使用；若有動作不清楚、互動感不足、物件錯位或場景變形，負責人應自行診斷並重生，不以「已生成」視為完成。</p></div>
   <div class="box"><b style="font-size:13px">製作者自主完成流程</b><ol class="rules" style="margin-top:6px"><li><b>理解：</b>閱讀本支劇情、玩家操作、起始圖與相關設定，不等待宜逐支交代動作。</li><li><b>構思：</b>自行決定如何呈現操作過程、動作節奏、接觸回饋及結束狀態，讓玩家看得懂也感受得到互動。</li><li><b>生成：</b>自行撰寫完整提示詞並生成，不使用宜代寫的提示詞作為前置條件。</li><li><b>自檢與修正：</b>逐項檢查動作連貫性、手部與物件、場景一致性、鏡頭穩定及互動效果；不合格就自行調整、重生。</li><li><b>交付：</b>提交可直接放入遊戲的影片，並簡要說明已檢查的項目及仍存在的限制。</li></ol></div>
   <div class="box"><b style="font-size:13px">共同畫面規格</b><ul class="rules" style="margin-top:6px"><li>三腳架固定機位，鏡頭不移動、不縮放</li><li>動作俐落，前 2.5～3 秒內完成並收回，之後畫面靜止</li><li>序章 S1–S2 手部穿白色蕾絲泡泡袖；S3 起為鼠尾草綠睡衣袖口</li><li>背景、門窗顏色、煙霧濃度與第一格完全一致</li><li>不得自行增加角色、手指、道具或場景物件；不得讓物件瞬間消失、穿模或無故變形</li></ul></div>
@@ -1091,7 +1100,7 @@ function renderTable() {
   const rows = ASSETS.filter(a => (tKind === 'all' || a.kind === tKind) && (tState === 'all' || stateOf(a) === tState) && (tOwner === 'all' || ownerOf(a) === tOwner) && (tRev === 'all' || (reviewable(a) && revOf(a) === tRev) || (tRev === 'ratio' && ratioIssue(a))));
   const chips = (arr, cur, fn) => arr.map(([v, l]) => `<button class="fchip ${cur === v ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('');
   document.getElementById('pg-table').innerHTML = `<div class="page-h"><h2>素材總表</h2><p>全部 ${ASSETS.length} 項素材，狀態依 repo 檔案自動判斷</p></div>
-  <div class="sum">${sums}</div><div class="tools" style="align-items:center"><span class="muted" style="font-size:12px">打包請到 AI 驗收中心使用「一鍵打包已通過圖片」，只打包人工通過定案圖，避免未定案圖混入 repo。</span></div>${repoCheckHtml()}
+  <div class="sum">${sums}</div><div class="tools" style="align-items:center"><span class="muted" style="font-size:12px">人工通過後，由負責該圖的組員自己把定案圖上傳到 GitHub 專案 img/（檔名照清單、只能放 img/、上傳後群組說一聲）；一鍵打包保留作備援。</span></div>${repoCheckHtml()}
   <div class="tools"><label class="searchbox">${ic('search')}<input type="search" placeholder="搜尋檔名、內容、負責人（例：face、睡衣、羽）" aria-label="搜尋素材總表" oninput="filterTableRows(this.value)"></label></div>
   <div class="tools">${chips([['all', '全部'], ['scene', '場景圖'], ['char', '全身立繪'], ['face', '表情頭像'], ['video', '動畫'], ['audio', '音樂'], ['booth', '實體美工']], tKind, 'setTK')}</div>
   <div class="tools">${chips([['all', '全部狀態'], ['repo', '已放入'], ['cloud', '雲端上傳'], ['none', '尚缺']], tState, 'setTS')}<span style="width:12px"></span>${chips([['all', '全部負責人']].concat(TEAM.map(t => [t, t])), tOwner, 'setTO')}<span style="width:12px"></span>${chips([['all', '全部檢查狀態'], ['todo', '待製作'], ['pending', '待檢查'], ['pass', 'AI 檢查通過'], ['final', '規格通過・可交付'], ['reject', '需修正'], ['hold', '待釐清'], ['ratio', '比例不符']], tRev, 'setTR')}</div>
@@ -1164,6 +1173,7 @@ function renderCheck() {
     ['尺寸與比例', '場景圖、劇情插畫、動畫一律 16:9 橫式；頭像與立繪依素材規格使用直式。輸出前讀取實際像素尺寸並計算比例，不可只憑畫面目測。', ['劇情插畫生成成直式', '圖檔尺寸不符合規格']],
     ['空間與平面圖', '門、窗、房間、家具與動線必須符合「場景美術」頁的平面圖及空間規則。先確認攝影機所在位置與觀看方向，再判斷左右位置；不可憑常識自行改造房屋格局。', ['浴室出現通往臥室的門（浴室唯一的門通往陽台）', '臥室出現陽台或落地門']],
     ['劇情與物理合理性', '依該素材對應的劇情節點，核對角色動作、物件數量、門窗開合、火焰與煙霧位置。畫面必須呈現該節點當下的狀態，不可把前後情節混在一起。', ['門應該只開 3 公分，卻整個打開', '塞門縫的毛巾在屋內燒起來（門縫只能透出暗橘色的光）', '雙手抓著不存在的東西，而不是門把']],
+    ['正式版介面定案配合', '場景圖要留出藍點與關鍵物件的位置：藍點與物件綁定（門把、電梯按鈕、安全門、手機、鑰匙等物件要畫清楚、位置穩定），選項隨機只改手勢對應、不改物件位置。關鍵動作按鈕醒目、次要按鈕收斂角落；過場時按鈕半透明鎖定。素材不可把關鍵物件畫在畫面邊緣或被字幕／表情遮住的區域。', ['電梯按鈕畫在裁切邊緣，藍點無處落', '關鍵道具與背景同色看不見', '物件位置每張圖都不同']],
     ['角色與跨圖一致性', '同一角色的臉型、髮型、服裝、配色、身形與污損狀態必須一致；同一空間的門色、家具、光線方向與格局也必須一致。要把前後相關素材並排比較，不能只單看本張圖。', ['睡衣有時圓領、有時變成有領子、有鈕扣', '頭髮有時高馬尾、有時披髮', '大門顏色不是深炭灰']]
   ];
   document.getElementById('pg-check').innerHTML = `<div class="page-h"><h2>素材規格與 AI 自主製作</h2><p>這一頁是客觀規格與錯誤診斷依據，不是要求宜代寫提示詞或逐張人工驗收的工作清單。</p></div>
@@ -1275,7 +1285,7 @@ function renderProg() {
 let curTab = 'map';
 function store(k, v) { try { localStorage.setItem('fe_book_' + k, v); } catch (e) { } }
 function load(k) { try { return localStorage.getItem('fe_book_' + k); } catch (e) { return null; } }
-const PAGE_RENDER = { map: () => renderMap(), char: () => renderChar(), art: () => renderArt(), anim: () => renderAnim(), audio: () => renderAudio(), check: () => renderCheck(), review: () => renderReview(), booth: () => renderBooth(), table: () => renderTable(), game: () => initGameTab() };
+const PAGE_RENDER = { map: () => renderMap(), char: () => renderChar(), art: () => renderArt(), anim: () => renderAnim(), audio: () => renderAudio(), check: () => renderCheck(), review: () => renderReview(), booth: () => renderBooth(), table: () => renderTable(), game: () => initGameTab(), records: () => renderRecords() };
 function renderPage(t) { const fn = PAGE_RENDER[t || curTab]; if (fn) fn(); hydrate(); }
 function showTab(t) {
   curTab = t; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', s.id === 'sh-' + t));
@@ -1379,6 +1389,12 @@ async function uploadImageFile(file, key) {
       img.onerror = () => reject(new Error('圖片格式無法讀取'));
       img.src = raw;
     });
+    const fn0 = ASSETS.find(asset => ckey(asset.file) === key)?.file;
+    const prevRev = fn0 ? getRev(fn0) : null, prevImg = CLOUD[key];
+    if (fn0 && prevRev && prevRev.finalStatus === 'approved' && prevImg && prevImg !== data) {
+      if (!confirm('「' + fn0 + '」已有人工通過的定案圖。直接上傳會覆蓋雲端圖，舊定案圖會先封存到版本紀錄。確定要覆蓋嗎？（建議改走 AI 驗收中心送審，通過後才取代）')) { toast('已取消上傳，定案圖保留'); return; }
+      try { await putSubmission(fn0, 'archived-' + Date.now(), { file: fn0, image: prevImg, status: 'superseded', submittedAt: new Date().toISOString(), submittedBy: '系統封存（直接上傳覆蓋前的定案圖）', reviewedBy: prevRev.finalBy || '', reviewedAt: prevRev.finalAt || '' }); } catch (e) { }
+    }
     const response = await fetch(`${FB}/images/${encodeURIComponent(key)}.json`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
     });
@@ -1386,7 +1402,7 @@ async function uploadImageFile(file, key) {
     CLOUD[key] = data;
     const fileName = ASSETS.find(asset => ckey(asset.file) === key)?.file;
     if (fileName && IMAGE_REVIEW_KINDS.includes(A[fileName]?.kind)) {
-      await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, finalStatus: '', finalReason: '', uploadedAt: new Date().toISOString() });
+      await saveRev(fileName, { aiStatus: 'unconfigured', aiReport: null, uploadedAt: new Date().toISOString() }); /* 不清 finalStatus：已通過定案狀態保留，新圖仍需人工審核 */
     }
     toast('圖片已上傳，正在送交 AI 初審');
     renderAll();
@@ -1434,7 +1450,7 @@ async function downloadApprovedZip(btn) {
       '選擇「取代」同名檔案；img/ 裡的圖片會一次全部更新。',
       '解壓後請刪除這個清單檔，再用 GitHub Desktop Commit → Push origin。', '',
       '注意：雲端存的是網站顯示版（最長邊 2048px）；若手邊有更高解析原檔，優先用原檔取代同名檔案。', '',
-      ...files.map(a => { const r = getRev(a.file); return `img/${a.file}｜${a.title}｜通過：${r.finalBy || ''} ${String(r.finalAt || '').slice(0, 16).replace('T', ' ')}`; })
+      ...files.map(a => { const r = getRev(a.file); return `img/${a.file}｜${a.title}｜通過：${r.finalBy || ''} ${fmtT(r.finalAt || '')}`; })
     ].join('\n');
     const entries = [{ name: '_通過清單.txt', bytes: enc.encode(manifest) }];
     for (const a of files) {
@@ -1445,9 +1461,9 @@ async function downloadApprovedZip(btn) {
     }
     for (const e of entries) {
       const name = enc.encode(e.name), crc = zipCrc32(e.bytes), size = e.bytes.length;
-      const local = new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,...name]);
+      const local = new Uint8Array([0x50,0x4b,0x03,0x04,20,0,0x00,0x08,0,0,0,0,0x21,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,...name]);
       chunks.push(local, e.bytes);
-      const cen = new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0,0,0,0,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,0,0,0,0,0,0,...zipU32(0),...zipU32(offset),...name]);
+      const cen = new Uint8Array([0x50,0x4b,0x01,0x02,20,0,20,0,0x00,0x08,0,0,0,0,0x21,0,...zipU32(crc),...zipU32(size),...zipU32(size),...zipU16(name.length),0,0,0,0,0,0,0,0,...zipU32(0),...zipU32(offset),...name]);
       central.push(cen); offset += local.length + size;
     }
     const centralSize = central.reduce((n, x) => n + x.length, 0);
@@ -1570,7 +1586,7 @@ function renderBooth() {
   </div>
   <div class="ptitle">${ic('gamepad-2')}互動機構規格</div>
   <div class="grid g3x">
-    ${spec('rotate-cw', '右側：門把板（去哪裡）', ['Web:bit 垂直立起，按鈕面朝玩家；轉軸垂直穿過板面', '從中間轉超過 60° 算一次選擇：左轉＝左邊選項，右轉＝右邊選項', '回到中間 15° 以內才能再選，最好做成會自己彈回中間', '轉動範圍至少 60°，擋塊不能卡在 60° 之前', '板子後方留直徑 14～15 的圓形空間、前後深度 6 以上', '行動電源固定在不會轉的地方，充電線留鬆，會被連續轉很多次'])}
+    ${spec('rotate-cw', '右側：門把板（去哪裡）', ['Web:bit 垂直立起，按鈕面朝玩家；轉軸垂直穿過板面', '門把只偵測右轉：往右轉超過門檻算一次切換／選擇，左轉一律忽略（選項順序每局隨機，只改手勢對應，藍點位置與物件綁定不變）', '回到中間 15° 以內才能再選，最好做成會自己彈回中間', '右轉範圍至少 60°，擋塊不能卡在 60° 之前；左側做止擋即可，不需要左轉行程', '板子後方留直徑 14～15 的圓形空間、前後深度 6 以上', '行動電源固定在不會轉的地方，充電線留鬆，會被連續轉很多次'])}
     ${spec('hand', '左側：感光孔平台（要不要）', ['Web:bit 水平放、LED 面朝上，藏在平台裡只露出兩個感光孔', '玩家是「遮住」光線：遮左孔＝要、遮右孔＝不要', '亮度掉到環境的 60% 以下算遮住，孔上方不能加蓋子', '孔心間距 4.3、孔徑約 2（不超過 2.5），對準板子上方兩個角落的感光點', '凹槽至少長 11 × 寬 8，平台高至少 4；USB 那側留 3 以上給插頭', '一隻手掌要能同時蓋住兩孔、按住約 6 秒，孔周圍不要有凸起'])}
     ${spec('mic', '筆電收音', ['開場練習一次、陽台呼救一次，玩家對著筆電大聲說話', '音量門檻目前是 60，現場太吵要再調整', '麥克風孔在鍵盤上方，任何板件都不能蓋住'])}
   </div>
@@ -1610,14 +1626,11 @@ const GAME_UI = {
   'e1_new.jpg': { meta: '一樓公布欄', cap: '大門旁的公布欄貼滿了公告，有幾張看起來很重要。', chips: [['遮左孔', '停下來看公布欄'], ['遮右孔', '直接搭電梯上樓']], face: 'smile', inv: false },
   'e1_board.jpg': { meta: '一樓公布欄', cap: '公布欄上有 6 張公告，右轉門把依序選取，遮孔走近讀。', chips: [['門把右轉', '選下一張公告'], ['遮感光孔', '走近讀公告']], face: 'smile', inv: false },
   'e_elev.jpg': { meta: '電梯', cap: '你搭電梯上到五樓。', chips: [['遮感光孔', '走出電梯']], face: 'smile', inv: false },
-  'e2.jpg': { meta: '玄關', cap: '回到家，你習慣把大門反鎖，鑰匙放進玄關櫃的小碟裡。', chips: [['遮感光孔', '把鑰匙放進小碟']], face: 'smile', inv: false },
-  'e2_balcony.jpg': { meta: '陽台', cap: '睡前，你看了一眼陽台的落地窗。', chips: [['遮左孔', '看看陽台窗戶'], ['遮右孔', '直接進房間']], face: 'smile', inv: false },
-  'e_dress.jpg': { meta: '房間', cap: '換上睡衣，準備結束這一天。', chips: [['遮感光孔', '換衣服']], face: 'smile', inv: false },
-  'e_room.jpg': { meta: '浴室', cap: '卸妝、洗臉，每天固定的日常。', chips: [['遮感光孔', '卸妝洗臉']], face: 'normal', inv: false },
+  'e2.jpg': { meta: '玄關', cap: '回到家，你習慣把大門反鎖，鑰匙放進玄關櫃的小碟裡。', chips: [['遮感光孔', '把鑰匙放進小碟']], face: 'smile', inv: false },  'e_room.jpg': { meta: '浴室', cap: '卸妝、洗臉，每天固定的日常。', chips: [['遮感光孔', '卸妝洗臉']], face: 'normal', inv: false },
   'e_shower.jpg': { meta: '浴室', cap: '打開熱水，調好水溫。', chips: [['門把右轉', '開熱水、調水溫']], face: 'normal', inv: false },
   'e_msg.jpg': { meta: '睡前訊息', cap: '睡前，你想傳一則語音訊息給媽媽。', chips: [['麥克風', '說「我愛你媽媽～」']], face: 'normal', inv: false },
-  'e_netflix.jpg': { meta: '臥室', cap: '躺在床上追劇，警報聲被筆電的聲音蓋過。', chips: [['遮左孔', '關燈睡覺'], ['遮右孔', '繼續追劇']], face: 'normal', inv: false },
-  'P1.jpg': { meta: '臥室', cap: '大門平常就是關緊上鎖的，你被刺耳的警報聲驚醒，空氣裡已經瀰漫著焦味。你的手只能拿得動 3 樣東西。', chips: [['遮左孔', '手機（床頭櫃）'], ['遮左孔', '錢包（書桌）'], ['遮左孔', '筆電（書桌）'], ['遮孔前往', '走出房間，到客廳']], face: 'surprised', inv: true },
+  'e_netflix.jpg': { meta: '臥室', cap: '躺在床上追劇，影集的聲音蓋過了外面的動靜。', chips: [['遮左孔', '關燈睡覺'], ['遮右孔', '繼續追劇']], face: 'normal', inv: false },
+  'P1.jpg': { meta: '臥室', cap: '大門平常就是關緊上鎖的，你被刺耳的警報聲驚醒，空氣裡已經瀰漫著焦味。你的手只能拿得動 3 樣東西。', chips: [['遮左孔', '手機（床頭櫃）・關鍵道具突出'], ['遮左孔', '錢包（書桌）'], ['遮孔前往', '走出房間，到客廳']], face: 'surprised', inv: true },
   'P2.jpg': { meta: '客廳', cap: '備用鑰匙在玄關櫃的小碟裡；拿到鑰匙就能開大門離開。', chips: [['遮左孔', '備用鑰匙（玄關櫃）'], ['遮孔前往', '到陽台'], ['遮孔前往', '回臥室']], face: 'worried', inv: true },
   'B1.jpg': { meta: '浴室', cap: '浴室只通陽台，要原路走回客廳。濕毛巾擋不住有毒濃煙。', chips: [['遮左孔', '毛巾（沾濕）'], ['遮孔前往', '回陽台']], face: 'worried', inv: true },
   'P9.jpg': { meta: '陽台', cap: '陽台連著浴室；這裡沒有東西可拿。', chips: [['遮孔前往', '到浴室'], ['遮孔前往', '回客廳']], face: 'worried', inv: true },
@@ -1634,10 +1647,10 @@ const GAME_UI = {
   'B4.jpg': { meta: '電梯', cap: '選擇搭電梯，下降至三樓斷電受困。', chips: [['遮感光孔', '繼續']], face: 'scared', inv: true },
   'B5.jpg': { meta: '頂樓', cap: '往頂樓跑，灰綠防火門因水塔維修上鎖。', chips: [['遮感光孔', '繼續']], face: 'scared', inv: true },
   'B6.jpg': { meta: '客廳大門前・錯誤抉擇', cap: '誤以為警報停響就是火滅了，未測溫就拆縫開門，高溫濃煙瞬間灌入。', chips: [['遮感光孔', '繼續']], face: 'pain', inv: true },
-  'end_E1.jpg': { meta: '結局一｜逃出成功', cap: '人還在就好。你毫髮無傷衝出一樓大門，站在深夜巷口大口呼吸。', chips: [['門把右轉', '回到標題']], face: 'normal', inv: false },
-  'end_E2.jpg': { meta: '結局二｜雲梯獲救', cap: '等到了救援。雲梯車工作籃降落地面，你平安落地。', chips: [['門把右轉', '回到標題']], face: 'relieved', inv: false },
-  'end_E3.jpg': { meta: '結局三｜電梯受困', cap: '絕對不能搭。消防員撬開斷電電梯門，你驚魂未定獲救。', chips: [['門把右轉', '回到標題']], face: 'relieved', inv: false },
-  'end_E4.jpg': { meta: '結局四｜受傷送醫', cap: '慘痛的教訓。消防員破門救出送醫，病床視角、氧氣面罩與雙手纏白紗布。', chips: [['門把右轉', '回到標題']], face: 'pain', inv: false }
+  'end_E1.jpg': { meta: '結局一｜逃出成功', cap: '人還在就好。你毫髮無傷衝出一樓大門，站在深夜巷口大口呼吸。', chips: [['再玩一次', '醒目置中'], ['回到標題', '收斂右下']], face: 'normal', inv: false },
+  'end_E2.jpg': { meta: '結局二｜雲梯獲救', cap: '等到了救援。雲梯車工作籃降落地面，你平安落地。', chips: [['再玩一次', '醒目置中'], ['回到標題', '收斂右下']], face: 'relieved', inv: false },
+  'end_E3.jpg': { meta: '結局三｜電梯受困', cap: '絕對不能搭。消防員撬開斷電電梯門，你驚魂未定獲救。', chips: [['再玩一次', '醒目置中'], ['回到標題', '收斂右下']], face: 'relieved', inv: false },
+  'end_E4.jpg': { meta: '結局四｜受傷送醫', cap: '慘痛的教訓。消防員破門救出送醫，病床視角、氧氣面罩與雙手纏白紗布。', chips: [['再玩一次', '醒目置中'], ['回到標題', '收斂右下']], face: 'pain', inv: false }
 };
 /* ===== 外觀階段：衣著與髒污必須跟劇情處境相合（與正式遊戲 index.html 同一套判定）=====
    outdoor 序章外出服・乾淨（只有 smile／char_f_walk）
@@ -1664,7 +1677,7 @@ const CHAR_APPEARANCE = {
   'char_f_pajama_soot.png': { phase: 'soot',    label: '後半段／錯誤抉擇・沾滿煙灰', bg: 'P7.jpg' }
 };
 const SCENE_PHASE = {};
-['e0.jpg','e1_new.jpg','e1_board.jpg','e_elev.jpg','e2.jpg','e2_balcony.jpg','e_dress.jpg'].forEach(f => SCENE_PHASE[f] = 'outdoor');
+['e0.jpg','e1_new.jpg','e1_board.jpg','e_elev.jpg','e2.jpg'].forEach(f => SCENE_PHASE[f] = 'outdoor');
 ['e_room.jpg','e_shower.jpg','e_msg.jpg','e_netflix.jpg','P1.jpg','P2.jpg','B1.jpg','P9.jpg','P3.jpg','P4.jpg','P5.jpg','end_E1.jpg'].forEach(f => SCENE_PHASE[f] = 'pajama');
 ['P6.jpg','P7.jpg','P8.jpg','P9b.jpg','P10.jpg','B2.jpg','B3.jpg','B4.jpg','B5.jpg','B6.jpg','end_E4.jpg'].forEach(f => SCENE_PHASE[f] = 'soot');
 ['end_E2.jpg','end_E3.jpg'].forEach(f => SCENE_PHASE[f] = 'rescued');
@@ -2044,6 +2057,7 @@ async function runAiReview(file, suppliedImage, submissionId) {
   }
 }
 async function setFinalReview(file, decision) {
+  if(!confirm((decision==='approved'?'確定人工通過':'確定退回')+'「'+file+'」嗎？\n審核人：'+(reviewer||'未選擇')+'\n此操作會同步到雲端並影響心智圖顯示。'))return;
   const a = A[file]; if (!a) return;
   if (!reviewer) { toast('請先在驗收中心上方選擇審核人（羽／崙／宜）'); showTab('review'); return; }
   const pend = pendingSubmission(file);
@@ -2098,7 +2112,7 @@ function reviewCard(a) {
     : `<div class="gp-stage"><div class="gp-ph"><b>${esc(a.file)}</b><span>尚未上傳圖片</span></div></div>`;
   const checkHtml = checks.map(c => `<div class="rv-check"><b>${esc(c.criterion)}</b><span class="pill ${c.result === 'pass' ? 'rv-pass' : c.result === 'fail' ? 'rv-reject' : 'rv-hold'}">${c.result === 'pass' ? '符合' : c.result === 'fail' ? '不符合' : '未確認'}</span>${c.evidence || c.reason ? `<small>${esc([c.evidence, c.reason].filter(Boolean).join('｜'))}</small>` : ''}</div>`).join('');
   const aiReport = report.summary ? `<div class="rej ${report.decision === 'reject' ? 'reject' : 'hold'}" style="margin-top:8px"><div><b>AI 初審報告</b><br>${esc(report.summary)}${report.model ? `<br><small>模型：${esc(report.model)}</small>` : ''}</div></div>${checkHtml}` : '';
-  const pendNote = pend ? `<div class="rej hold" style="margin-top:8px"><div><b>待審新版</b>：${esc(pend.submittedBy || '')} 送審於 ${esc(String(pend.submittedAt || '').slice(0, 16).replace('T', ' '))}。上方是新版套進遊戲 UI 的畫面；人工通過前，目前舊圖仍保留。</div></div>` : '';
+  const pendNote = pend ? `<div class="rej hold" style="margin-top:8px"><div><b>待審新版</b>：${esc(pend.submittedBy || '')} 送審於 ${esc(fmtT(pend.submittedAt || ''))}。上方是新版套進遊戲 UI 的畫面；人工通過前，目前舊圖仍保留。</div></div>` : '';
   const compareHtml = pend ? `<div class="rv-compare">
     <figure><figcaption>目前舊圖</figcaption>${srcOf(a) ? `<img src="${srcOf(a)}" alt="目前舊圖" onclick="openGamePreview('${a.file}', srcOf(A['${a.file}']), '目前舊圖')">` : '<div class="rv-compare-none">尚無舊圖</div>'}</figure>
     <figure class="new"><figcaption>待審新版（${esc(pend.submittedBy || '')}）</figcaption><img src="${pend.image}" alt="待審新版" onclick="openGamePreview('${a.file}', pendingSubmission('${a.file}').image, '待審新版')"></figure>
@@ -2115,10 +2129,10 @@ function reviewCard(a) {
   const subs = submissionsOf(a.file);
   const history = subs.length ? `<details class="sub-history"><summary>版本紀錄（${subs.length} 版，含退件原因）</summary>${subs.map(s => `
     <div class="sub-item">${s.image ? `<img src="${s.image}" alt="">` : ''}
-      <div class="grow"><b>${esc(subStatusLab(s))}</b>｜${esc(s.submittedBy || '')}｜${esc(String(s.submittedAt || '').slice(0, 16).replace('T', ' '))}
+      <div class="grow"><b>${esc(subStatusLab(s))}</b>｜${esc(s.submittedBy || '')}｜${esc(fmtT(s.submittedAt || ''))}
       ${s.width ? `<br>原始尺寸 ${s.width}×${s.height}` : ''}
       ${s.aiStatus ? `<br>AI：${esc(AI_LAB[s.aiStatus] || s.aiStatus)}` : ''}
-      ${s.reviewedBy ? `<br>審核：${esc(s.reviewedBy)} ${esc(String(s.reviewedAt || '').slice(0, 16).replace('T', ' '))}` : ''}
+      ${s.reviewedBy ? `<br>審核：${esc(s.reviewedBy)} ${esc(fmtT(s.reviewedAt || ''))}` : ''}
       ${s.rejectReason ? `<br><span style="color:#8A2B2B">退回原因：${esc(s.rejectReason)}</span>` : ''}
       </div>
       ${s.image ? `<button class="sbtn" onclick="openGamePreview('${a.file}', submissionsOf('${a.file}').find(x=>x.id==='${s.id}').image, '${esc(subStatusLab(s))}')">預覽</button>` : ''}
@@ -2205,7 +2219,67 @@ function initGameTab() {
       <button class="sbtn" id="gameSoundBtn" onclick="toggleGameSound(this)">🔇 靜音中</button>
       <button class="sbtn" onclick="reloadGame()">重新載入</button>
       <button class="sbtn g" onclick="fullscreenGame()">全螢幕</button></div>
+    <div class="box" style="margin:12px 0;border-left:4px solid #C85A32"><b style="font-size:15px">目前正式版操作與介面定案（以遊戲 index.html 最新版為主，組員照此版製作素材）</b>
+      <ul class="rules" style="margin-top:8px;line-height:1.9">
+        <li><b>開場流程：</b>載入進度 → 按「進入遊戲」→ 主畫面（標題無副標）。無擺攤快速版、無安全警示框；所有玩家從序章開始練習操作，再進逃生主線。</li>
+        <li><b>玩家／工作人員模式：</b>玩家模式預設隱藏標題列、工具列與板子連線；工作人員用網址 <span class="mono">?staff=1</span> 或長按畫面左上角 1.2 秒開啟，設備檢查只在工作人員模式出現。</li>
+        <li><b>藍點操作：</b>呼吸藍點／藍光圈提示可互動物件，藍點與物件綁定（電梯標籤永遠在電梯位置）；選項順序每局隨機、只改手勢對應，標籤只寫物件名不洩題；結局顯示分支探索率。滑鼠／觸控點藍點第一次選取浮標籤、第二次執行；閒置 6 秒標籤浮出、12 秒出現手勢剪影。</li>
+        <li><b>防呆與轉場：</b>連點有場景切換鎖與搜尋去抖；轉場動畫探測 700ms、缺檔同局快取不再重等；錯誤後果前 2 秒不可跳過，之後顯示「再操作一次可跳過」。</li>
+        <li><b>麥克風：</b>晚安語音與陽台呼救時，舞台右下角浮動「跳過／模擬」按鈕一律可見。</li>
+        <li><b>按鈕分級與鎖定：</b>關鍵動作（塞縫、開門、撥 119、使用道具、呼救）突出，抉擇全部選項同等醒目不洩題，關鍵道具（手機、鑰匙）突出；次要按鈕（回到標題、跳過、說明）收斂角落低調。過場動畫／場景切換時按鈕半透明鎖定。</li>
+        <li><b>結局：</b>總結頁「再玩一次」醒目置中、「回到標題」收斂右下；QR 倒數 20 秒＋工作人員下一步。</li>
+        <li><b>QR 紀錄與試算表分工：</b>QR code 把整局紀錄編碼進 result.html 網址讓玩家掃碼帶走；同一局以相同 sessionId 同時送一筆到 Google 試算表供團隊統計，詳見「遊戲紀錄」分頁。</li>
+        <li><b>劇情精簡版：</b>公布欄只剩頂樓上鎖公告、入門立刻洗澡、卸妝洗澡一步完成、堵住所有縫隙一次、警報停了不拆毛巾退陽台呼救；無摸貓、無陽台窗檢查、無換居家服、無筆電誘惑。</li>
+        <li><b>動畫：</b>語意檔名放進 <span class="mono">video/</span>，玩家操作判定成功後播放；已刪除 check_balcony／pick_laptop／seal_vent_gap，場景已刪除 e2_balcony／e_dress。</li>
+      </ul></div>
     <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen" onload="applyGameMute()"></iframe></div>`;
+}
+
+
+/* ===== 遊戲紀錄：QR 帶走紀錄 + 試算表蒐集數據，sessionId 對照 ===== */
+const SHEET_HOOK = 'https://script.google.com/macros/s/AKfycbymPJ1xk2puDxAoEXAk7p8TYo6EaMX58iv5y0twAItgVpf1DpQcrUKO-Q8Z8OZbW6fPNQ/exec';
+function renderRecords() {
+  const el = document.getElementById('pg-records'); if (!el) return;
+  const staff = document.body.classList.contains('edit') && !document.body.classList.contains('present');
+  let log = []; try { log = JSON.parse(localStorage.getItem('fire_log') || '[]'); } catch (e) { }
+  let queue = []; try { queue = JSON.parse(localStorage.getItem('fire_q') || '[]'); } catch (e) { }
+  const sheetUrl = load('sheet_url') || '';
+  const ends = {}; let avgSum = 0, avgN = 0, bestSum = 0, choiceSum = 0;
+  log.forEach(r => { const k = r.ending || '未知'; ends[k] = (ends[k] || 0) + 1; if (r.avgSec) { avgSum += +r.avgSec; avgN++; } bestSum += +r.bestCount || 0; choiceSum += +r.choiceCount || 0; });
+  const maxEnd = Math.max(1, ...Object.values(ends));
+  const bars = Object.entries(ends).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:110px">${esc(k)}</span><div style="flex:1;height:18px;background:var(--line,#e5ddd0);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v / maxEnd * 100)}%;background:#C85A32"></i></div><b>${v} 筆</b></div>`).join('');
+  const recent = log.slice(-8).reverse().map(r =>
+    `<tr><td class="mono">${esc(r.sessionId || '')}</td><td>${esc(r.time || '')}</td><td>${esc(r.ending || '')}</td><td>${r.choiceCount ?? ''}</td><td>${r.avgSec ?? ''} 秒</td><td>${r.bestCount ?? ''}</td></tr>`).join('');
+  el.innerHTML = `<h2>遊戲紀錄</h2>
+  <div class="box" style="margin:12px 0;border-left:4px solid #2E8B57">
+    <b>分工：QR 帶走紀錄，試算表蒐集數據</b>
+    <ul class="rules" style="line-height:1.9;margin-top:8px">
+      <li><b>玩家端（QR code）：</b>結局畫面產生 QR code，整局紀錄編碼進 <span class="mono">result.html#d=結局~呼救~時間~sessionId~每一步選擇</span>，玩家掃碼在手機看投影片式行動紀錄、類型判定、防災小學堂、迷思小測驗，並可下載紀錄海報；不需查資料庫、離線也能產生。</li>
+      <li><b>團隊端（Google 試算表）：</b>同一局結束時，遊戲同時把一筆紀錄 POST 到 Apps Script 寫入試算表（時間、結局、選擇數、平均判斷秒數、最佳解數）；送出失敗暫存本機自動重送。</li>
+      <li><b>sessionId 對照：</b>QR 網址與試算表同一欄 sessionId，核對某位玩家的紀錄時，用 QR 頁顯示的編號在試算表搜尋即可。</li>
+      <li>報告展示模式只展示下方統計，不顯示試算表編輯連結；設定欄只在編輯模式出現，避免公開編輯權限。</li>
+    </ul></div>
+  <div class="box" style="margin:12px 0"><b>本機紀錄統計</b>（同網域遊玩才讀得到；正式數據以試算表為準）
+    ${log.length ? `<p style="line-height:1.9">共 <b>${log.length}</b> 筆｜未送出 ${queue.length} 筆｜平均判斷時間 <b>${avgN ? (avgSum / avgN).toFixed(1) : '—'} 秒</b>｜最佳解比例 <b>${choiceSum ? Math.round(bestSum / choiceSum * 100) : 0}%</b>（${bestSum}／${choiceSum}）</p>${bars}
+    <table style="width:100%;border-collapse:collapse;margin-top:10px" border="1" cellpadding="6"><tr><th>sessionId</th><th>時間</th><th>結局</th><th>選擇數</th><th>平均秒數</th><th>最佳解</th></tr>${recent}</table>`
+      : '<p>這台裝置／這個網域還沒有本機紀錄（fire_log）。在正式遊戲網址玩完一局後回來重新整理即可看到；擺攤數據請看試算表。</p>'}
+  </div>
+  <div class="box" style="margin:12px 0"><b>QR 紀錄格式</b>
+    <p style="line-height:1.9">範例：<span class="mono">result.html#d=E2~f1~29453760~sabc123~n0w:0:g:32~n1:1:b:58</span><br>
+    依序為結局代號（E1 逃出／E2 獲救／E3 電梯受困獲救／E4 受傷送醫）、呼救是否成功（f1／f0）、時間（分鐘）、sessionId，之後每一步為「節點代號:選項編號:對錯（g 最佳／d 延遲／b 錯誤）:判斷時間（0.1 秒）」。result.html（舊版投影片式紀錄頁）解碼後依序顯示結局、選擇統計、每一步與為什麼、逃生類型、防災小學堂、迷思小測驗與海報下載，並小字顯示紀錄編號（sessionId）。</p></div>
+  ${staff ? `<div class="box edit-only" style="margin:12px 0;border-left:4px solid #B84A24"><b>工作人員設定（編輯模式才顯示）</b>
+    <p style="line-height:1.9">Apps Script 接收網址：<span class="mono">${SHEET_HOOK}</span></p>
+    <p>試算表網址（貼上後存本機，不寫進公開檔案）：<input id="sheetUrl" style="width:min(560px,90%)" value="${esc(sheetUrl)}" placeholder="https://docs.google.com/spreadsheets/d/...">
+    <button class="sbtn" onclick="store('sheet_url',document.getElementById('sheetUrl').value.trim());toast('已儲存試算表網址');renderRecords()">儲存</button>
+    ${sheetUrl ? `<button class="sbtn g" onclick="window.open(load('sheet_url'),'_blank')">開啟試算表</button>` : ''}</p>
+    <p><button class="sbtn" onclick="copySheetGuide()">複製 Apps Script 串接說明</button>
+    <span>遊戲網址加 <span class="mono">?admin=1</span> 可看本機紀錄筆數、未送出筆數並下載 CSV。</span></p></div>`
+    : '<p class="muted">試算表連結與串接設定只在編輯模式顯示（工作人員用），報告時只展示上方統計。</p>'}`;
+}
+function copySheetGuide() {
+  const txt = '《火場逃生》試算表串接說明\n1. 遊戲每局結束 POST JSON 到 Apps Script 網頁應用程式：' + SHEET_HOOK + '\n2. 欄位：sessionId,time,difficulty,s1-s4,result,ending,choiceCount,avgSec,bestCount,t1-t4,b1-b4\n3. Apps Script doPost 解析 JSON 後 appendRow 寫入試算表，欄位順序同上。\n4. QR code 網址 result.html#d= 內含相同 sessionId，可與試算表逐筆對照。\n5. 送出失敗的遊戲會暫存本機（fire_q）自動重送；?admin=1 可下載 CSV 備份。';
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('已複製串接說明'));
 }
 
 function renderAll() {
@@ -2219,7 +2293,7 @@ window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
   const t = (location.hash || '').slice(1) || load('tab') || 'review';
-  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table'].includes(t) ? t : 'review');
+  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table', 'records'].includes(t) ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
   syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadSubmissions(); loadRepo(); loadBooth();
 });
