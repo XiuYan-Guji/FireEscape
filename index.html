@@ -17,8 +17,8 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 .sub{margin:0 0 10px;font-size:17.5px;color:#a89f90}
 #plan{display:none;width:100%;aspect-ratio:480/300;background:#0f0d0c;border:1px solid #2e2722}
 #stage{display:none;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #2e2722}
-#simg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;transition:transform 1.8s ease}
-#svid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000;transition:transform 1.8s ease}
+#simg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;transition:transform 1.8s ease}
+#svid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;background:#000;transition:transform 1.8s ease}
 #stage.zoom #simg,#stage.zoom #sph,#stage.zoom #svid{transform:scale(1.08)}
 #sph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#2a211b,#0b0908);color:#8a8174;text-align:center;padding:20px;transition:transform 1.8s ease}
 #sph b{font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans TC',serif;font-size:27.5px;color:#cfc7b8;font-weight:500}
@@ -29,8 +29,9 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 #rh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #chips{position:absolute;inset:0;z-index:3;pointer-events:none}
 #inv{position:absolute;left:12px;top:46px;z-index:3;pointer-events:none;display:none}#inv .t{font-size:15px;color:rgba(242,236,224,.92);margin-bottom:4px;text-shadow:0 1px 3px #000}#inv .r{display:flex;gap:6px}#inv .sl{width:clamp(46px,6.2vw,80px);aspect-ratio:1;background:rgba(11,9,8,.62);border:1px solid rgba(232,226,214,.5);display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3.2vw,40px);overflow:hidden;position:relative}#inv .sl img{width:92%;height:92%;object-fit:contain}#inv .sl.lk{opacity:.35;border-style:dashed}#inv .sl.pop{animation:invpop .6s}@keyframes invpop{0%{transform:scale(1);box-shadow:0 0 0 rgba(255,220,120,0)}40%{transform:scale(1.18);box-shadow:0 0 18px rgba(255,220,120,.9)}100%{transform:scale(1)}}
-#face{position:absolute;left:1%;bottom:0;height:32%;z-index:2;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-#face img{height:100%;display:block;transition:opacity .18s}
+#face{position:absolute;left:1%;bottom:0;height:32%;aspect-ratio:864/1157;z-index:2;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#face img{width:100%;height:100%;object-fit:contain;object-position:50% 18%;display:block;transition:opacity .18s}
+#inv .sl img{width:100%;height:100%;object-fit:contain;object-position:center;padding:6%;box-sizing:border-box}
 #stage.hf #scap{padding-left:calc(40% - 20px)}
 
 
@@ -74,7 +75,7 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 #csel .pt.back{opacity:.45;filter:brightness(.5) blur(1px);z-index:1}
 #csel .pt.back.s0{transform:translateX(-135%) translateY(-7%) scale(.82)}
 #csel .pt.back.s1{transform:translateX(35%) translateY(-7%) scale(.82)}
-#csel .pt svg,#csel .pt img{width:100%;height:100%;object-fit:contain;display:block}
+#csel .pt svg,#csel .pt img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 #csel .ring{position:absolute;left:50%;bottom:23%;width:42%;transform:translateX(-50%);z-index:2}
 #csel .ring svg{width:100%;display:block;overflow:visible}
 #csel .vc{opacity:.25;animation:vflow 1.8s ease-in-out infinite}
@@ -448,7 +449,7 @@ window.mousePick=function(key,i,exec,selCb){if(window.MOUSE_SEL.key===key&&windo
  window.MOUSE_SEL={key:key,i:i};if(selCb)selCb();try{beep(520,0.04,0.02)}catch(e){}};
 })()</script>
 <style>body:not(.staff) #hdr,body:not(.staff) #tools{display:none!important}
-body:not(.staff) #app{grid-template-rows:minmax(0,1fr)}
+body:not(.staff):not([data-view=plan]):not([data-sm]) #app{grid-template-rows:0 minmax(0,1fr)}
 #transhint{position:absolute;right:16px;bottom:16px;z-index:30;background:rgba(6,18,32,.82);border:1px solid rgba(87,183,255,.6);color:#dff2ff;padding:6px 14px;border-radius:999px;font-size:15px;pointer-events:none}
 .tisub{color:#cfc7b8;font-size:19px;letter-spacing:.12em;margin:6px 0 14px;text-align:center}
 /* ===== 美術介面按鈕優化（2026-12-15）：分級／對比／手感／熱區 =====
@@ -522,14 +523,6 @@ body.btnlock .micfloat button,body.btnlock #sumAgain{opacity:1;pointer-events:au
  .micfloat .mic-skip,.qrwarn{animation:none!important}
 }
 </style>
-<div id="boot" style="position:fixed;inset:0;z-index:200;background:#0b0908;color:#f2ece0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px">
-<div style="font-size:28px;letter-spacing:.2em">火場逃生</div>
-<div id="bootmsg" style="color:#a89f90">載入中…</div>
-<div style="width:min(420px,80vw);height:8px;background:#2a211c;border-radius:99px;overflow:hidden"><i id="bootbar" style="display:block;height:100%;width:12%;background:#57b7ff;transition:width .3s"></i></div>
-<button id="bootgo" style="padding:12px 34px;font-size:20px;background:#7d2018;border:1px solid #e0584a;color:#fff;border-radius:6px;cursor:pointer" disabled>載入中</button></div>
-<script>(function(){var p=12,iv=setInterval(function(){p=Math.min(92,p+Math.random()*14);var b=document.getElementById('bootbar');if(b)b.style.width=p+'%'},240);
-function ready(){clearInterval(iv);var b=document.getElementById('bootbar'),m=document.getElementById('bootmsg'),g=document.getElementById('bootgo');if(b)b.style.width='100%';if(m)m.textContent='載入完成';if(g){g.disabled=false;g.textContent='進入遊戲';g.onclick=function(){document.getElementById('boot').remove()}}}
-if(document.readyState==='complete')ready();else window.addEventListener('load',ready);setTimeout(ready,6000)})()</script>
 <div id="app">
 <div id="hdr"><h1>火場逃生</h1><span class="muted" id="cfgSum"></span><button id="cfgBtn"><span class="led"></span>⚙ 板子連線</button></div>
 <canvas id="plan"></canvas>
@@ -2968,7 +2961,8 @@ function view(v){vis=v;var pn=document.getElementById('panel');if(pn){if(v==='st
 /* ===== 資料送出（n8n Webhook → Google Sheets）===== */
 var DEFAULT_HOOK='https://script.google.com/macros/s/AKfycbymPJ1xk2puDxAoEXAk7p8TYo6EaMX58iv5y0twAItgVpf1DpQcrUKO-Q8Z8OZbW6fPNQ/exec';/* 部署 Google Apps Script 後，把「網頁應用程式網址」貼在這兩個引號中間，玩家就不用再加 ?hook= */
 var HOOK=(new URLSearchParams(location.search)).get('hook')||DEFAULT_HOOK;
-var recorded=false,sendState='';
+var recorded=false,sendState='',SESSION_ID='';
+function ensureSession(){if(!SESSION_ID)SESSION_ID='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);return SESSION_ID}
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function setState(t){sendState=t;var e=el('sst');if(e)e.textContent=t}
@@ -2979,7 +2973,7 @@ function calc(){var mine=1,best=1,id='n0w',seen=0;hist.forEach(function(h){mine*
 function twTime(){try{return new Date().toLocaleString('sv-SE',{timeZone:'Asia/Taipei'})}catch(e){return new Date().toISOString()}}
 function testOn(){try{if(/[?&]test=1/.test(location.search))return true;return localStorage.getItem('fire_test')==='1'}catch(e){return false}}
 function record(res){if(recorded)return;recorded=true;if(testOn())return;/* 內測模式不寫紀錄，避免污染試算表 */
- var p={sessionId:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),time:twTime(),s1:'',s2:'',s3:'',s4:'',difficulty:DIFFS[diff].name,ending:({dead:'死亡',perfect:'逃出成功',rescued:'獲救',elev:'電梯受困獲救',stretcher:'擔架送醫'})[tier()],result:res,choiceCount:hist.length,avgSec:0,bestCount:0,t1:'',t2:'',t3:'',t4:'',b1:'',b2:'',b3:'',b4:''};
+ var p={sessionId:ensureSession(),time:twTime(),s1:'',s2:'',s3:'',s4:'',difficulty:DIFFS[diff].name,ending:({dead:'死亡',perfect:'逃出成功',rescued:'獲救',elev:'電梯受困獲救',stretcher:'擔架送醫'})[tier()],result:res,choiceCount:hist.length,avgSec:0,bestCount:0,t1:'',t2:'',t3:'',t4:'',b1:'',b2:'',b3:'',b4:''};
  var RH=rhist();p.choiceCount=RH.length;var sum=0,bn=0;RH.forEach(function(h,i){sum+=h.dt;if(h.opt.q==='good')bn++;if(i<4){p['s'+(i+1)]=h.hes?'（猶豫）':h.opt.label;p['t'+(i+1)]=Math.round(h.dt*10)/10;p['b'+(i+1)]=h.opt.q==='good'?'是':'否'}});p.avgSec=RH.length?Math.round(sum/RH.length*10)/10:0;p.bestCount=bn;
  var lg=lsGet('fire_log');lg.push(p);if(lg.length>300)lg=lg.slice(-300);lsSet('fire_log',lg);sendOrQueue(p)}
 function csvText(){var cols=['sessionId','time','difficulty','s1','s2','s3','s4','result','ending','choiceCount','avgSec','bestCount','t1','t2','t3','t4','b1','b2','b3','b4'],out=[cols.join(',')];
@@ -3384,7 +3378,7 @@ function kbh(t){return KEYMODE?t:''}
 function nokb(h){if(KEYMODE)return h;return h.replace(/<small>鍵盤[^<]*<\/small>/g,'').replace(/｜鍵盤[^<｜）]*/g,'').replace(/（鍵盤[^）<]*）/g,'')}
 function show(h){P.innerHTML=nokb(h);Array.prototype.forEach.call(P.querySelectorAll('.meta'),function(m){if(!m.textContent.replace(/[\s\u3000]/g,''))m.style.display='none'})}
 function intro(){mode='intro';endStop();var q=(new URLSearchParams(location.search)).get('device');if(q){el('dev').value=q;connectBit(q)}
- exInit();var cf=lsGet('fe_chk')[0];if(!window.STAFF||CHKDONE||(cf&&Date.now()-cf<12*3600*1000)){CHKDONE=true;exTitle()}else exCheck()}
+ exInit();if(CHKDONE){exTitle()}else exCheck()}
 var CGS=[{"id": "E1", "t": "毫髮無傷衝出一樓大門，在巷口大口呼吸", "c": "你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。"}, {"id": "E2", "t": "雲梯車工作籃降落地面，平安落地", "c": "雲梯車工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。"}, {"id": "E3", "t": "消防員撬開斷電電梯門，驚魂未定獲救", "c": "消防員用破壞器材撬開卡在三樓的電梯門時，你早已在漆黑濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住火場絕對不能搭電梯。"}, {"id": "E4", "t": "消防員破門救出送醫，戴氧氣面罩與手臂纏白紗布", "c": "雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸活了下來，卻也記住了這場慘痛的教訓。"}, {"id": "B1", "t": "花時間跑去沾濕毛巾，耽誤逃生時間", "c": "你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。"}, {"id": "B2", "t": "門縫滲煙仍整張拉開大門衝出", "c": "門縫明明已經冒煙卻還是拉開大門，高溫濃煙瞬間灌滿整個客廳。走廊早已被毒煙佔滿，盲目開門只會讓自己無處可逃。"}, {"id": "B3", "t": "躲進沒有對外窗的浴室關門", "c": "躲進沒有對外窗的浴室，不耐高溫的塑膠門很快變形，濃煙不斷從門下通風口湧入。密閉浴室既擋不住火煙，也無法向外界求救。"}, {"id": "B4", "t": "走廊選擇搭電梯，下降至三樓斷電受困", "c": "走進電梯才剛下降到三樓，燈光突然熄滅，電梯門再也打不開。火災時電力隨時中斷，搭電梯只會把自己困在濃煙井裡。"}, {"id": "B5", "t": "往頂樓跑，防火門因水塔維修上鎖", "c": "轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。"}, {"id": "B6", "t": "誤以為警報停響＝火滅了，未測溫就拆縫開門", "c": "聽到門外警報聲停止，你誤以為火已經滅了，沒先感應門板溫度就伸手扯開毛巾開門查看——門外積聚的高溫濃煙瞬間灌進屋內！"}, {"id": "P1", "t": "警報驚醒，順手抓起枕邊手機立刻起身", "c": "你家的大門平常就是關緊上鎖的。刺耳的警報聲突然把你驚醒，你順手抓起枕邊的手機，空氣裡已經瀰漫著焦味。"}, {"id": "P2", "t": "不找濕毛巾，只抓起備用鑰匙衝大門", "c": "大門平常就是鎖著的，要打開必須先拿備用鑰匙。你不花時間去沾濕毛巾，只抓起玄關櫃上的鑰匙立刻衝向大門。"}, {"id": "P3", "t": "面對無貓眼實心鐵門，先用手背觸碰門把測溫", "c": "面對沒有貓眼的實心鐵門，開門前你先用手背輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與鄰居腳步聲。"}, {"id": "P4", "t": "手拉門把只開一條細縫觀察走廊（僅薄煙）", "c": "你一手抵住門板、只將大門拉開一條細縫觀察，確認走廊只有淡淡薄煙、視線還算清楚。絕不貿然把門整個拉開。"}, {"id": "P5", "t": "不搭電梯，轉向右側逃生樓梯往下", "c": "走廊盡頭的電梯就在眼前，但火場隨時可能斷電受困。你頭也不回地推開右側安全門，轉向逃生樓梯往下走。"}, {"id": "P6", "t": "三樓遇濃煙絕不穿越，立刻退回五樓", "c": "才跑到三樓，濃煙就像黑潮一樣從樓下湧上來，完全遮住視線。遇到濃煙絕對不能硬闖穿越，你立刻轉身退回五樓的家。"}, {"id": "P7", "t": "退回五樓關緊大門，雙手塞緊門縫窗縫", "c": "回到屋內立刻反鎖關緊大門，雙手將毛巾和衣物死死塞進門縫與窗縫。不讓濃煙鑽進來，才能為自己爭取等待救援的時間。"}, {"id": "P8", "t": "聽見消防車鳴笛，手持手機撥打 119 報位置", "c": "樓下隱約傳來消防車的鳴笛聲，你冷靜拿起手機撥通 119。清楚說出公寓地址與「五樓」位置，讓救援人員知道你在哪裡。"}, {"id": "P9", "t": "警報停響先用手背測溫，確認高溫後退陽台呼救", "c": "門外警報聲突然停止，你先將手背靠近實心鐵門感應溫度——門板依然燙手！你立刻打消開門念頭，保留門縫毛巾退到陽台持續揮手呼救。"}, {"id": "P10", "t": "關上陽台落地窗隔熱，雙手抓穩欄杆等雲梯", "c": "火勢漸漸蔓延進客廳，你立刻拉緊陽台落地窗隔絕高溫濃煙。雙手穩穩抓緊欄杆等待雲梯升起，再危急也絕不往下跳。"}];
 
 /* ===== 標題選單：開始遊戲／讀檔／CG 回顧 ===== */
@@ -3644,11 +3638,11 @@ function faceSet(e){e=faceAllowed(e);if(!CHOSEN||e===FACE_E)return;FACE_E=e;var 
 setInterval(function(){var box=el('face'),on=CHOSEN&&vis==='stage'&&!CSMODE&&box&&box.dataset.has==='1';if(box)box.style.display=on?'block':'none';stage.classList.toggle('hf',!!on)},150);
 var CHKMODE=false,CHKDONE=false,CHK={};
 var CHK_RATIO=0.2,CHK_HOLD=5000;   // 出發前檢查：要把整個孔遮到幾乎全暗（亮度掉到環境的 2 成以下），而且連續遮住 10 秒才算通過
-function chkConfirm(force){if(!CHKMODE||cfgOpen())return;if(!force&&!KEYMODE&&BT.on&&!LIGHT_CAL){beep(220,0.12,0.04);var h=document.querySelector('.chkhint');if(h)h.innerHTML='<b style="color:#ff8a7a">第二塊還沒校準：請到右上角「板子連線設定」按「校準門檻」。</b>';return}CHKMODE=false;CHKDONE=true;kwStop();lsSet('fe_chk',[Date.now()]);FLIP.armed=false;FLIP.latch=FLIP.dir||FLIP.latch;clearInterval(CHK.iv);var nn0=el('chkn');if(nn0)nn0.remove();P.classList.remove('chkhide');beep(660,0.08,0.04);exTitle()}
+function chkConfirm(force){if(!CHKMODE||cfgOpen())return;if(!force&&!KEYMODE&&BT.on&&!LIGHT_CAL){beep(220,0.12,0.04);var h=document.querySelector('.chkhint');if(h)h.innerHTML='<b style="color:#ff8a7a">第二塊還沒校準：請按下方「⚙ 板子連線設定」，到設定面板按「校準門檻」。</b>';return}CHKMODE=false;CHKDONE=true;kwStop();lsSet('fe_chk',[Date.now()]);FLIP.armed=false;FLIP.latch=FLIP.dir||FLIP.latch;clearInterval(CHK.iv);var nn0=el('chkn');if(nn0)nn0.remove();P.classList.remove('chkhide');beep(660,0.08,0.04);exTitle()}
 function exCheck(){csClear();CHOSEN=false;CSLOCK=false;CHKMODE=true;CHK={hR:0,cB:0,sB:0,mic:0,mv:0,mk:0,mh:0};micInit();kwStart();EXHEAD='設備檢查　｜　確認兩塊板子都正常';
  exRender('c0','設備檢查','先確認設備都正常，再開始遊戲。',[{label:'都確認好了，開始',short:'開始',go:function(){chkConfirm()}}]);chipsEl.innerHTML='';var kk=P.querySelector('.opt .k');if(kk)kk.textContent='點擊／鍵盤 A／板子按鈕';
  P.classList.add('chkhide');var on0=el('chkn');if(on0)on0.remove();
- var nt=document.createElement('div');nt.id='chkn';nt.innerHTML='<h3>設備檢查</h3><p class="sub">開始遊戲前，先確認兩塊板子都正常（工作人員：請先點左上「⚙ 板子連線」連好兩塊板子）</p><div id="chk"></div><div class="btns"><button id="chkGo" type="button">跳過檢查，開始（鍵盤 V）</button><button id="chkCfg" type="button">⚙ 板子連線設定</button></div><p class="chkhint">第二塊要先在設定面板校準門檻，光線偵測才會啟用。全部亮綠燈後，把門把往右轉住 5 秒就會進入遊戲（也可按鍵盤 A 或點「開始」，按 V 可跳過）。</p>';stage.appendChild(nt);
+ var nt=document.createElement('div');nt.id='chkn';nt.innerHTML='<h3>設備檢查</h3><p class="sub">開始遊戲前，先確認兩塊板子都正常（先按下方「⚙ 板子連線設定」連好兩塊板子）</p><div id="chk"></div><div class="btns"><button id="chkGo" type="button">跳過檢查，開始（鍵盤 V）</button><button id="chkCfg" type="button">⚙ 板子連線設定</button></div><p class="chkhint">第二塊要先在設定面板校準門檻，光線偵測才會啟用。全部亮綠燈後，把門把往右轉住 5 秒就會進入遊戲（也可按鍵盤 A 或點「開始」，按 V 可跳過）。</p>';stage.appendChild(nt);
  el('chkGo').onclick=function(){audioInit();chkConfirm(true)};
  el('chkCfg').onclick=function(){el('cfg').classList.add('open');cfgTab('set')};
  CHK.iv=setInterval(function(){if(!CHKMODE||!el('chk')){clearInterval(CHK.iv);var nn=el('chkn');if(nn)nn.remove();P.classList.remove('chkhide');return}
@@ -3697,7 +3691,7 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
   Array.prototype.forEach.call(document.querySelectorAll('#cfg .thm'),function(u){u.style.left=(LIGHT_ABS*100)+'%'});
   el('cThrV').textContent=LIGHT_ABS.toFixed(2);el('cCalS').innerHTML=LIGHT_CAL?'<span class="ok">✔ 光線偵測已啟用</span>':'<b style="color:#ff8a7a">○ 尚未校準：遊戲裡的遮光偵測目前不會觸發</b>'},200)})();
 function exStory(){CSLOCK=false;csClear();facePhaseReset('outdoor');faceSet('smile');EXHEAD='開場故事';exRender('c0',CH.name,CH.story,[{label:'出發，回家',short:'回家',go:function(){EXHEAD='';exDoor()}}])}
-function startAlarm(){BBMODE=false;BB=null;var bd1=el('bbd');if(bd1)bd1.remove();ALARM_T0=performance.now();applyDiff();recorded=false;hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null; 
+function startAlarm(){BBMODE=false;BB=null;var bd1=el('bbd');if(bd1)bd1.remove();ALARM_T0=performance.now();applyDiff();recorded=false;SESSION_ID='';hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null; 
  smoke=smokeV=0;coughMark={};dying=false;lastFilter='';tickLast=0;INV.items=[];INV.cap=3;INV.show=true;
  bgmTitleStart();node('n0w')}
 /* ===== 探索階段（沒有倒數）===== */
@@ -3713,7 +3707,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender()}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
-function exInit(){EX={bb:false,win:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
+function exInit(){SESSION_ID='';EX={bb:false,win:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
 function exCount(){return EX?(EX.bb?1:0):0}
 function exDone(){return exCount()===2}
 var TITLE_ON=false;
@@ -4129,7 +4123,7 @@ function encodeRec(){var steps=rhist().map(function(h){var k=nodeKey(h.node),n=h
   if(h.hes)i=-2;else if(k==='n3t'){i=0;var lb=h.opt.label||'';if(/躲進浴室/.test(lb))x='h';else{if(/門縫/.test(lb))x+='d';if(/窗縫/.test(lb))x+='v';if(/還去拿/.test(lb))x+='m'}}else if(i<0)i=-1;
   var q=({good:'g',delay:'d',bad:'b'})[h.opt.q]||'b';return k+':'+i+':'+q+':'+Math.round(h.dt*10)+(x?':'+x:'')});
  var fv=(typeof lastGate!=='undefined'&&lastGate&&lastGate.ok)?1:0;
- return [END||'E4','f'+fv,Math.floor(Date.now()/60000)].concat(steps).join('~')}
+ return [END||'E4','f'+fv,Math.floor(Date.now()/60000),ensureSession()].concat(steps).join('~')}
 function resultUrl(){var u;try{u=new URL('result.html',location.href).href}catch(e){u='result.html'}return u+'#d='+encodeRec()}
 function qrText(){var st=stats(),d=new Date(),pad=function(x){return(x<10?'0':'')+x};
  var en=({E1:'逃出',E2:'獲救',E3:'電梯受困獲救',E4:'受傷送醫'})[END]||'未能逃出';
