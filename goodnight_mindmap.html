@@ -713,12 +713,7 @@ function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') 
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
-<<<<<<< HEAD
   return urlOf(a); /* 已進 repo 即正式圖；全頁統一直接讀 repo，載入失敗由 onerror 顯示佔位 */
-=======
-  if (ST[a.file] === 'repo' || finalStatusOf(a) === 'approved') return urlOf(a);
-  return null;
->>>>>>> 1717e79a6ecd1599b69bccdeed835e81a48f3e5e
 }
 function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
 const STLAB = { repo: '已放入', cloud: '雲端上傳', none: '尚缺', wait: '檢查中' };
@@ -739,7 +734,7 @@ function probe(a) {
 async function loadCloud() {
   try { const r = await fetch(FB + '/images.json'); if (r.ok) { CLOUD = (await r.json()) || {}; scheduleRender(); } } catch (e) { }
 }
-let rt = 0; function scheduleRender() { clearTimeout(rt); rt = setTimeout(renderAll, 250); }
+let rt = 0; function scheduleRender() { clearTimeout(rt); rt = setTimeout(renderAll, 900); } /* 合併大量探測/雲端回應，避免連續重繪卡住 */
 
 /* ================= 共用小工具 ================= */
 function ic(n) { const p = ICONS[n]; return p ? `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>` : ''; }
@@ -2299,7 +2294,7 @@ window.addEventListener('load', () => {
   const t = (location.hash || '').slice(1) || load('tab') || 'review';
   showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table', 'records'].includes(t) ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
-  syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadSubmissions(); loadRepo(); loadBooth();
+  syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); loadRepo(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
 });
 let GAME_MUTED = true;
 function applyGameMute() {
