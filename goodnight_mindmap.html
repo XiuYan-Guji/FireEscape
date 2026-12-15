@@ -381,52 +381,21 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 .game-frame{width:100%;height:min(78vh,900px);border:0;display:block;background:#000}
 
 .modal .gp-stage img{max-width:none;max-height:none;border-radius:0;background:transparent}
-
-/* ===== v2：一頁式版面（驗收中心＋遊戲預覽不需上下捲動） ===== */
-#sh-review,#sh-game{overflow:hidden}
-#pg-review,#pg-game{height:100%;max-width:none;margin:0;padding:10px 16px 12px;display:flex;flex-direction:column;box-sizing:border-box}
-.review-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+/* ===== v2：一頁式只用在遊戲預覽分頁；驗收中心維持上一版 ===== */
+.repo-warn{color:#D91616;font-size:clamp(20px,3vw,30px);font-weight:900;text-align:center;line-height:1.3;padding:6px 8px 12px;letter-spacing:.02em}
+.pv-stage-wrap{margin:0 auto;max-width:100%}
+.review-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .review-top h2{font-family:'Noto Serif TC',serif;font-size:22px;margin:0}
 .review-stat-inline{color:var(--mut);font-size:13px}
-.repo-warn{color:#D91616;font-size:clamp(19px,2.6vw,28px);font-weight:900;text-align:center;line-height:1.3;padding:4px 8px 8px;letter-spacing:.02em}
-.review-main{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px}
-.review-side{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
-.review-side .dropzone{padding:16px 12px;flex:0 0 auto}
-.review-side .dropzone p{font-size:12.5px}
-.pv-side-note{color:var(--mut);font-size:13px;line-height:1.8;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
-.pv-submit{font-size:14px;padding:8px 22px}
-#pg-review .pv-panel{margin-top:0;height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:10px 14px}
-#pg-review .pv-head{margin-bottom:6px}
-#pg-review .pv-ok,#pg-review .pv-warn{padding:6px 10px;margin-bottom:8px;font-size:13px}
-.pv-stage-wrap{margin:0 auto;max-width:100%}
-#pg-review .pv-stage-wrap{flex:0 1 auto;min-height:0}
-#pg-review .pv-stage-wrap{max-width:calc((100vh - 480px)*1.6)}
-#pg-review .pv-empty .gp-stage{max-width:calc((100vh - 480px)*1.6)}
-.pv-empty{align-items:center;justify-content:center}
-.pv-empty .gp-stage{width:80%}
-.asset-strip{flex:0 0 auto;margin-top:10px}
-.asset-strip-h{font-size:12.5px;color:var(--mut);margin-bottom:5px}
-.asset-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.asset-thumb{position:relative;padding:0;border:2px solid var(--line);border-radius:8px;background:#111;overflow:hidden;text-align:left;cursor:pointer}
-.asset-thumb.pend{border-color:#E8A13A}
-.asset-thumb.ok{border-color:#2E8B57}
-.asset-thumb.bad{border-color:#D91616}
-.asset-thumb img{width:100%;height:38px;object-fit:cover;display:block}
-.thumb-ph{display:flex;align-items:center;justify-content:center;height:38px;background:#EFE8DC;color:var(--mut);font-size:11px;padding:2px;text-align:center;word-break:break-all}
-.thumb-name{display:block;background:#FFFDF9;font-size:10px;line-height:1.3;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thumb-lab{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px}
+#sh-game{overflow:hidden}
+#pg-game{height:100%;max-width:none;margin:0;padding:10px 16px 12px;display:flex;flex-direction:column;box-sizing:border-box}
 #pg-game .game-frame-wrap{flex:1;min-height:0;position:relative}
 #pg-game .game-frame{position:absolute;left:0;top:0;width:125%;height:125%;transform:scale(.8);transform-origin:top left}
 @media(max-width:900px){
-  #sh-review,#sh-game{overflow:auto}
-  #pg-review,#pg-game{height:auto}
-  .review-main{grid-template-columns:1fr}
-  #pg-review .gp-stage{max-height:none}
+  #sh-game{overflow:auto}
+  #pg-game{height:auto}
   #pg-game .game-frame-wrap{height:72vh;flex:none}
 }
-#pg-review .gp-orig{flex:1;min-height:0}
-#pg-review .gp-orig img{height:100%;object-fit:contain}
-#pg-review .pv-compare{flex:1;min-height:0;margin-top:0}
 
 </style>
 </head>
@@ -1759,9 +1728,10 @@ function previewPanelHtml() {
     <div class="pv-head"><b>遊戲畫面預覽</b><span class="pill mono">${esc(PV.file.name)}</span>
       <span class="pill">${esc(KIND_LAB[a.kind] || a.kind)}</span>${node ? `<span class="pill">${esc(node.code)}</span>` : ''}
       <span class="pill">負責人 ${esc(ownerOf(a))}</span><span style="flex:1"></span>
+      <label>縮放 <select class="sbtn" onchange="PV_ZOOM=+this.value;renderReview();hydrate()">${[60, 80, 100].map(z => `<option value="${z}" ${z === PV_ZOOM ? 'selected' : ''}>${z}%</option>`).join('')}</select></label>
       <button class="sbtn" onclick="clearPreview()">清除預覽</button></div>
     ${warn}
-    ${gameStageHtml(a, PV.url)}
+    <div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${gameStageHtml(a, PV.url)}</div>
     ${specChecksHtml()}
     <div class="pv-tools">${bgSelect}${modeSelect}
       <button class="sbtn ${PV_SAFE ? 'g' : ''}" onclick="pvToggle('safe')">${PV_SAFE ? '✓ ' : ''}顯示 UI 遮擋／安全區</button>
@@ -1845,8 +1815,7 @@ function openGamePreview(file, src, label) {
   document.getElementById('mBox').innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
     <b>${esc(file)}</b><span class="pill">${esc(label || '遊戲畫面預覽')}</span><span style="flex:1"></span>
     <button class="sbtn" onclick="document.getElementById('mModal').classList.remove('open')">關閉 ✕</button></div>
-    ${gameStageHtml(a, src)}
-    <p style="color:var(--mut);font-size:13px;line-height:1.7;margin:10px 0 0">正式遊戲 UI：16:10、場景 cover 裁切、左下表情、選項 chips、底部字幕與物品欄皆已套上。</p>`;
+    <div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${gameStageHtml(a, src)}</div>`;
   document.getElementById('mModal').classList.add('open');
   hydrate();
 }
@@ -2005,10 +1974,9 @@ function renderReview() {
   const hold = uploaded.filter(a => ['hold', 'error', 'unconfigured'].includes(aiStatusOf(a)) && !finalStatusOf(a)).length;
   const approved = uploaded.filter(a => finalStatusOf(a) === 'approved').length;
   document.getElementById('pg-review').innerHTML = `<div class="page-h"><h2>AI 驗收中心</h2><p>羽、崙負責圖片與影片：丟圖先套進遊戲 UI 本機預覽，確認後送審；AI 初審後由人工決定通過或退回修改。</p></div>
+    <div class="repo-warn">正式檔放進 repo 的 img/，遊戲才讀得到新圖</div>
     <div class="review-intro"><b>驗收流程</b>
-    <p style="margin:5px 0 0">① 把圖片丟進下方區域，系統依檔名判斷素材與劇情節點，套進正式遊戲 UI 預覽（16:10、cover 裁切、表情、選項、字幕、物品欄）。檔名必須與素材總表完全一致，不符合會警告並提示建議檔名，不能直接送審。</p>
-    <p style="margin:5px 0 0">② 本機預覽不會上傳、不會覆蓋舊圖。按「送審」後才上傳為待審版本並跑 AI 初審；人工通過前舊圖保留，退回修改的原因與每一版都留在版本紀錄。</p>
-    <p style="margin:5px 0 0">③ AI 初審通過不代表完成；人工按「通過・正式定案」才算完成。通過後仍需把正式檔放進 repo 的 <span class="mono">img/</span>，正式遊戲才會讀到新圖。</p></div>
+    <p style="margin:5px 0 0">丟圖依檔名自動套進遊戲 UI 本機預覽（不上傳、不覆蓋）→ 按「送審」上傳待審版本並跑 AI 初審 → 人工通過或退回修改，舊圖、退件原因與版本紀錄都保留。檔名須與素材總表完全一致。</p></div>
     <div class="tools" style="margin-bottom:10px"><span class="rvl">審核人（通過／退回前先選）：</span>
       <select class="sbtn" onchange="setReviewer(this.value)"><option value="">尚未選擇</option>${['羽', '崙', '宜'].map(t => `<option ${t === reviewer ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <span class="rvl">負責人篩選：</span>${[['all', '全部'], ...['羽', '崙'].map(t => [t, t])].map(([v, l]) => `<button class="fchip ${reviewOwnerFilter === v ? 'on' : ''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}
@@ -2046,120 +2014,6 @@ function showApprovalPopup(file) {
     <p style="color:var(--mut);line-height:1.8;margin:0 0 18px">雲端定案不等於遊戲已更新。請把原始正式檔以相同檔名放進 repo 的 <span class="mono">img/</span> 並 push，再到「遊戲預覽」分頁確認。</p>
     <button class="sbtn" style="font-size:15px;padding:10px 28px" onclick="document.getElementById('mModal').classList.remove('open')">知道了</button></div>`;
   document.getElementById('mModal').classList.add('open');
-}
-function previewControlsHtml() {
-  if (!PV) return `<div class="pv-side-note">丟入圖片後，這裡會顯示規格檢查與送審按鈕。<br>檔名須與素材總表完全一致。</div>`;
-  const a = PV.asset;
-  const bgSelect = (a.kind === 'char' || a.kind === 'face' || a.kind === 'item')
-    ? `<label>背景場景 <select class="sbtn" onchange="PV_BG=this.value;renderReview();hydrate()">${previewableAssets().filter(x => x.kind === 'scene').map(x => `<option value="${esc(x.file)}" ${x.file === PV_BG ? 'selected' : ''}>${esc(x.file)}</option>`).join('')}</select></label>` : '';
-  const modeSelect = a.kind === 'char'
-    ? `<label>立繪方式 <select class="sbtn" onchange="PV_MODE=this.value;renderReview();hydrate()"><option value="dialogue" ${PV_MODE === 'dialogue' ? 'selected' : ''}>對話左下</option><option value="select" ${PV_MODE === 'select' ? 'selected' : ''}>角色選擇</option></select></label>` : '';
-  return `${specChecksHtml()}
-    <div class="pv-tools">${bgSelect}${modeSelect}
-      <button class="sbtn ${PV_SAFE ? 'g' : ''}" onclick="pvToggle('safe')">安全區</button>
-      <button class="sbtn ${PV_ORIG ? 'g' : ''}" onclick="pvToggle('orig')">裁切對照</button>
-      <button class="sbtn ${PV_OLD ? 'g' : ''}" onclick="pvToggle('old')">舊圖比較</button>
-    </div>
-    <div class="pv-tools">
-      <label>送審人 <select class="sbtn" onchange="setSubmitter(this.value)">${['羽', '崙', '宜'].map(t => `<option ${t === (submitter || ownerOf(a)) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      <button class="sbtn" onclick="clearPreview()">清除</button>
-      <button class="sbtn g pv-submit" ${PV.exact && !PV.submitted ? '' : 'disabled'} onclick="submitPreview()">${PV.submitted ? '已送審' : '送審'}</button>
-    </div>`;
-}
-function previewPanelHtml() {
-  if (!PV) return `<div class="pv-panel pv-empty" id="pvPanel">
-    <div class="gp-stage" style="width:${PV_ZOOM}%">
-      <div class="gp-ph"><b>遊戲畫面預覽</b><span>丟入圖片後自動套進正式遊戲 UI（預設 ${PV_ZOOM}%）</span></div>
-      <div class="gp-stbar"><i></i></div>
-      <div class="gp-scap">場景、表情、選項、字幕與物品欄都會一起顯示。</div>
-    </div></div>`;
-  const a = PV.asset, node = a.node && nodeById(a.node);
-  const warn = PV.exact
-    ? `<div class="pv-ok">✓ ${esc(a.file)}${node ? `（${esc(node.code)}｜${esc(node.place)}）` : ''} 本機預覽中，尚未上傳。</div>`
-    : `<div class="pv-warn">✕ ${esc(PV.file.name)} 不在正式清單，不能送審。${PV.suggestion ? `請改名為 <b>${esc(PV.suggestion)}</b> 後重新丟入（下方先以該場景預覽）。` : '請對照素材總表確認檔名。'}</div>`;
-  let origHtml = '';
-  if (PV_ORIG) {
-    const cb = cropBands(PV.w, PV.h);
-    origHtml = `<div class="gp-orig"><img src="${PV.url}" alt="">
-      ${cb && cb.x ? `<div class="cropband" style="left:0;width:${cb.x}%"></div><div class="cropband" style="right:0;width:${cb.x}%"></div>` : ''}
-      ${cb && cb.y ? `<div class="cropband" style="left:0;right:0;top:0;bottom:auto;height:${cb.y}%"></div><div class="cropband" style="left:0;right:0;bottom:0;top:auto;height:${cb.y}%"></div>` : ''}
-      <div class="croplab">紅色斜線＝進遊戲後被裁掉的範圍${cb ? '（' + esc(cb.note) + '）' : ''}</div></div>`;
-  }
-  const oldSrc = PV.exact ? srcOf(a) : null;
-  const oldHtml = PV_OLD ? `<div class="pv-compare">
-      <figure><figcaption>新圖</figcaption>${gameStageHtml(a, PV.url, { noSafe: true })}</figure>
-      <figure><figcaption>目前舊圖</figcaption>${oldSrc ? gameStageHtml(a, oldSrc, { noSafe: true }) : '<div class="box">尚無舊圖</div>'}</figure></div>` : '';
-  const mainStage = (PV_ORIG || PV_OLD) ? '' : `<div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${gameStageHtml(a, PV.url)}</div>`;
-  return `<div class="pv-panel" id="pvPanel">
-    <div class="pv-head"><b>遊戲畫面預覽</b><span class="pill mono">${esc(PV.file.name)}</span>
-      <span class="pill">${esc(KIND_LAB[a.kind] || a.kind)}</span>${node ? `<span class="pill">${esc(node.code)}</span>` : ''}
-      <span style="flex:1"></span>
-      <label>縮放 <select class="sbtn" onchange="PV_ZOOM=+this.value;renderReview();hydrate()">${[60, 80, 100].map(z => `<option value="${z}" ${z === PV_ZOOM ? 'selected' : ''}>${z}%</option>`).join('')}</select></label>
-    </div>
-    ${warn}${mainStage}${origHtml}${oldHtml}</div>`;
-}
-function assetThumbHtml(a) {
-  const pend = pendingSubmission(a.file), src = pend ? pend.image : srcOf(a);
-  const final = finalStatusOf(a), ai = aiStatusOf(a);
-  const cls = pend ? 'pend' : final === 'approved' ? 'ok' : final === 'rejected' || ai === 'reject' ? 'bad' : '';
-  const lab = pend ? '待審' : final === 'approved' ? '定案' : final === 'rejected' ? '退件' : ai === 'pass' ? 'AI通過' : '';
-  return `<button class="asset-thumb ${cls}" title="${esc(a.file)}｜${esc(a.title)}｜${esc(ownerOf(a))} 負責" onclick="openReviewModal('${a.file}')">
-    ${src ? `<img src="${src}" alt="" loading="lazy">` : `<span class="thumb-ph">${esc(a.file.replace(/\.(jpg|png)$/, ''))}</span>`}
-    <span class="thumb-name">${esc(a.file)}</span>${lab ? `<span class="thumb-lab">${lab}</span>` : ''}</button>`;
-}
-function openReviewModal(file) {
-  const a = A[file]; if (!a) return;
-  const pend = pendingSubmission(file), src = pend ? pend.image : srcOf(a);
-  const r = getRev(file), report = (pend && pend.aiReport) || r.aiReport || {};
-  const subs = submissionsOf(file);
-  document.getElementById('mBox').innerHTML = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-      <b>${esc(file)}</b><span class="pill">${esc(a.title)}</span><span class="pill">${esc(ownerOf(a))} 負責</span>
-      ${pend ? '<span class="pill rv-pending">待審新版</span>' : ''}<span style="flex:1"></span>
-      <button class="sbtn" onclick="document.getElementById('mModal').classList.remove('open')">關閉 ✕</button></div>
-    <div class="pv-stage-wrap" style="width:${PV_ZOOM}%">${src ? gameStageHtml(a, src, { noSafe: true }) : `<div class="gp-stage"><div class="gp-ph"><b>${esc(file)}</b><span>尚未上傳圖片</span></div></div>`}</div>
-    ${report.summary ? `<div class="rej ${report.decision === 'reject' ? 'reject' : 'hold'}" style="margin-top:8px"><div><b>AI 初審</b><br>${esc(report.summary)}</div></div>` : ''}
-    <div class="rv-actions" style="margin-top:10px">
-      <button class="sbtn g" ${!src ? 'disabled' : ''} onclick="runAiReview('${file}', ${pend ? `pendingSubmission('${file}').image` : 'null'}, ${pend ? `'${pend.id}'` : 'null'}).then(()=>openReviewModal('${file}'))">AI 初審</button>
-      <button class="sbtn" ${!src ? 'disabled' : ''} onclick="setFinalReview('${file}','approved')">人工通過・正式定案</button>
-      <button class="sbtn red" ${!src ? 'disabled' : ''} onclick="setFinalReview('${file}','rejected').then(()=>openReviewModal('${file}'))">退回修改</button>
-    </div>
-    ${subs.length ? `<details class="sub-history"><summary>版本紀錄（${subs.length} 版）</summary>${subs.map(s => `
-      <div class="sub-item">${s.image ? `<img src="${s.image}" alt="">` : ''}
-      <div class="grow"><b>${esc(subStatusLab(s))}</b>｜${esc(s.submittedBy || '')}｜${esc(String(s.submittedAt || '').slice(0, 16).replace('T', ' '))}
-      ${s.reviewedBy ? `<br>審核：${esc(s.reviewedBy)}` : ''}${s.rejectReason ? `<br><span style="color:#8A2B2B">退回原因：${esc(s.rejectReason)}</span>` : ''}</div></div>`).join('')}</details>` : ''}`;
-  document.getElementById('mModal').classList.add('open');
-  hydrate();
-}
-function renderReview() {
-  const all = reviewAssets();
-  const pending = all.filter(a => !!pendingSubmission(a.file)).length;
-  const approved = all.filter(a => finalStatusOf(a) === 'approved').length;
-  const list = all.filter(a => reviewOwnerFilter === 'all' || ownerOf(a) === reviewOwnerFilter);
-  document.getElementById('pg-review').innerHTML = `
-    <div class="review-top">
-      <h2>AI 驗收中心</h2>
-      <span class="review-stat-inline">待審 <b>${pending}</b>｜定案 <b>${approved}</b>／${all.length}</span>
-      <span style="flex:1"></span>
-      <label>審核人 <select class="sbtn" onchange="setReviewer(this.value)"><option value="">尚未選擇</option>${['羽', '崙', '宜'].map(t => `<option ${t === reviewer ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-      ${[['all', '全部'], ...['羽', '崙'].map(t => [t, t])].map(([v, l]) => `<button class="fchip ${reviewOwnerFilter === v ? 'on' : ''}" onclick="setReviewOwner('${v}')">${l}</button>`).join('')}
-    </div>
-    <div class="repo-warn">正式檔放進 repo 的 img/，遊戲才讀得到新圖</div>
-    <div class="review-main">
-      <div class="review-side">
-        <label class="dropzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')"
-          ondrop="event.preventDefault();this.classList.remove('drag');handlePreviewFiles(event.dataTransfer.files)">
-          <b>丟圖到這裡，或點選圖片</b>
-          <p>依檔名自動判斷場景並套進遊戲 UI<br><span class="mono">P3.jpg</span>・<span class="mono">face_f_worried.png</span>・<span class="mono">char_f_pajama.png</span></p>
-          <input type="file" accept="image/*" style="display:none" onchange="handlePreviewFiles(this.files);this.value=''">
-        </label>
-        ${previewControlsHtml()}
-      </div>
-      ${previewPanelHtml()}
-    </div>
-    <div class="asset-strip">
-      <div class="asset-strip-h">全部素材（點縮圖看遊戲預覽與審核）</div>
-      <div class="asset-thumbs">${list.map(assetThumbHtml).join('')}</div>
-    </div>`;
 }
 function initGameTab() {
   const el = document.getElementById('pg-game');
