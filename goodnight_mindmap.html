@@ -317,7 +317,7 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 #toast.show{opacity:1}
 
 /* ===== 遊戲預覽套用（AI 驗收中心） ===== */
-.dropzone{border:2px dashed #B9A888;background:#FFFDF7;border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
+.dropzone{display:block;width:100%;box-sizing:border-box;margin:12px 0;border:2px dashed #B9A888;background:#FFFDF7;border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:.15s}
 .dropzone:hover,.dropzone.drag{border-color:#2E8B57;background:#F0F7F1}
 .dropzone b{font-size:17px}
 .dropzone p{margin:6px 0 0;color:var(--mut);font-size:13.5px;line-height:1.7}
@@ -1834,7 +1834,7 @@ function initGameTab() {
       <button class="sbtn" onclick="fullscreenGame()">全螢幕遊玩</button>
       <a class="sbtn" href="https://xiuyan-guji.github.io/FireEscape/" target="_blank" rel="noopener">在新分頁開啟正式版</a>
     </div>
-    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen"></iframe></div>
+    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen" onload="applyGameMute()"></iframe></div>
     <p style="color:var(--mut);font-size:13px;line-height:1.8">注意：AI 驗收中心送審／通過的雲端圖，不會自動出現在正式遊戲裡；人工通過後，仍需把正式檔放進 repo 的 <span class="mono">img/</span>（檔名須完全一致），遊戲才會讀到新圖。本分頁用來確認正式版目前的 UI 與遊玩流程。</p>`;
 }
 function reloadGame() { const f = document.getElementById('gameFrame'); if (f) f.src = f.src; }
@@ -2022,12 +2022,14 @@ function initGameTab() {
   let src = 'https://xiuyan-guji.github.io/FireEscape/';
   if (location.protocol === 'http:' || location.protocol === 'https:')
     src = location.pathname.includes('/img/') ? '../index.html' : 'index.html';
+  src += '?mute=1';
   el.innerHTML = `<div class="review-top"><h2>遊戲預覽</h2>
       <span class="review-stat-inline">正式遊戲・預設 80%・無板子請勾「鍵盤模式」，S 跳過、V 模擬呼救</span>
       <span style="flex:1"></span>
+      <button class="sbtn" id="gameSoundBtn" onclick="toggleGameSound(this)">🔇 靜音中</button>
       <button class="sbtn" onclick="reloadGame()">重新載入</button>
       <button class="sbtn g" onclick="fullscreenGame()">全螢幕</button></div>
-    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen"></iframe></div>`;
+    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen" onload="applyGameMute()"></iframe></div>`;
 }
 
 function renderAll() {
@@ -2047,3 +2049,30 @@ window.addEventListener('load', () => {
 </script>
 </body>
 </html>
+let GAME_MUTED = true;
+function applyGameMute() {
+  const f = document.getElementById('gameFrame');
+  if (!f) return false;
+  try {
+    const w = f.contentWindow;
+    w.soundOn = !GAME_MUTED;
+    const b = w.document.getElementById('snd');
+    if (b) b.setAttribute('aria-checked', GAME_MUTED ? 'false' : 'true');
+    if (GAME_MUTED) {
+      if (w.bgmStop) w.bgmStop();
+      if (w.endStop) w.endStop();
+      if (w.alarmOff) w.alarmOff();
+      if (w.ambStop) w.ambStop();
+      if (w.sirenStop) w.sirenStop();
+    } else if (w.audioInit) w.audioInit();
+    return true;
+  } catch (e) { return false; }
+}
+function toggleGameSound(btn) {
+  GAME_MUTED = !GAME_MUTED;
+  btn.textContent = GAME_MUTED ? '🔇 靜音中' : '🔊 聲音開';
+  if (!applyGameMute()) {
+    const f = document.getElementById('gameFrame');
+    if (f) f.src = f.src.split('?')[0] + (GAME_MUTED ? '?mute=1' : '');
+  }
+}
