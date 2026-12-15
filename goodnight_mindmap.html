@@ -469,6 +469,8 @@ body.present .tab[data-tab="overview"]{display:inline-flex}
 .ov-ava{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#8fa893;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;cursor:pointer;margin-bottom:10px}
 .ov-role{color:#2E8B57;font-weight:700;margin-bottom:6px}
 .ov-desc{font-size:15px;line-height:1.6}
+.ov-desc ul{margin:0;padding-left:18px}
+.ov-tech{margin-top:10px;padding-top:8px;border-top:1px dashed #ddd0ba;color:#7a6a52;font-size:13.5px}
 </style>
 </head>
 <body class="l-game l-art">
@@ -1327,11 +1329,11 @@ function renderOverview() {
   const cards = groups.map(([lab, f]) => { const st = stat(ASSETS.filter(f)); return `<div class="ov-card"><h3>${lab}</h3><div class="ov-num">${st.done}<span style="font-size:18px"> / ${st.total}</span></div><div>完成率 ${st.pct}%</div><div class="ov-bar"><i style="width:${st.pct}%"></i></div></div>`; }).join('');
   const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && approvedSrcOf(a)).length;
   const MEMBERS = [
-    ['宜', '組長', '專案統籌與進度管理、劇情與遊戲流程設計、正式遊戲程式開發、設定集與素材審核系統建置、AI 驗收流程規劃、素材整合與版本匯入、組員協作與成果彙整'],
+    ['宜', '組長', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
     ['羽', '美術・動畫', `圖片與影片製作（已定案 ${own('羽')} 張）`],
     ['崙', '美術・動畫', `圖片與影片製作（已定案 ${own('崙')} 張）`],
     ['帆', '實體美工', '實體板件、印刷與擺攤製作']];
-  const team = MEMBERS.map(([n, role, desc]) => { const av = AVATARS[n] || load('ava_' + n); return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" title="點一下更換頭像" onclick="uploadAvatar('${n}')">` : `<div class="ov-ava" title="點一下上傳頭像" onclick="uploadAvatar('${n}')">${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${desc}</div></div>`; }).join('');
+  const team = MEMBERS.map(([n, role, desc, tech]) => { const av = AVATARS[n] || load('ava_' + n); const list = Array.isArray(desc) ? `<ul>${desc.map(d => `<li>${d}</li>`).join('')}</ul>` : desc; const techHtml = tech ? `<div class="ov-tech"><b>技術串接</b><ul>${tech.map(d => `<li>${d}</li>`).join('')}</ul></div>` : ''; return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" title="點一下更換頭像" onclick="uploadAvatar('${n}')">` : `<div class="ov-ava" title="點一下上傳頭像" onclick="uploadAvatar('${n}')">${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${list}</div>${techHtml}</div>`; }).join('');
   document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
 }
 PAGE_RENDER.overview = () => renderOverview();
