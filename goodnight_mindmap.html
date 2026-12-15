@@ -416,8 +416,8 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 .review-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .review-top h2{font-family:'Noto Serif TC',serif;font-size:22px;margin:0}
 .review-stat-inline{color:var(--mut);font-size:13px}
-#sh-game{overflow:hidden}
-#pg-game{height:100%;max-width:none;margin:0;padding:10px 16px 12px;display:flex;flex-direction:column;box-sizing:border-box}
+#sh-game{overflow:auto}
+#pg-game{max-width:1180px;margin:0 auto;padding:14px 16px 24px;box-sizing:border-box}
 #pg-game .game-frame-wrap{flex:1;min-height:0;position:relative}
 #pg-game .game-frame{position:absolute;left:0;top:0;width:125%;height:125%;transform:scale(.8);transform-origin:top left}
 @media(max-width:900px){
@@ -452,27 +452,6 @@ select.sbtn{cursor:pointer}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .cd.playing .cd-spin{animation:none!important}
 }
-/* ===== 報告展示模式（功能 A，純顯示層，不改既有邏輯） ===== */
-body.present .tab[data-tab="review"],body.present .tab[data-tab="table"],body.present .tab[data-tab="check"],
-body.present #editBtn,body.present #editBanner,body.present .edit-only{display:none!important}
-body.present{font-size:17px}
-body.present .sub{font-size:14px}
-#presentBtn.on{background:#2E8B57;color:#fff}
-/* ===== 成果總覽（功能 B，僅報告模式顯示） ===== */
-.tab[data-tab="overview"]{display:none}
-body.present .tab[data-tab="overview"],body.edit .tab[data-tab="overview"]{display:inline-flex}
-body.present .ov-ava{cursor:default}
-.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
-.ov-card{background:#fff;border:1px solid #e3d9c8;border-radius:14px;padding:18px}
-.ov-card h3{margin:0 0 6px;font-size:20px}
-.ov-num{font-size:40px;font-weight:700;line-height:1.1}
-.ov-bar{height:10px;background:#eee3d0;border-radius:6px;overflow:hidden;margin-top:10px}
-.ov-bar i{display:block;height:100%;background:#2E8B57}
-.ov-ava{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#8fa893;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;cursor:pointer;margin-bottom:10px}
-.ov-role{color:#2E8B57;font-weight:700;margin-bottom:6px}
-.ov-desc{font-size:15px;line-height:1.6}
-.ov-desc ul{margin:0;padding-left:18px}
-.ov-tech{margin-top:10px;padding-top:8px;border-top:1px dashed #ddd0ba;color:#7a6a52;font-size:13.5px}
 </style>
 </head>
 <body class="l-game l-art">
@@ -481,11 +460,10 @@ body.present .ov-ava{cursor:default}
   <div class="logo" data-i="flame"></div>
   <div>
     <h1 class="serif">《火場逃生》遊戲設定集</h1>
-    <div class="sub">劇情・角色・場景美術・動畫・音樂・實體美工</div>
+    <div class="sub">組內進度管理・劇情・角色・場景美術・動畫・音樂・實體美工（報告展示請用獨立的 report.html）</div>
   </div>
   <div class="hspace"></div>
   <button class="hbtn edit-only" onclick="backupCloud(this)"><span data-i="download"></span>備份雲端資料</button>
-  <button class="hbtn" id="presentBtn" onclick="togglePresent()" aria-pressed="false"><span>報告展示模式</span></button>
   <button class="hbtn" id="editBtn" onclick="toggleEdit()"><span data-i="pencil"></span><span>編輯模式</span></button>
 </header>
 
@@ -560,12 +538,10 @@ body.present .ov-ava{cursor:default}
   <section class="sheet scroll" id="sh-game"><div class="page" id="pg-game"></div></section>
   <section class="sheet scroll" id="sh-booth"><div class="page" id="pg-booth"></div></section>
   <section class="sheet scroll" id="sh-table"><div class="page" id="pg-table"></div></section>
-  <section class="sheet scroll" id="sh-overview"><div class="page" id="pg-overview"></div></section>
   <section class="sheet scroll" id="sh-records"><div class="page" id="pg-records"></div></section>
 </div>
 
 <nav id="tabbar" role="tablist" aria-label="設定集分頁">
-  <button class="tab" role="tab" data-tab="overview" style="--tc:#2E8B57">成果總覽</button>
   <button class="tab" role="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>AI 驗收中心</button>
   <button class="tab" role="tab" data-tab="game" style="--tc:#C85A32"><span data-i="gamepad-2"></span>遊戲預覽</button>
   <button class="tab" role="tab" data-tab="map" style="--tc:#A8801F"><span data-i="route"></span>劇情心智圖</button>
@@ -709,27 +685,36 @@ const ST = {}, DIM = {}; let CLOUD = {}, REV = {}, REPO = null, REPO_MSG = '';
 const ckey = f => 'a_' + f.replace(/[.#$\[\]\/ ]/g, '_');
 const urlOf = a => (a.kind === 'video' ? PATH.video : a.kind === 'audio' ? PATH.audio : PATH.img) + encodeURI(a.file) + '?v=' + Math.floor(Date.now() / 60000); /* 每分鐘換版號，避免瀏覽器快取舊圖 */
 function stateOf(a) { if (ST[a.file] === 'repo') return 'repo'; if (CLOUD[ckey(a.file)]) return 'cloud'; return ST[a.file] === 'wait' ? 'wait' : 'none'; }
-function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; const s = stateOf(a); return s === 'cloud' ? CLOUD[ckey(a.file)] : urlOf(a); } /* 全頁統一：雲端定案優先，其次直接讀 repo img/video/audio，不等探測 */ /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
+function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; if (ST[a.file] === 'repo') return urlOf(a); if (CLOUD[ckey(a.file)]) return CLOUD[ckey(a.file)]; return urlOf(a); } /* 全頁統一：雲端定案優先，其次直接讀 repo img/video/audio，不等探測 */ /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
   return urlOf(a); /* 已進 repo 即正式圖；全頁統一直接讀 repo，載入失敗由 onerror 顯示佔位 */
 }
-function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
+function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') ? 'cloud' : 'none'; }
 const STLAB = { repo: '已放入', cloud: '雲端上傳', none: '尚缺', wait: '檢查中' };
 
-function probe(a) {
-  ST[a.file] = 'wait';
-  let done = false;
-  const fin = s => { if (done) return; done = true; ST[a.file] = s; scheduleRender(); };
-  if (a.kind === 'video' || a.kind === 'audio') {
-    const m = document.createElement(a.kind); m.preload = 'metadata'; m.muted = true;
-    m.onloadedmetadata = () => { if (a.kind === 'video') DIM[a.file] = [m.videoWidth, m.videoHeight]; fin('repo'); m.removeAttribute('src'); m.load(); };
-    m.onerror = () => fin('none'); m.src = urlOf(a);
-  } else {
-    const i = new Image(); i.onload = () => { DIM[a.file] = [i.naturalWidth, i.naturalHeight]; fin('repo'); }; i.onerror = () => fin('none'); i.src = urlOf(a);
-  }
-  setTimeout(() => fin('none'), 20000);
+let probeQ = [], probeRun = 0;
+function probe(a) { if (ST[a.file] === 'repo') return; ST[a.file] = 'wait'; probeQ.push(a); pumpProbe(); }
+function pumpProbe() { while (probeRun < 6 && probeQ.length) { const a = probeQ.shift(); probeRun++; probeOne(a).finally(() => { probeRun--; pumpProbe(); }); } }
+async function probeOne(a) {
+  const fin = v => { if (ST[a.file] !== 'repo' || v === 'repo') ST[a.file] = v; scheduleRender(); };
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(urlOf(a), { method: 'HEAD', cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
+    if (r.ok) { fin('repo'); if (a.kind !== 'video' && a.kind !== 'audio' && !DIM[a.file]) { const i = new Image(); i.onload = () => { DIM[a.file] = [i.naturalWidth, i.naturalHeight]; scheduleRender(); }; i.src = urlOf(a); } return; }
+    fin('none'); return;
+  } catch (e) { /* 本機開啟或網路失敗時退回圖片探測 */ }
+  await new Promise(res => {
+    if (a.kind === 'video' || a.kind === 'audio') {
+      const m = document.createElement(a.kind); m.preload = 'metadata'; m.muted = true;
+      m.onloadedmetadata = () => { if (a.kind === 'video') DIM[a.file] = [m.videoWidth, m.videoHeight]; fin('repo'); m.removeAttribute('src'); m.load(); res(); };
+      m.onerror = () => { fin('none'); res(); }; m.src = urlOf(a);
+    } else {
+      const i = new Image(); i.onload = () => { DIM[a.file] = [i.naturalWidth, i.naturalHeight]; fin('repo'); res(); }; i.onerror = () => { fin('none'); res(); }; i.src = urlOf(a);
+    }
+    setTimeout(() => { fin('none'); res(); }, 20000);
+  });
 }
 async function loadCloud() {
   try { const r = await fetch(FB + '/images.json'); if (r.ok) { CLOUD = (await r.json()) || {}; scheduleRender(); } } catch (e) { }
@@ -1125,9 +1110,16 @@ function repoInfo() {
   if (seg.length) { repo = seg[0]; dir = seg.slice(1).join('/'); } else { repo = owner + '.github.io'; dir = ''; }
   return { owner, repo, dir };
 }
+function applyRepoList(out) {
+  REPO = out;
+  const folderOf = a => a.kind === 'video' ? 'video' : a.kind === 'audio' ? 'audio' : 'img';
+  ASSETS.forEach(a => { if (a.kind === 'booth') return; if ((out[folderOf(a)] || []).includes(a.file)) { if (ST[a.file] !== 'repo') { ST[a.file] = 'repo'; if (a.kind !== 'video' && a.kind !== 'audio' && !DIM[a.file]) { const i = new Image(); i.onload = () => { DIM[a.file] = [i.naturalWidth, i.naturalHeight]; scheduleRender(); }; i.src = urlOf(a); } } } });
+  scheduleRender();
+}
 async function loadRepo() {
   const info = repoInfo();
   if (!info) { REPO_MSG = '在 GitHub Pages 網址上開啟時，才會檢查 repo 裡的實際檔名。'; return; }
+  try { const c = JSON.parse(localStorage.getItem('fe_repo_list') || 'null'); if (c && c.out) applyRepoList(c.out); } catch (e) { }
   const out = {};
   try {
     for (const f of ['img', 'video', 'audio']) {
@@ -1135,8 +1127,9 @@ async function loadRepo() {
       const res = await fetch(u); if (res.status === 404) { out[f] = []; continue; } if (!res.ok) throw res.status;
       out[f] = (await res.json()).filter(x => x.type === 'file').map(x => x.name);
     }
-    REPO = out; scheduleRender();
-  } catch (e) { REPO_MSG = '暫時讀不到 GitHub 的檔案清單（可能是 repo 不公開，或一小時內查詢太多次），稍後重新整理再試。'; scheduleRender(); }
+    try { localStorage.setItem('fe_repo_list', JSON.stringify({ t: Date.now(), out })); } catch (e) { }
+    REPO_MSG = ''; applyRepoList(out);
+  } catch (e) { if (!REPO) { REPO_MSG = '暫時讀不到 GitHub 的檔案清單（可能是 repo 不公開，或一小時內查詢太多次），稍後重新整理再試。'; scheduleRender(); } }
 }
 function lev(a, b) { const m = []; for (let i = 0; i <= a.length; i++) { m[i] = [i]; } for (let j = 1; j <= b.length; j++) m[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; }
 function repoCheckHtml() {
@@ -1316,53 +1309,6 @@ function toggleEdit() {
   document.querySelector('#editBtn span:last-child').textContent = on ? '編輯模式：開' : '編輯模式';
   renderAll(); if (curTab === 'map') requestAnimationFrame(drawWires);
 }
-
-/* ===== 報告展示模式切換（功能 A） ===== */
-const PRESENT_HIDDEN_TABS = ['review', 'table', 'check'];
-function setPresent(on) {
-  document.body.classList.toggle('present', on);
-  const b = document.getElementById('presentBtn');
-  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  b.querySelector('span').textContent = on ? '回到組員作業模式' : '報告展示模式';
-  if (on && document.body.classList.contains('edit')) toggleEdit();
-  if (on) showTab('overview');
-  if (!on && curTab === 'overview') showTab('review');
-}
-function togglePresent() { setPresent(!document.body.classList.contains('present')); }
-if (new URLSearchParams(location.search).get('present') === '1') setTimeout(() => setPresent(true), 350);
-
-/* ===== 成果總覽（功能 B）：只讀既有 ASSETS 與審核狀態，不改資料 ===== */
-function renderOverview() {
-  const groups = [['場景圖與劇情插畫', a => a.kind === 'scene'], ['角色立繪與表情', a => ['char', 'face', 'item'].includes(a.kind) && !a.legacy], ['轉場動畫', a => a.kind === 'video'], ['音樂與音效', a => a.kind === 'audio']];
-  const stat = L => { const done = L.filter(a => ST[a.file] === 'repo' || (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved')).length; return { done, total: L.length, pct: L.length ? Math.round(done / L.length * 100) : 0 }; };
-  const cards = groups.map(([lab, f]) => { const st = stat(ASSETS.filter(f)); return `<div class="ov-card"><h3>${lab}</h3><div class="ov-num">${st.done}<span style="font-size:18px"> / ${st.total}</span></div><div>完成率 ${st.pct}%</div><div class="ov-bar"><i style="width:${st.pct}%"></i></div></div>`; }).join('');
-  const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && (ST[a.file] === 'repo' || (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved'))).length;
-  const MEMBERS = [
-    ['宜', '程式設計（組長）', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整', '12/24 10:20 實際擺攤展示與解說'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
-    ['羽', '美術・動畫', ['場景圖與劇情插畫生成與修正', '角色立繪與表情圖製作', '依五項規格自主檢查（檔名／比例／空間／劇情／一致性）', '依退件原因修正並重新送審', `已定案 ${own('羽')} 張`, '擺攤前置製作加量：展示素材提前全數完成', '備用圖與備用影片準備', '製作交接清單（擺攤當天不克出席，以前置製作補足）']],
-    ['崙', '美術・動畫', ['場景圖與劇情插畫生成與修正', '轉場動畫影片製作', '去背透明與尺寸比例調整', '依退件原因修正並重新送審', `已定案 ${own('崙')} 張`, '12/24 10:20 實際擺攤展示與解說']],
-    ['帆', '實體美工', ['實體板件設計與尺寸規劃', '印刷檔案製作（300 dpi）', '互動機構與感光孔平台製作', '設備尺寸量測與擺攤配置', '現場組裝與展示布置', '12/24 10:20 實際擺攤展示與解說']]];
-  const canEditAva = document.body.classList.contains('edit') && !document.body.classList.contains('present');
-  const team = MEMBERS.map(([n, role, desc, tech]) => { const av = AVATARS[n] || load('ava_' + n); const list = Array.isArray(desc) ? `<ul>${desc.map(d => `<li>${d}</li>`).join('')}</ul>` : desc; const techHtml = tech ? `<div class="ov-tech"><b>技術串接</b><ul>${tech.map(d => `<li>${d}</li>`).join('')}</ul></div>` : ''; return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" ${canEditAva ? `title="點一下更換頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>` : `<div class="ov-ava" ${canEditAva ? `title="點一下上傳頭像" onclick="uploadAvatar('${n}')"` : 'title="報告模式唯讀"' }>${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${list}</div>${techHtml}</div>`; }).join('');
-  document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>1151 教學軟體設計與評鑑（Courseware Design and Evaluation）專案製作｜互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。12/24 10:20 實際擺攤展示。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
-}
-PAGE_RENDER.overview = () => renderOverview();
-let AVATARS = {};
-async function loadAvatars() {
-  try { const r = await fetch(FB + '/avatars.json'); if (r.ok) { AVATARS = (await r.json()) || {}; if (curTab === 'overview') renderOverview(); } } catch (e) { }
-}
-loadAvatars(); setInterval(loadAvatars, 15000);
-function uploadAvatar(name) {
-  if (!document.body.classList.contains('edit') || document.body.classList.contains('present')) { toast('頭像只能在編輯模式上傳'); return; }
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image();
-    img.onload = async () => { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); const m = Math.min(img.width, img.height); x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240); const url = c.toDataURL('image/jpeg', .85);
-      try { const r = await fetch(`${FB}/avatars/${encodeURIComponent(name)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(url) }); if (!r.ok) throw 0; AVATARS[name] = url; store('ava_' + name, url); renderOverview(); toast(name + ' 的頭像已上傳雲端，全組同步顯示'); }
-      catch (e) { toast('頭像上傳失敗，請檢查網路'); } };
-    img.src = URL.createObjectURL(f); };
-  inp.click();
-}
-
 
 /* ================= 雲端上傳／刪除（編輯模式） ================= */
 async function uploadImageFile(file, key) {
@@ -2005,8 +1951,6 @@ async function downloadApprovedImage(file) {
     toast('已下載 ' + file + '（雲端顯示版；正式進 repo 請優先用原始檔）');
   } catch (e) { toast('下載失敗，請重新整理後再試'); }
 }
-function reloadGame() { const f = document.getElementById('gameFrame'); if (f) f.src = f.src; }
-function fullscreenGame() { const f = document.getElementById('gameFrame'); if (f && f.requestFullscreen) f.requestFullscreen(); }
 
 /* ===== 以下覆寫舊版函式：送審不覆蓋舊圖、人工審核保留版本紀錄 ===== */
 async function runAiReview(file, suppliedImage, submissionId) {
@@ -2204,24 +2148,43 @@ function showApprovalPopup(file) {
     <button class="sbtn g" style="font-size:15px;padding:10px 28px" onclick="document.getElementById('mModal').classList.remove('open')">知道了</button></div>`;
   document.getElementById('mModal').classList.add('open');
 }
+let GP_SEL = 'e0.jpg', GP_SRC = '';
+function gamePreviewAssets() { return ASSETS.filter(a => ['scene', 'char', 'face', 'item', 'video'].includes(a.kind) && !a.legacy); }
+function gpSelect(file) { GP_SEL = file; GP_SRC = ''; updateGamePreview(); }
+function gpStep(d) { const L = gamePreviewAssets(); let i = L.findIndex(a => a.file === GP_SEL); i = (i + d + L.length) % L.length; GP_SEL = L[i].file; GP_SRC = ''; const sel = document.getElementById('gpSel'); if (sel) sel.value = GP_SEL; updateGamePreview(); }
+function updateGamePreview() {
+  const a = A[GP_SEL] || gamePreviewAssets()[0]; if (!a) return; GP_SEL = a.file;
+  const src = srcOf(a), stage = document.getElementById('gpStage'), meta = document.getElementById('gpMeta');
+  if (!stage) return;
+  if (src !== GP_SRC) {
+    GP_SRC = src;
+    stage.innerHTML = a.kind === 'video'
+      ? `<div class="gp-stage"><video src="${src}" controls preload="metadata" playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video></div>`
+      : gameStageHtml(a, src, { noSafe: true });
+  }
+  if (meta) meta.innerHTML = `<span class="pill mono">${esc(a.file)}</span><span class="pill">${esc(KIND_LAB[a.kind] || a.kind)}</span>${a.node ? `<span class="pill">${esc(a.node)}</span>` : ''}${statePill(a)}<span>${esc(a.title || '')}</span>`;
+}
 function initGameTab() {
-  const el = document.getElementById('pg-game');
-  if (!el || el.dataset.done) return;
-  el.dataset.done = '1';
-  let src = 'https://xiuyan-guji.github.io/FireEscape/';
-  if (location.protocol === 'http:' || location.protocol === 'https:')
-    src = location.pathname.includes('/img/') ? '../index.html' : 'index.html';
-  src += '?mute=1';
-  el.innerHTML = `<div class="review-top"><h2>遊戲預覽</h2>
-      <span class="review-stat-inline">正式遊戲・預設 80%・無板子請勾「鍵盤模式」，S 跳過、V 模擬呼救</span>
+  const el = document.getElementById('pg-game'); if (!el) return;
+  if (!el.dataset.done) {
+    el.dataset.done = '1';
+    const groups = [['scene', '場景圖與劇情插畫'], ['char', '全身立繪'], ['face', '表情頭像'], ['item', '道具'], ['video', '轉場動畫']];
+    const opts = groups.map(([k, lab]) => `<optgroup label="${lab}">` + gamePreviewAssets().filter(a => a.kind === k).map(a => `<option value="${esc(a.file)}" ${a.file === GP_SEL ? 'selected' : ''}>${esc(a.file)}｜${esc(a.title || '')}</option>`).join('') + '</optgroup>').join('');
+    el.innerHTML = `<div class="review-top"><h2>遊戲預覽</h2>
+      <span class="review-stat-inline">素材套進正式遊戲畫面的樣子（16:9 舞台＋藍點＋字幕＋表情），不是直接進入遊戲</span>
       <span style="flex:1"></span>
-      <button class="sbtn" id="gameSoundBtn" onclick="toggleGameSound(this)">🔇 靜音中</button>
-      <button class="sbtn" onclick="reloadGame()">重新載入</button>
-      <button class="sbtn g" onclick="fullscreenGame()">全螢幕</button></div>
+      <a class="sbtn g" href="index.html" target="_blank" rel="noopener" style="text-decoration:none">開啟正式遊戲（另開分頁）</a></div>
+    <div class="tools" style="align-items:center;margin:8px 0">
+      <button class="sbtn" onclick="gpStep(-1)">← 上一張</button>
+      <select id="gpSel" onchange="gpSelect(this.value)" style="max-width:min(520px,70vw);padding:8px;font-size:14px">${opts}</select>
+      <button class="sbtn" onclick="gpStep(1)">下一張 →</button>
+      <span id="gpMeta" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
+    </div>
+    <div id="gpStage" style="width:min(1120px,100%);margin:0 auto"></div>
     <details class="box" style="margin:12px 0;border-left:4px solid #C85A32"><summary style="cursor:pointer;font-size:15px;font-weight:700">目前正式版操作與介面定案（以遊戲 index.html 最新版為主，組員照此版製作素材）<span style="color:var(--mut);font-weight:400;font-size:13px">　點此展開／收合</span></summary>
       <ul class="rules" style="margin-top:8px;line-height:1.9">
-        <li><b>開場流程：</b>載入進度 → 按「進入遊戲」→ 主畫面（標題無副標）。無擺攤快速版、無安全警示框；所有玩家從序章開始練習操作，再進逃生主線。</li>
-        <li><b>玩家／工作人員模式：</b>玩家模式預設隱藏標題列、工具列與板子連線；工作人員用網址 <span class="mono">?staff=1</span> 或長按畫面左上角 1.2 秒開啟，設備檢查只在工作人員模式出現。</li>
+        <li><b>開場流程：</b>先設備檢查（確認兩塊板子正常），全部通過後再進主畫面（標題無副標）；沒板子可按 V 跳過檢查。無擺攤快速版、無安全警示框；所有玩家從序章開始練習操作，再進逃生主線。</li>
+        <li><b>玩家／工作人員模式：</b>玩家模式預設隱藏標題列、工具列與板子連線；工作人員用網址 <span class="mono">?staff=1</span> 或長按畫面左上角 1.2 秒開啟。</li>
         <li><b>藍點操作：</b>呼吸藍點／藍光圈提示可互動物件，藍點與物件綁定（電梯標籤永遠在電梯位置）；選項順序每局隨機、只改手勢對應，標籤只寫物件名不洩題；結局顯示分支探索率。滑鼠／觸控點藍點第一次選取浮標籤、第二次執行；閒置 6 秒標籤浮出、12 秒出現手勢剪影。</li>
         <li><b>防呆與轉場：</b>連點有場景切換鎖與搜尋去抖；轉場動畫探測 700ms、缺檔同局快取不再重等；錯誤後果前 2 秒不可跳過，之後顯示「再操作一次可跳過」。</li>
         <li><b>麥克風：</b>晚安語音與陽台呼救時，舞台右下角浮動「跳過／模擬」按鈕一律可見。</li>
@@ -2230,8 +2193,9 @@ function initGameTab() {
         <li><b>QR 紀錄與試算表分工：</b>QR code 把整局紀錄編碼進 result.html 網址讓玩家掃碼帶走；同一局以相同 sessionId 同時送一筆到 Google 試算表供團隊統計，詳見「遊戲紀錄」分頁。</li>
         <li><b>劇情精簡版：</b>公布欄只剩頂樓上鎖公告、入門立刻洗澡、卸妝洗澡一步完成、堵住所有縫隙一次、警報停了不拆毛巾退陽台呼救；無摸貓、無陽台窗檢查、無換居家服、無筆電誘惑。</li>
         <li><b>動畫：</b>語意檔名放進 <span class="mono">video/</span>，玩家操作判定成功後播放；已刪除 check_balcony／pick_laptop／seal_vent_gap，場景已刪除 e2_balcony／e_dress。</li>
-      </ul></details>
-    <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen" onload="applyGameMute()"></iframe></div>`;
+      </ul></details>`;
+  }
+  updateGamePreview();
 }
 
 
@@ -2239,7 +2203,7 @@ function initGameTab() {
 const SHEET_HOOK = 'https://script.google.com/macros/s/AKfycbymPJ1xk2puDxAoEXAk7p8TYo6EaMX58iv5y0twAItgVpf1DpQcrUKO-Q8Z8OZbW6fPNQ/exec';
 function renderRecords() {
   const el = document.getElementById('pg-records'); if (!el) return;
-  const staff = document.body.classList.contains('edit') && !document.body.classList.contains('present');
+  const staff = document.body.classList.contains('edit');
   let log = []; try { log = JSON.parse(localStorage.getItem('fire_log') || '[]'); } catch (e) { }
   let queue = []; try { queue = JSON.parse(localStorage.getItem('fire_q') || '[]'); } catch (e) { }
   const sheetUrl = load('sheet_url') || '';
@@ -2257,7 +2221,7 @@ function renderRecords() {
       <li><b>玩家端（QR code）：</b>結局畫面產生 QR code，整局紀錄編碼進 <span class="mono">result.html#d=結局~呼救~時間~sessionId~每一步選擇</span>，玩家掃碼在手機看投影片式行動紀錄、類型判定、防災小學堂、迷思小測驗，並可下載紀錄海報；不需查資料庫、離線也能產生。</li>
       <li><b>團隊端（Google 試算表）：</b>同一局結束時，遊戲同時把一筆紀錄 POST 到 Apps Script 寫入試算表（時間、結局、選擇數、平均判斷秒數、最佳解數）；送出失敗暫存本機自動重送。</li>
       <li><b>sessionId 對照：</b>QR 網址與試算表同一欄 sessionId，核對某位玩家的紀錄時，用 QR 頁顯示的編號在試算表搜尋即可。</li>
-      <li>報告展示模式只展示下方統計，不顯示試算表編輯連結；設定欄只在編輯模式出現，避免公開編輯權限。</li>
+      <li>本設定集只供組內進度管理；報告展示請用獨立的 report.html，不顯示試算表編輯連結。設定欄只在編輯模式出現，避免公開編輯權限。</li>
     </ul></div>
   <div class="box" style="margin:12px 0"><b>本機紀錄統計</b>（同網域遊玩才讀得到；正式數據以試算表為準）
     ${log.length ? `<p style="line-height:1.9">共 <b>${log.length}</b> 筆｜未送出 ${queue.length} 筆｜平均判斷時間 <b>${avgN ? (avgSum / avgN).toFixed(1) : '—'} 秒</b>｜最佳解比例 <b>${choiceSum ? Math.round(bestSum / choiceSum * 100) : 0}%</b>（${bestSum}／${choiceSum}）</p>${bars}
@@ -2294,35 +2258,8 @@ window.addEventListener('load', () => {
   const t = (location.hash || '').slice(1) || load('tab') || 'review';
   showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table', 'records'].includes(t) ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
-  syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); loadRepo(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
+  syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { loadRepo(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
 });
-let GAME_MUTED = true;
-function applyGameMute() {
-  const f = document.getElementById('gameFrame');
-  if (!f) return false;
-  try {
-    const w = f.contentWindow;
-    w.soundOn = !GAME_MUTED;
-    const b = w.document.getElementById('snd');
-    if (b) b.setAttribute('aria-checked', GAME_MUTED ? 'false' : 'true');
-    if (GAME_MUTED) {
-      if (w.bgmStop) w.bgmStop();
-      if (w.endStop) w.endStop();
-      if (w.alarmOff) w.alarmOff();
-      if (w.ambStop) w.ambStop();
-      if (w.sirenStop) w.sirenStop();
-    } else if (w.audioInit) w.audioInit();
-    return true;
-  } catch (e) { return false; }
-}
-function toggleGameSound(btn) {
-  GAME_MUTED = !GAME_MUTED;
-  btn.textContent = GAME_MUTED ? '🔇 靜音中' : '🔊 聲音開';
-  if (!applyGameMute()) {
-    const f = document.getElementById('gameFrame');
-    if (f) f.src = f.src.split('?')[0] + (GAME_MUTED ? '?mute=1' : '');
-  }
-}
 </script>
 </body>
 </html>
