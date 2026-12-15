@@ -466,6 +466,9 @@ body.present .tab[data-tab="overview"]{display:inline-flex}
 .ov-num{font-size:40px;font-weight:700;line-height:1.1}
 .ov-bar{height:10px;background:#eee3d0;border-radius:6px;overflow:hidden;margin-top:10px}
 .ov-bar i{display:block;height:100%;background:#2E8B57}
+.ov-ava{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#8fa893;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;cursor:pointer;margin-bottom:10px}
+.ov-role{color:#2E8B57;font-weight:700;margin-bottom:6px}
+.ov-desc{font-size:15px;line-height:1.6}
 </style>
 </head>
 <body class="l-game l-art">
@@ -1323,10 +1326,29 @@ function renderOverview() {
   const stat = L => { const done = L.filter(a => approvedSrcOf(a) || ST[a.file] === 'repo').length; return { done, total: L.length, pct: L.length ? Math.round(done / L.length * 100) : 0 }; };
   const cards = groups.map(([lab, f]) => { const st = stat(ASSETS.filter(f)); return `<div class="ov-card"><h3>${lab}</h3><div class="ov-num">${st.done}<span style="font-size:18px"> / ${st.total}</span></div><div>完成率 ${st.pct}%</div><div class="ov-bar"><i style="width:${st.pct}%"></i></div></div>`; }).join('');
   const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && approvedSrcOf(a)).length;
-  const team = [['宜', '程式開發、系統整合、素材審核與匯入'], ['羽', `圖片與影片製作（已定案 ${own('羽')} 張）`], ['崙', `圖片與影片製作（已定案 ${own('崙')} 張）`], ['帆', '實體美工、板件與擺攤製作']].map(([n, r]) => `<div class="ov-card"><h3>${n}</h3><div>${r}</div></div>`).join('');
+  const MEMBERS = [
+    ['宜', '組長', '專案統籌與進度管理、劇情與遊戲流程設計、正式遊戲程式開發、設定集與素材審核系統建置、AI 驗收流程規劃、素材整合與版本匯入、組員協作與成果彙整'],
+    ['羽', '美術・動畫', `圖片與影片製作（已定案 ${own('羽')} 張）`],
+    ['崙', '美術・動畫', `圖片與影片製作（已定案 ${own('崙')} 張）`],
+    ['帆', '實體美工', '實體板件、印刷與擺攤製作']];
+  const team = MEMBERS.map(([n, role, desc]) => { const av = AVATARS[n] || load('ava_' + n); return `<div class="ov-card">${av ? `<img class="ov-ava" src="${av}" alt="${n}的頭像" title="點一下更換頭像" onclick="uploadAvatar('${n}')">` : `<div class="ov-ava" title="點一下上傳頭像" onclick="uploadAvatar('${n}')">${n}</div>`}<h3>${n}</h3><div class="ov-role">${role}</div><div class="ov-desc">${desc}</div></div>`; }).join('');
   document.getElementById('pg-overview').innerHTML = `<h2 class="serif" style="font-size:30px;margin:6px 0">《火場逃生》成果總覽</h2><p>互動式火場逃生教育遊戲：劇情分支、體感操作與實體板件結合。</p><h3>團隊分工</h3><div class="ov-grid">${team}</div><h3>各階段產出</h3><div class="ov-grid">${cards}</div><p><button class="sbtn g" onclick="showTab('game')">▶ 直接遊玩展示</button></p>`;
 }
 PAGE_RENDER.overview = () => renderOverview();
+let AVATARS = {};
+async function loadAvatars() {
+  try { const r = await fetch(FB + '/avatars.json'); if (r.ok) { AVATARS = (await r.json()) || {}; if (curTab === 'overview') renderOverview(); } } catch (e) { }
+}
+loadAvatars(); setInterval(loadAvatars, 15000);
+function uploadAvatar(name) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image();
+    img.onload = async () => { const c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); const m = Math.min(img.width, img.height); x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 240, 240); const url = c.toDataURL('image/jpeg', .85);
+      try { const r = await fetch(`${FB}/avatars/${encodeURIComponent(name)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(url) }); if (!r.ok) throw 0; AVATARS[name] = url; store('ava_' + name, url); renderOverview(); toast(name + ' 的頭像已上傳雲端，全組同步顯示'); }
+      catch (e) { toast('頭像上傳失敗，請檢查網路'); } };
+    img.src = URL.createObjectURL(f); };
+  inp.click();
+}
 
 
 /* ================= 雲端上傳／刪除（編輯模式） ================= */
