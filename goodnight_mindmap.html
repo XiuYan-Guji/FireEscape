@@ -2058,9 +2058,6 @@ window.addEventListener('load', () => {
   requestAnimationFrame(() => { drawWires(); fitAll(); });
   syncBoothAssets(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadCloud(); loadReview(); loadSubmissions(); loadRepo(); loadBooth();
 });
-</script>
-</body>
-</html>
 let GAME_MUTED = true;
 function applyGameMute() {
   const f = document.getElementById('gameFrame');
@@ -2088,3 +2085,6 @@ function toggleGameSound(btn) {
     if (f) f.src = f.src.split('?')[0] + (GAME_MUTED ? '?mute=1' : '');
   }
 }
+</script>
+</body>
+</html>
