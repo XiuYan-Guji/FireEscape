@@ -707,14 +707,13 @@ const KIND_LAB = { scene: '場景圖', char: '全身立繪', face: '表情頭像
 /* ================= 狀態：repo 檔案 + 雲端上傳 ================= */
 const ST = {}, DIM = {}; let CLOUD = {}, REV = {}, REPO = null, REPO_MSG = '';
 const ckey = f => 'a_' + f.replace(/[.#$\[\]\/ ]/g, '_');
-const urlOf = a => (a.kind === 'video' ? PATH.video : a.kind === 'audio' ? PATH.audio : PATH.img) + encodeURI(a.file);
+const urlOf = a => (a.kind === 'video' ? PATH.video : a.kind === 'audio' ? PATH.audio : PATH.img) + encodeURI(a.file) + '?v=' + Math.floor(Date.now() / 60000); /* 每分鐘換版號，避免瀏覽器快取舊圖 */
 function stateOf(a) { if (ST[a.file] === 'repo') return 'repo'; if (CLOUD[ckey(a.file)]) return 'cloud'; return ST[a.file] === 'wait' ? 'wait' : 'none'; }
-function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; const s = stateOf(a); return s === 'repo' ? urlOf(a) : s === 'cloud' ? CLOUD[ckey(a.file)] : null; } /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
+function srcOf(a) { if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)]; const s = stateOf(a); return s === 'cloud' ? CLOUD[ckey(a.file)] : urlOf(a); } /* 全頁統一：雲端定案優先，其次直接讀 repo img/video/audio，不等探測 */ /* 已通過的雲端定案圖優先於 repo 舊圖，避免新版定案後預覽仍顯示 repo 舊版 */
 /* 心智圖專用：只顯示已通過人工審核的雲端圖，或已放入 repo 的正式圖；待審／退件／僅 AI 通過都不顯示 */
 function approvedSrcOf(a) {
   if (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved') return CLOUD[ckey(a.file)];
-  if (ST[a.file] === 'repo') return urlOf(a);
-  return null;
+  return urlOf(a); /* 已進 repo 即正式圖；全頁統一直接讀 repo，載入失敗由 onerror 顯示佔位 */
 }
 function approvedStateOf(a) { return ST[a.file] === 'repo' ? 'repo' : approvedSrcOf(a) ? 'cloud' : 'none'; }
 const STLAB = { repo: '已放入', cloud: '雲端上傳', none: '尚缺', wait: '檢查中' };
@@ -835,7 +834,7 @@ function assetCard(a, opt = {}) {
   let fig;
   if (a.kind === 'video') fig = s ? `<video src="${s}" controls preload="metadata" playsinline aria-label="${esc(a.title)}"></video>` : (opt.readonly ? readonlyPh : phHtml(a, 'film'));
   else if (a.kind === 'audio') fig = '';
-  else fig = s ? `<img loading="lazy" decoding="async" src="${s}" alt="${esc(a.title)}" onclick="lightbox('${a.file}')">` : (opt.readonly ? readonlyPh : phHtml(a, 'image'));
+  else fig = s ? `<img loading="lazy" decoding="async" src="${s}" alt="${esc(a.title)}" onclick="lightbox('${a.file}')" onerror="this.outerHTML='<div class=&quot;ph&quot;><span class=&quot;mono&quot;>${esc(a.file)}</span><span>尚未放入 repo／雲端</span></div>'">` : (opt.readonly ? readonlyPh : phHtml(a, 'image'));
   const node = a.node && nodeById(a.node);
   const refs = a.ref ? `<span class="pill">${ic(a.kind === 'video' ? 'play' : 'layers')}${a.kind === 'video' ? '起始圖' : '參考圖'}：${esc(a.ref)}</span>` : '';
   const sm = a.smoke != null ? `<span class="pill">${ic('flame')}煙霧 ${a.smoke}</span>` : '';
@@ -844,7 +843,7 @@ function assetCard(a, opt = {}) {
   const editRow = opt.readonly ? '' : `<div class="erow edit-block">${editButtons(a)}</div>`;
   return `<div class="asset">${a.kind !== 'audio' ? `<div class="fig ${sq ? 'sq' : ''}">${fig}</div>` : ''}<div class="ab">
     <div class="at">${esc(a.title)}</div>
-    <div class="am"><span class="pill mono">${esc(a.file)}</span>${opt.readonly ? `<span class="pill st-${approvedStateOf(a)}"><span class="dot d-${approvedStateOf(a)}"></span>${approvedSrcOf(a) ? (ST[a.file] === 'repo' ? '已放入 repo' : '已通過審核') : '未通過審核・不顯示'}</span>` : statePill(a)}${revPills(a)}${sizePill(a)}${sm}${nd}${refs}</div>${revBlock(a, opt)}${pr}${editRow}</div></div>`;
+    <div class="am"><span class="pill mono">${esc(a.file)}</span>${opt.readonly ? `<span class="pill st-${approvedStateOf(a)}"><span class="dot d-${approvedStateOf(a)}"></span>${ST[a.file] === 'repo' ? '已放入 repo' : finalStatusOf(a) === 'approved' ? '已通過審核' : '讀取 repo 中'}</span>` : statePill(a)}${revPills(a)}${sizePill(a)}${sm}${nd}${refs}</div>${revBlock(a, opt)}${pr}${editRow}</div></div>`;
 }
 function editButtons(a) {
   if (a.base) return '';
@@ -865,7 +864,7 @@ function cardHtml(n) {
   const style = endc ? `style="background:${endc[0]};border-color:${endc[1]}"` : '';
   const ops = (OPS[n.id] || []).map(o => `<div class="op"><span class="opt op-${o[0]}">${ic(OPLAB[o[0]][0])}${OPLAB[o[0]][1]}</span><span>${esc(o[1])}</span></div>`).join('');
   const arts = (NODE_ART[n.id] || []).map(f => A[f]).filter(Boolean);
-  const thumbs = arts.map(a => { const s = approvedSrcOf(a); return s ? `<div class="th" title="${esc(a.file)}（已通過審核）"><img loading="lazy" src="${s}" alt=""><span class="dot d-${approvedStateOf(a)}"></span></div>` : `<div class="th miss" title="${esc(a.file)}（尚未通過審核）">${esc(a.file.replace(/\.(jpg|png)$/, ''))}</div>`; }).join('');
+  const thumbs = arts.map(a => { const s = approvedSrcOf(a); return s ? `<div class="th" title="${esc(a.file)}（已通過審核）"><img loading="lazy" src="${s}" alt="" onerror="this.parentNode.classList.add('miss');this.remove()"><span class="dot d-${approvedStateOf(a)}"></span></div>` : `<div class="th miss" title="${esc(a.file)}（尚未通過審核）">${esc(a.file.replace(/\.(jpg|png)$/, ''))}</div>`; }).join('');
   const vids = ASSETS.filter(a => a.kind === 'video' && a.node === n.id).map(a => `<div class="vrow"><span class="dot d-${stateOf(a)}"></span><span class="mono">${esc(a.file)}</span></div>`).join('');
   const auds = AUDIO.filter(a => a.nodes.includes(n.id)).map(a => audioBtn(A[a.file])).join('');
   return `<article class="card t-${t}" id="n-${n.id}" data-id="${n.id}" ${style}>
@@ -964,7 +963,7 @@ function gotoNode(id) { showTab('map'); setTimeout(() => { openNode(id); centerO
 /* ================= 音效播放 ================= */
 const player = new Audio(); let playing = null;
 player.addEventListener('ended', () => { playing = null; syncPlayBtns(); });
-function audioBtn(a, iconOnly, cls) { const ok = stateOf(a) === 'repo'; return `<button class="${cls || 'abtn'} ${playing === a.file ? 'playing' : ''}" data-play="${a.file}" ${iconOnly ? 'data-iconly="1"' : ''} ${ok ? '' : 'disabled title="尚未放入 audio/"'} onclick="event.stopPropagation();togglePlay('${a.file}')">${ic(playing === a.file ? 'pause' : 'play')}${iconOnly ? '' : esc(a.title)}</button>`; }
+function audioBtn(a, iconOnly, cls) { const ok = true; /* 全頁統一：直接嘗試讀 repo audio/，不等探測 */ return `<button class="${cls || 'abtn'} ${playing === a.file ? 'playing' : ''}" data-play="${a.file}" ${iconOnly ? 'data-iconly="1"' : ''} ${ok ? '' : 'disabled title="尚未放入 audio/"'} onclick="event.stopPropagation();togglePlay('${a.file}')">${ic(playing === a.file ? 'pause' : 'play')}${iconOnly ? '' : esc(a.title)}</button>`; }
 function togglePlay(f) {
   document.querySelectorAll('audio').forEach(x => x.pause());
   if (playing === f) { player.pause(); playing = null; document.querySelectorAll(`[data-prog="${f}"]`).forEach(b => b.style.width = '0%'); } else { document.querySelectorAll('[data-prog]').forEach(b => b.style.width = '0%'); document.querySelectorAll('[data-time]').forEach(t => t.textContent = ''); player.src = urlOf(A[f]); player.play().then(syncPlayBtns).catch(() => toast('無法播放，請確認檔案')); playing = f; }
@@ -1005,9 +1004,9 @@ function renderChar() {
     <div class="box"><b style="font-size:13px">繪製規則</b><ul class="rules" style="margin-top:6px"><li>場景圖：第一人稱視角，視線高約 160 公分，24mm 廣角，16:9，畫面不出現人臉</li><li>劇情插畫：第三人稱電影感鏡頭，16:9</li><li>表情頭像與立繪：純白背景，完成後去背存成透明 PNG</li><li>不出現文字、商標、浮水印；每隻手五根自然手指；不畫血腥傷口</li><li>避免：照片寫實感、3D 渲染、厚塗油畫、粗黑線條、日系賽璐珞平塗、魚眼變形</li></ul></div>
   </div>
   <div class="ptitle">${ic('user')}三套造型<span class="n">依劇情階段更換</span></div>
-  <div class="grid g4 look" style="max-width:860px">${looks.map(([f, n, when, d]) => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">${n}<span class="pill">${when}</span></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${d}</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div><div class="erow edit-block">${editButtons(a)}</div></div></div>`; }).join('')}</div>
+  <div class="grid g4 look" style="max-width:860px">${looks.map(([f, n, when, d]) => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;><span>尚未放入 repo／雲端</span></div>'">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">${n}<span class="pill">${when}</span></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${d}</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div><div class="erow edit-block">${editButtons(a)}</div></div></div>`; }).join('')}</div>
   <div class="ptitle">${ic('user')}舊版設定<span class="n">白色居家服只是參考圖，已不使用，不要混用</span></div>
-  <div class="grid g4 look" style="max-width:860px">${['char_f.png'].map(f => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">舊版居家服</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">白 T＋黑色抽繩七分褲，只是五官／髮型參考圖。正式居家造型是鼠尾草綠睡衣，這套白色居家服不要出現在遊戲、預覽或新素材裡。</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div></div></div>`; }).join('')}</div>
+  <div class="grid g4 look" style="max-width:860px">${['char_f.png'].map(f => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;><span>尚未放入 repo／雲端</span></div>'">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">舊版居家服</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">白 T＋黑色抽繩七分褲，只是五官／髮型參考圖。正式居家造型是鼠尾草綠睡衣，這套白色居家服不要出現在遊戲、預覽或新素材裡。</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div></div></div>`; }).join('')}</div>
   <div class="ptitle">${ic('user')}表情頭像<span class="n">依外觀階段切換；目前 repo 的 face_f_normal 白色居家服版只是五官參考、待重做，正式版必須是鼠尾草綠睡衣</span></div>
   <div class="grid g5 face">${faces.map(a => assetCard(a, { noNode: true })).join('')}</div>
   <div class="box" style="margin-top:14px"><b style="font-size:13px">表情使用場合（依劇情編排，正式遊戲已照此切換）</b>
@@ -1335,9 +1334,9 @@ if (new URLSearchParams(location.search).get('present') === '1') setTimeout(() =
 /* ===== 成果總覽（功能 B）：只讀既有 ASSETS 與審核狀態，不改資料 ===== */
 function renderOverview() {
   const groups = [['場景圖與劇情插畫', a => a.kind === 'scene'], ['角色立繪與表情', a => ['char', 'face', 'item'].includes(a.kind) && !a.legacy], ['轉場動畫', a => a.kind === 'video'], ['音樂與音效', a => a.kind === 'audio']];
-  const stat = L => { const done = L.filter(a => approvedSrcOf(a) || ST[a.file] === 'repo').length; return { done, total: L.length, pct: L.length ? Math.round(done / L.length * 100) : 0 }; };
+  const stat = L => { const done = L.filter(a => ST[a.file] === 'repo' || (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved')).length; return { done, total: L.length, pct: L.length ? Math.round(done / L.length * 100) : 0 }; };
   const cards = groups.map(([lab, f]) => { const st = stat(ASSETS.filter(f)); return `<div class="ov-card"><h3>${lab}</h3><div class="ov-num">${st.done}<span style="font-size:18px"> / ${st.total}</span></div><div>完成率 ${st.pct}%</div><div class="ov-bar"><i style="width:${st.pct}%"></i></div></div>`; }).join('');
-  const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && approvedSrcOf(a)).length;
+  const own = n => ASSETS.filter(a => typeof ownerOf === 'function' && ownerOf(a) === n && (ST[a.file] === 'repo' || (CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved'))).length;
   const MEMBERS = [
     ['宜', '程式設計（組長）', ['專案統籌與進度管理', '劇情與遊戲流程設計', '正式遊戲程式開發', '設定集與素材審核系統建置', 'AI 驗收流程規劃', '素材整合與版本匯入', '組員協作與成果彙整', '12/24 10:20 實際擺攤展示與解說'], ['Firebase 雲端資料同步（送審／審核／頭像）', 'AI 視覺初審 API 串接', 'GitHub Pages 部署與版本管理', 'Web:Bit 體感板子操作串接']],
     ['羽', '美術・動畫', ['場景圖與劇情插畫生成與修正', '角色立繪與表情圖製作', '依五項規格自主檢查（檔名／比例／空間／劇情／一致性）', '依退件原因修正並重新送審', `已定案 ${own('羽')} 張`, '擺攤前置製作加量：展示素材提前全數完成', '備用圖與備用影片準備', '製作交接清單（擺攤當天不克出席，以前置製作補足）']],
@@ -2105,7 +2104,7 @@ function subStatusLab(s) {
 function reviewCard(a) {
   const r = getRev(a.file), st = aiStatusOf(a), final = finalStatusOf(a);
   const pend = pendingSubmission(a.file);
-  const src = pend ? pend.image : srcOf(a);
+  const src = pend ? pend.image : (srcOf(a) || urlOf(a)); /* 雲端無圖時直接讀 repo img/，探測未完成也先顯示 */
   const report = (pend && pend.aiReport) || r.aiReport || {};
   const checks = Array.isArray(report.checks) ? report.checks : [];
   const stage = src ? gameStageHtml(a, src, { noSafe: true })
@@ -2144,7 +2143,7 @@ function reviewCard(a) {
     ${pendNote}${compareHtml}${finalNote}${aiReport}${actions}${history}</div></article>`;
 }
 function renderReview() {
-  const all = reviewAssets(), uploaded = all.filter(a => !!srcOf(a) || !!pendingSubmission(a.file));
+  const all = reviewAssets(), uploaded = all.filter(a => ST[a.file] === 'repo' || !!CLOUD[ckey(a.file)] || !!pendingSubmission(a.file));
   const pending = all.filter(a => !!pendingSubmission(a.file)).length;
   const rejected = uploaded.filter(a => aiStatusOf(a) === 'reject' && !finalStatusOf(a)).length;
   const hold = uploaded.filter(a => ['hold', 'error', 'unconfigured'].includes(aiStatusOf(a)) && !finalStatusOf(a)).length;
@@ -2194,14 +2193,14 @@ function showApprovalPopup(file) {
     <div style="color:#D91616;font-size:clamp(24px,4.5vw,38px);font-weight:900;line-height:1.35;margin:16px 0">
       正式檔放進 repo 的 img/，<br>遊戲才讀得到新圖</div>
     <div style="color:var(--mut);line-height:1.9;margin:0 0 18px;text-align:left">
-      雲端定案不等於遊戲已更新，還差最後一步（由負責 repo 的人做）：<br>
-      1. 按下方「一鍵打包全部已通過圖片」，下載 ZIP（裡面已是 <span class="mono">img/</span> 結構）<br>
-      2. 解壓到電腦上的 <span class="mono">FireEscape-repo</span> 資料夾，選擇取代同名檔案，刪掉清單檔<br>
-      3. 在 GitHub Desktop 按 Commit → Push origin<br>
-      4. 等一兩分鐘，到「遊戲預覽」分頁重新整理確認新圖出現<br>
-      （雲端是顯示版；手邊有更高解析原檔時，優先用原檔取代同名檔。）</div>
+      雲端定案不等於遊戲已更新，還差最後一步：<b>請負責這張圖的組員自己上傳到 GitHub</b>。<br>
+      1. 把定案圖上傳到 GitHub 專案 <span class="mono">img/</span> 資料夾，檔名保持 <span class="mono">${esc(file)}</span> 一個字不能差<br>
+      2. Commit → Push，等一兩分鐘部署<br>
+      3. 到「遊戲預覽」重新整理確認新圖出現，上傳完在群組說一聲<br>
+      （也可以按下方一鍵打包備援；手邊有更高解析原檔時，優先用原檔。）</div>
     <button class="sbtn g" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="downloadApprovedZip(this)">一鍵打包全部已通過圖片</button>
     <button class="sbtn" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="downloadApprovedImage('${esc(file)}')">下載這一張</button>
+    <button class="sbtn" style="font-size:15px;padding:10px 22px;margin-right:8px" onclick="copyText('提醒：${esc(file)} 已雲端定案，請負責的組員把定案圖上傳到 GitHub 專案 img/，檔名保持 ${esc(file)}，push 後在群組說一聲，謝謝！')">複製提醒文字</button>
     <button class="sbtn g" style="font-size:15px;padding:10px 28px" onclick="document.getElementById('mModal').classList.remove('open')">知道了</button></div>`;
   document.getElementById('mModal').classList.add('open');
 }
@@ -2219,7 +2218,7 @@ function initGameTab() {
       <button class="sbtn" id="gameSoundBtn" onclick="toggleGameSound(this)">🔇 靜音中</button>
       <button class="sbtn" onclick="reloadGame()">重新載入</button>
       <button class="sbtn g" onclick="fullscreenGame()">全螢幕</button></div>
-    <div class="box" style="margin:12px 0;border-left:4px solid #C85A32"><b style="font-size:15px">目前正式版操作與介面定案（以遊戲 index.html 最新版為主，組員照此版製作素材）</b>
+    <details class="box" style="margin:12px 0;border-left:4px solid #C85A32"><summary style="cursor:pointer;font-size:15px;font-weight:700">目前正式版操作與介面定案（以遊戲 index.html 最新版為主，組員照此版製作素材）<span style="color:var(--mut);font-weight:400;font-size:13px">　點此展開／收合</span></summary>
       <ul class="rules" style="margin-top:8px;line-height:1.9">
         <li><b>開場流程：</b>載入進度 → 按「進入遊戲」→ 主畫面（標題無副標）。無擺攤快速版、無安全警示框；所有玩家從序章開始練習操作，再進逃生主線。</li>
         <li><b>玩家／工作人員模式：</b>玩家模式預設隱藏標題列、工具列與板子連線；工作人員用網址 <span class="mono">?staff=1</span> 或長按畫面左上角 1.2 秒開啟，設備檢查只在工作人員模式出現。</li>
@@ -2231,7 +2230,7 @@ function initGameTab() {
         <li><b>QR 紀錄與試算表分工：</b>QR code 把整局紀錄編碼進 result.html 網址讓玩家掃碼帶走；同一局以相同 sessionId 同時送一筆到 Google 試算表供團隊統計，詳見「遊戲紀錄」分頁。</li>
         <li><b>劇情精簡版：</b>公布欄只剩頂樓上鎖公告、入門立刻洗澡、卸妝洗澡一步完成、堵住所有縫隙一次、警報停了不拆毛巾退陽台呼救；無摸貓、無陽台窗檢查、無換居家服、無筆電誘惑。</li>
         <li><b>動畫：</b>語意檔名放進 <span class="mono">video/</span>，玩家操作判定成功後播放；已刪除 check_balcony／pick_laptop／seal_vent_gap，場景已刪除 e2_balcony／e_dress。</li>
-      </ul></div>
+      </ul></details>
     <div class="game-frame-wrap"><iframe id="gameFrame" class="game-frame" src="${src}" title="火場逃生正式遊戲" allow="microphone; serial; fullscreen" onload="applyGameMute()"></iframe></div>`;
 }
 
