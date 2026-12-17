@@ -487,6 +487,10 @@ body[data-gmode="decide"] #panel,body[data-gmode="search"] #panel{min-height:0}
 
 .chip{outline:none!important}
 #chips>*:not(.chip){border:none!important;background:none!important;box-shadow:none!important}
+
+.chip.navc::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%2337e6ff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8 L26 24 L10 40'/%3E%3Cpath d='M24 8 L40 24 L24 40' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/34px 34px no-repeat;filter:drop-shadow(0 0 6px rgba(55,230,255,.9))}
+.chip[data-label="到陽台"]{width:64px;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23aee6ff' stroke-width='4'/%3E%3Cg fill='%23cfefff'%3E%3Cpath d='M42 12 L58 12 L50 26 Z'/%3E%3Cpath d='M42 88 L58 88 L50 74 Z'/%3E%3Cpath d='M12 42 L12 58 L26 50 Z'/%3E%3Cpath d='M88 42 L88 58 L74 50 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;border:none;box-shadow:0 0 18px rgba(87,183,255,.55)}
+.chip[data-label="到陽台"]::before{content:none}
 </style>
 </head>
 <body><script>
@@ -2962,7 +2966,7 @@ var NODES={
 n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你抓起手機，拿了鑰匙，立刻打開房門。',why:'聽到警報立刻行動，只帶求救用的手機和開門用的鑰匙。財物可以事後再補，火場也不要花時間找濕毛巾，濕毛巾擋不住有毒濃煙。'}],
  rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2}]},
-  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。浴室要穿過陽台才到',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2},{nav:'bed',label:'回臥室',t:2}]},
+  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。浴室要穿過陽台才到',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2}]},
   balcony:{title:'陽台',img:'P9',goal:'陽台連著浴室；這裡沒有東西可拿',items:[{nav:'bath',label:'到浴室',t:2},{nav:'living',label:'回客廳',t:2}]},
   bath:{title:'浴室',img:'B1',goal:'浴室只通陽台，要原路走回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'balcony',label:'回陽台',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是繼續睡？',good:0,
