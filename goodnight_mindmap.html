@@ -467,7 +467,7 @@ select.sbtn{cursor:pointer}
   <div class="logo" data-i="flame"></div>
   <div>
     <h1 class="serif">《火場逃生》遊戲設定集</h1>
-    <div class="sub">第七組｜組內進度管理（報告展示請用獨立的 report.html）</div>
+    <div class="sub"></div>
   </div>
   <div class="hspace"></div>
   <button class="hbtn edit-only" onclick="backupCloud(this)"><span data-i="download"></span>備份雲端資料</button>
@@ -2269,8 +2269,9 @@ window.addEventListener('resize', () => curTab === 'map' && drawWires());
 window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
-  const t = (location.hash || '').slice(1) || load('tab') || 'review';
-  showTab(['map', 'char', 'art', 'anim', 'audio', 'booth', 'check', 'review', 'game', 'table', 'records'].includes(t) ? t : 'review');
+  const t = (location.hash || '').slice(1) || 'map';
+  showTab(['map', 'char', 'art', 'review', 'game'].includes(t) ? t : 'map') // default overview
+// ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
   syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { loadRepo(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
 });
