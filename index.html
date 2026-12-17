@@ -4367,7 +4367,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
 
 /* ===== 內測模式：右上角「內測：開／關」開關（或網址加 ?test=1）；開啟時才會出現右下角內測面板，且不寫入試算表紀錄。擺攤前記得切到「關」 ===== */
 (function(){
- var d=document.createElement('div');d.id='dev';d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;font:14px sans-serif;color:#eee;text-align:right';
+ var d=document.createElement('div');d.id='dev';d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;font:14px 'Noto Serif TC','Songti TC','PMingLiU',serif;color:#eee;text-align:right';
  d.innerHTML='<div id="devp" style="display:none;margin-bottom:6px;width:300px;max-height:72vh;overflow:auto;text-align:left;background:rgba(15,12,10,.97);border:1px solid #666;border-radius:10px;padding:10px"></div><div id="devt" style="display:none;margin-bottom:6px;padding:6px 12px;border-radius:8px;background:#7a2a20;color:#fff"></div><button id="devb" style="padding:7px 14px;border-radius:16px;border:1px solid #888;background:#222;color:#ffd36a;font-weight:700">內測</button>';
  document.body.appendChild(d);var pn=d.querySelector('#devp'),tt=d.querySelector('#devt'),tmr=0;
  function toast(m){tt.textContent=m;tt.style.display='inline-block';clearTimeout(tmr);tmr=setTimeout(function(){tt.style.display='none'},2600)}
@@ -4399,7 +4399,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
  pn.appendChild(B('回標題重來',function(){location.href=location.pathname+location.search}));
  pn.appendChild(B('管理頁（匯出紀錄）',function(){window.open(location.pathname+'?admin=1','_blank')}));
  d.querySelector('#devb').onclick=function(){pn.style.display=pn.style.display==='none'?'block':'none'};
- var tg=document.createElement('button');tg.id='devTog';tg.type='button';tg.style.cssText='position:fixed;right:12px;top:10px;z-index:9998;padding:5px 14px;border-radius:16px;border:1px solid #6b5a44;background:#221b14;color:#9d8f78;font:14px sans-serif;cursor:pointer';document.body.appendChild(tg);
+ var tg=document.createElement('button');tg.id='devTog';tg.type='button';tg.style.cssText='position:fixed;right:12px;top:10px;z-index:9998;padding:5px 14px;border-radius:16px;border:1px solid #6b5a44;background:#221b14;color:#9d8f78;font:14px 'Noto Serif TC','Songti TC','PMingLiU',serif;cursor:pointer';document.body.appendChild(tg);
  function upd(){var on=testOn();d.style.display=on?'':'none';if(!on)pn.style.display='none';tg.textContent='內測：'+(on?'開':'關');tg.style.background=on?'#3a2a10':'#221b14';tg.style.color=on?'#ffd36a':'#9d8f78';tg.style.borderColor=on?'#f2c14e':'#6b5a44'}
  tg.onclick=function(e){e.stopPropagation();var on=!testOn();try{localStorage.setItem('fire_test',on?'1':'0')}catch(x){}if(!on){try{window.feAuto&&window.feAuto.stop();var ab=document.getElementById('atbox');if(ab)ab.style.display='none'}catch(x){}}if(/[?&]test=1/.test(location.search)&&!on)toast('網址裡有 ?test=1，要拿掉網址參數才關得掉');if(on)pn.style.display='block';upd();tg.blur()};
  upd();
@@ -4408,7 +4408,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
 /* ===== 左上角：兩塊板子連線燈號＋可展開選單（板子連線設定／內測）===== */
 (function(){
  var w=document.createElement('div');w.id='boardMenu';
- w.style.cssText='position:fixed;left:10px;top:10px;z-index:9997;background:rgba(18,14,12,.88);border:1px solid #4a3f36;border-radius:12px;padding:7px 12px;color:#f3e6cf;font:14px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)';
+ w.style.cssText='position:fixed;left:10px;top:10px;z-index:9997;background:rgba(18,14,12,.88);border:1px solid #4a3f36;border-radius:12px;padding:7px 12px;color:#f3e6cf;font:14px 'Noto Serif TC','Songti TC','PMingLiU',serif;box-shadow:0 4px 16px rgba(0,0,0,.5)';
  w.innerHTML='<div style="display:flex;align-items:center;gap:12px">'
   +'<span><span class="led off" id="bmL1"></span>第一塊</span>'
   +'<span><span class="led off" id="bmL2"></span>第二塊</span></div>';
