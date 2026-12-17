@@ -43,7 +43,7 @@ body.edit .edit-block{display:block!important}
 #editBanner{display:none;position:fixed;top:var(--head);left:0;right:0;height:var(--banner);z-index:29;background:#FFF4E0;border-bottom:1px solid #EBCB94;color:#7A4B12;font-size:12.5px;align-items:center;gap:8px;padding:0 16px;overflow:hidden}
 body.edit #editBanner{display:flex}
 body.edit{--banner:46px}
-#sheets{position:absolute;top:calc(var(--head) + var(--banner,0px) + var(--navh,48px));bottom:0;left:0;right:0}
+#sheets{position:absolute;top:calc(var(--head) + var(--banner,0px) + var(--navh,48px));bottom:0;left:0;right:0;overflow-y:auto}
 .sheet{position:relative;display:none}
 .sheet.active{display:block}
 .sheet.scroll{overflow:auto}
