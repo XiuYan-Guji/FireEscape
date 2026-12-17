@@ -1139,7 +1139,10 @@ function renderCheck() {
     <li><b>生成後要做獨立檢查。</b>不要只問「這張圖好不好看」，而要逐項對照上方五項規格，並放大檢查手指、門把、物件數量、透視、文字、門窗位置、火煙邊界與角色服裝等細節。另將同角色、同空間的前後素材並排比對。</li>
     <li><b>發現錯誤就自行診斷、修正、重生。</b>先指出錯誤屬於哪一項規格、畫面哪個位置不符合、正確狀態應該是什麼，再只針對問題調整提示詞或參考圖。修正後重新檢查全部規格，不能只確認剛改的地方。</li>
     <li><b>交付可直接使用的正式檔。</b>自行確認檔名、像素尺寸、比例、格式、透明背景與檔案完整性。不得把需要宜再裁切、去背、調色、改尺寸或修補的半成品當成完成品。</li>
-  </ol></div>
+  <li><b>GitHub 版本管理</b>：repo XiuYan-Guji/FireEscape，GitHub Pages 部署；組員為協作者，審核通過的正式圖由負責人上傳 img/，每次改版 commit 留痕、可回溯。</li>
+<li><b>AI 驗收中心</b>：組員依檔名送審，AI 先初審（規格／畫風／空間邏輯），再人工通過／退回；通過後才進正式遊戲，未通過保留退回原因。</li>
+<li><b>設定集設計</b>：本頁即成果——總覽分工與心智圖、角色設定、場景美術、遊戲實際畫面預覽、工作台（驗收／實體／紀錄），書本式左右翻頁，素材一鍵打包、未採用僅預覽。</li>
+</ol></div>
   <div class="ptitle">${ic('scan-eye')}檢查結果要分成三種</div>
   <div class="grid" style="gap:10px;max-width:900px">
     <div class="box" style="font-size:13.5px"><b style="color:#28734D">A. 可自動驗證</b><p>檔名、檔案格式、像素尺寸、長寬比、檔案是否可開啟、PNG 是否含透明通道等。必須使用檔案資訊或工具實際檢查，不能憑感覺填「通過」。</p></div>
@@ -2288,7 +2291,10 @@ window.addEventListener('load', () => {
 <ol>
 <li><b>主畫面</b>：開啟直接進主畫面，設備檢查收在右上角選單（板子連線、麥克風測試、校準、燈號測試）。</li>
 <li><b>序幕探索</b>：藍色四向三角圓圈＝物品／動作互動點；琥珀金雙箭頭＝地點移動；藍色光暈判定點＝遮孔抉擇。</li>
-<li><b>Web:bit 串接</b>：右側門把板感測轉動開門、左側感光孔平台以遮光判定塞門縫（3 秒累計進度）、麥克風呼救以音量判定；板子未連線時鍵盤／滑鼠備援，流程不中斷。</li>
+<div style="display:flex;gap:28px;align-items:center;margin:10px 0">
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="#111" stroke="#aee6ff" stroke-width="4"/><path d="M36 12l8 12H28zM36 60l-8-12h16zM12 36l12-8v16zM60 36l-12 8V28z" fill="#dff4ff"/></svg><br>物品／動作</span>
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><path d="M18 14l24 22-24 22M40 14l24 22-24 22" fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/></svg><br>地點移動</span>
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><defs><radialGradient id="hg"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#2a4a66" stop-opacity="0"/></radialGradient></defs><circle cx="36" cy="36" r="34" fill="url(#hg)"/></svg><br>遮孔判定</span></div><li><b>Web:bit 串接</b>：右側門把板感測轉動開門、左側感光孔平台以遮光判定塞門縫（3 秒累計進度）、麥克風呼救以音量判定；板子未連線時鍵盤／滑鼠備援，流程不中斷。</li>
 <li><b>劇情引擎</b>：節點式劇情、雙結局 E2 雲梯救援／E4 受傷送醫，GSAP＋tsParticles 程式特效取代動畫影片。</li>
 <li><b>QR Code 紀錄</b>：結算 QR 把整局編碼進 result.html 網址（結局、呼救、實際時間、每步選擇、sessionId），掃碼帶走回顧，不需查資料庫。</li>
 <li><b>Google Sheet 串接</b>：同一 sessionId 另 POST 一筆到 Google Apps Script 寫入試算表供團隊統計；送出失敗暫存本機自動重送，QR 與試算表以 sessionId 對照同一局。</li>
