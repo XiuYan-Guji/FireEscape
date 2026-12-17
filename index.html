@@ -17,10 +17,10 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 .sub{margin:0 0 10px;font-size:17.5px;color:#a89f90}
 #plan{display:none;width:100%;aspect-ratio:480/300;background:#0f0d0c;border:1px solid #2e2722}
 #stage{display:none;position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid #2e2722}
-#simg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;transition:transform 1.8s ease}
+#simg{z-index:1;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;transition:transform 1.8s ease}
 #svid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:none;background:#000;transition:transform 1.8s ease}
 #stage.zoom #simg,#stage.zoom #sph,#stage.zoom #svid{transform:scale(1.08)}
-#sph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#2a211b,#0b0908);color:#8a8174;text-align:center;padding:20px;transition:transform 1.8s ease}
+#sph{z-index:0;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 50% 40%,#2a211b,#0b0908);color:#8a8174;text-align:center;padding:20px;transition:transform 1.8s ease}
 #sph b{font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans TC',serif;font-size:27.5px;color:#cfc7b8;font-weight:500}
 #sph span{font-size:16.2px}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -29,10 +29,10 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 #rh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #chips{position:absolute;inset:0;z-index:3;pointer-events:none}
 #inv{position:absolute;left:12px;top:12px;z-index:3;pointer-events:none;display:none}#inv .t{font-size:15px;color:rgba(242,236,224,.92);margin-bottom:4px;text-shadow:0 1px 3px #000}#inv .r{display:flex;gap:6px}#inv .sl{width:clamp(46px,6.2vw,80px);aspect-ratio:1;background:rgba(11,9,8,.62);border:1px solid rgba(232,226,214,.5);display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3.2vw,40px);overflow:hidden;position:relative}#inv .sl img{width:92%;height:92%;object-fit:contain}#inv .sl.lk{opacity:.35;border-style:dashed}#inv .sl.pop{animation:invpop .6s}@keyframes invpop{0%{transform:scale(1);box-shadow:0 0 0 rgba(255,220,120,0)}40%{transform:scale(1.18);box-shadow:0 0 18px rgba(255,220,120,.9)}100%{transform:scale(1)}}
-#face{position:absolute;left:1%;bottom:0;height:32%;aspect-ratio:864/1157;z-index:2;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+#face{position:absolute;left:1%;bottom:0;height:39%;aspect-ratio:864/1157;z-index:3;pointer-events:none;display:none}
 #face img{width:100%;height:100%;object-fit:contain;object-position:50% 18%;display:block;transition:opacity .18s}
 #inv .sl img{width:100%;height:100%;object-fit:contain;object-position:center;padding:6%;box-sizing:border-box}
-#stage.hf #scap{padding-left:calc(40% - 20px)}
+#stage.hf #scap{padding-left:20%}
 
 
 .led{display:inline-block;width:11px;height:11px;border-radius:50%;background:#4a403a;border:1px solid #1a1410;margin-right:7px;vertical-align:-1px;transition:background .25s,box-shadow .25s}
@@ -77,13 +77,13 @@ h1{font-weight:900;font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans
 #sph b{display:none!important}
 /* ===== 對話框：劇情層與遊戲介面分界（2026-12-16）=====
    劇情＝底部襯線對話框（暖色、左側金線）；介面＝上方無襯線小標籤（冷色） */
-#scap{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:18px!important;width:min(920px,calc(100% - 48px));box-sizing:border-box;
- padding:16px 26px 18px 30px!important;background:linear-gradient(180deg,rgba(16,12,10,.78),rgba(8,6,5,.92))!important;
+#scap{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:18px!important;width:min(860px,calc(100% - 32px));box-sizing:border-box;
+ padding:16px 26px 18px clamp(120px,18%,210px)!important;background:linear-gradient(180deg,rgba(16,12,10,.78),rgba(8,6,5,.92))!important;
  border:1px solid rgba(242,193,78,.35);border-left:4px solid #f2c14e;border-radius:12px;
  box-shadow:0 12px 36px rgba(0,0,0,.55);backdrop-filter:blur(3px);
- font-size:21px!important;line-height:1.8!important;letter-spacing:.04em;text-shadow:0 1px 4px #000;min-height:74px}
+ font-size:clamp(15px,1.35vw,20px)!important;line-height:1.75!important;white-space:normal;overflow-wrap:break-word;letter-spacing:.04em;text-shadow:0 1px 4px #000;min-height:74px}
 #scap:empty{display:none}
-#panel.ov .meta{font-family:'Noto Sans TC',sans-serif!important;font-size:14px!important;letter-spacing:.14em;color:#9fd0ff!important;
+#panel.ov .meta{font-family:'Noto Serif TC','Songti TC','PMingLiU',serif!important;font-size:14px!important;letter-spacing:.14em;color:#9fd0ff!important;
  background:rgba(6,18,32,.66)!important;border:1px solid rgba(87,183,255,.4);border-radius:999px!important;padding:4px 14px!important}
 #panel.ov .cap{font-family:'Noto Serif TC','Songti TC',serif!important;font-size:18px!important;line-height:1.75!important;
  background:rgba(10,8,6,.88)!important;border:1px solid rgba(242,193,78,.3)!important;border-left:4px solid #f2c14e!important;border-radius:10px;padding:12px 18px!important}
@@ -468,7 +468,7 @@ body[data-gmode="decide"] #panel,body[data-gmode="search"] #panel{min-height:0}
 .chip.held:hover{opacity:1}
 #bbd g.pp.rd .fr{fill:transparent!important;stroke:transparent!important;filter:none!important}
 #bbd g.pp.rd.sel .fr{fill:rgba(87,183,255,.08)!important;stroke:rgba(87,183,255,.45)!important}
-#chips.gone .chip{opacity:0;transition:opacity .45s;pointer-events:none!important}
+#chips.gone .chip{opacity:1;transition:opacity .45s}
 
 /* ===== 場景熱點：刪除限定框，改呼吸藍點高光物件本身（2026-12-15） ===== */
 #bbd g.pp .fr{fill:transparent!important;stroke:transparent!important;filter:none!important}
@@ -481,6 +481,21 @@ body[data-gmode="decide"] #panel,body[data-gmode="search"] #panel{min-height:0}
 #bbd .mk{display:none}
 #stage.hint1 #bbd .mk.on{display:block}
 @media(prefers-reduced-motion:reduce){#bbd .dotHalo{animation:none}}
+
+.chip.navc::before{content:"➤";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;color:#dff2ff;text-shadow:0 0 8px rgba(87,183,255,.95),0 2px 3px #000;transform:rotate(var(--r,0deg));pointer-events:none}
+.chip.navc{width:54px;height:54px}
+
+.chip{outline:none!important}
+#chips>*:not(.chip){border:none!important;background:none!important;box-shadow:none!important}
+
+.chip.navc::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffb020' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8 L26 24 L10 40'/%3E%3Cpath d='M24 8 L40 24 L24 40' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/34px 34px no-repeat;filter:drop-shadow(0 0 6px rgba(255,176,32,.95))}
+.chip[data-label="到陽台"]{width:64px;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23aee6ff' stroke-width='4'/%3E%3Cg fill='%23cfefff'%3E%3Cpath d='M42 12 L58 12 L50 26 Z'/%3E%3Cpath d='M42 88 L58 88 L50 74 Z'/%3E%3Cpath d='M12 42 L12 58 L26 50 Z'/%3E%3Cpath d='M88 42 L88 58 L74 50 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;border:none;box-shadow:0 0 18px rgba(87,183,255,.55)}
+.chip[data-label="到陽台"]::before{content:none}
+
+.chip{width:56px;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23aee6ff' stroke-width='4'/%3E%3Cg fill='%23cfefff'%3E%3Cpath d='M42 12 L58 12 L50 26 Z'/%3E%3Cpath d='M42 88 L58 88 L50 74 Z'/%3E%3Cpath d='M12 42 L12 58 L26 50 Z'/%3E%3Cpath d='M88 42 L88 58 L74 50 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;border:none;box-shadow:0 0 16px rgba(87,183,255,.55)}
+.chip.navc{background:none;box-shadow:none}
+#stage{width:min(98vw,calc((100dvh - 80px)*16/9))!important;aspect-ratio:16/9!important;height:auto!important;margin:0 auto!important}#face{left:1%!important;bottom:0!important;height:39%!important;z-index:5!important}#face img{object-fit:cover!important;object-position:50% 100%!important}#scap{left:17%!important;right:1%!important;bottom:1%!important;padding-left:16px!important;border-radius:14px}
+#face{bottom:0!important}#face img{object-position:50% 100%!important}#scap{left:calc(17.38% + 16px)!important}
 </style>
 </head>
 <body><script>
@@ -530,7 +545,7 @@ window.mousePick=function(key,i,exec,selCb){if(window.MOUSE_SEL.key===key&&windo
 body:not(.staff):not([data-view=plan]):not([data-sm]) #app{grid-template-rows:0 minmax(0,1fr)}
 #app{height:100dvh}
 #app{padding-top:58px}
-body[data-view=stage] #stage{width:min(100%,calc((100dvh - 80px)*16/9));height:auto;max-height:calc(100dvh - 80px)}
+body[data-view=stage] #stage{width:min(88%,calc((100dvh - 150px)*16/9));height:auto;max-height:calc(100dvh - 150px);margin:0 auto}
 #transhint{position:absolute;right:16px;bottom:16px;z-index:30;background:rgba(6,18,32,.82);border:1px solid rgba(87,183,255,.6);color:#dff2ff;padding:6px 14px;border-radius:999px;font-size:15px;pointer-events:none}
 .tisub{color:#cfc7b8;font-size:19px;letter-spacing:.12em;margin:6px 0 14px;text-align:center}
 /* ===== 美術介面按鈕優化（2026-12-15）：分級／對比／手感／熱區 =====
@@ -649,2335 +664,38 @@ body.btnlock .micfloat button,body.btnlock #sumAgain{opacity:1;pointer-events:au
 </div>
 </div>
 </div>
-<script>//---------------------------------------------------------------------
-//
-// QR Code Generator for JavaScript
-//
-// Copyright (c) 2009 Kazuhiko Arase
-//
-// URL: http://www.d-project.com/
-//
-// Licensed under the MIT license:
-//  http://www.opensource.org/licenses/mit-license.php
-//
-// The word 'QR Code' is registered trademark of
-// DENSO WAVE INCORPORATED
-//  http://www.denso-wave.com/qrcode/faqpatent-e.html
-//
-//---------------------------------------------------------------------
 
-var qrcode = function() {
-
-  //---------------------------------------------------------------------
-  // qrcode
-  //---------------------------------------------------------------------
-
-  /**
-   * qrcode
-   * @param typeNumber 1 to 40
-   * @param errorCorrectionLevel 'L','M','Q','H'
-   */
-  var qrcode = function(typeNumber, errorCorrectionLevel) {
-
-    var PAD0 = 0xEC;
-    var PAD1 = 0x11;
-
-    var _typeNumber = typeNumber;
-    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
-    var _modules = null;
-    var _moduleCount = 0;
-    var _dataCache = null;
-    var _dataList = [];
-
-    var _this = {};
-
-    var makeImpl = function(test, maskPattern) {
-
-      _moduleCount = _typeNumber * 4 + 17;
-      _modules = function(moduleCount) {
-        var modules = new Array(moduleCount);
-        for (var row = 0; row < moduleCount; row += 1) {
-          modules[row] = new Array(moduleCount);
-          for (var col = 0; col < moduleCount; col += 1) {
-            modules[row][col] = null;
-          }
-        }
-        return modules;
-      }(_moduleCount);
-
-      setupPositionProbePattern(0, 0);
-      setupPositionProbePattern(_moduleCount - 7, 0);
-      setupPositionProbePattern(0, _moduleCount - 7);
-      setupPositionAdjustPattern();
-      setupTimingPattern();
-      setupTypeInfo(test, maskPattern);
-
-      if (_typeNumber >= 7) {
-        setupTypeNumber(test);
-      }
-
-      if (_dataCache == null) {
-        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
-      }
-
-      mapData(_dataCache, maskPattern);
-    };
-
-    var setupPositionProbePattern = function(row, col) {
-
-      for (var r = -1; r <= 7; r += 1) {
-
-        if (row + r <= -1 || _moduleCount <= row + r) continue;
-
-        for (var c = -1; c <= 7; c += 1) {
-
-          if (col + c <= -1 || _moduleCount <= col + c) continue;
-
-          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
-              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
-              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
-            _modules[row + r][col + c] = true;
-          } else {
-            _modules[row + r][col + c] = false;
-          }
-        }
-      }
-    };
-
-    var getBestMaskPattern = function() {
-
-      var minLostPoint = 0;
-      var pattern = 0;
-
-      for (var i = 0; i < 8; i += 1) {
-
-        makeImpl(true, i);
-
-        var lostPoint = QRUtil.getLostPoint(_this);
-
-        if (i == 0 || minLostPoint > lostPoint) {
-          minLostPoint = lostPoint;
-          pattern = i;
-        }
-      }
-
-      return pattern;
-    };
-
-    var setupTimingPattern = function() {
-
-      for (var r = 8; r < _moduleCount - 8; r += 1) {
-        if (_modules[r][6] != null) {
-          continue;
-        }
-        _modules[r][6] = (r % 2 == 0);
-      }
-
-      for (var c = 8; c < _moduleCount - 8; c += 1) {
-        if (_modules[6][c] != null) {
-          continue;
-        }
-        _modules[6][c] = (c % 2 == 0);
-      }
-    };
-
-    var setupPositionAdjustPattern = function() {
-
-      var pos = QRUtil.getPatternPosition(_typeNumber);
-
-      for (var i = 0; i < pos.length; i += 1) {
-
-        for (var j = 0; j < pos.length; j += 1) {
-
-          var row = pos[i];
-          var col = pos[j];
-
-          if (_modules[row][col] != null) {
-            continue;
-          }
-
-          for (var r = -2; r <= 2; r += 1) {
-
-            for (var c = -2; c <= 2; c += 1) {
-
-              if (r == -2 || r == 2 || c == -2 || c == 2
-                  || (r == 0 && c == 0) ) {
-                _modules[row + r][col + c] = true;
-              } else {
-                _modules[row + r][col + c] = false;
-              }
-            }
-          }
-        }
-      }
-    };
-
-    var setupTypeNumber = function(test) {
-
-      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
-      }
-
-      for (var i = 0; i < 18; i += 1) {
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
-      }
-    };
-
-    var setupTypeInfo = function(test, maskPattern) {
-
-      var data = (_errorCorrectionLevel << 3) | maskPattern;
-      var bits = QRUtil.getBCHTypeInfo(data);
-
-      // vertical
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 6) {
-          _modules[i][8] = mod;
-        } else if (i < 8) {
-          _modules[i + 1][8] = mod;
-        } else {
-          _modules[_moduleCount - 15 + i][8] = mod;
-        }
-      }
-
-      // horizontal
-      for (var i = 0; i < 15; i += 1) {
-
-        var mod = (!test && ( (bits >> i) & 1) == 1);
-
-        if (i < 8) {
-          _modules[8][_moduleCount - i - 1] = mod;
-        } else if (i < 9) {
-          _modules[8][15 - i - 1 + 1] = mod;
-        } else {
-          _modules[8][15 - i - 1] = mod;
-        }
-      }
-
-      // fixed module
-      _modules[_moduleCount - 8][8] = (!test);
-    };
-
-    var mapData = function(data, maskPattern) {
-
-      var inc = -1;
-      var row = _moduleCount - 1;
-      var bitIndex = 7;
-      var byteIndex = 0;
-      var maskFunc = QRUtil.getMaskFunction(maskPattern);
-
-      for (var col = _moduleCount - 1; col > 0; col -= 2) {
-
-        if (col == 6) col -= 1;
-
-        while (true) {
-
-          for (var c = 0; c < 2; c += 1) {
-
-            if (_modules[row][col - c] == null) {
-
-              var dark = false;
-
-              if (byteIndex < data.length) {
-                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
-              }
-
-              var mask = maskFunc(row, col - c);
-
-              if (mask) {
-                dark = !dark;
-              }
-
-              _modules[row][col - c] = dark;
-              bitIndex -= 1;
-
-              if (bitIndex == -1) {
-                byteIndex += 1;
-                bitIndex = 7;
-              }
-            }
-          }
-
-          row += inc;
-
-          if (row < 0 || _moduleCount <= row) {
-            row -= inc;
-            inc = -inc;
-            break;
-          }
-        }
-      }
-    };
-
-    var createBytes = function(buffer, rsBlocks) {
-
-      var offset = 0;
-
-      var maxDcCount = 0;
-      var maxEcCount = 0;
-
-      var dcdata = new Array(rsBlocks.length);
-      var ecdata = new Array(rsBlocks.length);
-
-      for (var r = 0; r < rsBlocks.length; r += 1) {
-
-        var dcCount = rsBlocks[r].dataCount;
-        var ecCount = rsBlocks[r].totalCount - dcCount;
-
-        maxDcCount = Math.max(maxDcCount, dcCount);
-        maxEcCount = Math.max(maxEcCount, ecCount);
-
-        dcdata[r] = new Array(dcCount);
-
-        for (var i = 0; i < dcdata[r].length; i += 1) {
-          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
-        }
-        offset += dcCount;
-
-        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
-
-        var modPoly = rawPoly.mod(rsPoly);
-        ecdata[r] = new Array(rsPoly.getLength() - 1);
-        for (var i = 0; i < ecdata[r].length; i += 1) {
-          var modIndex = i + modPoly.getLength() - ecdata[r].length;
-          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
-        }
-      }
-
-      var totalCodeCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalCodeCount += rsBlocks[i].totalCount;
-      }
-
-      var data = new Array(totalCodeCount);
-      var index = 0;
-
-      for (var i = 0; i < maxDcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < dcdata[r].length) {
-            data[index] = dcdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      for (var i = 0; i < maxEcCount; i += 1) {
-        for (var r = 0; r < rsBlocks.length; r += 1) {
-          if (i < ecdata[r].length) {
-            data[index] = ecdata[r][i];
-            index += 1;
-          }
-        }
-      }
-
-      return data;
-    };
-
-    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
-
-      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
-
-      var buffer = qrBitBuffer();
-
-      for (var i = 0; i < dataList.length; i += 1) {
-        var data = dataList[i];
-        buffer.put(data.getMode(), 4);
-        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-        data.write(buffer);
-      }
-
-      // calc num max data.
-      var totalDataCount = 0;
-      for (var i = 0; i < rsBlocks.length; i += 1) {
-        totalDataCount += rsBlocks[i].dataCount;
-      }
-
-      if (buffer.getLengthInBits() > totalDataCount * 8) {
-        throw 'code length overflow. ('
-          + buffer.getLengthInBits()
-          + '>'
-          + totalDataCount * 8
-          + ')';
-      }
-
-      // end code
-      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-        buffer.put(0, 4);
-      }
-
-      // padding
-      while (buffer.getLengthInBits() % 8 != 0) {
-        buffer.putBit(false);
-      }
-
-      // padding
-      while (true) {
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD0, 8);
-
-        if (buffer.getLengthInBits() >= totalDataCount * 8) {
-          break;
-        }
-        buffer.put(PAD1, 8);
-      }
-
-      return createBytes(buffer, rsBlocks);
-    };
-
-    _this.addData = function(data, mode) {
-
-      mode = mode || 'Byte';
-
-      var newData = null;
-
-      switch(mode) {
-      case 'Numeric' :
-        newData = qrNumber(data);
-        break;
-      case 'Alphanumeric' :
-        newData = qrAlphaNum(data);
-        break;
-      case 'Byte' :
-        newData = qr8BitByte(data);
-        break;
-      case 'Kanji' :
-        newData = qrKanji(data);
-        break;
-      default :
-        throw 'mode:' + mode;
-      }
-
-      _dataList.push(newData);
-      _dataCache = null;
-    };
-
-    _this.isDark = function(row, col) {
-      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
-        throw row + ',' + col;
-      }
-      return _modules[row][col];
-    };
-
-    _this.getModuleCount = function() {
-      return _moduleCount;
-    };
-
-    _this.make = function() {
-      if (_typeNumber < 1) {
-        var typeNumber = 1;
-
-        for (; typeNumber < 40; typeNumber++) {
-          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
-          var buffer = qrBitBuffer();
-
-          for (var i = 0; i < _dataList.length; i++) {
-            var data = _dataList[i];
-            buffer.put(data.getMode(), 4);
-            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
-            data.write(buffer);
-          }
-
-          var totalDataCount = 0;
-          for (var i = 0; i < rsBlocks.length; i++) {
-            totalDataCount += rsBlocks[i].dataCount;
-          }
-
-          if (buffer.getLengthInBits() <= totalDataCount * 8) {
-            break;
-          }
-        }
-
-        _typeNumber = typeNumber;
-      }
-
-      makeImpl(false, getBestMaskPattern() );
-    };
-
-    _this.createTableTag = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var qrHtml = '';
-
-      qrHtml += '<table style="';
-      qrHtml += ' border-width: 0px; border-style: none;';
-      qrHtml += ' border-collapse: collapse;';
-      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
-      qrHtml += '">';
-      qrHtml += '<tbody>';
-
-      for (var r = 0; r < _this.getModuleCount(); r += 1) {
-
-        qrHtml += '<tr>';
-
-        for (var c = 0; c < _this.getModuleCount(); c += 1) {
-          qrHtml += '<td style="';
-          qrHtml += ' border-width: 0px; border-style: none;';
-          qrHtml += ' border-collapse: collapse;';
-          qrHtml += ' padding: 0px; margin: 0px;';
-          qrHtml += ' width: ' + cellSize + 'px;';
-          qrHtml += ' height: ' + cellSize + 'px;';
-          qrHtml += ' background-color: ';
-          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
-          qrHtml += ';';
-          qrHtml += '"/>';
-        }
-
-        qrHtml += '</tr>';
-      }
-
-      qrHtml += '</tbody>';
-      qrHtml += '</table>';
-
-      return qrHtml;
-    };
-
-    _this.createSvgTag = function(cellSize, margin, alt, title) {
-
-      var opts = {};
-      if (typeof arguments[0] == 'object') {
-        // Called by options.
-        opts = arguments[0];
-        // overwrite cellSize and margin.
-        cellSize = opts.cellSize;
-        margin = opts.margin;
-        alt = opts.alt;
-        title = opts.title;
-      }
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      // Compose alt property surrogate
-      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
-      alt.text = alt.text || null;
-      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
-
-      // Compose title property surrogate
-      title = (typeof title === 'string') ? {text: title} : title || {};
-      title.text = title.text || null;
-      title.id = (title.text) ? title.id || 'qrcode-title' : null;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var c, mc, r, mr, qrSvg='', rect;
-
-      rect = 'l' + cellSize + ',0 0,' + cellSize +
-        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
-
-      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
-      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
-      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
-      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
-      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
-          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
-      qrSvg += '>';
-      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
-          escapeXml(title.text) + '</title>' : '';
-      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
-          escapeXml(alt.text) + '</description>' : '';
-      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
-      qrSvg += '<path d="';
-
-      for (r = 0; r < _this.getModuleCount(); r += 1) {
-        mr = r * cellSize + margin;
-        for (c = 0; c < _this.getModuleCount(); c += 1) {
-          if (_this.isDark(r, c) ) {
-            mc = c*cellSize+margin;
-            qrSvg += 'M' + mc + ',' + mr + rect;
-          }
-        }
-      }
-
-      qrSvg += '" stroke="transparent" fill="black"/>';
-      qrSvg += '</svg>';
-
-      return qrSvg;
-    };
-
-    _this.createDataURL = function(cellSize, margin) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      return createDataURL(size, size, function(x, y) {
-        if (min <= x && x < max && min <= y && y < max) {
-          var c = Math.floor( (x - min) / cellSize);
-          var r = Math.floor( (y - min) / cellSize);
-          return _this.isDark(r, c)? 0 : 1;
-        } else {
-          return 1;
-        }
-      } );
-    };
-
-    _this.createImgTag = function(cellSize, margin, alt) {
-
-      cellSize = cellSize || 2;
-      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-
-      var img = '';
-      img += '<img';
-      img += '\u0020src="';
-      img += _this.createDataURL(cellSize, margin);
-      img += '"';
-      img += '\u0020width="';
-      img += size;
-      img += '"';
-      img += '\u0020height="';
-      img += size;
-      img += '"';
-      if (alt) {
-        img += '\u0020alt="';
-        img += escapeXml(alt);
-        img += '"';
-      }
-      img += '/>';
-
-      return img;
-    };
-
-    var escapeXml = function(s) {
-      var escaped = '';
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charAt(i);
-        switch(c) {
-        case '<': escaped += '&lt;'; break;
-        case '>': escaped += '&gt;'; break;
-        case '&': escaped += '&amp;'; break;
-        case '"': escaped += '&quot;'; break;
-        default : escaped += c; break;
-        }
-      }
-      return escaped;
-    };
-
-    var _createHalfASCII = function(margin) {
-      var cellSize = 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r1, r2, p;
-
-      var blocks = {
-        '██': '█',
-        '█ ': '▀',
-        ' █': '▄',
-        '  ': ' '
-      };
-
-      var blocksLastLineNoMargin = {
-        '██': '▀',
-        '█ ': '▀',
-        ' █': ' ',
-        '  ': ' '
-      };
-
-      var ascii = '';
-      for (y = 0; y < size; y += 2) {
-        r1 = Math.floor((y - min) / cellSize);
-        r2 = Math.floor((y + 1 - min) / cellSize);
-        for (x = 0; x < size; x += 1) {
-          p = '█';
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
-            p = ' ';
-          }
-
-          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
-            p += ' ';
-          }
-          else {
-            p += '█';
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
-        }
-
-        ascii += '\n';
-      }
-
-      if (size % 2 && margin > 0) {
-        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.createASCII = function(cellSize, margin) {
-      cellSize = cellSize || 1;
-
-      if (cellSize < 2) {
-        return _createHalfASCII(margin);
-      }
-
-      cellSize -= 1;
-      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
-
-      var size = _this.getModuleCount() * cellSize + margin * 2;
-      var min = margin;
-      var max = size - margin;
-
-      var y, x, r, p;
-
-      var white = Array(cellSize+1).join('██');
-      var black = Array(cellSize+1).join('  ');
-
-      var ascii = '';
-      var line = '';
-      for (y = 0; y < size; y += 1) {
-        r = Math.floor( (y - min) / cellSize);
-        line = '';
-        for (x = 0; x < size; x += 1) {
-          p = 1;
-
-          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
-            p = 0;
-          }
-
-          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
-          line += p ? white : black;
-        }
-
-        for (r = 0; r < cellSize; r += 1) {
-          ascii += line + '\n';
-        }
-      }
-
-      return ascii.substring(0, ascii.length-1);
-    };
-
-    _this.renderTo2dContext = function(context, cellSize) {
-      cellSize = cellSize || 2;
-      var length = _this.getModuleCount();
-      for (var row = 0; row < length; row++) {
-        for (var col = 0; col < length; col++) {
-          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
-          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
-        }
-      }
-    }
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrcode.stringToBytes
-  //---------------------------------------------------------------------
-
-  qrcode.stringToBytesFuncs = {
-    'default' : function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        bytes.push(c & 0xff);
-      }
-      return bytes;
-    }
-  };
-
-  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
-
-  //---------------------------------------------------------------------
-  // qrcode.createStringToBytes
-  //---------------------------------------------------------------------
-
-  /**
-   * @param unicodeData base64 string of byte array.
-   * [16bit Unicode],[16bit Bytes], ...
-   * @param numChars
-   */
-  qrcode.createStringToBytes = function(unicodeData, numChars) {
-
-    // create conversion map.
-
-    var unicodeMap = function() {
-
-      var bin = base64DecodeInputStream(unicodeData);
-      var read = function() {
-        var b = bin.read();
-        if (b == -1) throw 'eof';
-        return b;
-      };
-
-      var count = 0;
-      var unicodeMap = {};
-      while (true) {
-        var b0 = bin.read();
-        if (b0 == -1) break;
-        var b1 = read();
-        var b2 = read();
-        var b3 = read();
-        var k = String.fromCharCode( (b0 << 8) | b1);
-        var v = (b2 << 8) | b3;
-        unicodeMap[k] = v;
-        count += 1;
-      }
-      if (count != numChars) {
-        throw count + ' != ' + numChars;
-      }
-
-      return unicodeMap;
-    }();
-
-    var unknownChar = '?'.charCodeAt(0);
-
-    return function(s) {
-      var bytes = [];
-      for (var i = 0; i < s.length; i += 1) {
-        var c = s.charCodeAt(i);
-        if (c < 128) {
-          bytes.push(c);
-        } else {
-          var b = unicodeMap[s.charAt(i)];
-          if (typeof b == 'number') {
-            if ( (b & 0xff) == b) {
-              // 1byte
-              bytes.push(b);
-            } else {
-              // 2bytes
-              bytes.push(b >>> 8);
-              bytes.push(b & 0xff);
-            }
-          } else {
-            bytes.push(unknownChar);
-          }
-        }
-      }
-      return bytes;
-    };
-  };
-
-  //---------------------------------------------------------------------
-  // QRMode
-  //---------------------------------------------------------------------
-
-  var QRMode = {
-    MODE_NUMBER :    1 << 0,
-    MODE_ALPHA_NUM : 1 << 1,
-    MODE_8BIT_BYTE : 1 << 2,
-    MODE_KANJI :     1 << 3
-  };
-
-  //---------------------------------------------------------------------
-  // QRErrorCorrectionLevel
-  //---------------------------------------------------------------------
-
-  var QRErrorCorrectionLevel = {
-    L : 1,
-    M : 0,
-    Q : 3,
-    H : 2
-  };
-
-  //---------------------------------------------------------------------
-  // QRMaskPattern
-  //---------------------------------------------------------------------
-
-  var QRMaskPattern = {
-    PATTERN000 : 0,
-    PATTERN001 : 1,
-    PATTERN010 : 2,
-    PATTERN011 : 3,
-    PATTERN100 : 4,
-    PATTERN101 : 5,
-    PATTERN110 : 6,
-    PATTERN111 : 7
-  };
-
-  //---------------------------------------------------------------------
-  // QRUtil
-  //---------------------------------------------------------------------
-
-  var QRUtil = function() {
-
-    var PATTERN_POSITION_TABLE = [
-      [],
-      [6, 18],
-      [6, 22],
-      [6, 26],
-      [6, 30],
-      [6, 34],
-      [6, 22, 38],
-      [6, 24, 42],
-      [6, 26, 46],
-      [6, 28, 50],
-      [6, 30, 54],
-      [6, 32, 58],
-      [6, 34, 62],
-      [6, 26, 46, 66],
-      [6, 26, 48, 70],
-      [6, 26, 50, 74],
-      [6, 30, 54, 78],
-      [6, 30, 56, 82],
-      [6, 30, 58, 86],
-      [6, 34, 62, 90],
-      [6, 28, 50, 72, 94],
-      [6, 26, 50, 74, 98],
-      [6, 30, 54, 78, 102],
-      [6, 28, 54, 80, 106],
-      [6, 32, 58, 84, 110],
-      [6, 30, 58, 86, 114],
-      [6, 34, 62, 90, 118],
-      [6, 26, 50, 74, 98, 122],
-      [6, 30, 54, 78, 102, 126],
-      [6, 26, 52, 78, 104, 130],
-      [6, 30, 56, 82, 108, 134],
-      [6, 34, 60, 86, 112, 138],
-      [6, 30, 58, 86, 114, 142],
-      [6, 34, 62, 90, 118, 146],
-      [6, 30, 54, 78, 102, 126, 150],
-      [6, 24, 50, 76, 102, 128, 154],
-      [6, 28, 54, 80, 106, 132, 158],
-      [6, 32, 58, 84, 110, 136, 162],
-      [6, 26, 54, 82, 110, 138, 166],
-      [6, 30, 58, 86, 114, 142, 170]
-    ];
-    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
-    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
-    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
-
-    var _this = {};
-
-    var getBCHDigit = function(data) {
-      var digit = 0;
-      while (data != 0) {
-        digit += 1;
-        data >>>= 1;
-      }
-      return digit;
-    };
-
-    _this.getBCHTypeInfo = function(data) {
-      var d = data << 10;
-      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
-        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
-      }
-      return ( (data << 10) | d) ^ G15_MASK;
-    };
-
-    _this.getBCHTypeNumber = function(data) {
-      var d = data << 12;
-      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
-        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
-      }
-      return (data << 12) | d;
-    };
-
-    _this.getPatternPosition = function(typeNumber) {
-      return PATTERN_POSITION_TABLE[typeNumber - 1];
-    };
-
-    _this.getMaskFunction = function(maskPattern) {
-
-      switch (maskPattern) {
-
-      case QRMaskPattern.PATTERN000 :
-        return function(i, j) { return (i + j) % 2 == 0; };
-      case QRMaskPattern.PATTERN001 :
-        return function(i, j) { return i % 2 == 0; };
-      case QRMaskPattern.PATTERN010 :
-        return function(i, j) { return j % 3 == 0; };
-      case QRMaskPattern.PATTERN011 :
-        return function(i, j) { return (i + j) % 3 == 0; };
-      case QRMaskPattern.PATTERN100 :
-        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
-      case QRMaskPattern.PATTERN101 :
-        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
-      case QRMaskPattern.PATTERN110 :
-        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
-      case QRMaskPattern.PATTERN111 :
-        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
-
-      default :
-        throw 'bad maskPattern:' + maskPattern;
-      }
-    };
-
-    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
-      var a = qrPolynomial([1], 0);
-      for (var i = 0; i < errorCorrectLength; i += 1) {
-        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
-      }
-      return a;
-    };
-
-    _this.getLengthInBits = function(mode, type) {
-
-      if (1 <= type && type < 10) {
-
-        // 1 - 9
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 10;
-        case QRMode.MODE_ALPHA_NUM : return 9;
-        case QRMode.MODE_8BIT_BYTE : return 8;
-        case QRMode.MODE_KANJI     : return 8;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 27) {
-
-        // 10 - 26
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 12;
-        case QRMode.MODE_ALPHA_NUM : return 11;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 10;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else if (type < 41) {
-
-        // 27 - 40
-
-        switch(mode) {
-        case QRMode.MODE_NUMBER    : return 14;
-        case QRMode.MODE_ALPHA_NUM : return 13;
-        case QRMode.MODE_8BIT_BYTE : return 16;
-        case QRMode.MODE_KANJI     : return 12;
-        default :
-          throw 'mode:' + mode;
-        }
-
-      } else {
-        throw 'type:' + type;
-      }
-    };
-
-    _this.getLostPoint = function(qrcode) {
-
-      var moduleCount = qrcode.getModuleCount();
-
-      var lostPoint = 0;
-
-      // LEVEL1
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount; col += 1) {
-
-          var sameCount = 0;
-          var dark = qrcode.isDark(row, col);
-
-          for (var r = -1; r <= 1; r += 1) {
-
-            if (row + r < 0 || moduleCount <= row + r) {
-              continue;
-            }
-
-            for (var c = -1; c <= 1; c += 1) {
-
-              if (col + c < 0 || moduleCount <= col + c) {
-                continue;
-              }
-
-              if (r == 0 && c == 0) {
-                continue;
-              }
-
-              if (dark == qrcode.isDark(row + r, col + c) ) {
-                sameCount += 1;
-              }
-            }
-          }
-
-          if (sameCount > 5) {
-            lostPoint += (3 + sameCount - 5);
-          }
-        }
-      };
-
-      // LEVEL2
-
-      for (var row = 0; row < moduleCount - 1; row += 1) {
-        for (var col = 0; col < moduleCount - 1; col += 1) {
-          var count = 0;
-          if (qrcode.isDark(row, col) ) count += 1;
-          if (qrcode.isDark(row + 1, col) ) count += 1;
-          if (qrcode.isDark(row, col + 1) ) count += 1;
-          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
-          if (count == 0 || count == 4) {
-            lostPoint += 3;
-          }
-        }
-      }
-
-      // LEVEL3
-
-      for (var row = 0; row < moduleCount; row += 1) {
-        for (var col = 0; col < moduleCount - 6; col += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row, col + 1)
-              &&  qrcode.isDark(row, col + 2)
-              &&  qrcode.isDark(row, col + 3)
-              &&  qrcode.isDark(row, col + 4)
-              && !qrcode.isDark(row, col + 5)
-              &&  qrcode.isDark(row, col + 6) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount - 6; row += 1) {
-          if (qrcode.isDark(row, col)
-              && !qrcode.isDark(row + 1, col)
-              &&  qrcode.isDark(row + 2, col)
-              &&  qrcode.isDark(row + 3, col)
-              &&  qrcode.isDark(row + 4, col)
-              && !qrcode.isDark(row + 5, col)
-              &&  qrcode.isDark(row + 6, col) ) {
-            lostPoint += 40;
-          }
-        }
-      }
-
-      // LEVEL4
-
-      var darkCount = 0;
-
-      for (var col = 0; col < moduleCount; col += 1) {
-        for (var row = 0; row < moduleCount; row += 1) {
-          if (qrcode.isDark(row, col) ) {
-            darkCount += 1;
-          }
-        }
-      }
-
-      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-      lostPoint += ratio * 10;
-
-      return lostPoint;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // QRMath
-  //---------------------------------------------------------------------
-
-  var QRMath = function() {
-
-    var EXP_TABLE = new Array(256);
-    var LOG_TABLE = new Array(256);
-
-    // initialize tables
-    for (var i = 0; i < 8; i += 1) {
-      EXP_TABLE[i] = 1 << i;
-    }
-    for (var i = 8; i < 256; i += 1) {
-      EXP_TABLE[i] = EXP_TABLE[i - 4]
-        ^ EXP_TABLE[i - 5]
-        ^ EXP_TABLE[i - 6]
-        ^ EXP_TABLE[i - 8];
-    }
-    for (var i = 0; i < 255; i += 1) {
-      LOG_TABLE[EXP_TABLE[i] ] = i;
-    }
-
-    var _this = {};
-
-    _this.glog = function(n) {
-
-      if (n < 1) {
-        throw 'glog(' + n + ')';
-      }
-
-      return LOG_TABLE[n];
-    };
-
-    _this.gexp = function(n) {
-
-      while (n < 0) {
-        n += 255;
-      }
-
-      while (n >= 256) {
-        n -= 255;
-      }
-
-      return EXP_TABLE[n];
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrPolynomial
-  //---------------------------------------------------------------------
-
-  function qrPolynomial(num, shift) {
-
-    if (typeof num.length == 'undefined') {
-      throw num.length + '/' + shift;
-    }
-
-    var _num = function() {
-      var offset = 0;
-      while (offset < num.length && num[offset] == 0) {
-        offset += 1;
-      }
-      var _num = new Array(num.length - offset + shift);
-      for (var i = 0; i < num.length - offset; i += 1) {
-        _num[i] = num[i + offset];
-      }
-      return _num;
-    }();
-
-    var _this = {};
-
-    _this.getAt = function(index) {
-      return _num[index];
-    };
-
-    _this.getLength = function() {
-      return _num.length;
-    };
-
-    _this.multiply = function(e) {
-
-      var num = new Array(_this.getLength() + e.getLength() - 1);
-
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        for (var j = 0; j < e.getLength(); j += 1) {
-          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
-        }
-      }
-
-      return qrPolynomial(num, 0);
-    };
-
-    _this.mod = function(e) {
-
-      if (_this.getLength() - e.getLength() < 0) {
-        return _this;
-      }
-
-      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
-
-      var num = new Array(_this.getLength() );
-      for (var i = 0; i < _this.getLength(); i += 1) {
-        num[i] = _this.getAt(i);
-      }
-
-      for (var i = 0; i < e.getLength(); i += 1) {
-        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
-      }
-
-      // recursive call
-      return qrPolynomial(num, 0).mod(e);
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // QRRSBlock
-  //---------------------------------------------------------------------
-
-  var QRRSBlock = function() {
-
-    var RS_BLOCK_TABLE = [
-
-      // L
-      // M
-      // Q
-      // H
-
-      // 1
-      [1, 26, 19],
-      [1, 26, 16],
-      [1, 26, 13],
-      [1, 26, 9],
-
-      // 2
-      [1, 44, 34],
-      [1, 44, 28],
-      [1, 44, 22],
-      [1, 44, 16],
-
-      // 3
-      [1, 70, 55],
-      [1, 70, 44],
-      [2, 35, 17],
-      [2, 35, 13],
-
-      // 4
-      [1, 100, 80],
-      [2, 50, 32],
-      [2, 50, 24],
-      [4, 25, 9],
-
-      // 5
-      [1, 134, 108],
-      [2, 67, 43],
-      [2, 33, 15, 2, 34, 16],
-      [2, 33, 11, 2, 34, 12],
-
-      // 6
-      [2, 86, 68],
-      [4, 43, 27],
-      [4, 43, 19],
-      [4, 43, 15],
-
-      // 7
-      [2, 98, 78],
-      [4, 49, 31],
-      [2, 32, 14, 4, 33, 15],
-      [4, 39, 13, 1, 40, 14],
-
-      // 8
-      [2, 121, 97],
-      [2, 60, 38, 2, 61, 39],
-      [4, 40, 18, 2, 41, 19],
-      [4, 40, 14, 2, 41, 15],
-
-      // 9
-      [2, 146, 116],
-      [3, 58, 36, 2, 59, 37],
-      [4, 36, 16, 4, 37, 17],
-      [4, 36, 12, 4, 37, 13],
-
-      // 10
-      [2, 86, 68, 2, 87, 69],
-      [4, 69, 43, 1, 70, 44],
-      [6, 43, 19, 2, 44, 20],
-      [6, 43, 15, 2, 44, 16],
-
-      // 11
-      [4, 101, 81],
-      [1, 80, 50, 4, 81, 51],
-      [4, 50, 22, 4, 51, 23],
-      [3, 36, 12, 8, 37, 13],
-
-      // 12
-      [2, 116, 92, 2, 117, 93],
-      [6, 58, 36, 2, 59, 37],
-      [4, 46, 20, 6, 47, 21],
-      [7, 42, 14, 4, 43, 15],
-
-      // 13
-      [4, 133, 107],
-      [8, 59, 37, 1, 60, 38],
-      [8, 44, 20, 4, 45, 21],
-      [12, 33, 11, 4, 34, 12],
-
-      // 14
-      [3, 145, 115, 1, 146, 116],
-      [4, 64, 40, 5, 65, 41],
-      [11, 36, 16, 5, 37, 17],
-      [11, 36, 12, 5, 37, 13],
-
-      // 15
-      [5, 109, 87, 1, 110, 88],
-      [5, 65, 41, 5, 66, 42],
-      [5, 54, 24, 7, 55, 25],
-      [11, 36, 12, 7, 37, 13],
-
-      // 16
-      [5, 122, 98, 1, 123, 99],
-      [7, 73, 45, 3, 74, 46],
-      [15, 43, 19, 2, 44, 20],
-      [3, 45, 15, 13, 46, 16],
-
-      // 17
-      [1, 135, 107, 5, 136, 108],
-      [10, 74, 46, 1, 75, 47],
-      [1, 50, 22, 15, 51, 23],
-      [2, 42, 14, 17, 43, 15],
-
-      // 18
-      [5, 150, 120, 1, 151, 121],
-      [9, 69, 43, 4, 70, 44],
-      [17, 50, 22, 1, 51, 23],
-      [2, 42, 14, 19, 43, 15],
-
-      // 19
-      [3, 141, 113, 4, 142, 114],
-      [3, 70, 44, 11, 71, 45],
-      [17, 47, 21, 4, 48, 22],
-      [9, 39, 13, 16, 40, 14],
-
-      // 20
-      [3, 135, 107, 5, 136, 108],
-      [3, 67, 41, 13, 68, 42],
-      [15, 54, 24, 5, 55, 25],
-      [15, 43, 15, 10, 44, 16],
-
-      // 21
-      [4, 144, 116, 4, 145, 117],
-      [17, 68, 42],
-      [17, 50, 22, 6, 51, 23],
-      [19, 46, 16, 6, 47, 17],
-
-      // 22
-      [2, 139, 111, 7, 140, 112],
-      [17, 74, 46],
-      [7, 54, 24, 16, 55, 25],
-      [34, 37, 13],
-
-      // 23
-      [4, 151, 121, 5, 152, 122],
-      [4, 75, 47, 14, 76, 48],
-      [11, 54, 24, 14, 55, 25],
-      [16, 45, 15, 14, 46, 16],
-
-      // 24
-      [6, 147, 117, 4, 148, 118],
-      [6, 73, 45, 14, 74, 46],
-      [11, 54, 24, 16, 55, 25],
-      [30, 46, 16, 2, 47, 17],
-
-      // 25
-      [8, 132, 106, 4, 133, 107],
-      [8, 75, 47, 13, 76, 48],
-      [7, 54, 24, 22, 55, 25],
-      [22, 45, 15, 13, 46, 16],
-
-      // 26
-      [10, 142, 114, 2, 143, 115],
-      [19, 74, 46, 4, 75, 47],
-      [28, 50, 22, 6, 51, 23],
-      [33, 46, 16, 4, 47, 17],
-
-      // 27
-      [8, 152, 122, 4, 153, 123],
-      [22, 73, 45, 3, 74, 46],
-      [8, 53, 23, 26, 54, 24],
-      [12, 45, 15, 28, 46, 16],
-
-      // 28
-      [3, 147, 117, 10, 148, 118],
-      [3, 73, 45, 23, 74, 46],
-      [4, 54, 24, 31, 55, 25],
-      [11, 45, 15, 31, 46, 16],
-
-      // 29
-      [7, 146, 116, 7, 147, 117],
-      [21, 73, 45, 7, 74, 46],
-      [1, 53, 23, 37, 54, 24],
-      [19, 45, 15, 26, 46, 16],
-
-      // 30
-      [5, 145, 115, 10, 146, 116],
-      [19, 75, 47, 10, 76, 48],
-      [15, 54, 24, 25, 55, 25],
-      [23, 45, 15, 25, 46, 16],
-
-      // 31
-      [13, 145, 115, 3, 146, 116],
-      [2, 74, 46, 29, 75, 47],
-      [42, 54, 24, 1, 55, 25],
-      [23, 45, 15, 28, 46, 16],
-
-      // 32
-      [17, 145, 115],
-      [10, 74, 46, 23, 75, 47],
-      [10, 54, 24, 35, 55, 25],
-      [19, 45, 15, 35, 46, 16],
-
-      // 33
-      [17, 145, 115, 1, 146, 116],
-      [14, 74, 46, 21, 75, 47],
-      [29, 54, 24, 19, 55, 25],
-      [11, 45, 15, 46, 46, 16],
-
-      // 34
-      [13, 145, 115, 6, 146, 116],
-      [14, 74, 46, 23, 75, 47],
-      [44, 54, 24, 7, 55, 25],
-      [59, 46, 16, 1, 47, 17],
-
-      // 35
-      [12, 151, 121, 7, 152, 122],
-      [12, 75, 47, 26, 76, 48],
-      [39, 54, 24, 14, 55, 25],
-      [22, 45, 15, 41, 46, 16],
-
-      // 36
-      [6, 151, 121, 14, 152, 122],
-      [6, 75, 47, 34, 76, 48],
-      [46, 54, 24, 10, 55, 25],
-      [2, 45, 15, 64, 46, 16],
-
-      // 37
-      [17, 152, 122, 4, 153, 123],
-      [29, 74, 46, 14, 75, 47],
-      [49, 54, 24, 10, 55, 25],
-      [24, 45, 15, 46, 46, 16],
-
-      // 38
-      [4, 152, 122, 18, 153, 123],
-      [13, 74, 46, 32, 75, 47],
-      [48, 54, 24, 14, 55, 25],
-      [42, 45, 15, 32, 46, 16],
-
-      // 39
-      [20, 147, 117, 4, 148, 118],
-      [40, 75, 47, 7, 76, 48],
-      [43, 54, 24, 22, 55, 25],
-      [10, 45, 15, 67, 46, 16],
-
-      // 40
-      [19, 148, 118, 6, 149, 119],
-      [18, 75, 47, 31, 76, 48],
-      [34, 54, 24, 34, 55, 25],
-      [20, 45, 15, 61, 46, 16]
-    ];
-
-    var qrRSBlock = function(totalCount, dataCount) {
-      var _this = {};
-      _this.totalCount = totalCount;
-      _this.dataCount = dataCount;
-      return _this;
-    };
-
-    var _this = {};
-
-    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
-
-      switch(errorCorrectionLevel) {
-      case QRErrorCorrectionLevel.L :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-      case QRErrorCorrectionLevel.M :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-      case QRErrorCorrectionLevel.Q :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-      case QRErrorCorrectionLevel.H :
-        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-      default :
-        return undefined;
-      }
-    };
-
-    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
-
-      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
-
-      if (typeof rsBlock == 'undefined') {
-        throw 'bad rs block @ typeNumber:' + typeNumber +
-            '/errorCorrectionLevel:' + errorCorrectionLevel;
-      }
-
-      var length = rsBlock.length / 3;
-
-      var list = [];
-
-      for (var i = 0; i < length; i += 1) {
-
-        var count = rsBlock[i * 3 + 0];
-        var totalCount = rsBlock[i * 3 + 1];
-        var dataCount = rsBlock[i * 3 + 2];
-
-        for (var j = 0; j < count; j += 1) {
-          list.push(qrRSBlock(totalCount, dataCount) );
-        }
-      }
-
-      return list;
-    };
-
-    return _this;
-  }();
-
-  //---------------------------------------------------------------------
-  // qrBitBuffer
-  //---------------------------------------------------------------------
-
-  var qrBitBuffer = function() {
-
-    var _buffer = [];
-    var _length = 0;
-
-    var _this = {};
-
-    _this.getBuffer = function() {
-      return _buffer;
-    };
-
-    _this.getAt = function(index) {
-      var bufIndex = Math.floor(index / 8);
-      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
-    };
-
-    _this.put = function(num, length) {
-      for (var i = 0; i < length; i += 1) {
-        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
-      }
-    };
-
-    _this.getLengthInBits = function() {
-      return _length;
-    };
-
-    _this.putBit = function(bit) {
-
-      var bufIndex = Math.floor(_length / 8);
-      if (_buffer.length <= bufIndex) {
-        _buffer.push(0);
-      }
-
-      if (bit) {
-        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
-      }
-
-      _length += 1;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrNumber
-  //---------------------------------------------------------------------
-
-  var qrNumber = function(data) {
-
-    var _mode = QRMode.MODE_NUMBER;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _data;
-
-      var i = 0;
-
-      while (i + 2 < data.length) {
-        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
-        i += 3;
-      }
-
-      if (i < data.length) {
-        if (data.length - i == 1) {
-          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
-        } else if (data.length - i == 2) {
-          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
-        }
-      }
-    };
-
-    var strToNum = function(s) {
-      var num = 0;
-      for (var i = 0; i < s.length; i += 1) {
-        num = num * 10 + chatToNum(s.charAt(i) );
-      }
-      return num;
-    };
-
-    var chatToNum = function(c) {
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      }
-      throw 'illegal char :' + c;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrAlphaNum
-  //---------------------------------------------------------------------
-
-  var qrAlphaNum = function(data) {
-
-    var _mode = QRMode.MODE_ALPHA_NUM;
-    var _data = data;
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _data.length;
-    };
-
-    _this.write = function(buffer) {
-
-      var s = _data;
-
-      var i = 0;
-
-      while (i + 1 < s.length) {
-        buffer.put(
-          getCode(s.charAt(i) ) * 45 +
-          getCode(s.charAt(i + 1) ), 11);
-        i += 2;
-      }
-
-      if (i < s.length) {
-        buffer.put(getCode(s.charAt(i) ), 6);
-      }
-    };
-
-    var getCode = function(c) {
-
-      if ('0' <= c && c <= '9') {
-        return c.charCodeAt(0) - '0'.charCodeAt(0);
-      } else if ('A' <= c && c <= 'Z') {
-        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
-      } else {
-        switch (c) {
-        case ' ' : return 36;
-        case '$' : return 37;
-        case '%' : return 38;
-        case '*' : return 39;
-        case '+' : return 40;
-        case '-' : return 41;
-        case '.' : return 42;
-        case '/' : return 43;
-        case ':' : return 44;
-        default :
-          throw 'illegal char :' + c;
-        }
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qr8BitByte
-  //---------------------------------------------------------------------
-
-  var qr8BitByte = function(data) {
-
-    var _mode = QRMode.MODE_8BIT_BYTE;
-    var _data = data;
-    var _bytes = qrcode.stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return _bytes.length;
-    };
-
-    _this.write = function(buffer) {
-      for (var i = 0; i < _bytes.length; i += 1) {
-        buffer.put(_bytes[i], 8);
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // qrKanji
-  //---------------------------------------------------------------------
-
-  var qrKanji = function(data) {
-
-    var _mode = QRMode.MODE_KANJI;
-    var _data = data;
-
-    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
-    if (!stringToBytes) {
-      throw 'sjis not supported.';
-    }
-    !function(c, code) {
-      // self test for sjis support.
-      var test = stringToBytes(c);
-      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
-        throw 'sjis not supported.';
-      }
-    }('\u53cb', 0x9746);
-
-    var _bytes = stringToBytes(data);
-
-    var _this = {};
-
-    _this.getMode = function() {
-      return _mode;
-    };
-
-    _this.getLength = function(buffer) {
-      return ~~(_bytes.length / 2);
-    };
-
-    _this.write = function(buffer) {
-
-      var data = _bytes;
-
-      var i = 0;
-
-      while (i + 1 < data.length) {
-
-        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
-
-        if (0x8140 <= c && c <= 0x9FFC) {
-          c -= 0x8140;
-        } else if (0xE040 <= c && c <= 0xEBBF) {
-          c -= 0xC140;
-        } else {
-          throw 'illegal char at ' + (i + 1) + '/' + c;
-        }
-
-        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
-
-        buffer.put(c, 13);
-
-        i += 2;
-      }
-
-      if (i < data.length) {
-        throw 'illegal char at ' + (i + 1);
-      }
-    };
-
-    return _this;
-  };
-
-  //=====================================================================
-  // GIF Support etc.
-  //
-
-  //---------------------------------------------------------------------
-  // byteArrayOutputStream
-  //---------------------------------------------------------------------
-
-  var byteArrayOutputStream = function() {
-
-    var _bytes = [];
-
-    var _this = {};
-
-    _this.writeByte = function(b) {
-      _bytes.push(b & 0xff);
-    };
-
-    _this.writeShort = function(i) {
-      _this.writeByte(i);
-      _this.writeByte(i >>> 8);
-    };
-
-    _this.writeBytes = function(b, off, len) {
-      off = off || 0;
-      len = len || b.length;
-      for (var i = 0; i < len; i += 1) {
-        _this.writeByte(b[i + off]);
-      }
-    };
-
-    _this.writeString = function(s) {
-      for (var i = 0; i < s.length; i += 1) {
-        _this.writeByte(s.charCodeAt(i) );
-      }
-    };
-
-    _this.toByteArray = function() {
-      return _bytes;
-    };
-
-    _this.toString = function() {
-      var s = '';
-      s += '[';
-      for (var i = 0; i < _bytes.length; i += 1) {
-        if (i > 0) {
-          s += ',';
-        }
-        s += _bytes[i];
-      }
-      s += ']';
-      return s;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64EncodeOutputStream
-  //---------------------------------------------------------------------
-
-  var base64EncodeOutputStream = function() {
-
-    var _buffer = 0;
-    var _buflen = 0;
-    var _length = 0;
-    var _base64 = '';
-
-    var _this = {};
-
-    var writeEncoded = function(b) {
-      _base64 += String.fromCharCode(encode(b & 0x3f) );
-    };
-
-    var encode = function(n) {
-      if (n < 0) {
-        // error.
-      } else if (n < 26) {
-        return 0x41 + n;
-      } else if (n < 52) {
-        return 0x61 + (n - 26);
-      } else if (n < 62) {
-        return 0x30 + (n - 52);
-      } else if (n == 62) {
-        return 0x2b;
-      } else if (n == 63) {
-        return 0x2f;
-      }
-      throw 'n:' + n;
-    };
-
-    _this.writeByte = function(n) {
-
-      _buffer = (_buffer << 8) | (n & 0xff);
-      _buflen += 8;
-      _length += 1;
-
-      while (_buflen >= 6) {
-        writeEncoded(_buffer >>> (_buflen - 6) );
-        _buflen -= 6;
-      }
-    };
-
-    _this.flush = function() {
-
-      if (_buflen > 0) {
-        writeEncoded(_buffer << (6 - _buflen) );
-        _buffer = 0;
-        _buflen = 0;
-      }
-
-      if (_length % 3 != 0) {
-        // padding
-        var padlen = 3 - _length % 3;
-        for (var i = 0; i < padlen; i += 1) {
-          _base64 += '=';
-        }
-      }
-    };
-
-    _this.toString = function() {
-      return _base64;
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // base64DecodeInputStream
-  //---------------------------------------------------------------------
-
-  var base64DecodeInputStream = function(str) {
-
-    var _str = str;
-    var _pos = 0;
-    var _buffer = 0;
-    var _buflen = 0;
-
-    var _this = {};
-
-    _this.read = function() {
-
-      while (_buflen < 8) {
-
-        if (_pos >= _str.length) {
-          if (_buflen == 0) {
-            return -1;
-          }
-          throw 'unexpected end of file./' + _buflen;
-        }
-
-        var c = _str.charAt(_pos);
-        _pos += 1;
-
-        if (c == '=') {
-          _buflen = 0;
-          return -1;
-        } else if (c.match(/^\s$/) ) {
-          // ignore if whitespace.
-          continue;
-        }
-
-        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
-        _buflen += 6;
-      }
-
-      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
-      _buflen -= 8;
-      return n;
-    };
-
-    var decode = function(c) {
-      if (0x41 <= c && c <= 0x5a) {
-        return c - 0x41;
-      } else if (0x61 <= c && c <= 0x7a) {
-        return c - 0x61 + 26;
-      } else if (0x30 <= c && c <= 0x39) {
-        return c - 0x30 + 52;
-      } else if (c == 0x2b) {
-        return 62;
-      } else if (c == 0x2f) {
-        return 63;
-      } else {
-        throw 'c:' + c;
-      }
-    };
-
-    return _this;
-  };
-
-  //---------------------------------------------------------------------
-  // gifImage (B/W)
-  //---------------------------------------------------------------------
-
-  var gifImage = function(width, height) {
-
-    var _width = width;
-    var _height = height;
-    var _data = new Array(width * height);
-
-    var _this = {};
-
-    _this.setPixel = function(x, y, pixel) {
-      _data[y * _width + x] = pixel;
-    };
-
-    _this.write = function(out) {
-
-      //---------------------------------
-      // GIF Signature
-
-      out.writeString('GIF87a');
-
-      //---------------------------------
-      // Screen Descriptor
-
-      out.writeShort(_width);
-      out.writeShort(_height);
-
-      out.writeByte(0x80); // 2bit
-      out.writeByte(0);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Global Color Map
-
-      // black
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-      out.writeByte(0x00);
-
-      // white
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-      out.writeByte(0xff);
-
-      //---------------------------------
-      // Image Descriptor
-
-      out.writeString(',');
-      out.writeShort(0);
-      out.writeShort(0);
-      out.writeShort(_width);
-      out.writeShort(_height);
-      out.writeByte(0);
-
-      //---------------------------------
-      // Local Color Map
-
-      //---------------------------------
-      // Raster Data
-
-      var lzwMinCodeSize = 2;
-      var raster = getLZWRaster(lzwMinCodeSize);
-
-      out.writeByte(lzwMinCodeSize);
-
-      var offset = 0;
-
-      while (raster.length - offset > 255) {
-        out.writeByte(255);
-        out.writeBytes(raster, offset, 255);
-        offset += 255;
-      }
-
-      out.writeByte(raster.length - offset);
-      out.writeBytes(raster, offset, raster.length - offset);
-      out.writeByte(0x00);
-
-      //---------------------------------
-      // GIF Terminator
-      out.writeString(';');
-    };
-
-    var bitOutputStream = function(out) {
-
-      var _out = out;
-      var _bitLength = 0;
-      var _bitBuffer = 0;
-
-      var _this = {};
-
-      _this.write = function(data, length) {
-
-        if ( (data >>> length) != 0) {
-          throw 'length over';
-        }
-
-        while (_bitLength + length >= 8) {
-          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
-          length -= (8 - _bitLength);
-          data >>>= (8 - _bitLength);
-          _bitBuffer = 0;
-          _bitLength = 0;
-        }
-
-        _bitBuffer = (data << _bitLength) | _bitBuffer;
-        _bitLength = _bitLength + length;
-      };
-
-      _this.flush = function() {
-        if (_bitLength > 0) {
-          _out.writeByte(_bitBuffer);
-        }
-      };
-
-      return _this;
-    };
-
-    var getLZWRaster = function(lzwMinCodeSize) {
-
-      var clearCode = 1 << lzwMinCodeSize;
-      var endCode = (1 << lzwMinCodeSize) + 1;
-      var bitLength = lzwMinCodeSize + 1;
-
-      // Setup LZWTable
-      var table = lzwTable();
-
-      for (var i = 0; i < clearCode; i += 1) {
-        table.add(String.fromCharCode(i) );
-      }
-      table.add(String.fromCharCode(clearCode) );
-      table.add(String.fromCharCode(endCode) );
-
-      var byteOut = byteArrayOutputStream();
-      var bitOut = bitOutputStream(byteOut);
-
-      // clear code
-      bitOut.write(clearCode, bitLength);
-
-      var dataIndex = 0;
-
-      var s = String.fromCharCode(_data[dataIndex]);
-      dataIndex += 1;
-
-      while (dataIndex < _data.length) {
-
-        var c = String.fromCharCode(_data[dataIndex]);
-        dataIndex += 1;
-
-        if (table.contains(s + c) ) {
-
-          s = s + c;
-
-        } else {
-
-          bitOut.write(table.indexOf(s), bitLength);
-
-          if (table.size() < 0xfff) {
-
-            if (table.size() == (1 << bitLength) ) {
-              bitLength += 1;
-            }
-
-            table.add(s + c);
-          }
-
-          s = c;
-        }
-      }
-
-      bitOut.write(table.indexOf(s), bitLength);
-
-      // end code
-      bitOut.write(endCode, bitLength);
-
-      bitOut.flush();
-
-      return byteOut.toByteArray();
-    };
-
-    var lzwTable = function() {
-
-      var _map = {};
-      var _size = 0;
-
-      var _this = {};
-
-      _this.add = function(key) {
-        if (_this.contains(key) ) {
-          throw 'dup key:' + key;
-        }
-        _map[key] = _size;
-        _size += 1;
-      };
-
-      _this.size = function() {
-        return _size;
-      };
-
-      _this.indexOf = function(key) {
-        return _map[key];
-      };
-
-      _this.contains = function(key) {
-        return typeof _map[key] != 'undefined';
-      };
-
-      return _this;
-    };
-
-    return _this;
-  };
-
-  var createDataURL = function(width, height, getPixel) {
-    var gif = gifImage(width, height);
-    for (var y = 0; y < height; y += 1) {
-      for (var x = 0; x < width; x += 1) {
-        gif.setPixel(x, y, getPixel(x, y) );
-      }
-    }
-
-    var b = byteArrayOutputStream();
-    gif.write(b);
-
-    var base64 = base64EncodeOutputStream();
-    var bytes = b.toByteArray();
-    for (var i = 0; i < bytes.length; i += 1) {
-      base64.writeByte(bytes[i]);
-    }
-    base64.flush();
-
-    return 'data:image/gif;base64,' + base64;
-  };
-
-  //---------------------------------------------------------------------
-  // returns qrcode function.
-
-  return qrcode;
-}();
-
-// multibyte support
-!function() {
-
-  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
-    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
-    function toUTF8Array(str) {
-      var utf8 = [];
-      for (var i=0; i < str.length; i++) {
-        var charcode = str.charCodeAt(i);
-        if (charcode < 0x80) utf8.push(charcode);
-        else if (charcode < 0x800) {
-          utf8.push(0xc0 | (charcode >> 6),
-              0x80 | (charcode & 0x3f));
-        }
-        else if (charcode < 0xd800 || charcode >= 0xe000) {
-          utf8.push(0xe0 | (charcode >> 12),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-        // surrogate pair
-        else {
-          i++;
-          // UTF-16 encodes 0x10000-0x10FFFF by
-          // subtracting 0x10000 and splitting the
-          // 20 bits of 0x0-0xFFFFF into two halves
-          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
-            | (str.charCodeAt(i) & 0x3ff));
-          utf8.push(0xf0 | (charcode >>18),
-              0x80 | ((charcode>>12) & 0x3f),
-              0x80 | ((charcode>>6) & 0x3f),
-              0x80 | (charcode & 0x3f));
-        }
-      }
-      return utf8;
-    }
-    return toUTF8Array(s);
-  };
-
-}();
-
-(function (factory) {
-  if (typeof define === 'function' && define.amd) {
-      define([], factory);
-  } else if (typeof exports === 'object') {
-      module.exports = factory();
-  }
-}(function () {
-    return qrcode;
-}));
-
-</script>
 <script>
 /* ===== 資料：節點、選項、遊戲模擬值係數（f）可在這裡調整 ===== */
 var BED=[65,90],DOOR=[240,110],CORR=[300,110],STA=[400,65];
-var B1R='你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。',B1W='現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。',B3R='你躲進沒有對外窗的浴室關上門，不耐高溫的塑膠門很快變形，濃煙不斷從門下的通風口湧入。密閉的浴室既擋不住火煙，也沒辦法向外界求救。',B3W='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。',B2W='開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。',B4R='你走進去，才剛下降到 3 樓，燈光突然熄滅，艙門再也打不開。火災時電力隨時中斷，搭乘只會把自己困在濃煙井裡。',B4W='火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。',B5R='你轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。',B5W='濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。',B6R='聽到警報聲停止，你誤以為火已經滅了，沒先感應溫度就伸手扯開毛巾，拉開鐵門查看，積聚的高溫濃煙瞬間灌進屋內！',B6W='警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。';
+var B1R='你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。',B1W='現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。',B3R='你躲進沒有對外窗的浴室關上門，不耐高溫的塑膠門很快變形，濃煙不斷從門下的通風口湧入。密閉的浴室既擋不住火煙，也沒辦法向外界求救。',B3W='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。',B2W='開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。',B4R='你走進去，才剛下降到 3 樓，燈光突然熄滅，艙門再也打不開。濃煙順著電梯井灌進來，你在漆黑裡嗆咳發抖，直到消防員撬開門把你救出送醫。火災時電力隨時中斷，搭乘只會把自己困在濃煙井裡。',B4W='火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。',B5R='你轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。',B5W='濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。',B6R='聽到警報聲停止，你誤以為火已經滅了，沒先感應溫度就伸手扯開毛巾，拉開鐵門查看，積聚的高溫濃煙瞬間灌進屋內！',B6W='警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。';
 var NODES={
-n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。',good:0,
+n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你抓起手機，拿了鑰匙，立刻打開房門。',why:'聽到警報立刻行動，只帶求救用的手機和開門用的鑰匙。財物可以事後再補，火場也不要花時間找濕毛巾，濕毛巾擋不住有毒濃煙。'}],
- rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2}]},
-  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。浴室要穿過陽台才到',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2},{nav:'bed',label:'回臥室',t:2}]},
-  balcony:{title:'陽台',img:'P9',goal:'陽台連著浴室；這裡沒有東西可拿',items:[{nav:'bath',label:'到浴室',t:2},{nav:'living',label:'回客廳',t:2}]},
-  bath:{title:'浴室',img:'B1',goal:'浴室只通陽台，要原路走回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'balcony',label:'回陽台',t:2}]}}},
+ rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2},{nav:'bath',label:'到浴室',t:2}]},
+  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1}]},
+  balcony:{title:'陽台',img:'P9',goal:'陽台待援',items:[]},
+  bath:{title:'浴室',img:'B1',goal:'沾濕毛巾後直接回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'living',label:'回客廳',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是繼續睡？',good:0,
  opts:[
  {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',via:[],to:[105,60],sm:60,res:'你立刻掀開棉被起身，聽見走廊上的警報聲越來越清楚。',why:'聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。'},
+ {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b',via:[],to:[105,60],sm:150,xs:6,res:'你抓起手機打開住戶群組：訊息一則接一則跳出來——一樓起火了、快逃、不要搭電梯。你一則一則往下滑，想看清楚到底發生什麼事。等你回過神，警報聲已經變得刺耳，門縫竄進來的煙也變濃了：就這麼一會兒，火已經從一樓燒到三樓。',why:'警報響起時，先看群組確認消息會吃掉最寶貴的逃生時間。火勢蔓延得比想像中快，幾分鐘就從一樓燒到三樓。先起身行動、離開火場，消息到安全的地方再看。'},
  {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你翻了個身又睡著了。不知過了多久，警報聲停了，你以為只是誤報，隨手抓起枕邊的手機和玄關櫃的備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽、眼睛刺痛。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你躺在床上遲疑了太久，警報聲停了，你以為只是誤報，抓起手機和備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能遲疑或當成誤報。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後要立刻關門，塞住門縫，等待救援。'}},
 n1:{title:'大門前',img:'P3',scene:'你拿好鑰匙，來到大門前。這是一扇沒有貓眼的實心鐵門，看不到外面的情況，只聽得到急促的警報聲和鄰居的腳步聲。',good:0,
  opts:[
- {short:'門把',label:'先用手背輕觸門把，確認溫度',q:'good',f:0.97,next:'n2c',via:[],to:DOOR,sm:70,res:'你用手背輕輕碰了一下門把，冰涼的，沒有發燙。',why:'開門前先用手背試一下門把：這裡的皮膚比手心敏感，就算被燙到，也不影響之後抓握。確定不燙，才能進行下一步。'},
- {short:'大門',label:'沒有測溫，直接把門拉開',timed:1,q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,res:'',why:''}],
+ {short:'門把',label:'感受溫度',q:'good',f:0.97,next:'n2c',via:[],to:DOOR,sm:70,res:'你用手背輕輕碰了一下門把，冰涼的，沒有發燙。',why:'開門前先用手背試一下門把：這裡的皮膚比手心敏感，就算被燙到，也不影響之後抓握。確定不燙，才能進行下一步。'},
+ {short:'大門',label:'直接開門',timed:1,q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,res:'',why:''}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n2c',via:[],to:DOOR,sm:110,res:'你在門前遲疑了太久，才伸手去試溫度。再看過去，縫隙裡已經有煙在滲了。',why:'警報響起就不能耽誤，開門前的測溫要又快又確實。'}},
 n2c:{title:'大門前',img:'P4',scene:'門把是冰涼的。你的手握在上面，準備開門。外面傳來警報聲和人聲。',good:0,
  opts:[
  {short:'門縫',label:'只把門拉開一條細縫，觀察走廊',q:'good',f:0.97,next:'n3o',via:[],to:CORR,sm:80,res:'你一手握門把、一手抵住門板，只拉開一條細縫。走廊上只有淡淡的薄煙，視線還算清楚。',why:'先開一條細縫觀察，不要整張拉開，以免高溫濃煙一次灌進來，也方便隨時把門關上。'},
- {short:'大門',label:'把大門整個拉開',q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,xs:8,res:'你一口氣把大門整個拉開，高溫濃煙瞬間灌進客廳，嗆得你睜不開眼。你用力撞上，退回屋內，煙還是從縫隙滲了進來。',why:B2W}],
+ {short:'大門',label:'直接拉開',q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,xs:8,res:'你一口氣把大門整個拉開，高溫濃煙瞬間灌進客廳，嗆得你睜不開眼。你用力撞上，退回屋內，煙還是從縫隙滲了進來。',why:B2W}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n3o',via:[],to:CORR,sm:110,res:'你站在門前遲疑了太久，最後才推開門縫，走廊的煙已經變濃了。',why:'遲疑太久，會錯過最容易離開的時間。'}},
 n3o:{title:'走廊',img:'P5',scene:'走廊裡有淡淡的煙，警報聲很吵。盡頭的電梯就在眼前，右手邊是標著綠色逃生指示牌的安全門。',good:1,
  opts:[
- {short:'電梯',label:'按電梯，快一點下去',q:'bad',f:0.30,next:'E3',bimg:'B4',via:[],to:[370,140],sm:200,res:B4R,why:B4W},
- {short:'安全門',label:'推開右側安全門，走逃生樓梯往下',q:'good',f:0.96,next:'n4o',via:[],to:STA,sm:130,res:'你頭也不回地推開右側安全門，轉進逃生樓梯，一階一階往下跑。',why:'火災時不搭電梯，改走逃生樓梯向下避難，這是消防署的火場逃生原則。'}],
+ {short:'電梯',label:'按電梯，快一點下去',q:'bad',f:0.30,next:'E4',bimg:'B4',via:[],to:[370,140],sm:200,res:B4R,why:B4W},
+ {short:'安全門',label:'往逃生門',q:'good',f:0.96,next:'n4o',via:[],to:STA,sm:130,res:'你頭也不回地推開右側安全門，轉進逃生樓梯，一階一階往下跑。',why:'火災時不搭電梯，改走逃生樓梯向下避難，這是消防署的火場逃生原則。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.30,next:'E4',via:[],to:CORR,sm:210,res:'你站在原地愣住了。再抬頭時，濃煙已經淹沒了整條通道。',why:'走廊裡煙在擴散，站著不動就是在浪費時間。'}},
 n4o:{title:'樓梯間',img:'P6',scene:'',good:1,
  opts:[
@@ -2990,9 +708,9 @@ n3t:{title:'客廳',img:'P7',search:true,smokeOn:true,seal:true,scene:'你退回
  items:[{id:'seal_all',label:'堵住所有縫隙',hold:3,seal:'all'},{id:'bath_hide',label:'躲進浴室，把門關上',hide:1}]},
 n3s:{title:'客廳',img:'P8',scene:'縫隙都堵住了，你站在客廳中央。外面的警報聲突然停了，但你不知道火滅了沒，不敢拆毛巾開門。樓下隱約傳來消防車的鳴笛聲，仍有煙一點一點擠進來。',good:0,
  opts:[
- {short:'手機',label:'拿起手機撥打 119，說清楚地址和樓層',shout:true,q:'good',f:0.95,next:'n5s',via:[],to:[185,240],sm:190,res:'你冷靜地撥通電話，清楚報出公寓地址和所在樓層，然後走向陽台。',why:'撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'},
- {short:'等待',label:'不打電話，先等等看',q:'bad',f:0.60,next:'n5s',via:[],to:[185,240],sm:240,res:'你沒有通報，消防人員一時之間不知道 5 樓還有人受困。',why:'要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。'}],
- hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.70,next:'n5s',via:[],to:[185,240],sm:230,res:'你呆站了很久才想到要求援，煙又多了一些。',why:'沒有立刻求援，浪費了寶貴的時間。'}},
+ {short:'手機',label:'拿起手機撥打 119，說清楚地址和樓層',shout:true,q:'good',f:0.95,next:'n4s',via:[],to:[185,240],sm:190,res:'你冷靜地撥通電話，清楚報出公寓地址和所在樓層，然後走向陽台。',why:'撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'},
+ {short:'等待',label:'不打電話，先等等看',q:'bad',f:0.60,next:'n4s',via:[],to:[185,240],sm:240,res:'你沒有通報，消防人員一時之間不知道 5 樓還有人受困。',why:'要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。'}],
+ hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.70,next:'n4s',via:[],to:[185,240],sm:230,res:'你呆站了很久才想到要求援，煙又多了一些。',why:'沒有立刻求援，浪費了寶貴的時間。'}},
 n4s:{title:'客廳・大門前',img:'P9b',scene:'外面的警報聲突然停了。你不知道是火被撲滅了，還是別的原因。你站在塞好毛巾的出口前，要怎麼辦？',good:0,
  opts:[
  {label:'先用手背隔著門板測溫，很燙就不開，退到陽台呼救',shout:true,q:'good',f:0.95,next:'n5s',via:[],to:[185,240],sm:230,res:'你把手背貼近鐵門，板面依然燙手！你立刻打消開門的念頭，留著堵縫的毛巾，退到陽台大聲呼救、揮手。',why:B6W},
@@ -3000,14 +718,35 @@ n4s:{title:'客廳・大門前',img:'P9b',scene:'外面的警報聲突然停了�
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n5s',via:[],to:[185,240],sm:240,res:'你不知所措地站在門前，煙又多了一些，才退到陽台。',why:'警報停了更要冷靜：先測溫，再退到陽台持續呼救。'}},
 n5s:{title:'陽台・最後關頭',img:'P10',scene:'火勢蔓延進客廳，熱氣從身後逼過來。樓下的消防員正在架設雲梯，但還需要一點時間。你抓著陽台欄杆往下看，是 5 樓的高度。',good:0,
  opts:[
- {short:'落地窗',label:'關上落地窗，抓穩欄杆，等雲梯',q:'good',f:0.93,next:'rescue',via:[],to:[185,240],sm:260,res:'你立刻拉緊落地窗，隔絕客廳裡的高溫濃煙，雙手穩穩抓住欄杆，仰頭等雲梯升起。再危急，你也沒有往下跳。',why:'關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。'},
- {short:'陽台',label:'不關窗，就站在陽台上等',q:'bad',f:0.55,next:'E4',via:[],to:[185,240],sm:280,res:'落地窗沒有關上，客廳的火和濃煙順著氣流湧向陽台，你被嗆得睜不開眼，手臂也被熱氣燙到。雲梯搭上來時，你已經站不穩了。',why:'火煙會從沒關的落地窗湧出陽台，造成嗆傷和燙傷。要先把通往屋內的窗關上。'}],
+ {short:'落地窗',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[185,240],sm:260,res:'你立刻拉緊落地窗，隔絕客廳裡的高溫濃煙，雙手穩穩抓住欄杆，仰頭等雲梯升起。再危急，你也沒有往下跳。',why:'關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'E4',via:[],to:[185,240],sm:270,res:'你站在欄杆邊不知所措，窗沒有關，熱氣和濃煙越來越近。',why:'最後關頭更要立刻決定：關窗、抓穩欄杆、持續呼救。'}}
 };
 var ROOMS=[['臥室',20,30,90,120],['浴室',20,150,90,120],['客廳',110,30,150,180],['陽台',110,210,150,60],['走廊',260,30,80,240],['電梯',340,110,60,60],['樓梯',340,30,120,70],['樓梯',340,200,120,70]];
 
 /* 場景圖：每個節點對應 img/節點代號.jpg（也可用 .png 或 .webp）。
    選項在畫面上的位置 at:[x%,y%] 可依場景圖調整，預設左、中、右。 */
+/* ===== 全場景互動點對位表（2026-12-17）：key=場景/節點:互動項 -> [x%,y%]，落在場景圖物件本體；查不到用舊格位 fallback ===== */
+var CHIP_AT={
+ /* 序幕 explore（2026-12-17 依定案場景圖元素偵測對位） */
+ 'e0:用鑰匙開門':[59,50],'e2:立刻去洗澡':[49,40],'e_room:轉開水龍頭':[39,67],'e_msg:錄語音：我愛你媽媽～':[80,68],
+ /* 搜尋 n0s 各房間 */
+ 'n0s:bed:phone':[80,68],'n0s:bed:wallet':[32,84],'n0s:bed:nav:living':[48,49],
+ 'n0s:living:key':[25,54],'n0s:living:nav:balcony':[8,50],'n0s:living:nav:bed':[92,50],'n0s:living:_leave':[56,44],
+ 'n0s:balcony:nav:bath':[11,50],'n0s:balcony:nav:living':[89,50],
+ 'n0s:bath:towel':[38,72],'n0s:bath:nav:bed':[89,50],'n0s:bed:nav:bath':[8,50],
+ /* 搜尋 n3t 塞縫 */
+ 'n3t:seal_all':[50,79],'n3t:bath_hide':[10,50],'n3t:_leave':[58,43],
+ /* 抉擇 decide（節點:選項label） */
+ 'n0w:起身，出門查看':[48,49],'n0w:繼續睡，不理會警報':[79,82],'n0w:先看一下群組裡面發生了什麼事':[80,68],
+ 'n1:感受溫度':[46,35],'n1:直接開門':[58,44],
+ 'n2c:只把門拉開一條細縫，觀察走廊':[60,44],'n2c:直接拉開':[48,35],
+ 'n3o:按電梯，快一點下去':[11,54],'n3o:往逃生門':[56,46],
+ 'n4o:憋氣往下衝，硬闖濃煙':[82,72],'n4o:立刻轉身，退回 5 樓住處，關門塞縫':[28,49],'n4o:往樓上跑，到頂樓去':[54,45],
+ 'n3s:拿起手機撥打 119，說清楚地址和樓層':[50,79],'n3s:不打電話，先等等看':[24,50],
+ 'n4s:先用手背隔著門板測溫，很燙就不開，退到陽台呼救':[41,58],'n4s:以為火滅了，拆掉毛巾開門看看':[50,82],
+ 'n5s:靠近欄杆':[62,55]
+};
+function chipAt(key,fb){return CHIP_AT[key]||fb}
 var DEF_AT=[[22,38],[50,30],[78,38],[50,54]];
 /* ===== 每關只有 2 個選項（防火巷樓梯間那關有 3 個）=====
    where（去哪裡）：板1 門把往右轉＝門把選項、板2 遮感光孔＝另一選項
@@ -3020,8 +759,7 @@ var DEF_AT=[[22,38],[50,30],[78,38],[50,54]];
   n3o:{kind:'where',order:[0,1],good:1,sh:['搭電梯','走安全門樓梯']},
   n4o:{kind:'cover3',q:'要往哪裡逃？',order:[0,1,2],good:1,sh:['往下衝','退回五樓','往頂樓']},
   n3s:{kind:'whether',q:'要不要撥打 119？',order:[0,1],good:0,sh:['撥打119','先不打']},
-  n4s:{kind:'whether',q:'警報聲停了，要不要拆掉門縫的毛巾開門看看？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']},
-  n5s:{kind:'whether',q:'要不要把陽台落地窗關上？',order:[0,1],good:0,sh:['關上落地窗','不關窗']}};
+  n4s:{kind:'whether',q:'警報聲停了，要不要拆掉門縫的毛巾開門看看？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']}};
  Object.keys(PLAN).forEach(function(id){var p=PLAN[id],n=NODES[id],old=n.opts;
   n.kind=p.kind;n.q=p.q||'';n.good=p.good;
   n.opts=p.order.map(function(k,i){var o=old[k];delete o.door;o.short=p.sh[i];o.at=p.kind==='cover3'?[[22,38],[78,38],[50,56]][i]:(i?[76,38]:[24,38]);return o})})})();
@@ -3346,7 +1084,7 @@ var AMB={on:false,fire:null,fg:null,lp:null,hbT:0,sir:null,sirG:null,sirLfo:null
 function tone(f,len,vol,type,delay,to){if(!ac||!soundOn)return;try{var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.05,t+Math.min(0.03,len/3));g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len+0.05)}catch(e){}}
 function nz(len,vol,delay,freq){if(!ac||!soundOn)return;try{var t=ac.currentTime+(delay||0),n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=freq||900;g.gain.value=vol||0.06;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}}
 /* ===== 音檔支援：audio/ 資料夾有對應檔案就播放（可用 Suno 生成），沒有就用程式合成的音效 =====
-   檔名（.mp3）：burn＝被火燒到　bgm_title＝標題音樂　end_E1～end_E4＝結局音樂 */
+   檔名（.mp3）：burn＝被火燒到　bgm_title＝標題音樂　end_E2／end_E4＝結局音樂 */
 var AUD={bgm:null};
 /* 依序試 Audio/ 與 audio/ 兩個資料夾（GitHub 分大小寫），再依序試每個檔名；全部找不到才用內建音效 */
 /* 瀏覽器規定：頁面剛載入、還沒被點過之前不能自動播放聲音。被擋下時先等第一次點擊／按鍵再播（板子的感測器不算），並在畫面下方提示 */
@@ -3379,15 +1117,10 @@ function sfxResult(o){if(!o)return;var q=o.q;if(o.bimg==='B2'||o.bimg==='B6'||(c
  else if(o.bimg==='B5'){for(var i=0;i<4;i++)nz(0.08,0.06,0.2+i*0.12,500)}
  else if(o.bimg==='B3'){nz(0.9,0.06,0.2,1100)}
  else if(o.next==='n3o'||o.next==='n4o'||o.next==='n3t')steps(4,0.17)}
-function sfxEnding(k){if(!soundOn)return;var fa=AUD.end=audFile(({E1:['Sunrise Rescue-lacuna_無傷','end_E1','end_safe'],E2:['Sunrise Rescue-lacuna_無傷','end_E2','end_safe'],E3:['Alarm in the Night-電梯受困','end_E3'],E4:['Silent Beeping-送醫','end_E4']})[k]||['end_'+k],0.7,false,function(){sfxEndingSynth(k)});if(fa)return;sfxEndingSynth(k)}
+function sfxEnding(k){if(!soundOn)return;var fa=AUD.end=audFile(({E2:['Sunrise Rescue-lacuna_無傷','end_E2','end_safe'],E4:['Silent Beeping-送醫','end_E4']})[k]||['end_'+k],0.7,false,function(){sfxEndingSynth(k)});if(fa)return;sfxEndingSynth(k)}
 function sfxEndingSynth(k){if(!ac||!soundOn)return;
- if(k==='E1'){[262,330,392,523,659,784].forEach(function(f,i){tone(f,1.6,0.045,'sine',i*0.45)});tone(131,4,0.04,'sine',0)}
- else if(k==='E2'){[262,330,392,523].forEach(function(f,i){tone(f,2,0.04,'sine',i*0.6)});tone(196,3.5,0.035,'sine',0.2)
+ if(k==='E2'){[262,330,392,523].forEach(function(f,i){tone(f,2,0.04,'sine',i*0.6)});tone(196,3.5,0.035,'sine',0.2)
   for(var i=0;i<3;i++){tone(700,0.5,0.03,'sine',3+i*0.9,900);tone(900,0.5,0.03,'sine',3.45+i*0.9,700)}}
- else if(k==='E3'){tone(98,8,0.045,'sine',0);tone(147,8,0.025,'triangle',0.3);
-  for(var i=0;i<16;i++){var t0=i*0.5;tone(62,0.12,0.09,'sine',t0,40);tone(52,0.14,0.07,'sine',t0+0.15,36)}
-  for(var j=0;j<10;j++){nz(0.28,0.04,0.2+j*0.75,1800);nz(0.22,0.03,0.55+j*0.75,1400)}
-  [1.1,1.35,1.55,2.4,2.6,3.5,3.7,3.9,5.1,5.3,6.2,6.4,6.6].forEach(function(t){tone(190,0.18,0.07,'square',t,90);nz(0.18,0.07,t,2200)})}
  else{tone(110,6,0.05,'sine',0);tone(131,6,0.035,'sine',0.3);tone(165,6,0.03,'triangle',0.6);for(var i=0;i<6;i++)tone(1000,0.18,0.04,'square',0.5+i*1.1)}}
 function ambStart(){if(!ac||!soundOn||AMB.on)return;try{
  var n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0),last=0;
@@ -3495,14 +1228,14 @@ function kbh(t){return KEYMODE?t:''}
 function nokb(h){if(KEYMODE)return h;return h.replace(/<small>鍵盤[^<]*<\/small>/g,'').replace(/｜鍵盤[^<｜）]*/g,'').replace(/（鍵盤[^）<]*）/g,'')}
 function show(h){P.innerHTML=nokb(h);Array.prototype.forEach.call(P.querySelectorAll('.meta'),function(m){if(!m.textContent.replace(/[\s\u3000]/g,''))m.style.display='none'})}
 function intro(){mode='intro';endStop();var q=(new URLSearchParams(location.search)).get('device');if(q){el('dev').value=q;connectBit(q)}
- exInit();if(CHKDONE){exTitle()}else exCheck()}
-var CGS=[{"id": "E1", "t": "毫髮無傷衝出一樓大門，在巷口大口呼吸", "c": "你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。"}, {"id": "E2", "t": "雲梯車工作籃降落地面，平安落地", "c": "雲梯車工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。"}, {"id": "E3", "t": "消防員撬開斷電電梯門，驚魂未定獲救", "c": "消防員用破壞器材撬開卡在三樓的電梯門時，你早已在漆黑濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住火場絕對不能搭電梯。"}, {"id": "E4", "t": "消防員破門救出送醫，戴氧氣面罩與手臂纏白紗布", "c": "雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸活了下來，卻也記住了這場慘痛的教訓。"}, {"id": "B1", "t": "花時間跑去沾濕毛巾，耽誤逃生時間", "c": "你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。"}, {"id": "B2", "t": "門縫滲煙仍整張拉開大門衝出", "c": "門縫明明已經冒煙卻還是拉開大門，高溫濃煙瞬間灌滿整個客廳。走廊早已被毒煙佔滿，盲目開門只會讓自己無處可逃。"}, {"id": "B3", "t": "躲進沒有對外窗的浴室關門", "c": "躲進沒有對外窗的浴室，不耐高溫的塑膠門很快變形，濃煙不斷從門下通風口湧入。密閉浴室既擋不住火煙，也無法向外界求救。"}, {"id": "B4", "t": "走廊選擇搭電梯，下降至三樓斷電受困", "c": "走進電梯才剛下降到三樓，燈光突然熄滅，電梯門再也打不開。火災時電力隨時中斷，搭電梯只會把自己困在濃煙井裡。"}, {"id": "B5", "t": "往頂樓跑，防火門因水塔維修上鎖", "c": "轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。"}, {"id": "B6", "t": "誤以為警報停響＝火滅了，未測溫就拆縫開門", "c": "聽到門外警報聲停止，你誤以為火已經滅了，沒先感應門板溫度就伸手扯開毛巾開門查看——門外積聚的高溫濃煙瞬間灌進屋內！"}, {"id": "P1", "t": "警報驚醒，順手抓起枕邊手機立刻起身", "c": "你家的大門平常就是關緊上鎖的。刺耳的警報聲突然把你驚醒，你順手抓起枕邊的手機，空氣裡已經瀰漫著焦味。"}, {"id": "P2", "t": "不找濕毛巾，只抓起備用鑰匙衝大門", "c": "大門平常就是鎖著的，要打開必須先拿備用鑰匙。你不花時間去沾濕毛巾，只抓起玄關櫃上的鑰匙立刻衝向大門。"}, {"id": "P3", "t": "面對無貓眼實心鐵門，先用手背觸碰門把測溫", "c": "面對沒有貓眼的實心鐵門，開門前你先用手背輕觸門把確認溫度。門把還冰涼著，門外傳來急促的警報與鄰居腳步聲。"}, {"id": "P4", "t": "手拉門把只開一條細縫觀察走廊（僅薄煙）", "c": "你一手抵住門板、只將大門拉開一條細縫觀察，確認走廊只有淡淡薄煙、視線還算清楚。絕不貿然把門整個拉開。"}, {"id": "P5", "t": "不搭電梯，轉向右側逃生樓梯往下", "c": "走廊盡頭的電梯就在眼前，但火場隨時可能斷電受困。你頭也不回地推開右側安全門，轉向逃生樓梯往下走。"}, {"id": "P6", "t": "三樓遇濃煙絕不穿越，立刻退回五樓", "c": "才跑到三樓，濃煙就像黑潮一樣從樓下湧上來，完全遮住視線。遇到濃煙絕對不能硬闖穿越，你立刻轉身退回五樓的家。"}, {"id": "P7", "t": "退回五樓關緊大門，雙手塞緊門縫窗縫", "c": "回到屋內立刻反鎖關緊大門，雙手將毛巾和衣物死死塞進門縫與窗縫。不讓濃煙鑽進來，才能為自己爭取等待救援的時間。"}, {"id": "P8", "t": "聽見消防車鳴笛，手持手機撥打 119 報位置", "c": "樓下隱約傳來消防車的鳴笛聲，你冷靜拿起手機撥通 119。清楚說出公寓地址與「五樓」位置，讓救援人員知道你在哪裡。"}, {"id": "P9", "t": "警報停響先用手背測溫，確認高溫後退陽台呼救", "c": "門外警報聲突然停止，你先將手背靠近實心鐵門感應溫度——門板依然燙手！你立刻打消開門念頭，保留門縫毛巾退到陽台持續揮手呼救。"}, {"id": "P10", "t": "關上陽台落地窗隔熱，雙手抓穩欄杆等雲梯", "c": "火勢漸漸蔓延進客廳，你立刻拉緊陽台落地窗隔絕高溫濃煙。雙手穩穩抓緊欄杆等待雲梯升起，再危急也絕不往下跳。"}];
+ exInit();CHKDONE=true;exTitle()}
+var CGS=[{"id": "E2", "t": "雲梯車工作籃降落地面，平安落地", "c": "雲梯車工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。"}, {"id": "E4", "t": "消防員破門救出送醫，戴氧氣面罩與手臂纏白紗布", "c": "雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸活了下來，卻也記住了這場慘痛的教訓。"}];
 
 /* ===== 標題選單：開始遊戲／讀檔／CG 回顧 ===== */
 function cgGet(){return lsGet('fire_cg')}
 function cgUnlock(id){if(!id)return;var a=cgGet();if(a.indexOf(id)<0){a.push(id);lsSet('fire_cg',a)}}
 function cgHas(id){return cgGet().indexOf(id)>=0}
-function nodeKey(nd){for(var k in NODES)if(NODES[k]===nd)return k;return 'n1'}
+
 function saveGame(){if(!hist.length||dying||mode==='end')return;
  try{localStorage.setItem('fire_save',JSON.stringify({v:1,t:Date.now(),ch:CHARS.indexOf(CH),id:curId,cur:cur,smoke:smoke,smT:smokeT,inv:INV.items.slice(),
   facePhase:FACE_PHASE,faceWasSoot:FACE_WAS_SOOT,hist:hist.map(function(h){return{id:nodeKey(h.node),dt:h.dt,hes:h.hes,opt:h.opt,from:h.from,path:h.path,best:h.best,bp:h.bestPath}})}))}catch(e){}}
@@ -3549,7 +1282,7 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
   CREDITS.forEach(function(g){h+='<p class="crh">'+g[0]+'</p>';g[1].forEach(function(n){h+='<p class="crn">'+n+'</p>'})});
   h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crc"></div></div><div id="crv"></div><div id="crk">門把右轉＝加速　遮任一邊感光孔＝回到主畫面</div>';
   d.innerHTML=h;stage.appendChild(d);
-  var noAudio=false,hd=audFile(['Sunrise Rescue-lacuna_無傷','end_safe','end_E1'],0.8,false,function(){noAudio=true});
+  var noAudio=false,hd=audFile(['Sunrise Rescue-lacuna_無傷','end_safe','end_E2'],0.8,false,function(){noAudio=true});
   var tl=performance.now(),pos=0,fin=false,raf=0,T=70,nShots=0,KS=1,fdone=false,t0=performance.now(),tlast=0;
   CRED={skip:function(){fin=true;fdone=true;cancelAnimationFrame(raf);if(hd)hd.pause();var c=el('credits');if(c)c.remove();CRED=null;exTitle()},
         step:function(k){KS=KS>=4?1:Math.min(4,KS*1.5);var v=el('crv');if(v){v.style.opacity=.8;v.textContent=KS>1?('▶▶ '+(Math.round(KS*10)/10)+' 倍速'):'▶ 原速';clearTimeout(CRVT);CRVT=setTimeout(function(){var v2=el('crv');if(v2)v2.textContent=''},1500)}}};
@@ -3689,7 +1422,7 @@ var CHOSEN=false,FACE_E='',FACE_OK={},FACE_FALL={worried:['surprised'],cough:['s
    pajama ：換上睡衣後、尚未被濃煙弄髒，只用 normal／surprised／worried（乾淨睡衣）。
    soot   ：逃生後半段（退回塞縫、陽台呼救等）或錯誤抉擇被濃煙／高溫正面衝擊後，
             才解鎖 cough／scared／shout／pain／sad（臉上有明顯煙灰）；一旦髒了，本局不再變乾淨。
-   rescued：獲救後才用 relieved（殘留煙灰）；全程乾淨逃出（E1）維持 normal，不假裝沾灰。
+   rescued：獲救後才用 relieved（殘留煙灰）；未沾煙灰維持 normal，不假裝沾灰。
    濃煙值只決定同一階段內的強弱，不能把髒污表情提早叫出來。 */
 var FACE_PHASE='outdoor',FACE_WAS_SOOT=false;
 function facePhaseSet(p){var order={outdoor:0,pajama:1,soot:2,rescued:3};if(order[p]>order[FACE_PHASE])FACE_PHASE=p;if(FACE_PHASE==='soot')FACE_WAS_SOOT=true;return FACE_PHASE}
@@ -3756,26 +1489,7 @@ setInterval(function(){var box=el('face'),on=CHOSEN&&vis==='stage'&&!CSMODE&&box
 var CHKMODE=false,CHKDONE=false,CHK={};
 var CHK_RATIO=0.2,CHK_HOLD=5000;   // 出發前檢查：要把整個孔遮到幾乎全暗（亮度掉到環境的 2 成以下），而且連續遮住 10 秒才算通過
 function chkConfirm(force){if(!CHKMODE||cfgOpen())return;if(!force&&!KEYMODE&&BT.on&&!LIGHT_CAL){beep(220,0.12,0.04);var h=document.querySelector('.chkhint');if(h)h.innerHTML='<b style="color:#ff8a7a">第二塊還沒校準：請按下方「⚙ 板子連線設定」，到設定面板按「校準門檻」。</b>';return}CHKMODE=false;CHKDONE=true;kwStop();lsSet('fe_chk',[Date.now()]);FLIP.armed=false;FLIP.latch=FLIP.dir||FLIP.latch;clearInterval(CHK.iv);var nn0=el('chkn');if(nn0)nn0.remove();P.classList.remove('chkhide');beep(660,0.08,0.04);exTitle()}
-function exCheck(){csClear();CHOSEN=false;CSLOCK=false;CHKMODE=true;CHK={hR:0,cB:0,sB:0,mic:0,mv:0,mk:0,mh:0};micInit();kwStart();EXHEAD='設備檢查　｜　確認兩塊板子都正常';
- exRender('c0','設備檢查','先確認設備都正常，再開始遊戲。',[{label:'都確認好了，開始',short:'開始',go:function(){chkConfirm()}}]);chipsEl.innerHTML='';var kk=P.querySelector('.opt .k');if(kk)kk.textContent='點擊／鍵盤 A／板子按鈕';
- P.classList.add('chkhide');var on0=el('chkn');if(on0)on0.remove();
- var nt=document.createElement('div');nt.id='chkn';nt.innerHTML='<h3>設備檢查</h3><p class="sub">開始遊戲前，先確認兩塊板子都正常（先按下方「⚙ 板子連線設定」連好兩塊板子）</p><div id="chk"></div><div class="btns"><button id="chkGo" type="button">跳過檢查，開始（鍵盤 V）</button><button id="chkCfg" type="button">⚙ 板子連線設定</button></div><p class="chkhint">第二塊要先在設定面板校準門檻，光線偵測才會啟用。全部亮綠燈後，把門把往右轉住 5 秒就會進入遊戲（也可按鍵盤 A 或點「開始」，按 V 可跳過）。</p>';stage.appendChild(nt);
- el('chkGo').onclick=function(){audioInit();chkConfirm(true)};
- el('chkCfg').onclick=function(){el('cfg').classList.add('open');cfgTab('set')};
- CHK.iv=setInterval(function(){if(!CHKMODE||!el('chk')){clearInterval(CHK.iv);var nn=el('chkn');if(nn)nn.remove();P.classList.remove('chkhide');return}
-  var b1=(el('bts').textContent||'').indexOf('已連線')>=0||!!FLIP.on,b2=(el('bts2').textContent||'').indexOf('已連線')>=0||!!BT.on;
-  if(FLIP.on&&FLIP.dir==='R')CHK.hR=1;
-  var cL=BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS,cR=BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS;
-  if(BT.on&&!CHK.cB){var tn=performance.now();if(cL&&cR){if(!CHK.sB)CHK.sB=tn;if(tn-CHK.sB>=CHK_HOLD){CHK.cB=1;LIGHT_CAL=true}}else CHK.sB=0}
-  function m(v){return '<span class="led'+(v?' on':'')+'"></span>'}
-  function mc(){if(CHK.cB)return m(1)+'兩孔都遮 5 秒';var t=CHK.sB;return t?'<span class="led"></span>兩孔都遮 '+Math.min(5,Math.floor((performance.now()-t)/1000))+'／5 秒':m(0)+'兩孔都遮 5 秒'}
-  if(MIC_ON&&!KEYMODE){if(MIC.ok&&MIC.level>=VOICE.loud*0.6){CHK.mh++;CHK.mv=1}else CHK.mh=0;if(MIC.ok&&!CHK.mk&&kwPassNow(CHK.mh))CHK.mk=1}
-  var micOk=!MIC_ON||CHK.mk,allOk=!KEYMODE&&b1&&b2&&CHK.hR&&LIGHT_CAL&&CHK.cB&&micOk,gh='',tn2=performance.now();
-  if(FLIP.on&&FLIP.ang>15)flipRing(FLIP.ang/FLIP_TH,0,allOk?'右轉門把・保持住':'右轉門把');else flipRing(null);
-  if(allOk){var hp=(FLIP.dir==='R'&&FLIP.since)?Math.min(5000,tn2-FLIP.since):0;if(hp>=5000&&!cfgOpen()){flipRing(null);chkConfirm(true);return}
-   gh='<div class="gohold"><b>全部完成！</b>把門把往右轉住 5 秒，進入遊戲<div class="gbar"><i style="width:'+(hp/50)+'%"></i></div></div>'}
-  el('chk').innerHTML=(KEYMODE?'<b>鍵盤模式</b>（不使用板子）':
-   '<div class="rw"><b>第一塊｜右轉測試</b><span>'+m(b1)+'連線</span><span>'+m(CHK.hR)+'右轉</span></div><div class="rw"><b>第二塊｜光線測試</b><span>'+m(b2)+'連線</span><span>'+m(LIGHT_CAL)+'校準</span><span>'+mc()+'</span><span>左孔 '+(BT.L==null?'—':BT.L.toFixed(2))+'／右孔 '+(BT.R==null?'—':BT.R.toFixed(2))+'（≤'+LIGHT_ABS.toFixed(2)+' 算遮住）</span></div>'+(MIC_ON?'<div class="rw"><b>筆電｜麥克風</b><span>'+m(MIC.ok)+'連線</span><span>'+m(CHK.mv)+'音量</span><span>'+m(CHK.mk)+'說「我愛你媽媽～」</span></div>'+(CHK.mk||!MIC.ok?'':'<div class="muted" style="font-size:.85em">'+(kwFallback()?'（無法辨識文字，只看音量）':(KW.txt?'聽到：「'+KW.txt+'」（'+KW.best+'／5 個字）':'請對著筆電大聲說：我愛你媽媽～'))+'</div>'):''))+gh},200)}
+function exCheck(){CHKMODE=false;CHKDONE=true;var nn=el('chkn');if(nn)nn.remove();P.classList.remove('chkhide');if(typeof exTitle==='function'&&mode!=='decide'&&mode!=='search')exTitle();var b=el('bmBody');if(b)b.style.transform='translateX(0)';var st=el('bmChkSt');if(st)st.textContent='設備檢查在選單裡操作：先確認兩塊板子燈號，再開「設備檢查（板子連線設定）」校準光線、測試麥克風。'}
 /* 光線還沒校準時，遊戲裡遮孔不會有反應：用提示條說清楚 */
 (function(){var w=document.createElement('div');w.id='calwarn';w.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:50;background:#7a2a22;color:#fff;padding:8px 16px;border-radius:8px;font-size:17px;cursor:pointer;display:none;box-shadow:0 2px 10px #000a';
  w.textContent='第二塊的光線還沒校準，遮孔不會有反應。點這裡開啟設定並按「校準門檻」';
@@ -3808,7 +1522,7 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
    el(k+'s').innerHTML=ok?(v<=LIGHT_ABS?'<b style="color:#ff8a7a">遮住</b>':'<span class="muted">有光</span>'):'<span class="muted">沒收到</span>'});
   Array.prototype.forEach.call(document.querySelectorAll('#cfg .thm'),function(u){u.style.left=(LIGHT_ABS*100)+'%'});
   el('cThrV').textContent=LIGHT_ABS.toFixed(2);el('cCalS').innerHTML=LIGHT_CAL?'<span class="ok">✔ 光線偵測已啟用</span>':'<b style="color:#ff8a7a">○ 尚未校準：遊戲裡的遮光偵測目前不會觸發</b>'},200)})();
-function exStory(){CSLOCK=false;csClear();facePhaseReset('outdoor');faceSet('smile');EXHEAD='開場故事';exRender('c0',CH.name,CH.story,[{label:'出發，回家',short:'回家',go:function(){EXHEAD='';exDoor()}}])}
+function exStory(){CSLOCK=false;csClear();facePhaseReset('outdoor');EXHEAD='';exDoor()}
 function startAlarm(){try{immAlarm();setTimeout(function(){fxPlay('alarm');fxPlay('ember');for(var i=0;i<5;i++)tone(880,0.3,0.05,'square',i*0.62)},1300)}catch(e){}BBMODE=false;BB=null;var bd1=el('bbd');if(bd1)bd1.remove();ALARM_T0=performance.now();applyDiff();recorded=false;SESSION_ID='';hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null; 
  smoke=smokeV=0;coughMark={};dying=false;lastFilter='';tickLast=0;INV.items=[];INV.cap=3;INV.show=true;
  bgmTitleStart();node('n0w')}
@@ -3834,7 +1548,7 @@ var AUTOHOT=['e0','e2','e_elev','e_cat','e_msg'];
 function autoHS(n){var P3={1:[[50,46]],2:[[28,46],[72,46]],3:[[20,46],[50,46],[80,46]],4:[[20,40],[80,40],[35,70],[65,70]]}[n]||[[50,46]],w=380,h=330;return P3.map(function(q){return [Math.round(96+q[0]*17.28-w/2),Math.round(q[1]*10.8-h/2),w,h]})}
 function exRender(sceneId,title,cap,items){MOUSE_SEL={key:'',i:-1};TITLE_ON=false;if(!CHKMODE){var cn0=el('chkn');if(cn0)cn0.remove();P.classList.remove('chkhide')}P.classList.remove('ovend');BBMODE=false;var bd0=el('bbd');if(bd0)bd0.remove();var sb0=el('stbar');if(sb0)sb0.style.visibility='hidden';mode='explore';locked=false;chipsEl.innerHTML='';stage.classList.remove('zoom');alarmOff();view('stage');setScene(sceneId,title);sCap.textContent=cap;exItems=items;EXN=items.length;
  var keys=['左孔','右轉／右孔','雙孔','長按左孔'],kk=['A','S','D','F'],ch='',free=items.length>1&&!items.some(function(o){return o.need}),h='<div class="meta">'+(EXHEAD||'')+'</div>';
- items.forEach(function(o,i){var at=items.length===1?[72,38]:(items.length===2?[[24,38],[76,38]][i]:DEF_AT[i]);if(o.arw){var ad={down:0,left:90,up:180,right:270}[o.arw.d||'down'];ch+='<div class="chip arw" data-i="'+i+'" style="left:'+o.arw.x+'%;top:'+o.arw.y+'%"><svg class="ar" style="--r:'+ad+'deg" viewBox="0 0 48 48"><path d="M24 5v28M9 22l15 17 15-17"/></svg><b class="kt">'+(o.need?'A':kk[i])+'</b><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>'}else ch+='<div class="chip" data-label="'+o.label+'" data-i="'+i+'" style="left:'+at[0]+'%;top:'+at[1]+'%"><b>'+(o.key||(o.need==='flip'?'門把右轉':o.need==='cover'?'遮感光孔':(items.length===1?'門把右轉或遮感光孔':keys[i])))+'</b><small>鍵盤 '+(o.need?'A':kk[i])+'</small><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>';
+ items.forEach(function(o,i){var at=chipAt(sceneId+':'+o.label,items.length===1?[72,38]:(items.length===2?[[24,38],[76,38]][i]:DEF_AT[i]));if(o.arw){var ad={down:0,left:90,up:180,right:270}[o.arw.d||'down'];ch+='<div class="chip arw" data-i="'+i+'" style="left:'+o.arw.x+'%;top:'+o.arw.y+'%"><svg class="ar" style="--r:'+ad+'deg" viewBox="0 0 48 48"><path d="M24 5v28M9 22l15 17 15-17"/></svg><b class="kt">'+(o.need?'A':kk[i])+'</b><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>'}else ch+='<div class="chip" data-label="'+o.label+'" data-i="'+i+'" style="left:'+at[0]+'%;top:'+at[1]+'%"><b>'+(o.key||(o.need==='flip'?'門把右轉':o.need==='cover'?'遮感光孔':(items.length===1?'門把右轉或遮感光孔':keys[i])))+'</b><small>鍵盤 '+(o.need?'A':kk[i])+'</small><span class="lb">'+o.label+(o.done?'（已看過）':'')+'</span></div>';
   var ka=keyAct(o.label)&&!o.done;h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(o.done?' style="opacity:.55"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+['遮左孔｜鍵盤 A','門把右轉或遮右孔｜鍵盤 S','兩孔都遮｜鍵盤 D','長按左孔｜鍵盤 F'][i]+'</span><span>'+o.label+(o.done?'（已看過）':'')+'</span></button>'});
  if(EX.log.length>(EX.seen||0)){EX.note=EX.log.slice(EX.seen||0);EX.seen=EX.log.length;EX.noteT=performance.now()}
   show(h);chipsEl.innerHTML=nokb(ch);invRender();
@@ -3844,7 +1558,7 @@ function exRender(sceneId,title,cap,items){MOUSE_SEL={key:'',i:-1};TITLE_ON=fals
   exHot(items.map(function(o,i){return {x:hs[i][0],y:hs[i][1],w:hs[i][2],h:hs[i][3],dx:hs[i][4],dy:hs[i][5],label:o.short||o.label,go:function(){o.go()}}}),HINT,{hl:true});items.forEach(function(o,i){if(o.done)BB.rd[i]=1});bbApply()}}
 function expPick(i){if(mode!=='explore'||locked||cfgOpen())return;if(performance.now()<TRANS_LOCK_UNTIL)return;if(CHKMODE)return;if(BBMODE){bbPick(i);return}if(CSMODE){csConfirm();return}TRANS_LOCK_UNTIL=performance.now()+750;var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&((PICKSRC&&PICKSRC!==it.need)||(it.side&&PICKSIDE&&PICKSIDE!=='B'&&PICKSIDE!==it.side))){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace(/（鍵盤 [A-Z]）/,'')+'。';return}if(TITLE_ON){var tb=document.querySelector('#csel [data-i="'+i+'"]');if(tb){tb.classList.add('sel');locked=true;beep(660,0.07,0.04);setTimeout(function(){locked=false;it.go()},240);return}}it.go()}
 function exDoor(){faceSet('smile');INV.items=['key'];INV.cap=3;INV.show=true;
- exRender('e0','公寓大門',CH.day+'你站在公寓一樓的大門前，從口袋裡翻出鑰匙。',[
+ exRender('e0','公寓大門',CH.story+CH.day+'你站在公寓一樓的大門前，從口袋裡翻出鑰匙。',[
   {label:'用鑰匙開門',short:'用鑰匙開門',go:function(){INV.pop='key';invRender();beep(880,0.05,0.04);setTimeout(function(){beep(520,0.08,0.04)},120);EX.phone=true;doShake();faceSet('smile');exStage1()}}])}
 function exStage1(){
  var cap=EX.phone?'喀噠，門開了，你走進一樓門廳。口袋裡的手機忽然震了一下。公寓住戶群組：「各位住戶好，頂樓水塔近日維修與清理，請有空看一下一樓公布欄的公告。」你走到公布欄前。':'你走到一樓公布欄前。';
@@ -3852,12 +1566,12 @@ function exStage1(){
 /* 公布欄：照片上的每張紙都可以選，不顯示標題；轉門把（或 A／S）移動，選中的紙邊框發光，遮感光孔（或 D、空白鍵、Enter）閱讀 */
 var BBMODE=false,BB=null;
 var BBP=[
- {x:780,y:460,w:50,h:80,t:'公告：頂樓水塔老舊，維修與清理期間（下週開工），頂樓防火門暫時上鎖、不對外開放，請住戶勿上頂樓。',bb:1}];
+ {x:1130,y:400,w:170,h:230,t:'公告：頂樓水塔老舊，維修與清理期間（下週開工），頂樓防火門暫時上鎖、不對外開放，請住戶勿上頂樓。',bb:1}];
 var HINT=''; /* 不直接告訴玩家玩法：只用藍光圈提示可互動處 */
 function exBoard(cap){
  exRender('e1','一樓公布欄',cap||'公布欄上貼著好幾張紙。',[]);
- var L=[{x:622,y:272,w:436,h:348,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
-  {x:496,y:340,w:52,h:478,label:'電梯',go:function(){EXHEAD='';exElev()}}];
+ var L=[{x:656,y:350,w:300,h:380,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
+  {x:1230,y:430,w:80,h:120,label:'電梯',go:function(){EXHEAD='';exElev()}}];
  exHot(L,HINT,{hl:true})}
 /* 通用「熱點＋發光邊框」：list 每項 {x,y,w,h}（1920×1080 圖片座標）＋ go；ex:1 為返回鈕。所有場景圖共用 */
 var HS={e0:[[800,400,420,460,990,680]] /* [x,y,w,h,藍點x,藍點y] 藍點落在門把/鎖孔上 */,/* 場景圖做好後，在這裡填各場景的熱點：場景id:[[x,y,w,h],…]，順序同選項順序。可用網址加 ?hs=1 在畫面上拖曳量座標 */};
@@ -3946,24 +1660,24 @@ function exSent(){EXHEAD='睡前';facePhaseSet('pajama');faceSet('normal');
  exRender('e_msg','睡前訊息','語音訊息傳出去了。幾秒後，媽媽回了一個「我也愛你，早點睡」的貼圖。你笑了笑，把手機放下，閉上眼睛……',[]);
  locked=true;chipsEl.innerHTML='';setTimeout(function(){locked=false;exStage3()},2800)}
 function exStage3(){EXHEAD='';
- NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。';
+ NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={P1:'testimg/P1.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E1:'testimg/end_E1.jpg',end_E2:'testimg/end_E2.jpg',end_E3:'testimg/end_E3.jpg'};
+var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P6_heavy:'testimg/P6_heavy.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg',end_E4:'testimg/end_E4.jpg'};
 function setScene(id,title){curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
   var vf=null;
   if(vf){sVid.onloadeddata=function(){sVid.style.display='block';try{sVid.play()}catch(e){}};sVid.onerror=function(){sVid.style.display='none'};
   sVid.src='video/'+vf+'.mp4'}}catch(e){}
  sImg.removeAttribute('src');sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b>';sPh.classList.remove('fxIn');void sPh.offsetWidth;sPh.classList.add('fxIn');
- var sf=SCENE_IMG[id];if(sf){sImg.onload=function(){if(curScene!==id)return;sImg.style.display='block';sPh.style.display='none'};sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=sf}}
+ var sf=SCENE_IMG[id];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=sf}}
 function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 你停了一下，想起一樓公布欄的住戶投票結果：頂樓防火門因為水塔維修暫時上鎖。往上是死路，你不往上跑。';return t}
 var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],done:{},hold:null};
 function sealN(){return SR.done.seal_all?2:0}
 function searchCap(extra){sCap.textContent=(extra?extra+'　':'')+'（'+(SR.smokeOn?'煙從縫裡滲進來了。':'空氣還算乾淨。')+'）'}
-function searchLeave(n){return n.rooms?(SR.room==='living'):true}
+function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
 function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+at[i][0]+'%;top:'+at[i][1]+'%">'+'<span class="lb">'+o.label+'</span></div>';
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held?' held':'')+(o.nav?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span></div>';
   h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;searchAct()},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}
@@ -4047,7 +1761,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){ch+='<div class="chip key-act" data-label="'+(o.short||o.label)+'" data-i="'+i+'" style="left:'+o.at[0]+'%;top:'+o.at[1]+'%"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span></div>'});chipsEl.innerHTML=nokb(ch);
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label);ch+='<div class="chip key-act'+(mv?' navc':'')+'" data-label="'+(o.short||o.label)+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span></div>'});chipsEl.innerHTML=nokb(ch);
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -4184,38 +1898,35 @@ function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;if(
  if(o.door&&o.q!=='fatal')doorGate(o.door,nodeT0,resolve);else resolve()}
 var lastGate=null;
 function perfectCheck(){var sum=0,cn=0;hist.forEach(function(h){if(h.node.search)return;sum+=h.dt;cn++});var avg=cn?sum/cn:99,allGood=hist.every(function(h){return h.opt.q==='good'});return{good:allGood,avg:avg,fast:avg<=FAST_AVG,ok:allGood&&avg<=FAST_AVG}}
-/* 第 6 頁（3 樓樓梯間）：開局零耽誤、全程選對、夠快，煙還淺，可以直接往下逃出一樓；否則濃煙湧上來，要退回 5 樓 */
+/* 第 6 頁（3 樓樓梯間）：濃煙擋住往下路線，往下嘗試會被濃煙逼退、強制退回 5 樓（雙結局版：不再有自行逃出 E1） */
 function prepP6(){var g=perfectCheck(),n=NODES.n4o;if(!n.all)n.all=n.opts.slice();n.kind='cover3';n.q='要往哪裡逃？';n.opts=n.all.slice();n.opts.forEach(function(x,i){x.at=[[22,38],[78,38],[50,56]][i]});var o=n.opts;lastGate=g;
- function set(i,p){for(var k in p)o[i][k]=p[k]}
- if(g.ok){n.img='P6_light';n.scene='你跑到 3 樓，樓梯間只有一層淡淡的薄煙，視線還很清楚。往下看，一樓大門的方向是暢通的。';n.good=0;
-  set(0,{short:'往下',label:'趁煙還淺，一路往下衝出一樓大門',q:'good',f:0.97,next:'escape',sm:120,res:'你趁煙還淺，貼著扶手一路往下衝，穿過一樓門廳，推開大門跑了出去。',why:'你一開始就沒有耽誤，煙還沒灌滿樓梯間，往下、往外逃是最快最安全的路。'});
-  set(1,{short:'退回',label:'轉身退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你謹慎地退回 5 樓，進家門後把門關緊。',why:'退回室內關門塞縫、等待救援也是安全的做法，但煙還淺的時候，往下逃能更快脫困。'})}
- else{n.img='P6';n.scene='才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，完全遮住視線。前方什麼都看不見，往下不能走了。';n.good=1;
-  set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'bad',f:0.30,next:'E4',sm:230,res:'你憋著氣往下衝，卻在濃煙裡失去了方向，嗆得站不住，最後被消防員從樓梯間救了出來。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。'});
-  set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你立刻停下，轉身退回 5 樓。進了家門，你把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'})}
- if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}}
+function set(i,p){for(var k in p)o[i][k]=p[k]}
+n.img=(smoke>=60?'P6_heavy':smoke>=30?'P6':'P6_light');o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene='才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，完全遮住視線。前方什麼都看不見，往下不能走了。';n.good=1;
+set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'delay',f:0.70,next:'n3t',sm:190,res:'你才往下踏了兩階，濃煙就嗆得你睜不開眼、連聲咳嗽，只能扶著扶手退回來，被濃煙逼回 5 樓，進家門把門關緊。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。往下被濃煙擋住，就立刻退回室內關門避難。'});
+set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你立刻停下，轉身退回 5 樓。進了家門，你把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'});
+if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}}
 /* 第 8 頁：沒帶手機就沒辦法撥 119 */
 function prepP8(){var n=NODES.n3s,o=n.opts.filter(function(x){return x.shout||/119/.test(x.label)})[0]||n.opts[0];n.good=n.opts.indexOf(o);
  if(INV.items.indexOf('phone')<0){o.label='想撥 119，但手機沒帶在身上';o.q='bad';o.f=0.70;o.res='你想撥打 119，才想起手機還留在臥室的床頭櫃上。你只能走到陽台，用喊的向樓下呼救。';o.why='手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。';o.short='撥打119'}
  else{o.label='拿起手機撥打 119，說清楚地址和樓層';o.q='good';o.f=0.95;o.res='你冷靜地撥通電話，清楚報出公寓地址和所在樓層，然後走向陽台。';o.why='撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'}}
 function after(o){if(dying)return;var nx=o.next;if(o.sleep){invAdd('phone');invAdd('key')}
  if(nx==='n4o')prepP6();if(nx==='n3s')prepP8();
- if(o.shout&&o.q==='good'&&nx==='n5s')return voiceGate(function(){node('n5s')});
- if(nx==='escape'||nx==='rescue'||nx==='E3'||nx==='E4')ending(nx);else if(NODES[nx]&&NODES[nx].search)nodeSearch(nx);else node(nx)}
+ if(o.shout&&o.q==='good'&&nx==='n4s')return voiceGate(function(){node('n4s')});
+ if(nx==='rescue'||nx==='E4')ending(nx);else if(NODES[nx]&&NODES[nx].search)nodeSearch(nx);else node(nx)}
 function dead(o){mode='dead';alarmOff();bgmStop();doneMark();view('none');record('死亡');
  show('<div class="dead"><p style="animation-delay:.3s">'+o.res+'</p>'+(o.end?'<p style="animation-delay:2.4s">'+o.end+'</p>':'')+'<p style="animation-delay:'+(o.end?'4.6':'2.2')+'s">畫面漸漸暗了下去。</p><div class="row" style="justify-content:center;opacity:0;animation:fade 1s '+(o.end?'6.5':'4')+'s forwards"><button class="big" id="go">看你的行動軌跡</button></div></div>');
  el('go').onclick=function(){replay(0)}}
 /* 結局：有 end_escape / end_rescue / end_jump 的場景圖或影片就顯示（影片播一次，停在最後一格）；沒有就只顯示文字 */
 function hasScene(id,cb){cb(!!SCENE_IMG[id])}
 var END='';
-function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'});if(kind==='rescue'&&!clean)kind='E4';
- END=({escape:'E1',rescue:'E2',E3:'E3',E4:'E4'})[kind];try{immReset();fxPlay('letterbox');fxPlay({E1:'doorlight',E2:'sos',E3:'glitch',E4:'fade'}[END]||'fade');if(END==='E1')fxPlay('zoomPro');proStopParticles()}catch(e){}
+function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'||h.opt.q==='delay'});if(kind==='rescue'&&!clean)kind='E4';
+ END=(kind==='rescue'?'E2':'E4');try{immReset();fxPlay('letterbox');fxPlay({E2:'sos',E4:'fade'}[END]||'fade');proStopParticles()}catch(e){}
  if(END==='E4'){facePhaseSet('soot');faceSet('pain')}else{facePhaseSet('rescued');faceSet(FACE_WAS_SOOT?'relieved':'normal')}
- mode='end';[function(){cgUnlock(END)},clearSave,bgmStop,doneMark,function(){sfxEnding(END)},alarmOff,function(){chipsEl.innerHTML=''},function(){view('none')},function(){record(({E1:'逃出',E2:'獲救',E3:'電梯受困獲救',E4:'受傷送醫'})[END])}].forEach(function(f){try{f()}catch(e){try{console.error('ending',e)}catch(_){}}});
- var T={E1:['毫髮無傷逃出來了','你毫髮無傷衝出一樓大門，站在深夜巷口的路燈下大口喘氣。鄰居們陸續跑出來，遠處傳來消防車的鳴笛聲。只要人還平安，其他什麼都不重要了。','你衝出一樓大門，鄰居們也陸續跑了出來。'],
+ mode='end';[function(){cgUnlock(END)},clearSave,bgmStop,doneMark,function(){sfxEnding(END)},alarmOff,function(){chipsEl.innerHTML=''},function(){view('none')},function(){record(({E2:'獲救',E4:'受傷送醫'})[END])}].forEach(function(f){try{f()}catch(e){try{console.error('ending',e)}catch(_){}}});
+ var T={
   E2:['雲梯救援，平安落地','雲梯車的工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。','雲梯車的工作籃降落地面，消防員在樓下等你。'],
-  E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。','消防員撬開了卡在 3 樓的電梯門。'],
-  E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。','消防員衝進來，把你從濃煙裡救了出去。']}[END];
+  E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。','消防員衝進來，把你從濃煙裡救了出去。']
+}[END];
  var title=T[0],t=T[1],seq=++ENDSEQ;
  /* 結局流程：CG 圖單獨呈現 5 秒 → 畫面變暗 → 敘述文字 → 讀完自動進入總結（不需按鈕） */
  function alive(){return mode==='end'&&seq===ENDSEQ}
@@ -4231,16 +1942,13 @@ var ENDSEQ=0,ENDCG=3000,ENDREAD=2500;   // CG 單獨呈現毫秒數；文字顯�
 
 /* ===== 結局新聞（三種：死亡消息／住戶受訪／擔架送醫）===== */
 function placeOf(h){if(/頂樓/.test(h.opt.label))return'頂樓防火門前';if(/電梯/.test(h.opt.label))return'停在 3 樓的電梯內';var t=h.node.title;return /走廊/.test(t)?'走廊':/樓梯/.test(t)?'樓梯間':/客廳/.test(t)?'客廳':/陽台/.test(t)?'陽台':/大門/.test(t)?'大門附近':'臥室'}
-function tier(){return({E1:'perfect',E2:'rescued',E3:'elev',E4:'stretcher'})[END]||'stretcher'}
+function tier(){if(END==='E2')return'rescued';return hist.some(function(h){return /電梯/.test(h.opt.label)})?'elev':'stretcher'}
 var CAUSE='消防局表示，起火點為一樓樓梯間堆放的雜物，起火原因仍待釐清。';
 function cleanLabel(l){return l.replace(/（[^）]*）/g,'')}
 function endNews(){mode='endnews';alarmOff();view('none');var t=tier(),last=hist[hist.length-1],bad=hist.filter(function(h){return h.opt.q!=='good'})[0]||last,bar,hd,ps,tick;
  if(t==='dead'){bar='快訊　死亡消息';hd='老舊公寓火警　1 名住戶不幸罹難';
   ps=['消防人員搜救時，在'+placeOf(last)+'發現一名住戶，已經沒有生命跡象。',CAUSE,'消防人員表示，火場中真正致命的是濃煙。他沉痛地提醒：'+last.opt.why];
   tick='模擬新聞：情節為虛構　‧　聽到警報，立刻行動　‧　往下、往外逃生'}
- else if(t==='perfect'){bar='現場連線　住戶受訪';hd='全數平安逃出　住戶：聽到警報就走了';
-  ps=['記者在公寓外採訪到一名剛逃出來的年輕住戶，他裹著消防人員遞來的毯子，聲音還在發抖。','「我只帶了手機和鑰匙，錢包、電腦都還在樓上……可是，人還在，人還在就好。」他說。','消防人員表示，這名住戶聽到警報後沒有收拾財物，也沒有找濕毛巾，開門前先測溫、只開門縫，趁煙還淺立刻往下、往外逃，是他能平安脫困的關鍵。',CAUSE];
-  tick='模擬新聞：情節為虛構　‧　財物可以再賺，生命只有一次　‧　不要為了收拾財物耽誤逃生'}
  else if(t==='elev'){bar='最新消息　消防救援';hd='住戶受困停電電梯　消防員撬門救出';
   ps=['消防人員表示，大樓起火後電力中斷，一名住戶搭乘電梯下樓，卡在 3 樓。','消防員用破壞器材撬開電梯門時，這名住戶已經在漆黑的濃煙中嗆咳發抖，被送往醫院檢查。',CAUSE,'消防人員提醒：火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙。絕對不要搭電梯，要走逃生樓梯往下。'];
   tick='模擬新聞：情節為虛構　‧　火場絕對不搭電梯　‧　往下走逃生樓梯'}
@@ -4302,7 +2010,7 @@ function qrPayload(){var cd={good:'g',delay:'d',bad:'b',fatal:'f'},parts=[END||'
  return parts.join('~')}
 var PUBLIC_BASE='';/* 若要在自己電腦（localhost／file）上玩，也讓手機能掃：填成網站資料夾，例如 'https://帳號.github.io/資料夾/'；也可以在網址加 ?base=https://…/ 暫時指定 */
 function qrBase(){var o=(new URLSearchParams(location.search)).get('base')||'';if(o)return o.replace(/\/?$/,'/');var h=location.hostname,pub=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(h)&&!/\.local$/.test(h);if(!pub&&PUBLIC_BASE)return PUBLIC_BASE.replace(/\/?$/,'/');return location.href.split(/[?#]/)[0].replace(/[^\/]*$/,'')}
-function qrUrl(){return qrBase()+'result.html#d='+qrPayload()}
+function qrUrl(){return resultUrl()}
 function qrHtml(){try{var q=qrcode(0,'L');q.addData(qrUrl());q.make();return '<img alt="QR code" style="width:100%;display:block;image-rendering:pixelated" src="'+q.createDataURL(4,2)+'">'+(/[?&]test=1/.test(location.search)?'<div style="font-size:11px;word-break:break-all;color:#555;margin-top:4px">QR 連到：'+qrBase()+'result.html</div>':'')}catch(e){return '<span style="color:#333;font-size:14px">QR code 產生失敗</span>'}}
 function report(){mode='report';view('none');document.body.setAttribute('data-rp','1');
  show('<div class="rp1">'+perfectHint()
@@ -4321,9 +2029,9 @@ function encodeRec(){var steps=rhist().map(function(h){var k=nodeKey(h.node),n=h
   var q=({good:'g',delay:'d',bad:'b'})[h.opt.q]||'b';return k+':'+i+':'+q+':'+Math.round(h.dt*10)+(x?':'+x:'')});
  var fv=(typeof lastGate!=='undefined'&&lastGate&&lastGate.ok)?1:0;
  return [END||'E4','f'+fv,Math.floor(Date.now()/60000),ensureSession()].concat(steps).join('~')}
-function resultUrl(){var u;try{u=new URL('result.html',location.href).href}catch(e){u='result.html'}return u+'#d='+encodeRec()}
+function resultUrl(){return qrBase()+'result.html#d='+encodeRec()}
 function qrText(){var st=stats(),d=new Date(),pad=function(x){return(x<10?'0':'')+x};
- var en=({E1:'逃出',E2:'獲救',E3:'電梯受困獲救',E4:'受傷送醫'})[END]||'未能逃出';
+ var en=({E2:'獲救',E4:'受傷送醫'})[END]||'未能逃出';
  var L=['《火場逃生》行動紀錄',d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()),'結局：'+en,'選擇'+st.n+'個｜最佳解'+st.bn+'/'+st.n+'｜平均'+st.avg.toFixed(1)+'秒'];
  hist.forEach(function(h,i){L.push((i+1)+'.'+h.node.title+' '+(h.hes?'(猶豫)':cleanLabel(h.opt.label))+' '+h.dt.toFixed(1)+'s '+(h.opt.q==='good'?'O':'X'))});
  return L.join('\n')}
@@ -4363,7 +2071,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
 
 /* ===== 內測模式：右上角「內測：開／關」開關（或網址加 ?test=1）；開啟時才會出現右下角內測面板，且不寫入試算表紀錄。擺攤前記得切到「關」 ===== */
 (function(){
- var d=document.createElement('div');d.id='dev';d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;font:14px sans-serif;color:#eee;text-align:right';
+ var d=document.createElement('div');d.id='dev';d.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9999;font:14px "Noto Serif TC","Songti TC","PMingLiU",serif;color:#eee;text-align:right';
  d.innerHTML='<div id="devp" style="display:none;margin-bottom:6px;width:300px;max-height:72vh;overflow:auto;text-align:left;background:rgba(15,12,10,.97);border:1px solid #666;border-radius:10px;padding:10px"></div><div id="devt" style="display:none;margin-bottom:6px;padding:6px 12px;border-radius:8px;background:#7a2a20;color:#fff"></div><button id="devb" style="padding:7px 14px;border-radius:16px;border:1px solid #888;background:#222;color:#ffd36a;font-weight:700">內測</button>';
  document.body.appendChild(d);var pn=d.querySelector('#devp'),tt=d.querySelector('#devt'),tmr=0;
  function toast(m){tt.textContent=m;tt.style.display='inline-block';clearTimeout(tmr);tmr=setTimeout(function(){tt.style.display='none'},2600)}
@@ -4390,12 +2098,12 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
  var sel=document.createElement('select');sel.style.cssText='max-width:190px;padding:5px';Object.keys(NODES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k+'｜'+(NODES[k].title||'');sel.appendChild(o)});pn.appendChild(sel);
  pn.appendChild(B('前往',function(){prep();hist=[];var id=sel.value;try{INV.items=[];invAdd('phone');invAdd('key')}catch(e){}chipsEl.innerHTML='';if(NODES[id].search)nodeSearch(id);else node(id)}));
  G('直接看結局');
- [['E1 逃出','escape'],['E2 雲梯','rescue'],['E3 電梯','E3'],['E4 送醫','E4']].forEach(function(a){pn.appendChild(B(a[0],function(){prep();fake();ending(a[1])}))});
+ [['E2 雲梯','rescue'],['E4 送醫','E4']].forEach(function(a){pn.appendChild(B(a[0],function(){prep();fake();ending(a[1])}))});
  G('其他');
  pn.appendChild(B('回標題重來',function(){location.href=location.pathname+location.search}));
  pn.appendChild(B('管理頁（匯出紀錄）',function(){window.open(location.pathname+'?admin=1','_blank')}));
  d.querySelector('#devb').onclick=function(){pn.style.display=pn.style.display==='none'?'block':'none'};
- var tg=document.createElement('button');tg.id='devTog';tg.type='button';tg.style.cssText='position:fixed;right:12px;top:10px;z-index:9998;padding:5px 14px;border-radius:16px;border:1px solid #6b5a44;background:#221b14;color:#9d8f78;font:14px sans-serif;cursor:pointer';document.body.appendChild(tg);
+ var tg=document.createElement('button');tg.id='devTog';tg.type='button';tg.style.cssText='position:fixed;right:12px;top:10px;z-index:9998;padding:5px 14px;border-radius:16px;border:1px solid #6b5a44;background:#221b14;color:#9d8f78;font:14px "Noto Serif TC","Songti TC","PMingLiU",serif;cursor:pointer';document.body.appendChild(tg);
  function upd(){var on=testOn();d.style.display=on?'':'none';if(!on)pn.style.display='none';tg.textContent='內測：'+(on?'開':'關');tg.style.background=on?'#3a2a10':'#221b14';tg.style.color=on?'#ffd36a':'#9d8f78';tg.style.borderColor=on?'#f2c14e':'#6b5a44'}
  tg.onclick=function(e){e.stopPropagation();var on=!testOn();try{localStorage.setItem('fire_test',on?'1':'0')}catch(x){}if(!on){try{window.feAuto&&window.feAuto.stop();var ab=document.getElementById('atbox');if(ab)ab.style.display='none'}catch(x){}}if(/[?&]test=1/.test(location.search)&&!on)toast('網址裡有 ?test=1，要拿掉網址參數才關得掉');if(on)pn.style.display='block';upd();tg.blur()};
  upd();
@@ -4404,7 +2112,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
 /* ===== 左上角：兩塊板子連線燈號＋可展開選單（板子連線設定／內測）===== */
 (function(){
  var w=document.createElement('div');w.id='boardMenu';
- w.style.cssText='position:fixed;left:10px;top:10px;z-index:9997;background:rgba(18,14,12,.88);border:1px solid #4a3f36;border-radius:12px;padding:7px 12px;color:#f3e6cf;font:14px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)';
+ w.style.cssText='position:fixed;left:10px;top:10px;z-index:9997;background:rgba(18,14,12,.88);border:1px solid #4a3f36;border-radius:12px;padding:7px 12px;color:#f3e6cf;font:14px "Noto Serif TC","Songti TC","PMingLiU",serif;box-shadow:0 4px 16px rgba(0,0,0,.5)';
  w.innerHTML='<div style="display:flex;align-items:center;gap:12px">'
   +'<span><span class="led off" id="bmL1"></span>第一塊</span>'
   +'<span><span class="led off" id="bmL2"></span>第二塊</span></div>';
@@ -4413,8 +2121,8 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
  w2.innerHTML='<button type="button" id="bmTog" style="padding:11px 26px;border-radius:14px;border:1px solid #6b5a44;background:rgba(34,27,20,.92);color:#f3e6cf;cursor:pointer;font-size:20px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.5)">☰ 選單</button>'
   +'<div id="bmBody" style="position:fixed;top:0;right:0;height:100dvh;width:min(560px,94vw);box-sizing:border-box;padding:28px 30px;background:rgba(18,14,12,.97);border-left:1px solid #4a3f36;box-shadow:-12px 0 40px rgba(0,0,0,.6);text-align:left;transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.9,.3,1);z-index:9998;overflow-y:auto">'
   +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px"><h3 style="margin:0;font-size:30px;color:#f3dfb0;letter-spacing:.08em">選單</h3><button type="button" id="bmClose" style="padding:10px 22px;border-radius:10px;border:1px solid #6b5a44;background:#221b14;color:#f3e6cf;cursor:pointer;font-size:20px">✕ 關閉</button></div>'
-  +'<button type="button" id="bmCfg" style="display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700">⚙ 板子連線設定（檢查）</button>'
-  +'<button type="button" id="bmTest" style="display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700">內測：關</button>'
+  +'<button type="button" id="bmCfg" style="display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700">⚙ 設備檢查（板子連線設定）</button>'
+  +'<div id="bmChkSt" style="font-size:17px;line-height:1.6;color:#cbbfa8;margin:0 0 14px">設備檢查在選單裡操作：先確認兩塊板子燈號，再開「設備檢查（板子連線設定）」校準光線、測試麥克風。</div>'+'<button type="button" id="bmMic" style="display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700">🎙 麥克風測試</button>'+'<button type="button" id="bmTest" style="display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700">內測：關</button>'
   +'<button type="button" id="bmPanel" style="display:none;display:block;width:100%;box-sizing:border-box;padding:20px 24px;margin:0 0 14px;border-radius:12px;border:1px solid #6b5a44;background:#2d2724;color:#f3e6cf;cursor:pointer;text-align:left;font-size:24px;font-weight:700;color:#ffd36a">內測面板</button>'
   +'</div>';
  document.body.appendChild(w);document.body.appendChild(w2);
@@ -4422,7 +2130,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
  function drawer(open){body.style.transform=open?'translateX(0)':'translateX(105%)'}
  tog.onclick=function(e){e.stopPropagation();drawer(body.style.transform!=='translateX(0)');tog.blur()};
  w2.querySelector('#bmClose').onclick=function(){drawer(false)};
- w2.querySelector('#bmCfg').onclick=function(){var c=el('cfg');c.classList.add('open');cfgTab('ov')};
+ w2.querySelector('#bmCfg').onclick=function(){var c=el('cfg');c.classList.add('open');cfgTab('ov')};w2.querySelector('#bmMic').onclick=function(){try{audioInit();micInit();kwStart()}catch(e){}var st=el('bmChkSt');if(st)st.textContent='麥克風測試中：請對著筆電大聲說「我愛你媽媽～」，音量與辨識狀態在「設備檢查（板子連線設定）」面板裡看。'};
  var devTog=el('devTog'),devb=el('devb');
  if(devTog)devTog.style.display='none';
  if(devb)devb.style.display='none';
@@ -4434,7 +2142,7 @@ function report2(){mode='report';view('none');document.body.setAttribute('data-r
   var l1=el('bmL1'),l2=el('bmL2');
   if(l1)l1.className='led '+(a?'on':'off');
   if(l2)l2.className='led '+(b?'on':'off');
-  var showBar=(typeof CHKMODE!=='undefined'&&CHKMODE)||(typeof TITLE_ON!=='undefined'&&TITLE_ON)||(typeof cfgOpen==='function'&&cfgOpen());
+  var showBar=true;
   w.style.display=showBar?'block':'none';w2.style.display=showBar?'block':'none';
   if(!showBar){drawer(false)}
   var on=(typeof testOn==='function')&&testOn();
@@ -4522,26 +2230,25 @@ window.addEventListener('resize',q);q()})();
 var DEF={bb:1,win:1,n0w:'up',n0s:['phone','key'],n1:'touch',n2c:'crack',n3o:'stairs',n4o:'back',n3t:'both',n3s:'call',n4s:'test',n5s:'close'};
 function RT(id,name,expect,o){var r={id:id,name:name,expect:expect},k;for(k in DEF)r[k]=DEF[k];for(k in o)r[k]=o[k];return r}
 var ROUTES=[
- RT('E1','E1 毫髮無傷逃出','E1',{n4o:'down'}),
- RT('E2','E2 雲梯救援','E2',{bb:0}),
- RT('E3','E3 搭電梯受困','E3',{n3o:'elev'}),
- RT('E4sleep','E4 不理警報繼續睡','E4',{n0w:'sleep'}),
+  RT('E2','E2 雲梯救援','E2',{bb:0}),
+ RT('E4elev','E4 搭電梯受困送醫','E4',{n3o:'elev'}),
+ RT('E4sleep','E2 先看群組延誤仍獲救','E2',{n0w:'sleep'}),
  RT('E4towel','E4 去浴室拿濕毛巾','E4',{n0s:['phone','towel','key']}),
- RT('E4loot','E4 多拿錢包','E4',{n0s:['phone','wallet','key']}),
+ RT('E4loot','E2 多拿錢包延誤仍獲救','E2',{n0s:['phone','wallet','key']}),
  RT('E4nophone','E4 沒帶手機，不能打 119','E4',{bb:0,n0s:['key']}),
  RT('E4open','E4 沒測溫直接開門','E4',{bb:0,n1:'open'}),
  RT('E4wide','E4 把大門整個拉開','E4',{n2c:'wide'}),
  RT('E4roof','E4 往頂樓跑','E4',{bb:0,n4o:'up'}),
- RT('E4smoke','E4 門前猶豫＋硬闖濃煙','E4',{bb:0,n1:'hes',n4o:'down'}),
+ RT('E2down','E2 往下被濃煙擋退回後仍獲救','E2',{bb:0,n4o:'down'}),
  RT('E4hide','E4 躲進浴室','E4',{bb:0,n3t:'hide'}),
  RT('E4noseal','E4 沒有堵縫','E4',{bb:0,n3t:'none'}),
- RT('E4halfseal','E4 只堵門縫','E4',{bb:0,n3t:'door'}),
+ RT('E4halfseal','E2 堵縫（現行只有一個堵縫動作）','E2',{bb:0,n3t:'door'}),
  RT('E4nocall','E4 不打 119','E4',{bb:0,n3s:'wait'}),
  RT('E4opendoor','E4 警報停了拆毛巾開門','E4',{bb:0,n4s:'open'}),
- RT('E4window','E4 陽台不關窗','E4',{bb:0,n5s:'open'}),
+ RT('E4window','E4 陽台猶豫沒關窗','E4',{bb:0,n5s:'hes'}),
  RT('hes','猶豫：警報不起床＋來不及堵縫','E4',{n0w:'hes',n3t:'hes'})];
-var MAP={n0w:{up:/起身/,sleep:/繼續睡/},n1:{touch:/確認溫度/,open:/直接把門拉開/},n2c:{crack:/細縫/,wide:/整個拉開/},n3o:{stairs:/安全門/,elev:/電梯/},
- n4o:{down:/往下|硬闖/,back:/退回/,up:/頂樓/},n3s:{call:/119/,wait:/先等等/},n4s:{test:/測溫/,open:/拆掉毛巾/},n5s:{close:/關上落地窗/,open:/不關窗/}};
+var MAP={n0w:{up:/起身/,sleep:/繼續睡|群組/},n1:{touch:/確認溫度|感受溫度/,open:/直接把門拉開|直接開門/},n2c:{crack:/細縫/,wide:/整個拉開|直接拉開/},n3o:{stairs:/安全門|逃生門/,elev:/電梯/},
+ n4o:{down:/往下|硬闖/,back:/退回/,up:/頂樓/},n3s:{call:/119/,wait:/先等等/},n4s:{test:/測溫/,open:/拆掉毛巾/},n5s:{close:/關上落地窗|靠近欄杆/,open:/不關窗/}};
 var AUTO={on:false,route:null,queue:[],res:[],step:0,next:0,prog:0,ms:1200,endSeen:false,got:'',err:0,warn:[],skip:{},sig:''};
 function E(id){return document.getElementById(id)}
 function lb(o){return o?(o.short||cleanLabel(o.label||'')):''}
@@ -4652,7 +2359,7 @@ document.addEventListener('keydown',function(e){if(e.repeat||!(e.key==='n'||e.ke
   ['n1','大門前',[['touch','手背測溫'],['open','直接拉開']].concat(H)],['n2c','開門',[['crack','只開門縫'],['wide','整個拉開']].concat(H)],['n3o','走廊',[['stairs','走樓梯'],['elev','搭電梯']].concat(H)],
   ['n4o','樓梯間',[['down','往下'],['back','退回 5 樓'],['up','往頂樓']].concat(H)],['n3t','客廳堵縫',[['both','門縫＋窗縫'],['door','只堵門縫'],['vent','只堵窗縫'],['none','不堵'],['hide','躲浴室'],['hes','時間到']]],
   ['n3s','撥 119',[['call','撥打'],['wait','先不打']].concat(H)],['n4s','警報停了',[['test','隔門測溫'],['open','拆毛巾開門']].concat(H)],['n5s','陽台',[['close','關窗'],['open','不關窗']].concat(H)],
-  ['expect','預期結局',[['E1','E1'],['E2','E2'],['E3','E3'],['E4','E4'],['死亡','死亡'],['','不檢查']]]];
+  ['expect','預期結局',[['E2','E2'],['E4','E4'],['死亡','死亡'],['','不檢查']]]];
  var S={};F.forEach(function(f){S[f[0]]=row(f[1],sel(f[2]))});
  var ck={},cw=document.createElement('span');cw.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px;max-width:170px';[['phone','手機'],['wallet','錢包'],['laptop','筆電'],['towel','毛巾']].forEach(function(a){var l=document.createElement('label');l.style.cssText='display:inline-flex;align-items:center;gap:3px;white-space:nowrap';var c=document.createElement('input');c.style.margin='0';c.type='checkbox';ck[a[0]]=c;l.appendChild(c);l.appendChild(document.createTextNode(a[1]));cw.appendChild(l)});
  row('臥室帶走',cw);
