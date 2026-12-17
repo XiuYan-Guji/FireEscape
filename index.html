@@ -2046,7 +2046,7 @@ function dead(o){mode='dead';alarmOff();bgmStop();doneMark();view('none');record
 /* 結局：有 end_escape / end_rescue / end_jump 的場景圖或影片就顯示（影片播一次，停在最後一格）；沒有就只顯示文字 */
 function hasScene(id,cb){cb(!!SCENE_IMG[id])}
 var END='';
-function ending(kind){var clean=hist.every(function(h){return h.opt.q==='good'||h.opt.q==='delay'});if(kind==='rescue'&&!clean)kind='E4';
+function ending(kind){var clean=!hist.some(function(h){return (h.node===NODES.n1||h.node===NODES.n3t)&&h.opt.q==='bad'});if(kind==='rescue'&&!clean)kind='E4';
  END=(kind==='rescue'?'E2':'E4');try{immReset();fxPlay('letterbox');fxPlay({E2:'sos',E4:'fade'}[END]||'fade');proStopParticles()}catch(e){}
  if(END==='E4'){facePhaseSet('soot');faceSet('pain')}else{facePhaseSet('rescued');faceSet(FACE_WAS_SOOT?'relieved':'normal')}
  mode='end';[function(){cgUnlock(END)},clearSave,bgmStop,doneMark,function(){sfxEnding(END)},alarmOff,function(){chipsEl.innerHTML=''},function(){view('none')},function(){record(({E2:'獲救',E4:'受傷送醫'})[END])}].forEach(function(f){try{f()}catch(e){try{console.error('ending',e)}catch(_){}}});
@@ -2361,15 +2361,15 @@ var ROUTES=[
  RT('E4elev','E4 搭電梯受困送醫','E4',{n3o:'elev'}),
  RT('E4sleep','E2 先看群組延誤仍獲救','E2',{n0w:'sleep'}),
  RT('E4towel','E4 去浴室拿濕毛巾','E4',{n0s:['phone','towel','key']}),
- RT('E4nophone','E4 沒帶手機，不能打 119','E4',{bb:0,n0s:['key']}),
+ RT('E4nophone','E2 沒帶手機不能打 119（非關鍵步驟）仍獲救','E2',{bb:0,n0s:['key']}),
  RT('E4open','E4 沒測溫直接開門','E4',{bb:0,n1:'open'}),
- RT('E4wide','E4 把大門整個拉開','E4',{n2c:'wide'}),
+ RT('E4wide','E2 把大門整個拉開（非關鍵步驟）仍獲救','E2',{n2c:'wide'}),
  RT('E4roof','E4 往頂樓跑','E4',{bb:0,n4o:'up'}),
  RT('E2down','E2 往下被濃煙擋退回後仍獲救','E2',{bb:0,n4o:'down'}),
  RT('E4hide','E4 躲進浴室','E4',{bb:0,n3t:'hide'}),
  RT('E4noseal','E4 沒有堵縫','E4',{bb:0,n3t:'none'}),
  RT('E4halfseal','E2 堵縫（現行只有一個堵縫動作）','E2',{bb:0,n3t:'door'}),
- RT('E4nocall','E4 不打 119','E4',{bb:0,n3s:'wait'}),
+ RT('E4nocall','E2 不打 119（非關鍵步驟）仍獲救','E2',{bb:0,n3s:'wait'}),
  RT('E4opendoor','E4 警報停了拆毛巾開門','E4',{bb:0,n4s:'open'}),
  RT('E4window','E4 陽台猶豫沒關窗','E4',{bb:0,n5s:'hes'}),
  RT('hes','猶豫：警報不起床＋來不及堵縫','E4',{n0w:'hes',n3t:'hes'})];
