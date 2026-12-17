@@ -2277,5 +2277,22 @@ window.addEventListener('load', () => {
   syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { loadRepo(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
 });
 </script>
+<div id="divisionTech" style="padding:18px 22px;line-height:1.7">
+<h2>第七組分工一覽</h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+<div><b>黃佳宜（宜）</b><br>國文系碩一<br>程式設計（組長）：index.html 全遊戲、設定集、Web:bit 串接、QR／試算表紀錄</div>
+<div><b>陳姿羽（羽）</b><br>大傳所碩二<br>場景美術：場景圖製作（擺攤前置加量）</div>
+<div><b>陳崴崙（崙）</b><br>資教所碩二<br>場景美術：場景圖製作、現場擺攤</div>
+<div><b>張依帆（帆）</b><br>課程所博二<br>實體美工：攤位實體製作、現場擺攤</div></div>
+<h3>宜的技術呈現：從主畫面逐漸展開</h3>
+<ol>
+<li><b>主畫面</b>：開啟直接進主畫面，設備檢查收在右上角選單（板子連線、麥克風測試、校準、燈號測試）。</li>
+<li><b>序幕探索</b>：藍色四向三角圓圈＝物品／動作互動點；琥珀金雙箭頭＝地點移動；藍色光暈判定點＝遮孔抉擇。</li>
+<li><b>Web:bit 串接</b>：右側門把板感測轉動開門、左側感光孔平台以遮光判定塞門縫（3 秒累計進度）、麥克風呼救以音量判定；板子未連線時鍵盤／滑鼠備援，流程不中斷。</li>
+<li><b>劇情引擎</b>：節點式劇情、雙結局 E2 雲梯救援／E4 受傷送醫，GSAP＋tsParticles 程式特效取代動畫影片。</li>
+<li><b>QR Code 紀錄</b>：結算 QR 把整局編碼進 result.html 網址（結局、呼救、實際時間、每步選擇、sessionId），掃碼帶走回顧，不需查資料庫。</li>
+<li><b>Google Sheet 串接</b>：同一 sessionId 另 POST 一筆到 Google Apps Script 寫入試算表供團隊統計；送出失敗暫存本機自動重送，QR 與試算表以 sessionId 對照同一局。</li>
+</ol></div>
+<script>document.getElementById('sh-map').insertAdjacentHTML('afterbegin',document.getElementById('divisionTech').outerHTML);document.getElementById('divisionTech').remove();</script>
 </body>
 </html>
