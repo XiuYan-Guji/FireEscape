@@ -854,7 +854,7 @@ function flush(){var q=lsGet('fire_q');if(!q.length)return;post(q[0]).then(funct
 function sendOrQueue(p){setState('送出中…');post(p).then(function(){setState('已送出');flush()}).catch(function(){var q=lsGet('fire_q');q.push(p);lsSet('fire_q',q);setState('送出失敗，已暫存，之後會自動重送')})}
 function calc(){var mine=1,best=1,id='n0w',seen=0;hist.forEach(function(h){mine*=h.opt.f});while(NODES[id]&&seen<14){var b=NODES[id].opts[NODES[id].good];best*=b.f;id=b.next;seen++}return{mine:mine,best:best}}
 function twTime(){try{return new Date().toLocaleString('sv-SE',{timeZone:'Asia/Taipei'})}catch(e){return new Date().toISOString()}}
-function testOn(){try{if(/[?&]test=1/.test(location.search))return true;return localStorage.getItem('fire_test')==='1'}catch(e){return false}}
+function testOn(){try{if(/[?&](test|preview)=1/.test(location.search))return true;return localStorage.getItem('fire_test')==='1'}catch(e){return false}}
 function record(res){if(recorded)return;recorded=true;if(testOn())return;/* 內測模式不寫紀錄，避免污染試算表 */
  var p={sessionId:ensureSession(),time:twTime(),s1:'',s2:'',s3:'',s4:'',difficulty:DIFFS[diff].name,ending:({dead:'死亡',perfect:'逃出成功',rescued:'獲救',elev:'電梯受困獲救',stretcher:'擔架送醫'})[tier()],result:res,choiceCount:hist.length,avgSec:0,bestCount:0,t1:'',t2:'',t3:'',t4:'',b1:'',b2:'',b3:'',b4:''};
  var RH=rhist();p.choiceCount=RH.length;var sum=0,bn=0;RH.forEach(function(h,i){sum+=h.dt;if(h.opt.q==='good')bn++;if(i<4){p['s'+(i+1)]=h.hes?'（猶豫）':h.opt.label;p['t'+(i+1)]=Math.round(h.dt*10)/10;p['b'+(i+1)]=h.opt.q==='good'?'是':'否'}});p.avgSec=RH.length?Math.round(sum/RH.length*10)/10:0;p.bestCount=bn;
@@ -1068,7 +1068,7 @@ function kwStop(){KW.on=false;KW.hit=-1e9;KW.txt='';KW.best=0;try{KW.rec&&KW.rec
 function kwFallback(){return !KW.supported||KW.err==='network'||KW.err==='service-not-allowed'||KW.err==='language-not-supported'}
 function kwPassNow(volHold){var t=performance.now();if(kwFallback())return volHold>=4;return t-KW.hit<2500&&t-MIC.lastMid<2500}
 function voiceStop(){MIC.on=false;MIC.cb=null;try{MIC.rec&&MIC.rec.stop()}catch(e){}}
-function voiceGate(next){mode='body';chipsEl.innerHTML='';micInit();facePhaseSet('soot');faceSet('shout');
+function voiceGate(next){mode='body';chipsEl.innerHTML='';try{setScene('P9','陽台')}catch(e){}micInit();facePhaseSet('soot');faceSet('shout');
   sCap.textContent='你站在陽台上，樓下有消防車。大聲喊，讓他們知道你在這裡！';
   show('<div class="meta">呼救</div><p id="vgp">對著樓下大聲呼救！</p>'
    +'<div style="height:14px;background:#2a211c;border-radius:7px;overflow:hidden;margin:12px 0"><i id="vgb" style="display:block;height:100%;width:0;background:#4caf50"></i></div>'
@@ -1605,7 +1605,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  if(!INV.show){b.style.display='none';return}
  var h='<div class="r">';
  for(var i=0;i<3;i++){var id=INV.items[i],lk=i>=INV.cap&&!id,c='sl'+(lk?' lk':'')+(id&&id===INV.pop?' pop':'');
-  h+='<div class="'+c+'">'+(id?'<img src="img/item_'+id+'.png" alt="" onerror="this.replaceWith(document.createTextNode(\''+ITEMS[id].emoji+'\'))">':(lk?'✕':''))+'</div>'}
+  h+='<div class="'+c+'">'+(id?'<img src="img/item_'+(id==='towel'?'wet_towel':id)+'.png" alt="" onerror="this.replaceWith(document.createTextNode(\''+ITEMS[id].emoji+'\'))">':(lk?'✕':''))+'</div>'}
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender();try{fxPlay('pop',(ITEMS[id]||{}).emoji||'✦')}catch(e){}}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
