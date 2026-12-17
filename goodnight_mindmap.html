@@ -535,7 +535,25 @@ select.sbtn{cursor:pointer}
     </div>
   </section>
 
-  <section class="sheet scroll" id="sh-char"><div class="page" id="pg-char"></div></section>
+  <section class="sheet scroll" id="sh-team"><div id="divisionTech" style="padding:18px 22px;line-height:1.7">
+<h2>第七組分工一覽</h2>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+<div><b>黃佳宜（宜）</b><br>國文系碩一<br>程式設計（組長）：index.html 全遊戲、設定集、Web:bit 串接、QR／試算表紀錄</div>
+<div><b>陳姿羽（羽）</b><br>大傳所碩二<br>場景美術：場景圖製作（擺攤前置加量）</div>
+<div><b>陳崴崙（崙）</b><br>資教所碩二<br>場景美術：場景圖製作、現場擺攤</div>
+<div><b>張依帆（帆）</b><br>課程所博二<br>實體美工：攤位實體製作、現場擺攤</div></div>
+<h3>宜的技術呈現：從主畫面逐漸展開</h3>
+<ol>
+<li><b>主畫面</b>：開啟直接進主畫面，設備檢查收在右上角選單（板子連線、麥克風測試、校準、燈號測試）。</li>
+<li><b>序幕探索</b>：藍色四向三角圓圈＝物品／動作互動點；琥珀金雙箭頭＝地點移動；藍色光暈判定點＝遮孔抉擇。</li>
+<div style="display:flex;gap:28px;align-items:center;margin:10px 0">
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="#111" stroke="#aee6ff" stroke-width="4"/><path d="M36 12l8 12H28zM36 60l-8-12h16zM12 36l12-8v16zM60 36l-12 8V28z" fill="#dff4ff"/></svg><br>物品／動作</span>
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><path d="M18 14l24 22-24 22M40 14l24 22-24 22" fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/></svg><br>地點移動</span>
+<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><defs><radialGradient id="hg"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#2a4a66" stop-opacity="0"/></radialGradient></defs><circle cx="36" cy="36" r="34" fill="url(#hg)"/></svg><br>遮孔判定</span></div><li><b>Web:bit 串接</b>：右側門把板感測轉動開門、左側感光孔平台以遮光判定塞門縫（3 秒累計進度）、麥克風呼救以音量判定；板子未連線時鍵盤／滑鼠備援，流程不中斷。</li>
+<li><b>劇情引擎</b>：節點式劇情、雙結局 E2 雲梯救援／E4 受傷送醫，GSAP＋tsParticles 程式特效取代動畫影片。</li>
+<li><b>QR Code 紀錄</b>：結算 QR 把整局編碼進 result.html 網址（結局、呼救、實際時間、每步選擇、sessionId），掃碼帶走回顧，不需查資料庫。</li>
+<li><b>Google Sheet 串接</b>：同一 sessionId 另 POST 一筆到 Google Apps Script 寫入試算表供團隊統計；送出失敗暫存本機自動重送，QR 與試算表以 sessionId 對照同一局。</li>
+</ol></div></section><section class="sheet scroll" id="sh-char"><div class="page" id="pg-char"></div></section>
   <section class="sheet scroll" id="sh-art"><div class="page" id="pg-art"></div></section>
   <section class="sheet scroll" id="sh-audio"><div class="page" id="pg-audio"></div></section>
   
@@ -550,7 +568,7 @@ select.sbtn{cursor:pointer}
 <nav id="tabbar" role="tablist" aria-label="設定集分頁">
   <button class="tab" role="tab" data-tab="review" style="--tc:#2E8B57"><span data-i="scan-eye"></span>工作台</button>
   <button class="tab" role="tab" data-tab="game" style="--tc:#C85A32"><span data-i="gamepad-2"></span>遊戲實際畫面設定集</button>
-  <button class="tab" role="tab" data-tab="map" style="--tc:#A8801F"><span data-i="route"></span>總覽</button>
+  <button class="tab" role="tab" data-tab="map" style="--tc:#A8801F"><span data-i="route"></span>總覽</button><button class="tab" data-tab="team" style="--tc:#6B4C9A">分工呈現</button>
   
   <button class="tab" role="tab" data-tab="char" style="--tc:#8fa893"><span data-i="user"></span>角色設定</button>
   <button class="tab" role="tab" data-tab="art" style="--tc:#4A7C59"><span data-i="image"></span>場景美術<span class="cnt" id="cnt-art"></span></button>
@@ -2274,31 +2292,13 @@ window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
   const t = 'map';
-  showTab(['map', 'char', 'art', 'review', 'game'].includes(t) ? t : 'map') // default overview
+  showTab(['map', 'char', 'art', 'review', 'game', 'team'].includes(t) ? t : 'map') // default overview
 // ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
   syncBoothAssets(); loadCloud(); loadReview(); loadBooth(); setTimeout(() => { loadRepo(); ASSETS.forEach(a => { if (a.kind !== 'booth') probe(a); }); loadSubmissions(); }, 1200); /* 先顯示畫面，探測與版本紀錄延後背景載入 */
 });
 </script>
-<div id="divisionTech" style="padding:18px 22px;line-height:1.7">
-<h2>第七組分工一覽</h2>
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
-<div><b>黃佳宜（宜）</b><br>國文系碩一<br>程式設計（組長）：index.html 全遊戲、設定集、Web:bit 串接、QR／試算表紀錄</div>
-<div><b>陳姿羽（羽）</b><br>大傳所碩二<br>場景美術：場景圖製作（擺攤前置加量）</div>
-<div><b>陳崴崙（崙）</b><br>資教所碩二<br>場景美術：場景圖製作、現場擺攤</div>
-<div><b>張依帆（帆）</b><br>課程所博二<br>實體美工：攤位實體製作、現場擺攤</div></div>
-<h3>宜的技術呈現：從主畫面逐漸展開</h3>
-<ol>
-<li><b>主畫面</b>：開啟直接進主畫面，設備檢查收在右上角選單（板子連線、麥克風測試、校準、燈號測試）。</li>
-<li><b>序幕探索</b>：藍色四向三角圓圈＝物品／動作互動點；琥珀金雙箭頭＝地點移動；藍色光暈判定點＝遮孔抉擇。</li>
-<div style="display:flex;gap:28px;align-items:center;margin:10px 0">
-<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="#111" stroke="#aee6ff" stroke-width="4"/><path d="M36 12l8 12H28zM36 60l-8-12h16zM12 36l12-8v16zM60 36l-12 8V28z" fill="#dff4ff"/></svg><br>物品／動作</span>
-<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><path d="M18 14l24 22-24 22M40 14l24 22-24 22" fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/></svg><br>地點移動</span>
-<span style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72"><defs><radialGradient id="hg"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#2a4a66" stop-opacity="0"/></radialGradient></defs><circle cx="36" cy="36" r="34" fill="url(#hg)"/></svg><br>遮孔判定</span></div><li><b>Web:bit 串接</b>：右側門把板感測轉動開門、左側感光孔平台以遮光判定塞門縫（3 秒累計進度）、麥克風呼救以音量判定；板子未連線時鍵盤／滑鼠備援，流程不中斷。</li>
-<li><b>劇情引擎</b>：節點式劇情、雙結局 E2 雲梯救援／E4 受傷送醫，GSAP＋tsParticles 程式特效取代動畫影片。</li>
-<li><b>QR Code 紀錄</b>：結算 QR 把整局編碼進 result.html 網址（結局、呼救、實際時間、每步選擇、sessionId），掃碼帶走回顧，不需查資料庫。</li>
-<li><b>Google Sheet 串接</b>：同一 sessionId 另 POST 一筆到 Google Apps Script 寫入試算表供團隊統計；送出失敗暫存本機自動重送，QR 與試算表以 sessionId 對照同一局。</li>
-</ol></div>
-<script>document.getElementById('sh-map').insertAdjacentHTML('afterbegin',document.getElementById('divisionTech').outerHTML);document.getElementById('divisionTech').remove();</script>
+
+
 </body>
 </html>
