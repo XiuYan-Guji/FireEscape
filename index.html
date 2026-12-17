@@ -2969,8 +2969,8 @@ var NODES={
 n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你抓起手機，拿了鑰匙，立刻打開房門。',why:'聽到警報立刻行動，只帶求救用的手機和開門用的鑰匙。財物可以事後再補，火場也不要花時間找濕毛巾，濕毛巾擋不住有毒濃煙。'}],
  rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2},{nav:'bath',label:'到浴室',t:2}]},
-  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2}]},
-  balcony:{title:'陽台',img:'P9',goal:'陽台只通客廳；這裡沒有東西可拿',items:[{nav:'living',label:'回客廳',t:2}]},
+  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1}]},
+  balcony:{title:'陽台',img:'P9',goal:'陽台待援',items:[]},
   bath:{title:'浴室',img:'B1',goal:'浴室從臥室進出，要原路走回臥室',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'bed',label:'回臥室',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是繼續睡？',good:0,
  opts:[
