@@ -44,7 +44,7 @@ body.edit .edit-block{display:block!important}
 body.edit #editBanner{display:flex}
 body.edit{--banner:46px}
 #sheets{position:absolute;top:calc(var(--head) + var(--banner,0px) + var(--navh,48px));bottom:0;left:0;right:0}
-.sheet{position:absolute;inset:0;display:none}
+.sheet{position:relative;display:none}
 .sheet.active{display:block}
 .sheet.scroll{overflow:auto}
 #tabbar{position:fixed;left:0;right:0;top:var(--head);min-height:var(--navh,48px);height:auto;background:#F1ECE3;border-bottom:1px solid #DCD2C2;display:flex;align-items:stretch;padding-left:8px;z-index:40;overflow-x:auto;transition:max-height .2s;max-height:90px}
