@@ -3016,15 +3016,15 @@ n5s:{title:'陽台・最後關頭',img:'P10',scene:'火勢蔓延進客廳，熱�
  opts:[
  {short:'落地窗',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[185,240],sm:260,res:'你立刻拉緊落地窗，隔絕客廳裡的高溫濃煙，雙手穩穩抓住欄杆，仰頭等雲梯升起。再危急，你也沒有往下跳。',why:'關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'E4',via:[],to:[185,240],sm:270,res:'你站在欄杆邊不知所措，熱氣和濃煙越來越近。',why:'最後關頭更要立刻決定：靠近欄杆、持續呼救。'}}}
-};
+
 var PLAN={
+  n0w:{kind:'whether',q:'要不要起身出門查看？',order:[0,1],good:0,sh:['起身查看','繼續睡']},
   n1:{kind:'where',order:[0,1],good:0,sh:['手背測溫','直接拉開']},
   n2c:{kind:'whether',q:'要不要把門整個拉開？',order:[1,0],good:1,sh:['整個拉開','只開門縫']},
   n3o:{kind:'where',order:[0,1],good:1,sh:['搭電梯','走安全門樓梯']},
   n4o:{kind:'cover3',q:'要往哪裡逃？',order:[0,1,2],good:1,sh:['往下衝','退回五樓','往頂樓']},
   n3s:{kind:'whether',q:'要不要撥打 119？',order:[0,1],good:0,sh:['撥打119','先不打']},
-  n4s:{kind:'whether',q:'警報聲停了，要不要拆掉門縫的毛巾開門看看？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']},
-  };
+  n4s:{kind:'whether',q:'警報聲停了，要不要拆掉門縫的毛巾開門看看？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']},};
  Object.keys(PLAN).forEach(function(id){var p=PLAN[id],n=NODES[id],old=n.opts;
   n.kind=p.kind;n.q=p.q||'';n.good=p.good;
   n.opts=p.order.map(function(k,i){var o=old[k];delete o.door;o.short=p.sh[i];o.at=p.kind==='cover3'?[[22,38],[78,38],[50,56]][i]:(i?[76,38]:[24,38]);return o})})})();
@@ -3061,7 +3061,8 @@ function record(res){if(recorded)return;recorded=true;if(testOn())return;/* 內�
  var RH=rhist();p.choiceCount=RH.length;var sum=0,bn=0;RH.forEach(function(h,i){sum+=h.dt;if(h.opt.q==='good')bn++;if(i<4){p['s'+(i+1)]=h.hes?'（猶豫）':h.opt.label;p['t'+(i+1)]=Math.round(h.dt*10)/10;p['b'+(i+1)]=h.opt.q==='good'?'是':'否'}});p.avgSec=RH.length?Math.round(sum/RH.length*10)/10:0;p.bestCount=bn;
  var lg=lsGet('fire_log');lg.push(p);if(lg.length>300)lg=lg.slice(-300);lsSet('fire_log',lg);sendOrQueue(p)}
 function csvText(){var cols=['sessionId','time','difficulty','s1','s2','s3','s4','result','ending','choiceCount','avgSec','bestCount','t1','t2','t3','t4','b1','b2','b3','b4'],out=[cols.join(',')];
- lsGet('fire_log').forEach(function(r){out.push(cols.map(function(c){return '"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"'}).join(','))});return '﻿'+out.join('\n')}
+ lsGet('fire_log').forEach(function(r){out.push(cols.map(function(c){return '"'+String(r[c]==null?'':r[c]).replace(/"/g,'""')+'"'}).join(','))});return '﻿'+out.join('
+')}
 /* ===== Web:Bit 連線（A＝選項 A，B＝選項 B，長按 B＝選項 C，長按 A＝選項 D）===== */
 var BIT_JS=['./bitlib/jquery-3.7.1.min.js','./bitlib/webduino-all.min.js','./bitlib/BitIRled.min.js','./bitlib/BitIRRecv.min.js','./bitlib/edu.min.js','./bitlib/edu-mpu9250.min.js','./bitlib/edu-blockly.min.js','./bitlib/mooncar-adapter.min.js','./bitlib/MessageTransport.min.js','./bitlib/WebSerial.min.js','./bitlib/WebSerialTransport.min.js','./bitlib/Bit.min.js','./bitlib/webduino-blockly.min.js','./bitlib/firebase.min.js','./bitlib/runtime.min.js'];
 function setBit(t){var e=el('bts');if(e)e.textContent=t}
