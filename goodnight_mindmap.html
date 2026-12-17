@@ -46,7 +46,7 @@ body.edit{--banner:46px}
 #sheets{position:absolute;top:calc(var(--head) + var(--banner,0px) + var(--navh,48px));bottom:0;left:0;right:0;overflow:hidden}
 .sheet{position:absolute;inset:0;display:none;overflow:hidden}
 .sheet.active{display:block}
-.sheet.scroll{overflow:auto}
+.sheet.scroll{overflow:auto;scrollbar-width:none}.sheet.scroll::-webkit-scrollbar{display:none}
 #tabbar{position:fixed;left:0;right:0;top:var(--head);min-height:var(--navh,48px);height:auto;background:#F1ECE3;border-bottom:1px solid #DCD2C2;display:flex;align-items:stretch;padding-left:8px;z-index:40;overflow-x:auto;transition:max-height .2s;max-height:90px}
 #tabbar.collapsed{max-height:0;min-height:0;height:0;overflow:hidden;border:0}
 #navToggle{position:fixed;right:12px;top:calc(var(--head) + 5px);z-index:45;border:1px solid #DCD2C2;background:#FFFDF9;border-radius:8px;padding:5px 10px;font-size:12px}
