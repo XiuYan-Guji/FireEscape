@@ -2968,6 +2968,7 @@ n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的�
 n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是繼續睡？',good:0,
  opts:[
  {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',via:[],to:[105,60],sm:60,res:'你立刻掀開棉被起身，聽見走廊上的警報聲越來越清楚。',why:'聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。'},
+ {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b',via:[],to:[105,60],sm:150,xs:6,res:'你抓起手機打開住戶群組：訊息一則接一則跳出來——一樓起火了、快逃、不要搭電梯。你一則一則往下滑，想看清楚到底發生什麼事。等你回過神，警報聲已經變得刺耳，門縫竄進來的煙也變濃了：就這麼一會兒，火已經從一樓燒到三樓。',why:'警報響起時，先看群組確認消息會吃掉最寶貴的逃生時間。火勢蔓延得比想像中快，幾分鐘就從一樓燒到三樓。先起身行動、離開火場，消息到安全的地方再看。'},
  {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你翻了個身又睡著了。不知過了多久，警報聲停了，你以為只是誤報，隨手抓起枕邊的手機和玄關櫃的備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽、眼睛刺痛。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你躺在床上遲疑了太久，警報聲停了，你以為只是誤報，抓起手機和備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能遲疑或當成誤報。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後要立刻關門，塞住門縫，等待救援。'}},
 n1:{title:'大門前',img:'P3',scene:'你拿好鑰匙，來到大門前。這是一扇沒有貓眼的實心鐵門，看不到外面的情況，只聽得到急促的警報聲和鄰居的腳步聲。',good:0,
@@ -3026,7 +3027,7 @@ var CHIP_AT={
  /* 搜尋 n3t 塞縫 */
  'n3t:seal_all':[50,79],'n3t:bath_hide':[10,50],'n3t:_leave':[58,43],
  /* 抉擇 decide（節點:選項label） */
- 'n0w:起身，出門查看':[48,49],'n0w:繼續睡，不理會警報':[79,82],
+ 'n0w:起身，出門查看':[48,49],'n0w:繼續睡，不理會警報':[79,82],'n0w:先看一下群組裡面發生了什麼事':[80,68],
  'n1:先用手背輕觸門把，確認溫度':[58,44],'n1:沒有測溫，直接把門拉開':[46,35],
  'n2c:只把門拉開一條細縫，觀察走廊':[60,44],'n2c:把大門整個拉開':[48,35],
  'n3o:按電梯，快一點下去':[20,54],'n3o:推開右側安全門，走逃生樓梯往下':[56,46],
@@ -3953,7 +3954,7 @@ function exStage3(){EXHEAD='';
  NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg'};
+var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg'};
 function setScene(id,title){curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
   var vf=null;
