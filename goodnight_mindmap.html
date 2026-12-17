@@ -972,7 +972,7 @@ function renderChar() {
   </div>
   <div class="ptitle">${ic('user')}三套造型<span class="n">依劇情階段更換</span></div>
   <div class="grid g4 look" style="max-width:860px">${looks.map(([f, n, when, d]) => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;><span>尚未放入 repo／雲端</span></div>'">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">${n}<span class="pill">${when}</span></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${d}</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div><div class="erow edit-block">${editButtons(a)}</div></div></div>`; }).join('')}</div>
-  <div class="ptitle">${ic('user')}表情頭像<span class="n">依外觀階段切換；目前 repo 的 face_f_normal 白色居家服版只是五官參考、待重做，正式版必須是鼠尾草綠睡衣</span></div>
+  <div class="ptitle">${ic('user')}表情頭像<span class="n"></span></div>
   <div class="grid g5 face">${faces.map(a => assetCard(a, { noNode: true })).join('')}</div>
   <div class="box" style="margin-top:14px"><b style="font-size:13px">表情使用場合（依劇情編排，正式遊戲已照此切換）</b>
   <ul class="rules" style="margin-top:6px">
