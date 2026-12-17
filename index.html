@@ -488,9 +488,12 @@ body[data-gmode="decide"] #panel,body[data-gmode="search"] #panel{min-height:0}
 .chip{outline:none!important}
 #chips>*:not(.chip){border:none!important;background:none!important;box-shadow:none!important}
 
-.chip.navc::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%2337e6ff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8 L26 24 L10 40'/%3E%3Cpath d='M24 8 L40 24 L24 40' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/34px 34px no-repeat;filter:drop-shadow(0 0 6px rgba(55,230,255,.9))}
+.chip.navc::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23ffb020' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 8 L26 24 L10 40'/%3E%3Cpath d='M24 8 L40 24 L24 40' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") center/34px 34px no-repeat;filter:drop-shadow(0 0 6px rgba(255,176,32,.95))}
 .chip[data-label="到陽台"]{width:64px;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23aee6ff' stroke-width='4'/%3E%3Cg fill='%23cfefff'%3E%3Cpath d='M42 12 L58 12 L50 26 Z'/%3E%3Cpath d='M42 88 L58 88 L50 74 Z'/%3E%3Cpath d='M12 42 L12 58 L26 50 Z'/%3E%3Cpath d='M88 42 L88 58 L74 50 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;border:none;box-shadow:0 0 18px rgba(87,183,255,.55)}
 .chip[data-label="到陽台"]::before{content:none}
+
+.chip{width:56px;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23aee6ff' stroke-width='4'/%3E%3Cg fill='%23cfefff'%3E%3Cpath d='M42 12 L58 12 L50 26 Z'/%3E%3Cpath d='M42 88 L58 88 L50 74 Z'/%3E%3Cpath d='M12 42 L12 58 L26 50 Z'/%3E%3Cpath d='M88 42 L88 58 L74 50 Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;border:none;box-shadow:0 0 16px rgba(87,183,255,.55)}
+.chip.navc{background:none;box-shadow:none}
 </style>
 </head>
 <body><script>
@@ -2963,12 +2966,12 @@ var qrcode = function() {
 var BED=[65,90],DOOR=[240,110],CORR=[300,110],STA=[400,65];
 var B1R='你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。',B1W='現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。',B3R='你躲進沒有對外窗的浴室關上門，不耐高溫的塑膠門很快變形，濃煙不斷從門下的通風口湧入。密閉的浴室既擋不住火煙，也沒辦法向外界求救。',B3W='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。',B2W='開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。',B4R='你走進去，才剛下降到 3 樓，燈光突然熄滅，艙門再也打不開。濃煙順著電梯井灌進來，你在漆黑裡嗆咳發抖，直到消防員撬開門把你救出送醫。火災時電力隨時中斷，搭乘只會把自己困在濃煙井裡。',B4W='火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。',B5R='你轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。',B5W='濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。',B6R='聽到警報聲停止，你誤以為火已經滅了，沒先感應溫度就伸手扯開毛巾，拉開鐵門查看，積聚的高溫濃煙瞬間灌進屋內！',B6W='警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不拆縫開門，退到陽台持續呼救。';
 var NODES={
-n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。',good:0,
+n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。',good:0,
  opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[105,60],sm:60,res:'你抓起手機，拿了鑰匙，立刻打開房門。',why:'聽到警報立刻行動，只帶求救用的手機和開門用的鑰匙。財物可以事後再補，火場也不要花時間找濕毛巾，濕毛巾擋不住有毒濃煙。'}],
- rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2}]},
-  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。浴室要穿過陽台才到',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2}]},
-  balcony:{title:'陽台',img:'P9',goal:'陽台連著浴室；這裡沒有東西可拿',items:[{nav:'bath',label:'到浴室',t:2},{nav:'living',label:'回客廳',t:2}]},
-  bath:{title:'浴室',img:'B1',goal:'浴室只通陽台，要原路走回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'balcony',label:'回陽台',t:2}]}}},
+ rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{id:'wallet',label:'錢包（書桌）',t:8,sm:6,mis:1},{nav:'living',label:'走出房間，到客廳',t:2},{nav:'bath',label:'到浴室',t:2}]},
+  living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'balcony',label:'到陽台',t:2}]},
+  balcony:{title:'陽台',img:'P9',goal:'陽台只通客廳；這裡沒有東西可拿',items:[{nav:'living',label:'回客廳',t:2}]},
+  bath:{title:'浴室',img:'B1',goal:'浴室從臥室進出，要原路走回臥室',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'bed',label:'回臥室',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是繼續睡？',good:0,
  opts:[
  {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',via:[],to:[105,60],sm:60,res:'你立刻掀開棉被起身，聽見走廊上的警報聲越來越清楚。',why:'聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。'},
@@ -3027,7 +3030,7 @@ var CHIP_AT={
  'n0s:bed:phone':[80,68],'n0s:bed:wallet':[32,84],'n0s:bed:nav:living':[48,49],
  'n0s:living:key':[25,54],'n0s:living:nav:balcony':[8,50],'n0s:living:nav:bed':[92,50],'n0s:living:_leave':[56,44],
  'n0s:balcony:nav:bath':[11,50],'n0s:balcony:nav:living':[89,50],
- 'n0s:bath:towel':[49,65],'n0s:bath:nav:balcony':[89,50],
+ 'n0s:bath:towel':[49,65],'n0s:bath:nav:bed':[89,50],'n0s:bed:nav:bath':[8,50],
  /* 搜尋 n3t 塞縫 */
  'n3t:seal_all':[50,79],'n3t:bath_hide':[10,50],'n3t:_leave':[58,43],
  /* 抉擇 decide（節點:選項label） */
@@ -3955,7 +3958,7 @@ function exSent(){EXHEAD='睡前';facePhaseSet('pajama');faceSet('normal');
  exRender('e_msg','睡前訊息','語音訊息傳出去了。幾秒後，媽媽回了一個「我也愛你，早點睡」的貼圖。你笑了笑，把手機放下，閉上眼睛……',[]);
  locked=true;chipsEl.innerHTML='';setTimeout(function(){locked=false;exStage3()},2800)}
 function exStage3(){EXHEAD='';
- NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室只和陽台相連。你的手只能拿得動 3 樣東西。';
+ NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
 var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg'};
