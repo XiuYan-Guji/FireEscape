@@ -2269,7 +2269,7 @@ window.addEventListener('resize', () => curTab === 'map' && drawWires());
 window.addEventListener('load', () => {
   ['game', 'art', 'anim', 'audio'].forEach(l => { const v = load('l-' + l); setLayer(l, v == null ? (l === 'game' || l === 'art') : v === '1'); });
   hydrate(); renderAll();
-  const t = (location.hash || '').slice(1) || 'map';
+  const t = 'map';
   showTab(['map', 'char', 'art', 'review', 'game'].includes(t) ? t : 'map') // default overview
 // ? t : 'review');
   requestAnimationFrame(() => { drawWires(); fitAll(); });
