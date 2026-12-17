@@ -366,9 +366,9 @@ table.xsheet td.file,table.xsheet td:nth-child(2),table.xsheet td:nth-child(3),t
 .gp-chip::after{content:attr(data-label);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%) translateY(4px);white-space:nowrap;padding:4px 12px;font-size:15px;line-height:1.5;color:#dff2ff;background:rgba(6,18,32,.88);border:1px solid rgba(87,183,255,.65);border-radius:999px;opacity:0;pointer-events:none;transition:.18s}
 .gp-chip:hover::after,.gp-chip.cur::after{opacity:1;transform:translateX(-50%)}
 @keyframes gpBluePulse{0%,100%{box-shadow:0 0 10px rgba(87,183,255,.55),0 0 24px rgba(87,183,255,.25),inset 0 0 10px rgba(87,183,255,.35)}50%{box-shadow:0 0 18px rgba(87,183,255,.95),0 0 40px rgba(87,183,255,.5),inset 0 0 16px rgba(87,183,255,.6)}}
-.gp-flip{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;width:34cqw;height:34cqw;max-width:429px;max-height:429px;pointer-events:none;text-align:center}
+.gp-flip{display:none;position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;width:34cqw;height:34cqw;max-width:429px;max-height:429px;pointer-events:none;text-align:center}
 .gp-flip svg{width:100%;height:100%;overflow:visible}
-.gp-flip .outer{transform-origin:center;animation:gpShrink 2.6s ease-in-out infinite}
+.gp-flip.play{display:block}.gp-flip.play .outer{transform-origin:center;animation:gpShrink 2.6s ease-in-out 1 forwards}
 .gp-flip .lab{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;color:#dff2ff;font-size:16px;font-weight:700;text-shadow:0 2px 8px #000;letter-spacing:.15em}
 @keyframes gpShrink{0%{transform:scale(1);opacity:.95}70%{transform:scale(.352);opacity:1}100%{transform:scale(.352);opacity:0}}
 .gp-scap{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:1.2cqw 1.6cqw 2.8cqw;background:linear-gradient(transparent,rgba(0,0,0,.88) 35%);font-family:'Noto Serif TC','Songti TC',serif;font-size:21px;font-size:2.12cqw;line-height:1.75;color:#f2ece0;pointer-events:none}
@@ -1739,7 +1739,7 @@ function gameStageHtml(a, src, opt) {
     const bg = (bgA && srcOf(bgA)) || ('img/' + bgFile);
     const ap = appearanceOf(a);
     const rpgChipPos = [[24, 38], [76, 38], [24, 54], [76, 54]];
-    const choices = (ui.chips || []).slice(0, 4).map((c, i) => `<div class="gp-chip${i === 0 ? ' cur' : ''}" data-label="${esc(c[1])}" style="left:${rpgChipPos[i][0]}%;top:${rpgChipPos[i][1]}%"><b>${esc(c[0])}</b><small>鍵盤 ${'ASDF'[i]}</small><span class="lb">${esc(c[1])}</span></div>`).join('');
+    const choices = (ui.chips || []).slice(0, 4).map((c, i) => `<div class="gp-chip${i === 0 ? ' cur' : ''}" data-label="${esc(c[1])}" onclick="var f=this.parentElement.querySelector('.gp-flip');if(f){f.classList.remove('play');void f.offsetWidth;f.classList.add('play');setTimeout(()=>f.classList.remove('play'),2700)}" style="left:${rpgChipPos[i][0]}%;top:${rpgChipPos[i][1]}%"><b>${esc(c[0])}</b><small>鍵盤 ${'ASDF'[i]}</small><span class="lb">${esc(c[1])}</span></div>`).join('');
     const flipHtml = `<div class="gp-flip"><svg viewBox="0 0 572 572"><circle cx="286" cy="286" r="88" fill="none" stroke="rgba(87,183,255,.45)" stroke-width="5"/><circle class="outer" cx="286" cy="286" r="250" fill="none" stroke="#57b7ff" stroke-width="10"/></svg><div class="lab">右轉門把</div></div>`;
     return `<div class="gp-stage gp-stage-rpg"><div class="gp-rpg">
       ${bg ? `<img class="bg" src="${bg}" alt="" onerror="this.style.display='none'">` : ''}<div class="shade"></div>
@@ -1756,7 +1756,7 @@ function gameStageHtml(a, src, opt) {
   const bgSrc = isOverlay ? ((bgAsset && srcOf(bgAsset)) || 'img/' + bgFile2) : src;
   const chipPos = [[24, 38], [76, 38], [24, 54], [76, 54]];
   const chips = (ui.chips || []).slice(0, 4).map((c, i) =>
-    `<div class="gp-chip${i === 0 ? ' cur' : ''}" data-label="${esc(c[1])}" style="left:${chipPos[i][0]}%;top:${chipPos[i][1]}%"><b>${esc(c[0])}</b><small>鍵盤 ${'ASDF'[i]}</small><span class="lb">${esc(c[1])}</span></div>`).join('');
+    `<div class="gp-chip${i === 0 ? ' cur' : ''}" data-label="${esc(c[1])}" onclick="var f=this.parentElement.querySelector('.gp-flip');if(f){f.classList.remove('play');void f.offsetWidth;f.classList.add('play');setTimeout(()=>f.classList.remove('play'),2700)}" style="left:${chipPos[i][0]}%;top:${chipPos[i][1]}%"><b>${esc(c[0])}</b><small>鍵盤 ${'ASDF'[i]}</small><span class="lb">${esc(c[1])}</span></div>`).join('');
   let faceHtml = '';
   if (a && a.kind === 'face') faceHtml = `<div class="gp-face"><img src="${src}" alt=""></div>`;
   else if (ui.face && !(a && a.kind === 'char')) faceHtml = `<div class="gp-face"><img src="${faceSrcFor(ui.face)}" alt="" ${ui.face === 'normal' ? 'onload="guardWhiteNormal(this)"' : ''} onerror="this.parentNode.style.display='none'"></div>`;
