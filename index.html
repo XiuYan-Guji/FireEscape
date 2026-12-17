@@ -3868,7 +3868,7 @@ var BBP=[
 var HINT=''; /* 不直接告訴玩家玩法：只用藍光圈提示可互動處 */
 function exBoard(cap){
  exRender('e1','一樓公布欄',cap||'公布欄上貼著好幾張紙。',[]);
- var L=[{x:200,y:300,w:300,h:380,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
+ var L=[{x:656,y:350,w:300,h:380,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
   {x:1230,y:430,w:80,h:120,label:'電梯',go:function(){EXHEAD='';exElev()}}];
  exHot(L,HINT,{hl:true})}
 /* 通用「熱點＋發光邊框」：list 每項 {x,y,w,h}（1920×1080 圖片座標）＋ go；ex:1 為返回鈕。所有場景圖共用 */
