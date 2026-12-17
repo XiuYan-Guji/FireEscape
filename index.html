@@ -3038,7 +3038,7 @@ var CHIP_AT={
  'n1:感受溫度':[46,35],'n1:直接開門':[58,44],
  'n2c:只把門拉開一條細縫，觀察走廊':[60,44],'n2c:直接拉開':[48,35],
  'n3o:按電梯，快一點下去':[11,54],'n3o:往逃生門':[56,46],
- 'n4o:往下衝':[76,72],'n4o:退回 5 樓':[28,49],'n4o:往樓上跑，到頂樓去':[92,62],
+ 'n4o:憋氣往下衝，硬闖濃煙':[82,72],'n4o:立刻轉身，退回 5 樓住處，關門塞縫':[28,49],'n4o:往樓上跑，到頂樓去':[54,45],
  'n3s:拿起手機撥打 119，說清楚地址和樓層':[50,68],'n3s:不打電話，先等等看':[24,50],
  'n4s:先用手背隔著門板測溫，很燙就不開，退到陽台呼救':[41,58],'n4s:以為火滅了，拆掉毛巾開門看看':[50,82],
  'n5s:關上落地窗，抓穩欄杆，等雲梯':[62,55],'n5s:不關窗，就站在陽台上等':[11,50]
@@ -3961,7 +3961,7 @@ function exStage3(){EXHEAD='';
  NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg'};
+var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P6_heavy:'testimg/P6_heavy.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg'};
 function setScene(id,title){curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
   var vf=null;
@@ -4059,7 +4059,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){ch+='<div class="chip key-act" data-label="'+(o.short||o.label)+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span></div>'});chipsEl.innerHTML=nokb(ch);
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){ch+='<div class="chip key-act'+(o.nav?' navc':'')+'" data-label="'+(o.short||o.label)+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span></div>'});chipsEl.innerHTML=nokb(ch);
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -4199,7 +4199,7 @@ function perfectCheck(){var sum=0,cn=0;hist.forEach(function(h){if(h.node.search
 /* 第 6 頁（3 樓樓梯間）：濃煙擋住往下路線，往下嘗試會被濃煙逼退、強制退回 5 樓（雙結局版：不再有自行逃出 E1） */
 function prepP6(){var g=perfectCheck(),n=NODES.n4o;if(!n.all)n.all=n.opts.slice();n.kind='cover3';n.q='要往哪裡逃？';n.opts=n.all.slice();n.opts.forEach(function(x,i){x.at=[[22,38],[78,38],[50,56]][i]});var o=n.opts;lastGate=g;
 function set(i,p){for(var k in p)o[i][k]=p[k]}
-n.img='P6';n.scene='才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，完全遮住視線。前方什麼都看不見，往下不能走了。';n.good=1;
+n.img=(ST.s>200?'P6_heavy':ST.s>120?'P6':'P6_light');o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene='才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，完全遮住視線。前方什麼都看不見，往下不能走了。';n.good=1;
 set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'delay',f:0.70,next:'n3t',sm:190,res:'你才往下踏了兩階，濃煙就嗆得你睜不開眼、連聲咳嗽，只能扶著扶手退回來，被濃煙逼回 5 樓，進家門把門關緊。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。往下被濃煙擋住，就立刻退回室內關門避難。'});
 set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你立刻停下，轉身退回 5 樓。進了家門，你把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'});
 if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}}
