@@ -754,7 +754,7 @@ n0s:{title:'臥室',search:true,mustKey:true,scene:'大門鎖著，要先拿玄�
   bath:{title:'浴室',img:'B1',goal:'沾濕毛巾後直接回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'bed',label:'回臥室',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'半夜，刺耳的警報聲把你吵醒，空氣裡有焦味。要起身查看，還是先看手機？',good:0,
  opts:[
- {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',start:'living',via:[],to:[135,100],sm:60,res:'你立刻起身，警報聲越來越近。',why:'聽到警報不要當成誤報，立刻起身，才有時間逃生。'},
+ {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',start:'living',via:[],to:[135,100],sm:60,res:'你立刻起身衝出房間，手機還留在床上。警報聲越來越近。',why:'聽到警報不要當成誤報，立刻起身，才有時間逃生。'},
  {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b_lit',via:[],to:[100,100],sm:150,xs:6,res:'群組裡一直跳出「一樓起火、快逃」。你滑著訊息，回過神時火已燒到三樓。',why:'先看群組會吃掉逃生時間，火幾分鐘就能燒上三樓。先行動，到安全的地方再看消息。'},
  {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你又睡著了。警報停後你以為是誤報，一開門，濃煙就灌進來，你趕緊關門退回客廳。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你遲疑太久，警報停了以為是誤報，一開門濃煙就灌進來，你趕緊關門退回客廳。',why:'警報響了就立刻行動，不能當成誤報；沒測溫就開門會被嗆傷，嗆到要立刻關門塞縫。'}},
@@ -880,7 +880,7 @@ function setBit(t){var e=el('bts');if(e)e.textContent=t}
 function loadSeq(list,done,fail){var i=0,bad=[];(function nx(){if(i>=list.length){if(typeof boardReady!=='function'){return fail('boardReady 不存在。請確認 bitlib 資料夾和這個檔案放在同一層。沒載到：'+bad.join(', '))}return done(bad)}var s=document.createElement('script'),n=list[i++],fin=false,nm=n.split('/').pop();var tm=setTimeout(function(){if(fin)return;fin=true;bad.push(nm);try{log('逾時 '+nm)}catch(e){}nx()},15000);try{el('st').textContent='載入中 '+i+'／'+list.length+'：'+nm}catch(e){}s.src=n;s.onload=function(){if(fin)return;fin=true;clearTimeout(tm);try{log('載入 '+nm)}catch(e){}nx()};s.onerror=function(){if(fin)return;fin=true;clearTimeout(tm);bad.push(nm);try{log('失敗 '+nm)}catch(e){}nx()};document.head.appendChild(s)})()}
 function connectBit(id){if(!id){setBit('請先輸入裝置 ID');return}lsSet('fire_dev',[id]);setBit('載入中…');
  loadSeq(BIT_JS,function(){setBit('連線中…（請確認板子已開機並連上 Wi-Fi）');
-  var tm=setTimeout(function(){setBit('還沒連上。請確認裝置 ID 與 Wi-Fi，或先用鍵盤玩')},20000);
+  var tm=setTimeout(function(){setBit('還沒連上。請確認裝置 ID 與 Wi-Fi，或請工作人員協助')},20000);
   try{boardReady({board:'Bit',device:id,transport:'mqtt'},function(board){clearTimeout(tm);board.samplingInterval=100;
    if(typeof getPullupButton!=='function'){try{log('找不到 getPullupButton')}catch(e){}throw new Error('getPullupButton 不存在')}var a=getPullupButton(board,35),b=getPullupButton(board,27);
    /* 感光改由第二塊板子（左側）負責，第一塊不再讀光感 */
@@ -888,7 +888,7 @@ function connectBit(id){if(!id){setBit('請先輸入裝置 ID');return}lsSet('fi
    try{var mpu=(typeof getMPU9250==='function')?getMPU9250(board):new webduino.module.MPU9250(board);try{mpu.setDetectTimeType&&mpu.setDetectTimeType(1)}catch(e){}
     mpu.on(webduino.module.MPU9250Event.ACCELEROMETER_MESSAGE,function(x,y,z){tiltFeed(x,y,z)});FLIP.on=true}catch(e){FLIP.on=false}
    setBit('已連線：'+id+'（板子立好、A／B 面向玩家，按「設定靜止姿勢」）')})}catch(e){clearTimeout(tm);setBit('連線失敗，改用鍵盤')}},
-  function(){setBit('載入失敗（需要網路），改用鍵盤')})}
+  function(){setBit('載入失敗（需要網路），請工作人員協助')})}
 /* ===== 第二塊 Web:Bit：門把模式（A 鍵＝右門）===== */
 function DM(){if(KEYMODE)return false;var e=el('dmode');if(e)lsSet('fire_dmode',[e.checked?'1':'0']);return e?e.checked:lsGet('fire_dmode')[0]==='1'}
 function setBit2(t){var e=el('bts2');if(e)e.textContent=t}
@@ -1023,6 +1023,7 @@ function sealRing(fill,label){
 /* 門把右轉觸發選擇與切換：轉完要回到起始位置（< FLIP_BACK）才能再選 */
 setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore')){if(mode!=='search')flipRing(null);return}if(mode==='decide'&&mOf(NODES[curId]).indexOf('R')<0){flipRing(null);return}if(CHKMODE)return;if(CSMODE){if(flipRingTick(350,'右轉門把・切換')){FLIP.armed=false;flipRing(null);csRot((CSF+1)%CHARS.length)}return}if(BBMODE){if(flipRingTick(350,'右轉門把・移動')){FLIP.armed=false;flipRing(null);bbMove(1)}return}
   if(flipRingTick(600,'右轉門把・保持住')){FLIP.armed=false;flipRing(null);choiceT=FLIP.since;PICKSRC='flip';pick(mode==='decide'?mOf(NODES[curId]).indexOf('R'):1);PICKSRC=''}},50);
+setInterval(function(){if(mode==='end'&&FLIP.on&&!KEYMODE&&window.END_SKIP&&flipRingTick(400,'右轉門把・繼續')){FLIP.armed=false;flipRing(null);END_SKIP()}},50);
 setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(mode!=='search'||locked||!FLIP.on||KEYMODE)return;if(flipRingTick(400,'右轉門把・切換')){FLIP.armed=false;flipRing(null);searchMove(1)}},50);
 function heldAny(){return !!(HELD.A||HELD.B||HELD.A2||HELD.ka||HELD.ks||HELD.tilt)}
 function btDark(){if(KEYMODE)return true;var u=false;['L','R'].forEach(function(sd){var a=BTS[sd].a;if(a!=null&&a>=0.12)u=true});return !BT.on||!u}
@@ -1092,10 +1093,10 @@ function voiceGate(next){mode='body';chipsEl.innerHTML='';try{setScene('P9','陽
     beep(880,0.12,0.04);setTimeout(function(){beep(1175,0.2,0.04)},120);
     el('vgp').textContent='樓下的人聽見你了！';el('vgb').style.width='100%';
     setTimeout(function(){if(mode==='body')next()},1100)}
-  GSKIP=function(){fin('按 S 鍵跳過')};VSIM=function(){fin('鍵盤')};micFloat('模擬呼救（鍵盤 V）',KEYMODE?'跳過（鍵盤 S）':'跳過（工作人員用）',function(){fin('模擬呼救')},function(){fin('跳過')});
+  GSKIP=function(){fin('按 S 鍵跳過')};VSIM=function(){fin('鍵盤')};micFloat('模擬呼救',KEYMODE?'跳過':'跳過（工作人員用）',function(){fin('模擬呼救')},function(){fin('跳過')});
   iv=setInterval(function(){if(mode!=='body'||done){micFloatClear();clearInterval(iv);return}
     var b=el('vgb');if(b){b.style.width=Math.round(MIC.level)+'%';b.style.background=MIC.level>=VOICE.loud?'#f2c14e':'#4caf50'}
-    if(!MIC_ON)el('vgs').textContent='麥克風目前關閉：請按鍵盤 V（或下方按鈕）代替大聲呼救。';else if(!MIC.ok)el('vgs').textContent=MIC.trying?'正在開啟麥克風……':'麥克風沒有開啟（請允許麥克風權限）。工作人員可按「跳過」。';
+    if(!MIC_ON)el('vgs').textContent='麥克風目前關閉：請按下方按鈕代替大聲呼救。';else if(!MIC.ok)el('vgs').textContent=MIC.trying?'正在開啟麥克風……':'麥克風沒有開啟（請允許麥克風權限）。工作人員可按「跳過」。';
     if((performance.now()-t0)/1000>VOICE.timeout&&!el('vgh').textContent)el('vgh').textContent='提示：試試大聲喊「救命」或「我在這裡」。'},80);
   if(!MIC_ON)return;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1143,7 +1144,7 @@ function doorGate(kind,nodeT0,next){mode='body';chipsEl.innerHTML='';
   if(cov)hold+=dt;else hold=Math.max(0,hold-dt*2);
   el('dgb').style.width=Math.min(100,hold/DOOR_HOLD*100)+'%';
   if(rem<0){if(!over){over=true;addSmoke(18);facePhaseSet('soot');faceSet('cough');cough();el('dgp').textContent=open?'來不及了！門開著，煙灌進來了，快蓋住面板！':'來不及了！門還沒關上，煙灌進來了，快蓋住面板！'}overT+=dt;addSmoke(6*dt)}
-  el('dgs').textContent=(useKey&&!DM()&&!KEYMODE?'環境太暗，偵測不到蓋住。請改成：按住板子上的 A 或 B 鍵（鍵盤 A 或 S）滿 3 秒。｜':'')+(BT.on&&!DM()?(btInfo()+'｜'):'')+(cov?'偵測到動作':'還沒有動作')+'｜已累計 '+hold.toFixed(1)+' 秒'+(!BT.on&&BT.n===0&&!BK&&!DM()&&!KEYMODE&&rem<LIMIT-3?'　沒有收到板子資料，可按住 C 鍵，或請工作人員按「跳過」。':'');
+  el('dgs').textContent=(useKey&&!DM()&&!KEYMODE?'環境太暗，偵測不到蓋住。請改成：按住板子上的 A 或 B 鍵滿 3 秒。｜':'')+(BT.on&&!DM()?(btInfo()+'｜'):'')+(cov?'偵測到動作':'還沒有動作')+'｜已累計 '+hold.toFixed(1)+' 秒'+(!BT.on&&BT.n===0&&!BK&&!DM()&&!KEYMODE&&rem<LIMIT-3?'　沒有收到板子資料，可按住 C 鍵，或請工作人員按「跳過」。':'');
   if(hold>=DOOR_HOLD||overT>=6)finish(hold>=DOOR_HOLD,hold>=DOOR_HOLD?(BK?'按住 C 鍵滿 3 秒':(byKey?'按住按鍵滿 3 秒':'偵測到蓋住滿 3 秒')):'超時 6 秒自動放行，沒有偵測到動作')},50)}
 /* ===== 濃煙值（0～100）：選錯、猶豫、開關門來不及都會升高。越高，畫面越紅、越模糊，滿了就會被嗆暈 ===== */
 var smoke=0,smokeV=0,coughMark={},coughT=-9999,dying=false,tickLast=0,lastFilter='';
@@ -1670,7 +1671,7 @@ function exHot(L,head,opt){
  var d=document.createElement('div');d.id='bbd';if(opt&&opt.hl)d.className='hl';d.innerHTML=h;stage.appendChild(d);
  var xb=d.querySelector('.exbtn');if(xb)xb.onclick=function(){if(BBMODE)bbBack()};d.querySelectorAll('.pp').forEach(function(e){e.onclick=function(){if(!BBMODE)return;var i=+e.getAttribute('data-i');mousePick('hot',i,function(){BB.sel=i;bbConfirm()},function(){BB.sel=i;bbApply()})}});
  bbApply();idleArm()}
-function bbApply(){var d=el('bbd');if(!d||!BB)return;d.querySelectorAll('.pp').forEach(function(e){var i=+e.getAttribute('data-i');e.classList.toggle('sel',i===BB.sel);e.classList.toggle('rd',!!BB.rd[i])});d.querySelectorAll('.mk').forEach(function(e){var i=+e.getAttribute('data-i');e.classList.toggle('on',i===BB.sel&&!BB.zoom&&!BB.rd[i])})}
+function bbApply(){var d=el('bbd');if(!d||!BB)return;firstHint();d.querySelectorAll('.pp').forEach(function(e){var i=+e.getAttribute('data-i');e.classList.toggle('sel',i===BB.sel);e.classList.toggle('rd',!!BB.rd[i])});d.querySelectorAll('.mk').forEach(function(e){var i=+e.getAttribute('data-i');e.classList.toggle('on',i===BB.sel&&!BB.zoom&&!BB.rd[i])})}
 function bbMove(k){if(BBMODE&&BB&&BB.zoom){beep(520,0.05,0.025);bbPage(BB.zi+(k>0?1:-1));return}if(!BBMODE||!BB)return;var n=BB.list.length;if(!n)return;if(n===1&&!BB.exit){bbConfirm();return}var s0=BB.sel;do{BB.sel=(BB.sel+k+n)%n}while(BB.rd[BB.sel]&&BB.sel!==s0);beep(520,0.05,0.025);bbApply()}
 function bbConfirm(){if(!BBMODE||!BB)return;if(performance.now()<TRANS_LOCK_UNTIL)return;TRANS_LOCK_UNTIL=performance.now()+650;if(BB.zoom){if(BB.zi<BBP.length-1){beep(660,0.05,0.03);bbPage(BB.zi+1)}else bbUnzoom();return}var p=BB.list[BB.sel];if(!p||BB.rd[BB.sel])return;BB.rd[BB.sel]=1;p.go();for(var q=0;q<BB.list.length;q++){if(!BB.rd[q]){BB.sel=q;break}}bbApply()}
 function bbBack(){if(!BBMODE||!BB)return;if(BB.zoom){bbUnzoom();return}if(BB.exit){BBMODE=false;var d=el('bbd');if(d)d.remove();beep(440,0.06,0.03);BB.exit.go()}else bbConfirm()}
@@ -1826,7 +1827,7 @@ var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],
 function sealN(){return SR.done.seal_all?2:0}
 function searchCap(extra){sCap.textContent=extra||''}
 function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
-function searchRender(){var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
+function searchRender(){firstHint();var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'用鑰匙開大門，離開':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
  its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+((o.nav||o.hide)?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span></div>';
   h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
@@ -1846,7 +1847,7 @@ function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance
   if(o.cat){if(len>=2){searchCap('手上拿不下了，先放下一樣東西。');beep(220,0.1,0.03);return}INV.cap=2}
   else if(len>=INV.cap){if(o.must&&hasCat){invDel('cat');INV.cap=3;msg='你雙手不夠用，只好放下麻糬。'}else{searchCap('手上拿不下了，先放下一樣東西。');beep(220,0.1,0.03);return}}
   invAdd(o.id);t0-=(o.t||0)*1000;if(o.mis)SR.mis++;if(o.cat)SR.cat=true;
-  msg=msg||('你拿起了'+o.label.split('（')[0]+((o.t||0)>3?'，花了不少時間。':'。'));if(o.cat)faceSet('worried')}
+  msg=msg||('你拿起了'+o.label.split('（')[0]+((o.t||0)>3?'，花了不少時間。':'。')+(window._fp?'':'拿了就不能放回去。'));window._fp=1;if(o.cat)faceSet('worried')}
  SR.acts++;if(SR.acts>=3&&!SR.smokeOn){SR.smokeOn=true;faceSet('worried');msg+='　你忽然聞到更濃的焦味，煙開始從門縫滲進來了。'}
  if(SR.smokeOn&&!has&&o.sm){addSmoke(o.sm);doShake()}
  beep(660,0.05,0.03);(function(){var L=n.items,k=0;for(;k<L.length;k++){if(L[k].nav||!(INV.items.indexOf(L[k].id)>=0||SR.done[L[k].id]))break}SR.cur=k<L.length?k:L.length})();searchRender();searchCap(msg)}
@@ -1896,6 +1897,7 @@ function finishSearch(n,o,dt,timeout){var q=o.q;sfxResult(o);mode='result';var f
 var IDLE_T1=null,IDLE_T2=null;
 function ghintEl(){var g=el('ghint');if(!g){g=document.createElement('div');g.id='ghint';g.innerHTML='<svg viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg"><circle cx="34" cy="38" r="17" fill="none" stroke="#57b7ff" stroke-width="3"/><circle cx="34" cy="38" r="17" fill="rgba(87,183,255,.35)"/><circle cx="86" cy="38" r="17" fill="none" stroke="#57b7ff" stroke-width="3"/><path d="M22 12a16 16 0 0 1 22 2" fill="none" stroke="#dff2ff" stroke-width="3" stroke-linecap="round"/><path d="M46 6l-1 9-8-4z" fill="#dff2ff"/></svg>';stage.appendChild(g)}return g}
 function idleDisarm(){clearTimeout(IDLE_T1);clearTimeout(IDLE_T2);if(chipsEl)chipsEl.classList.remove('hint1');stage.classList.remove('hint1');var g=el('ghint');if(g)g.classList.remove('on')}
+function firstHint(){if(window._fh)return;window._fh=1;var d=document.createElement('div');d.id='fhint';d.style.cssText='position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:40;background:rgba(20,14,10,.88);color:#ffe9b8;border:2px solid #aee6ff;border-radius:14px;padding:12px 26px;font-size:26px;font-weight:700;pointer-events:none;transition:opacity .6s';d.textContent='右轉門把：切換目標　｜　遮住任一孔：確定';stage.appendChild(d);setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},700)},6000)}
 function idleArm(){idleDisarm();IDLE_T1=setTimeout(function(){if(chipsEl)chipsEl.classList.add('hint1');stage.classList.add('hint1')},6000);IDLE_T2=null}
 document.addEventListener('pointerdown',function(){if(mode==='decide'||mode==='search'||BBMODE)idleArm()});
 document.addEventListener('keydown',function(){if(mode==='decide'||mode==='search'||BBMODE)idleArm()});
@@ -2070,7 +2072,8 @@ function dead(o){mode='dead';alarmOff();bgmStop();doneMark();view('none');record
 /* 結局：有 end_escape / end_rescue / end_jump 的場景圖或影片就顯示（影片播一次，停在最後一格）；沒有就只顯示文字 */
 function hasScene(id,cb){cb(!!SCENE_IMG[id])}
 var END='';
-function ending(kind){var clean=!hist.some(function(h){return (h.node===NODES.n1||h.node===NODES.n3t)&&h.opt.q==='bad'});if(kind==='rescue'&&!clean)kind='E4';
+var ESC_SEC=0;function escTxt(t){t=Math.max(0,Math.round(t));return t>=60?Math.floor(t/60)+' 分 '+(t%60)+' 秒':t+' 秒'}
+function ending(kind){ESC_SEC=Math.round((performance.now()-ALARM_T0)/1000);var clean=!hist.some(function(h){return (h.node===NODES.n1||h.node===NODES.n3t)&&h.opt.q==='bad'});if(kind==='rescue'&&!clean)kind='E4';
  END=(kind==='rescue'?'E2':'E4');try{immReset();fxPlay('letterbox');fxPlay({E2:'sos',E4:'fade'}[END]||'fade');proStopParticles()}catch(e){}
  if(END==='E4'){facePhaseSet('soot');faceSet('pain')}else{facePhaseSet('rescued');faceSet(FACE_WAS_SOOT?'relieved':'normal')}
  mode='end';[function(){cgUnlock(END)},clearSave,bgmStop,doneMark,function(){sfxEnding(END)},alarmOff,function(){chipsEl.innerHTML=''},function(){view('none')},function(){record(({E2:'獲救',E4:'受傷送醫'})[END])}].forEach(function(f){try{f()}catch(e){try{console.error('ending',e)}catch(_){}}});
@@ -2085,11 +2088,11 @@ function ending(kind){var clean=!hist.some(function(h){return (h.node===NODES.n1
  function txt(dim){if(!alive())return;sCap.textContent='';
   if(dim){var dm=el('enddim');if(!dm){dm=document.createElement('div');dm.id='enddim';stage.appendChild(dm)}requestAnimationFrame(function(){requestAnimationFrame(function(){dm.style.opacity=1})})}
   setTimeout(function(){if(!alive())return;var et=el('endtxt');if(!et){et=document.createElement('div');et.id='endtxt';stage.appendChild(et)}et.textContent=t;try{twPlay('endt',[et])}catch(e){}setTimeout(go2,ENDREAD+t.length*110)},dim?1300:0)}
- var endStage=0;function endSkip(){if(!alive())return;if(endStage===0){endStage=1;txt(true)}else if(endStage===1){endStage=2;go2()}}document.addEventListener('pointerdown',endSkip,true);
+ var endStage=0;window.END_SKIP=function(){endSkip()};function endSkip(){if(!alive())return;if(endStage===0){endStage=1;txt(true)}else if(endStage===1){endStage=2;go2()}}document.addEventListener('pointerdown',endSkip,true);
  hasScene('end_'+END,function(has){if(!alive())return;
   if(has){var sb2=el('stbar');if(sb2)sb2.style.visibility='hidden';view('stage');stage.classList.remove('zoom');setScene('end_'+END,title);sVid.loop=false;sCap.textContent='';P.classList.add('ovend');P.style.visibility='hidden';show('');var vDone=false;function vGo(){if(vDone||!alive())return;vDone=true;txt(true)}sVid.onended=vGo;sVid.onerror=vGo;setTimeout(vGo,ENDCG+2000)}
   else{var sb3=el('stbar');if(sb3)sb3.style.visibility='hidden';view('stage');stage.classList.remove('zoom');P.classList.add('ovend');P.style.visibility='hidden';show('');txt(true)}})}
-var ENDSEQ=0,ENDCG=3000,ENDREAD=2500;   // CG 單獨呈現毫秒數；文字顯示後，額外停留毫秒數（另加每字 0.11 秒）
+var ENDSEQ=0,ENDCG=1500,ENDREAD=2000;   // CG 單獨呈現毫秒數；文字顯示後，額外停留毫秒數（另加每字 0.11 秒）
 
 /* ===== 結局新聞（三種：死亡消息／住戶受訪／擔架送醫）===== */
 function placeOf(h){if(/頂樓/.test(h.opt.label))return'頂樓防火門前';if(/電梯/.test(h.opt.label))return'停在 3 樓的電梯內';var t=h.node.title;return /走廊/.test(t)?'走廊':/樓梯/.test(t)?'樓梯間':/客廳/.test(t)?'客廳':/陽台/.test(t)?'陽台':/大門/.test(t)?'大門附近':'臥室'}
@@ -2105,7 +2108,7 @@ function endNews(){mode='endnews';alarmOff();view('none');var t=tier(),last=hist
   tick='模擬新聞：情節為虛構　‧　火場絕對不搭電梯　‧　往下走逃生樓梯'}
  else if(t==='rescued'){bar='最新消息　消防救援';hd='5 樓住戶受困陽台　消防雲梯成功救出';
   ps=['現場畫面顯示，消防人員架起雲梯，從 5 樓陽台把一名住戶救了下來。住戶除了受到驚嚇，沒有明顯受傷。','消防人員表示，這名住戶沒有冒險穿越濃煙，而是退回住處、關門塞住門縫、撥打 119，並在陽台持續呼救，讓救援人員立刻看見她。',CAUSE,'消防人員提醒：逃不出去的時候，關門、塞縫、打 119、持續呼救，並且不要輕易跳樓。'];
-  tick='模擬新聞：情節為虛構　‧　逃不出去時，關門塞縫、打 119　‧　再危急也不要輕易跳樓'}
+  tick='模擬新聞：情節為虛構　‧　逃不出去時，關門塞縫、打 119'}
  else{bar='最新消息　傷患送醫';hd='住戶獲救後被擔架抬上救護車　吸入濃煙送醫';
   ps=['現場畫面顯示，一名住戶躺在擔架上，戴著氧氣面罩，被救護人員推上救護車，送往醫院救治。','消防人員說明，這名住戶雖然最後獲救，但逃生過程中選擇了不建議的做法：「'+cleanLabel(bad.opt.label)+'」，延誤了時間，吸入大量濃煙。',CAUSE,'消防人員提醒：'+bad.opt.why];
   tick='模擬新聞：情節為虛構　‧　獲救不代表沒事　‧　錯誤的選擇會讓你付出代價'}
@@ -2139,11 +2142,10 @@ function pickStep(i){selStep=i;var h=hist[i],ok=h.opt.q==='good',d=el('sd');
  if(!ok)t+='<p><span class="k">較佳做法</span>　<span class="best">'+cleanLabel(h.best.label)+'</span>　'+h.best.why+'</p>';
  d.innerHTML=t;d.className='open';el('sdx').onclick=function(){d.className='';selStep=-1;Array.prototype.forEach.call(document.querySelectorAll('.st'),function(b){b.classList.remove('on')})}}
 function summary(){mode='summary';view('none');ghostOn=false;anim=null;gAnim=null;var rows='',st=stats();
- hist.forEach(function(h,i){var ok=h.opt.q==='good';rows+='<button class="st" data-i="'+i+'"><span class="no">'+(i+1)+'</span><span class="tt">'+h.node.title+'</span><span class="lb">'+(h.hes?'（猶豫）':cleanLabel(h.opt.label))+'</span><span class="tm">'+h.dt.toFixed(1)+' 秒</span><span class="ok">'+(ok?'<span class="best">✓</span>':'<span class="you">✗</span>')+'</span></button>'});
- show('<div class="'+(hist.length>6?'sm':'')+'"><h2 style="margin-bottom:2px">你的行動軌跡</h2><p class="muted" style="margin:0">點選任一步，看詳細內容。</p>'
- +'<div class="cap"><b>分支探索率 '+branchRate().pct+'%</b><p style="margin:8px 0 0;font-size:18.8px">你已經看過 '+branchRate().seen+'／'+branchRate().total+' 種選擇後果。完美逃出只是一種結局——重玩一次，故意試試別的路線，看看會發生什麼事。</p></div>'
- +'<div class="tot2"><div><div class="muted">你做出了</div><div class="n">'+st.n+'</div><div class="muted">個選擇</div></div><div><div class="muted">平均判斷時間</div><div class="n">'+st.avg.toFixed(1)+'</div><div class="muted">秒（倒數 '+LIMIT+' 秒）</div></div><div><div class="muted">最佳解</div><div class="n best">'+st.bn+'／'+st.n+'</div><div class="muted">個選擇</div></div></div>'
- +rows+'<div class="row" style="justify-content:center;gap:14px;margin-top:16px"><button class="big" id="sumAgain">再玩一次</button><button class="big minor-act" id="sumTitle">回到標題</button></div></div>');
+ hist.forEach(function(h,i){var ok=h.opt.q==='good';rows+='<button class="st" data-i="'+i+'"><span class="no">'+(i+1)+'</span><span class="tt">'+h.node.title+'</span><span class="lb">'+(h.hes?'（猶豫）':cleanLabel(h.opt.label))+'</span><span class="tm">'+h.dt.toFixed(1)+' 秒</span></button>'});
+ show('<div class="'+(hist.length>6?'sm':'')+'"><h2 style="margin-bottom:2px">你的行動軌跡</h2>'
+ +'<div class="tot2"><div><div class="muted">你做出了</div><div class="n">'+st.n+'</div><div class="muted">個選擇</div></div><div><div class="muted">平均判斷時間</div><div class="n">'+st.avg.toFixed(1)+'</div><div class="muted">秒</div></div><div><div class="muted">本局逃生花了</div><div class="n">'+escTxt(ESC_SEC)+'</div><div class="muted">從半夜被吵醒算起</div></div></div>'
+ +rows+'</div>');
  Array.prototype.forEach.call(document.querySelectorAll('.st'),function(b){b.onclick=function(){pickStep(+b.getAttribute('data-i'))}});
  var sa=el('sumAgain'),stt=el('sumTitle');
  function sumReset(){document.body.removeAttribute('data-sm');document.body.removeAttribute('data-rp');document.body.dataset.gmode='';P.style.visibility='';locked=false;dying=false;hist=[];exInit()}
@@ -2152,24 +2154,19 @@ function summary(){mode='summary';view('none');ghostOn=false;anim=null;gAnim=nul
  }
 /* ===== 帶走你的火場紀錄：把遊玩紀錄壓成一小串文字放進網址，產生 QR code；手機掃描後開啟 result.html 顯示回顧、可下載，不需要伺服器 ===== */
 var ITL={key:'k',phone:'p',laptop:'l',cat:'c',towel:'t'};
-function qrPayload(){var cd={good:'g',delay:'d',bad:'b',fatal:'f'},parts=[END||'E4','f'+((lastGate&&lastGate.ok)?1:0),Math.floor(Date.now()/60000)];
+function qrPayload(){var cd={good:'g',delay:'d',bad:'b',fatal:'f'},parts=[END||'E4','f'+((lastGate&&lastGate.ok)?1:0)+'e'+ESC_SEC,Math.floor(Date.now()/60000)];
  hist.forEach(function(h){var n=h.node,k=nodeKey(n),idx;if(h.hes)idx=-2;else{var arr=n.all||n.opts;idx=arr.indexOf(h.opt);if(idx<0)idx=-1}
   var lb=h.opt.label||'',x='';
   if(k==='n0s'){Object.keys(ITEMS).forEach(function(i){if(lb.indexOf(ITEMS[i].name)>=0)x+=ITL[i]||''});if(/躲進浴室/.test(lb))x+='h'}
   if(k==='n3t'){if(/門縫/.test(lb))x+='d';if(/窗縫/.test(lb))x+='v';if(/還去拿/.test(lb))x+='m';if(/躲進浴室/.test(lb))x+='h'}
   parts.push(k+':'+idx+':'+(cd[h.opt.q]||'b')+':'+Math.round((h.dt||0)*10)+(x?':'+x:''))});
+ /* 本局路線：每步的路徑點（平面圖 480×300 座標，各兩碼 36 進位），步與步用 - 分隔，給紀錄頁畫「你的移動路線」 */
+ try{var b36=function(v){v=Math.max(0,Math.min(1295,Math.round(v)));return ('0'+v.toString(36)).slice(-2)};parts.push('R'+hist.map(function(h){return (h.path||[]).map(function(p){return b36(p[0])+b36(p[1])}).join('')}).join('-'))}catch(e){}
  return parts.join('~')}
 var PUBLIC_BASE='';/* 若要在自己電腦（localhost／file）上玩，也讓手機能掃：填成網站資料夾，例如 'https://帳號.github.io/資料夾/'；也可以在網址加 ?base=https://…/ 暫時指定 */
 function qrBase(){var o=(new URLSearchParams(location.search)).get('base')||'';if(o)return o.replace(/\/?$/,'/');var h=location.hostname,pub=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(h)&&!/\.local$/.test(h);if(!pub&&PUBLIC_BASE)return PUBLIC_BASE.replace(/\/?$/,'/');return location.href.split(/[?#]/)[0].replace(/[^\/]*$/,'')}
 function qrUrl(){return resultUrl()}
 function qrHtml(){try{var q=qrcode(0,'L');q.addData(qrUrl());q.make();return '<img alt="QR code" style="width:100%;display:block;image-rendering:pixelated" src="'+q.createDataURL(4,2)+'">'+(/[?&]test=1/.test(location.search)?'<div style="font-size:11px;word-break:break-all;color:#555;margin-top:4px">QR 連到：'+qrBase()+'result.html</div>':'')}catch(e){return '<span style="color:#333;font-size:14px">QR code 產生失敗</span>'}}
-function report(){mode='report';view('none');document.body.setAttribute('data-rp','1');
- show('<div class="rp1">'+perfectHint()
- +'<p style="color:#e8a07a;font-size:22px;margin:0 0 6px">這個「普通的夜晚」，其實是一場火災逃生演練。</p>'
- +'<h2 style="font-size:25px;margin:4px 0 6px">記住這幾件事</h2><ul><li>不要為了收拾財物耽誤逃生時間。</li><li>不要搭電梯，火場可能斷電。</li><li>不要躲在浴室，也不要浪費時間找濕毛巾。</li><li>往下、往外逃；開門前先用手背摸門把，只開一條細縫，有煙就不要穿越，也不要往頂樓跑。</li><li>警報停了不代表火滅了，先隔著門測溫，燙就不要開。</li><li>逃不出去時，關門塞縫、撥打 119，退到陽台持續呼救。再危急也不要輕易跳樓。</li><li>平常就要知道樓梯在哪、頂樓能不能上去，樓梯間不要堆雜物。</li></ul>'
- +'</div>');
- }
-
 var QR_GO=3000,QR_LIM=20,QRTM=null;
 
 /* 紀錄從「半夜醒來」開始算：臥室帶東西（n0s）之前的準備階段不列入 QR 與試算表 */
