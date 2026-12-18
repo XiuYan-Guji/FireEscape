@@ -685,7 +685,9 @@ body.btnlock .micfloat button,body.btnlock #sumAgain{opacity:1;pointer-events:au
 
 /* 對話框 v4（2026-12-18）：右緣固定距舞台右側 10px；左緣由 capAlign 對齊頭像右緣 +16px，寬度＝兩者之間自動延伸；
    字體改依舞台寬度計算（1920×1080 時由 35.52px 縮小 15px＝20.52px，即舞台寬 1.1541%），最小 16px，不再跟視窗 vw 走 */
-#scap{right:auto!important;font-size:var(--capFs,20.52px)!important;padding-top:max(14px,.9em)!important}
+#scap{right:auto!important;bottom:10px!important;min-height:0!important;font-size:var(--capFs,20px)!important;line-height:1.65!important;padding:.8em var(--capPadR,180px) .5em 2em!important;border-radius:clamp(14px,1.1em,26px)!important;overflow:hidden}
+#scap .dlg-progress{left:2em!important;right:calc(var(--capPadR,180px) + .6em)!important;bottom:.75em!important;height:max(4px,.24em)!important}
+#scap:before{border-radius:clamp(10px,.85em,20px)!important}
 </style>
 <div id="app">
 <div id="hdr"><h1>火場逃生</h1><span class="muted" id="cfgSum"></span><button id="cfgBtn"><span class="led"></span>⚙ 板子連線</button></div>
@@ -736,57 +738,57 @@ body.btnlock .micfloat button,body.btnlock #sumAgain{opacity:1;pointer-events:au
 <script>
 /* ===== 資料：節點、選項、遊戲模擬值係數（f）可在這裡調整 ===== */
 var BED=[65,90],DOOR=[240,110],CORR=[300,110],STA=[400,235];
-var B1R='你特地跑去把毛巾沾濕擰乾，等拿著濕毛巾回到大門邊時，門縫已經滲出黑煙。濕毛巾擋不住毒氣，反而浪費了最寶貴的逃生秒數。',B1W='現代裝潢的濃煙含有劇毒氣體，濕毛巾無法過濾一氧化碳和毒氣，找水只會浪費黃金逃生時間。火場不要找濕毛巾。',B3R='你躲進沒有對外窗的浴室關上門，不耐高溫的塑膠門很快變形，濃煙不斷從門下的通風口湧入。密閉的浴室既擋不住火煙，也沒辦法向外界求救。',B3W='火場不可躲浴室：塑膠門遇熱容易變形，通風口會灌入濃煙，而且沒有對外窗，救援人員也不容易發現你。應該移動到有對外窗的陽台。',B2W='開門前要先用手背測溫，而且只開一條細縫觀察。門外若已有高溫濃煙，整張拉開就來不及關門，穿越濃煙最危險。',B4R='你走進去，才剛下降到 3 樓，燈光突然熄滅，艙門再也打不開。濃煙順著電梯井灌進來，你在漆黑裡嗆咳發抖，直到消防員撬開門把你救出送醫。火災時電力隨時中斷，搭電梯只會把自己困在濃煙井裡。',B4W='火災時電力隨時可能中斷，電梯井還會像煙囪一樣灌滿毒煙，所以絕對不搭電梯，要走逃生樓梯往下。',B5R='你轉身往頂樓狂奔，卻發現通往頂樓的防火門因水塔維修被鎖死了。濃煙上升的速度比人快上好幾倍，往上跑只會被煙追上。',B5W='濃煙每秒上升 3 到 5 公尺，人往上跑每秒只有約 0.5 公尺，而且頂樓防火門可能因為維修上鎖。遇煙應該退回 5 樓室內關門避難。',B6R='聽到警報聲停止，你誤以為火已經滅了，沒先測溫就伸手扯開毛巾，拉開鐵門查看，積聚的高溫濃煙瞬間灌進屋內！',B6W='警報停響往往是電線被燒斷，不是火滅了。要先用手背隔著門板測溫，發現高溫就絕對不要拆掉毛巾開門，退到陽台持續呼救。';
+var B1R='你跑去沾濕毛巾，回到大門時門縫已經冒出黑煙。',B1W='濕毛巾擋不住一氧化碳等毒氣，找水只會浪費逃生時間。',B3R='你躲進浴室，塑膠門受熱變形，濃煙從通風口不斷湧入。',B3W='不要躲浴室：門會變形、通風口灌煙，沒有窗也沒人看得到你。要去陽台。',B2W='只開一條細縫觀察；整張拉開，遇到濃煙就來不及關門。',B4R='電梯降到 3 樓就停電卡住，濃煙灌進來，直到消防員撬開門把你送醫。',B4W='火災會斷電，電梯井像煙囪灌滿毒煙；不搭電梯，走樓梯往下。',B5R='你衝上頂樓，防火門因維修鎖死了，濃煙從背後追上來。',B5W='濃煙每秒上升 3～5 公尺，人只有約 0.5 公尺；遇煙要退回室內關門避難。',B6R='你以為火滅了，沒測溫就拆毛巾開門，高溫濃煙瞬間灌進屋內！',B6W='警報停常是電線燒斷，不是火滅了。先隔門測溫，燙就不開，退到陽台呼救。';
 var NODES={
-n0s:{title:'臥室',search:true,mustKey:true,scene:'大門平常都是鎖緊的，你洗完澡就睡了。刺耳的警報聲把你從睡夢中驚醒，空氣裡已經瀰漫著焦味。要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。',good:0,
- opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[135,100],sm:60,res:'你抓起手機，拿了鑰匙，立刻打開房門。',why:'聽到警報立刻行動，只帶求救用的手機和開門用的鑰匙。財物可以事後再補，火場也不要花時間找濕毛巾，濕毛巾擋不住有毒濃煙。'}],
+n0s:{title:'臥室',search:true,mustKey:true,scene:'大門鎖著，要先拿玄關櫃的備用鑰匙才能出去。',good:0,
+ opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[135,100],sm:60,res:'你帶著手機和鑰匙出門。',why:'只帶求救的手機和開門的鑰匙；財物事後再補，也別花時間找濕毛巾。'}],
  rooms:{bed:{title:'臥室',img:'P1',goal:'手機在床頭櫃，鑰匙在客廳玄關櫃；先拿手機，再走到客廳',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{nav:'living',label:'走出房間，到客廳',t:2},{nav:'bath',label:'到浴室',t:2}]},
   living:{title:'客廳',img:'P2',goal:'備用鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'備用鑰匙（玄關櫃）',t:3,sm:0,must:1}]},
   balcony:{title:'陽台',img:'P9',goal:'陽台待援',items:[]},
   bath:{title:'浴室',img:'B1',goal:'沾濕毛巾後直接回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'bed',label:'回臥室',t:2}]}}},
-n0w:{title:'半夜醒來',img:'P1',scene:'你關了燈，很快就睡著了。不知過了多久，走廊傳來刺耳的警報聲，把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。要起身出門查看，還是先看看手機？',good:0,
+n0w:{title:'半夜醒來',img:'P1',scene:'半夜，刺耳的警報聲把你吵醒，空氣裡有焦味。要起身查看，還是先看手機？',good:0,
  opts:[
- {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',via:[],to:[100,100],sm:60,res:'你立刻掀開棉被起身，聽見走廊上的警報聲越來越清楚。',why:'聽到警報聲，不要以為是誤報，也不要賴床。立刻起身、出去確認，才有時間逃生。'},
- {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b',via:[],to:[100,100],sm:150,xs:6,res:'你抓起手機打開住戶群組：訊息一則接一則跳出來——一樓起火了、快逃、不要搭電梯。你一則一則往下滑，想看清楚到底發生什麼事。等你回過神，警報聲已經變得刺耳，門縫竄進來的煙也變濃了：就這麼一會兒，火已經從一樓燒到三樓。',why:'警報響起時，先看群組確認消息會吃掉最寶貴的逃生時間。火勢蔓延得比想像中快，幾分鐘就從一樓燒到三樓。先起身行動、離開火場，消息到安全的地方再看。'},
- {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你翻了個身又睡著了。不知過了多久，警報聲停了，你以為只是誤報，隨手抓起枕邊的手機和玄關櫃的備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽、眼睛刺痛。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
- hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你躺在床上遲疑了太久，警報聲停了，你以為只是誤報，抓起手機和備用鑰匙去開門。才拉開一條縫，濃煙立刻灌了進來，你被嗆得連聲咳嗽。你趕緊用力關緊，退回客廳。',why:'警報響了就要立刻行動，不能遲疑或當成誤報。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後要立刻關門，塞住門縫，等待救援。'}},
-n1:{title:'大門前',img:'P3',scene:'你拿好鑰匙，來到大門前。這是一扇沒有貓眼的實心鐵門，看不到外面的情況，只聽得到急促的警報聲和鄰居的腳步聲。',good:0,
+ {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',via:[],to:[100,100],sm:60,res:'你立刻起身，警報聲越來越近。',why:'聽到警報不要當成誤報，立刻起身，才有時間逃生。'},
+ {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b',via:[],to:[100,100],sm:150,xs:6,res:'群組裡一直跳出「一樓起火、快逃」。你滑著訊息，回過神時火已燒到三樓。',why:'先看群組會吃掉逃生時間，火幾分鐘就能燒上三樓。先行動，到安全的地方再看消息。'},
+ {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你又睡著了。警報停後你以為是誤報，一開門，濃煙就灌進來，你趕緊關門退回客廳。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
+ hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'B2',sleep:1,via:[],to:DOOR,sm:190,xs:10,res:'你遲疑太久，警報停了以為是誤報，一開門濃煙就灌進來，你趕緊關門退回客廳。',why:'警報響了就立刻行動，不能當成誤報；沒測溫就開門會被嗆傷，嗆到要立刻關門塞縫。'}},
+n1:{title:'大門前',img:'P3',scene:'大門是沒有貓眼的鐵門，看不到外面，只聽得到警報聲和鄰居的腳步聲。',good:0,
  opts:[
- {short:'門把',label:'感受溫度',q:'good',f:0.97,next:'n2c',via:[],to:DOOR,sm:70,res:'你用手背輕輕碰了一下門把，冰涼的，沒有發燙。',why:'開門前先用手背試一下門把：這裡的皮膚比手心敏感，就算被燙到，也不影響之後抓握。確定不燙，才能進行下一步。'},
+ {short:'門把',label:'感受溫度',q:'good',f:0.97,next:'n2c',via:[],to:DOOR,sm:70,res:'你用手背碰門把：冰涼，不燙。',why:'開門前先用手背測門把：手背比較敏感，燙傷了也不影響抓握。'},
  {short:'大門',label:'直接開門',timed:1,q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,res:'',why:''}],
- hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n2c',via:[],to:DOOR,sm:110,res:'你在門前遲疑了太久，才伸手去試溫度。再看過去，縫隙裡已經有煙在滲了。',why:'警報響起就不能耽誤，開門前的測溫要又快又確實。'}},
-n2c:{title:'大門前',img:'P4',scene:'門把是冰涼的。你的手握在上面，準備開門。外面傳來警報聲和人聲。',good:0,
+ hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n2c',via:[],to:DOOR,sm:110,res:'你遲疑太久才測溫，門縫已經在滲煙。',why:'警報響起就不能耽誤，開門前的測溫要又快又確實。'}},
+n2c:{title:'大門前',img:'P4',scene:'門把不燙。你握著門把準備開門。',good:0,
  opts:[
- {short:'門縫',label:'只把門拉開一條細縫，觀察走廊',q:'good',f:0.97,next:'n3o',via:[],to:CORR,sm:80,res:'你一手握門把、一手抵住門板，只拉開一條細縫。走廊上只有淡淡的薄煙，視線還算清楚。',why:'先開一條細縫觀察，不要整張拉開，以免高溫濃煙一次灌進來，也方便隨時把門關上。'},
- {short:'大門',label:'直接拉開',q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,xs:8,res:'你一口氣把大門整個拉開，高溫濃煙瞬間灌進客廳，嗆得你睜不開眼。你用力把門撞上，退回屋內，煙還是從縫隙滲了進來。',why:B2W}],
- hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n3o',via:[],to:CORR,sm:110,res:'你站在門前遲疑了太久，最後才拉開門縫，走廊的煙已經變濃了。',why:'遲疑太久，會錯過最容易離開的時間。'}},
-n3o:{title:'走廊',img:'P5',scene:'走廊裡有淡淡的煙，警報聲很吵。電梯就在左手邊，走廊盡頭是標著綠色逃生指示牌的逃生門。',good:1,
+ {short:'門縫',label:'只把門拉開一條細縫，觀察走廊',q:'good',f:0.97,next:'n3o',via:[],to:CORR,sm:80,res:'你抵住門板拉開細縫：走廊只有薄煙，還看得清楚。',why:'先開細縫觀察，煙灌進來也能立刻關門。'},
+ {short:'大門',label:'直接拉開',q:'bad',f:0.55,next:'n3t',bimg:'B2',via:[],to:DOOR,sm:170,xs:8,res:'你把門整個拉開，濃煙瞬間灌進客廳，你撞上門退回屋內，煙還是從縫隙滲進來。',why:B2W}],
+ hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n3o',via:[],to:CORR,sm:110,res:'你遲疑太久才開門縫，走廊的煙變濃了。',why:'遲疑太久，會錯過最容易離開的時間。'}},
+n3o:{title:'走廊',img:'P5',scene:'走廊有薄煙。左邊是電梯，盡頭是綠色指示牌的逃生門。',good:1,
  opts:[
  {short:'電梯',navc:true,label:'按電梯，快一點下去',q:'bad',f:0.30,next:'E4',bimg:'B4',via:[],to:[370,140],sm:200,res:B4R,why:B4W},
- {short:'逃生門',navc:true,label:'往逃生門',q:'good',f:0.96,next:'n4o',via:[[300,235]],to:STA,sm:130,res:'你頭也不回地推開走廊盡頭的逃生門，轉進逃生樓梯，一階一階往下跑。',why:'火災時不搭電梯，改走逃生樓梯向下避難，這是消防署的火場逃生原則。'}],
- hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.30,next:'E4',via:[],to:CORR,sm:210,res:'你站在原地愣住了。再抬頭時，濃煙已經淹沒了整條通道。',why:'走廊裡煙在擴散，站著不動就是在浪費時間。'}},
+ {short:'逃生門',navc:true,label:'往逃生門',q:'good',f:0.96,next:'n4o',via:[[300,235]],to:STA,sm:130,res:'你推開逃生門，順著樓梯往下跑。',why:'不搭電梯，走逃生樓梯往下，這是消防署的逃生原則。'}],
+ hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.30,next:'E4',via:[],to:CORR,sm:210,res:'你愣在原地，濃煙淹沒了整條走廊。',why:'走廊裡煙在擴散，站著不動就是在浪費時間。'}},
 n4o:{title:'樓梯間',img:'P6',scene:'',good:1,
  opts:[
  {label:'往下衝',q:'bad',f:0.30,next:'E4',via:[],to:[440,255],sm:230,res:'',why:''},
  {label:'退回 5 樓',q:'good',f:0.95,next:'n3t',via:[[300,235],[300,110],[240,110]],to:[200,150],sm:150,res:'',why:''},
  {label:'往樓上跑，到頂樓去',q:'bad',f:0.30,next:'E4',bimg:'B5',xs:6,via:[STA],to:[360,212],sm:230,res:B5R,why:B5W}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.30,next:'E4',via:[],to:STA,sm:230,res:'你站在樓梯間不動，濃煙瞬間包圍了你。',why:'遇煙要立刻決定改道，不能站著等。'}},
-n3t:{title:'客廳',img:'P7',search:true,smokeOn:true,seal:true,scene:'你退回5 樓，立刻把大門關緊反鎖。煙正從各處縫隙往裡擠，趁還來得及，用毛巾和衣物堵住。',good:0,
- opts:[{label:'用毛巾和衣物堵住所有縫隙',q:'good',f:0.97,next:'n3s',via:[],to:[200,150],sm:150,res:'縫隙都堵好了，煙少了很多。',why:'關緊房門、堵住所有縫隙，才能阻絕濃煙進入，為自己爭取等待救援的時間。'}],
+n3t:{title:'客廳',img:'P7',search:true,smokeOn:true,seal:true,scene:'煙從門縫往裡擠，趁還來得及，用毛巾和衣物堵住。',good:0,
+ opts:[{label:'用毛巾和衣物堵住所有縫隙',q:'good',f:0.97,next:'n3s',via:[],to:[200,150],sm:150,res:'縫隙都堵好了，煙少了很多。',why:'關門、堵住縫隙，擋住濃煙，爭取等待救援的時間。'}],
  items:[{id:'seal_all',label:'堵住所有縫隙',hold:3,seal:'all'},{id:'bath_hide',label:'躲進浴室，把門關上',hide:1}]},
-n3s:{title:'客廳',img:'P8',scene:'縫隙都堵住了，你站在客廳中央。門外的警報聲還在響，樓下隱約傳來消防車的鳴笛聲，仍有煙一點一點擠進來。',good:0,
+n3s:{title:'客廳',img:'P8',scene:'樓下傳來消防車鳴笛，還有煙一點一點擠進來。',good:0,
  opts:[
- {short:'手機',label:'拿起手機撥打 119，說清楚地址和樓層',shout:true,q:'good',f:0.95,next:'n4s',via:[],to:[200,150],sm:190,res:'你冷靜地撥通電話，清楚報出公寓地址和所在樓層。',why:'撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'},
- {short:'等待',label:'不打電話，先等等看',q:'bad',f:0.60,next:'n4s',via:[],to:[200,150],sm:240,res:'你沒有通報，消防人員一時之間不知道 5 樓還有人受困。',why:'要撥打 119，清楚說出地址、樓層和你的位置，救援人員才能第一時間掌握受困的地方。'}],
+ {short:'手機',label:'拿起手機撥打 119，說清楚地址和樓層',shout:true,q:'good',f:0.95,next:'n4s',via:[],to:[200,150],sm:190,res:'你撥通 119，報出地址和樓層。',why:'說清楚地址、樓層和你在屋裡的位置，救援人員才找得到你。'},
+ {short:'等待',label:'不打電話，先等等看',q:'bad',f:0.60,next:'n4s',via:[],to:[200,150],sm:240,res:'你沒通報，消防員不知道 5 樓還有人。',why:'要撥 119 說清楚地址、樓層和位置，救援人員才知道有人受困。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.70,next:'n4s',via:[],to:[200,150],sm:230,res:'你呆站了很久才想到要求援，煙又多了一些。',why:'沒有立刻求援，浪費了寶貴的時間。'}},
-n4s:{title:'客廳・大門前',img:'P9b',scene:'外面的警報聲突然停了。你不知道是火被撲滅了，還是別的原因。你站在塞好毛巾的大門前，要怎麼辦？',good:0,
+n4s:{title:'客廳・大門前',img:'P9b',scene:'警報聲突然停了。是火滅了，還是別的原因？',good:0,
  opts:[
- {navc:false,label:'先用手背隔著門板測溫，很燙就不開，退到陽台呼救',shout:true,q:'good',f:0.95,next:'n5s',via:[],to:[188,205],sm:230,res:'你把手背貼近鐵門，板面依然燙手！你立刻打消開門的念頭，留著堵縫的毛巾，退到陽台大聲呼救、揮手。',why:B6W},
+ {navc:false,label:'先用手背隔著門板測溫，很燙就不開，退到陽台呼救',shout:true,q:'good',f:0.95,next:'n5s',via:[],to:[188,205],sm:230,res:'門板還是燙手！你留著毛巾，退到陽台大聲呼救、揮手。',why:B6W},
  {label:'以為火滅了，拆掉毛巾開門看看',q:'bad',f:0.25,next:'E4',bimg:'B6',via:[[240,110]],to:DOOR,sm:260,res:B6R,why:B6W}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n5s',via:[],to:[188,205],sm:240,res:'你不知所措地站在門前，煙又多了一些，才退到陽台。',why:'警報停了更要冷靜：先測溫，再退到陽台持續呼救。'}},
-n5s:{title:'陽台・最後關頭',img:'P10',scene:'火勢蔓延進客廳，熱氣從身後逼過來。樓下的消防員正在架設雲梯，但還需要一點時間。你抓著陽台欄杆往下看，是 5 樓的高度。',good:0,
+n5s:{title:'陽台・最後關頭',img:'P10',scene:'火燒進客廳，熱氣從背後逼來。消防員正在架雲梯，還要一點時間。',good:0,
  opts:[
- {short:'落地窗',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[188,205],sm:260,res:'你立刻關緊落地窗，隔絕客廳裡的高溫濃煙，雙手穩穩抓住欄杆，仰頭等雲梯升起。再危急，你也沒有往下跳。',why:'關上落地窗能擋住一段時間的火煙和熱氣；留在消防人員看得見的陽台持續呼救，再危急也不要跳樓，等雲梯。'}],
+ {short:'落地窗',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[188,205],sm:260,res:'你關緊落地窗擋住濃煙，抓著欄杆等雲梯。',why:'關窗擋住火煙，留在消防員看得見的陽台持續呼救。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'E4',via:[],to:[188,205],sm:270,res:'你站在欄杆邊不知所措，窗沒有關，熱氣和濃煙越來越近。',why:'最後關頭更要立刻決定：關窗、抓穩欄杆、持續呼救。'}}
 };
 /* 2026-12-18 依定案平面圖重畫：臥室西北、浴室在臥室正南（只從臥室進出）、客廳在東、陽台在客廳南側西段（只通客廳，和浴室不相連）、大門在客廳東牆 */
@@ -828,7 +830,7 @@ var DEF_AT=[[22,38],[50,30],[78,38],[50,54]];
   n3o:{kind:'where',order:[0,1],good:1,sh:['搭電梯','走逃生門樓梯']},
   n4o:{kind:'cover3',q:'要往哪裡逃？',order:[0,1,2],good:1,sh:['往下衝','退回5 樓','往頂樓']},
   n3s:{kind:'whether',q:'要不要撥打 119？',order:[0,1],good:0,sh:['撥打119','先不打']},
-  n4s:{kind:'whether',q:'警報聲停了，要不要拆掉門縫的毛巾開門看看？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']}};
+  n4s:{kind:'whether',q:'要拆掉毛巾開門看看嗎？',order:[1,0],good:1,sh:['拆毛巾開門','先隔門測溫']}};
  Object.keys(PLAN).forEach(function(id){var p=PLAN[id],n=NODES[id],old=n.opts;
   n.kind=p.kind;n.q=p.q||'';n.good=p.good;
   n.opts=p.order.map(function(k,i){var o=old[k];delete o.door;o.short=p.sh[i];o.at=p.kind==='cover3'?[[22,38],[78,38],[50,56]][i]:(i?[76,38]:[24,38]);return o})})})();
@@ -1074,7 +1076,7 @@ function kwFallback(){return !KW.supported||KW.err==='network'||KW.err==='servic
 function kwPassNow(volHold){var t=performance.now();if(kwFallback())return volHold>=4;return t-KW.hit<2500&&t-MIC.lastMid<2500}
 function voiceStop(){MIC.on=false;MIC.cb=null;try{MIC.rec&&MIC.rec.stop()}catch(e){}}
 function voiceGate(next){mode='body';chipsEl.innerHTML='';try{setScene('P9','陽台')}catch(e){}micInit();facePhaseSet('soot');faceSet('shout');
-  sCap.textContent='你站在陽台上，樓下有消防車。大聲喊，讓他們知道你在這裡！';
+  sCap.textContent='對樓下的消防車大聲喊，讓他們知道你在這裡！';
   show('<div class="meta">呼救</div><p id="vgp">對著樓下大聲呼救！</p>'
    +'<div style="height:14px;background:#2a211c;border-radius:7px;overflow:hidden;margin:12px 0"><i id="vgb" style="display:block;height:100%;width:0;background:#4caf50"></i></div>'
    +'<p class="muted" id="vgh"></p><p class="muted" id="vgs"></p>'
@@ -1142,7 +1144,7 @@ var smoke=0,smokeV=0,coughMark={},coughT=-9999,dying=false,tickLast=0,lastFilter
 function addSmoke(x){smoke=Math.max(0,Math.min(100,smoke+x))}
 function noise(len,vol){if(!ac||!soundOn)return;try{var n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var sr=ac.createBufferSource(),gn=ac.createGain();gn.gain.value=vol||0.08;sr.buffer=b;sr.connect(gn);gn.connect(ac.destination);sr.start()}catch(e){}}
 function cough(){coughT=performance.now();doShake();noise(0.12,0.1);setTimeout(function(){noise(0.12,0.08)},160);setTimeout(function(){noise(0.18,0.09)},340)}
-function smokeDeath(){if(dying)return;facePhaseSet('soot');faceSet('scared');dying=true;locked=true;var n=NODES[curId]||NODES.n1,o={label:'（耽誤太久，被濃煙嗆暈）',q:'bad',f:0.1,next:'E4',via:[],to:cur.slice(),sm:280,res:'濃煙越來越濃，你每吸一口氣都像吞下火。視線一片模糊，你再也站不住，倒了下去。',why:'火場中最致命的是濃煙。每一次的耽誤、每一次沒有及時把門關上，都會讓煙一點一點累積，最後先看不清、咳到站不住，然後昏倒。'};
+function smokeDeath(){if(dying)return;facePhaseSet('soot');faceSet('scared');dying=true;locked=true;var n=NODES[curId]||NODES.n1,o={label:'（耽誤太久，被濃煙嗆暈）',q:'bad',f:0.1,next:'E4',via:[],to:cur.slice(),sm:280,res:'濃煙越來越濃，你吸不到空氣，眼前一黑，倒了下去。',why:'火場中最致命的是濃煙。每一次的耽誤、每一次沒有及時把門關上，都會讓煙一點一點累積，最後先看不清、咳到站不住，然後昏倒。'};
  hist.push({dt:0,node:n,opt:o,hes:false,from:cur.slice(),path:[cur.slice()],best:n.opts[n.good],bestPath:[cur.slice()].concat(n.opts[n.good].via||[],[n.opts[n.good].to])});mode='dead';alarmOff();view('none');show('<div class="dead"><p style="animation-delay:.3s">'+o.res+'</p><p style="animation-delay:2.2s">畫面漸漸暗了下去，直到消防員把你救出來。</p><div class="row" style="justify-content:center;opacity:0;animation:fade 1s 4s forwards"><button class="big" id="go">繼續</button></div></div>');el('go').onclick=function(){dying=false;ending('E4')}}
 /* 濃煙三階段：1（30～60）輕微模糊、偶爾咳嗽晃動；2（60～80）明顯模糊＋持續輕微抖動；3（80 以上）嚴重模糊、變暗＋劇烈抖動 */
 function smokeStage(v){return v>=90?3:(v>=60?2:(v>=30?1:0))}
@@ -1456,7 +1458,7 @@ function news(){mode='news';view('none');
  show('<div class="news"><div class="bar">快訊　模擬新聞（情節為虛構）</div><div class="body"><p class="hd" style="animation-delay:.2s">老舊公寓深夜火警　濃煙灌滿樓梯間</p><p style="animation-delay:1.4s">今天凌晨，一棟老舊公寓發生火警，濃煙迅速灌滿樓梯間，多名住戶受困。</p><p style="animation-delay:3.2s">消防人員表示，火場最大的殺手是濃煙，許多人不是被火燒到，而是被煙嗆昏。</p><p style="animation-delay:5s">消防人員提醒：聽到警報，立刻行動，往下、往外逃。</p></div><div class="tick"><span>模擬新聞：本遊戲內容依消防署公開宣導整理，情節為虛構　‧　聽到警報，立刻行動　‧　往下、往外逃生</span></div></div><div class="row"><button class="big" id="go">進入現場</button></div>');
  el('go').onclick=function(){startGame()}}
 var CHARS=[
- {name:'林小安',role:'女主',short:'林小安',kind:'f',day:'深夜，你和同事聚完餐，終於回到剛搬來不久的公寓。',story:'你是林小安，一個普通的上班族。上個月才剛搬進這棟老公寓的 5 樓，一個人住。'}];
+ {name:'林小安',role:'女主',short:'林小安',kind:'f',day:'深夜聚餐回來，',story:'你是林小安，上個月剛搬進這棟老公寓 5 樓，一個人住。'}];
 function portrait(k){var f=k==='f',skin='#f3d3b8',hair=f?'#3b2a2a':'#222834',top=f?'#d98a8a':'#5a7fa8',bot=f?'#6b5a7a':'#3a3f4a';
  return '<svg viewBox="0 0 200 480" xmlns="http://www.w3.org/2000/svg">'
  +'<rect x="78" y="378" width="18" height="86" rx="8" fill="'+skin+'"/><rect x="104" y="378" width="18" height="86" rx="8" fill="'+skin+'"/>'
@@ -1634,7 +1636,7 @@ function exRender(sceneId,title,cap,items){MOUSE_SEL={key:'',i:-1};TITLE_ON=fals
   exHot(items.map(function(o,i){return {x:hs[i][0],y:hs[i][1],w:hs[i][2],h:hs[i][3],dx:hs[i][4],dy:hs[i][5],label:o.short||o.label,go:function(){o.go()}}}),HINT,{hl:true});items.forEach(function(o,i){if(o.done)BB.rd[i]=1});bbApply()}}
 function expPick(i){if(mode!=='explore'||locked||cfgOpen())return;if(performance.now()<TRANS_LOCK_UNTIL)return;if(CHKMODE)return;if(BBMODE){bbPick(i);return}if(CSMODE){csConfirm();return}TRANS_LOCK_UNTIL=performance.now()+750;var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&((PICKSRC&&PICKSRC!==it.need)||(it.side&&PICKSIDE&&PICKSIDE!=='B'&&PICKSIDE!==it.side))){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace(/（鍵盤 [A-Z]）/,'')+'。';return}if(TITLE_ON){var tb=document.querySelector('#csel [data-i="'+i+'"]');if(tb){tb.classList.add('sel');locked=true;beep(660,0.07,0.04);setTimeout(function(){locked=false;it.go()},240);return}}it.go()}
 function exDoor(){faceSet('smile');INV.items=['key'];INV.cap=3;INV.show=true;
- exRender('e0','公寓大門',CH.story+CH.day+'你站在公寓一樓的大門前，從口袋裡翻出鑰匙。',[
+ exRender('e0','公寓大門',CH.story+CH.day+'你在一樓大門前掏出鑰匙。',[
   {label:'用鑰匙開門',short:'用鑰匙開門',go:function(){INV.pop='key';invRender();beep(880,0.05,0.04);setTimeout(function(){beep(520,0.08,0.04)},120);EX.phone=true;doShake();faceSet('smile');exStage1()}}])}
 function exStage1(){
  var cap=EX.phone?'喀噠，門開了，你走進一樓門廳。口袋裡的手機忽然震了一下。公寓住戶群組：「各位住戶好，頂樓水塔近日維修與清理，請有空看一下一樓公布欄的公告。」你走到公布欄前。':'你走到一樓公布欄前。';
@@ -1642,10 +1644,10 @@ function exStage1(){
 /* 公布欄：照片上的每張紙都可以選，不顯示標題；轉門把（或 A／S）移動，選中的紙邊框發光，遮感光孔（或 D、空白鍵、Enter）閱讀 */
 var BBMODE=false,BB=null;
 var BBP=[
- {x:1130,y:400,w:170,h:230,t:'公告：頂樓水塔老舊，維修與清理期間（下週開工），頂樓防火門暫時上鎖、不對外開放，請住戶勿上頂樓。',bb:1}];
+ {x:1130,y:400,w:170,h:230,t:'公告：水塔維修期間，頂樓防火門上鎖，請勿上頂樓。',bb:1}];
 var HINT=''; /* 不直接告訴玩家玩法：只用藍光圈提示可互動處 */
 function exBoard(cap){
- exRender('e1','一樓公布欄',cap||'公布欄上貼著好幾張紙。',[]);
+ exRender('e1','一樓公布欄',cap||'公布欄上貼著幾張公告。',[]);
  var L=[{x:656,y:350,w:300,h:380,label:'公布欄',go:function(){sCap.textContent='';beep(660,0.08,0.04);bbZoom(0)}},
   {x:1650,y:384,w:160,h:360,label:'電梯',go:function(){EXHEAD='';exElev()}}];
  exHot(L,HINT,{hl:true})}
@@ -1693,20 +1695,20 @@ function bbUnzoom(){var z=BB&&BB.zoom;if(!z)return;BB.zoom=null;var a=z.querySel
  document.addEventListener('mouseup',function(e){if(!st)return;var q=pt(e),x0=Math.min(st[0],q[0]),y0=Math.min(st[1],q[1]),w=Math.abs(q[0]-st[0]),h=Math.abs(q[1]-st[1]);st=null;if(w>8&&h>8){var id=curScene||'?';(D[id]=D[id]||[]).push([x0,y0,w,h]);out()}else if(tmp)tmp.remove();e.preventDefault()},true);
  document.addEventListener('keydown',function(e){if(e.key==='Backspace'&&curScene&&D[curScene]){D[curScene].pop();out()}},true)})();
 function exElev(){faceSet('smile');
- exRender('e_elev','電梯','你走進電梯，按下 5 樓。電梯緩緩上升……',[]);
+ exRender('e_elev','電梯','你搭電梯上 5 樓。',[]);
  locked=true;chipsEl.innerHTML='';
  stage.classList.add('elevFx');
  var done=false;function adv(){if(done)return;done=true;locked=false;stage.classList.remove('elevFx');beep(880,0.09,0.04);exStage2()}
  setTimeout(adv,3600)}
 function exStage2(){
- exRender('e2','玄關','你回到 5 樓的住處，一進門就覺得全身黏黏的，只想立刻洗澡。',[
+ exRender('e2','玄關','回到家，你只想立刻洗澡。',[
   {label:'立刻去洗澡',short:'去洗澡',go:function(){exDaily(0)}}])}
 var HOWTO={cover:'用左手遮住感光孔（左孔或右孔都可以，鍵盤 A）',flip:'用右手把門把往右轉（鍵盤 A）',coverL:'用左手遮住左邊的感光孔（鍵盤 A）',coverR:'用右手遮住右邊的感光孔（鍵盤 S）'};
-var DAILY={f:[{id:'bath',q:'卸完妝，走進浴室轉開水龍頭。',reps:[{t:'轉開水龍頭',need:'flip'}],r:'熱水沖掉了一天的疲憊。'}],
+var DAILY={f:[{id:'bath',q:'走進浴室，轉開水龍頭。',reps:[{t:'轉開水龍頭',need:'flip'}],r:'熱水沖掉了一天的疲憊。'}],
  m:[{id:'bath',q:'洗完臉，走進浴室轉開水龍頭。',reps:[{t:'轉開水龍頭',need:'flip'}],r:'熱水沖掉了一天的疲憊。'}]};
 var PICKSRC='',PICKSIDE='';
 function exDaily(i,pre,rep){var st=DAILY[CH.kind],pf='';rep=rep||0;
- if(i===0&&rep===0){if(INV.items.indexOf('key')>=0){invDel('key');EX.keyAt='cabinet';pf='你把鑰匙放進玄關櫃上的小碗裡，旁邊還躺著一把備用鑰匙。這是你搬來之後，每天回家的習慣。'}}
+ if(i===0&&rep===0){if(INV.items.indexOf('key')>=0){invDel('key');EX.keyAt='cabinet';pf='你把鑰匙放進玄關櫃的小碗，旁邊還有一把備用鑰匙。'}}
  facePhaseSet('outdoor');faceSet('smile');if(i>=st.length)return exGoodnight();
  var s0=st[i],n=s0.reps.length,rp=s0.reps[rep];if(typeof rp==='string')rp={t:rp,need:s0.need};
  var hk=(rp.need==='cover'&&rp.side)?('cover'+rp.side):rp.need;
@@ -1714,7 +1716,7 @@ function exDaily(i,pre,rep){var st=DAILY[CH.kind],pf='';rep=rep||0;
  exRender('e_room','房間',(pre||'')+pf+s0.q,[
   {label:rp.t,short:rp.t,need:rp.need,side:rp.side||'',how:HOWTO[hk],key:rp.side?(rp.side==='L'?'遮左孔':'遮右孔'):undefined,go:function(){beep(660,0.06,0.03);try{fxPlay('steam')}catch(e){}if(rep+1<n)exDaily(i,'第 '+(rep+1)+' 次完成。',rep+1);else{EX.d[s0.id]=true;EXHEAD='';exDaily(i+1,s0.r)}}}])}
 function exGoodnight(){INV.show=INV.show;EXHEAD='操作練習　｜　對著筆電麥克風，大聲說「我愛你媽媽～」';micInit();facePhaseSet('pajama');faceSet('normal');
- exRender('e_msg','睡前訊息','洗好澡，你走出浴室，拿起手機。剛搬出來一個人住，你突然有點想家，點開和媽媽的對話框，按住錄音鍵，對她說一聲「我愛你媽媽～」吧。',[{label:'錄語音：我愛你媽媽～',short:'錄語音給媽媽',go:function(){}}]);
+ exRender('e_msg','睡前訊息','洗好澡，你有點想家，錄一段語音給媽媽：「我愛你媽媽～」',[{label:'錄語音：我愛你媽媽～',short:'錄語音給媽媽',go:function(){}}]);
  mode='body';chipsEl.innerHTML='';
  show('<div class="meta">操作練習　｜　對著筆電麥克風大聲說「我愛你媽媽～」（聲音夠大就會送出）</div>'
   +'<div style="height:14px;background:#2a211c;border-radius:7px;overflow:hidden;margin:12px 0"><i id="gnb" style="display:block;height:100%;width:0;background:#4caf50"></i></div><p class="muted" id="gns"></p>'
@@ -1733,10 +1735,10 @@ function achUnlock(id){var l=achGet();if(l.indexOf(id)>=0)return false;l.push(id
  var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:rgba(20,16,12,.92);border:1px solid #f2c14e;color:#f2ece0;padding:10px 22px;border-radius:8px;font-size:22px;text-align:center;box-shadow:0 0 18px rgba(242,193,78,.4)';
  t.innerHTML='<div style="color:#f2c14e;font-size:16px;letter-spacing:2px">解鎖成就</div><b>'+ACH[id].name+'</b><div style="font-size:16px;opacity:.8">'+ACH[id].desc+'</div>';document.body.appendChild(t);setTimeout(function(){t.remove()},4200);beep(988,0.1,0.04);setTimeout(function(){beep(1319,0.2,0.04)},130);return true}
 function exSent(){EXHEAD='睡前';facePhaseSet('pajama');faceSet('normal');
- exRender('e_msg','睡前訊息','語音訊息傳出去了。幾秒後，媽媽回了一個「我也愛你，早點睡」的貼圖。你笑了笑，把手機放下，閉上眼睛……',[]);
+ exRender('e_msg','睡前訊息','媽媽回了「我也愛你，早點睡」。你放下手機，閉上眼睛……',[]);
  locked=true;chipsEl.innerHTML='';setTimeout(function(){locked=false;exStage3()},2800)}
 function exStage3(){EXHEAD='';
- NODES.n0s.scene='大門平常就是關緊上鎖的，你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。臥室通客廳，客廳通陽台，浴室從臥室進出，陽台只通客廳。你的手只能拿得動 3 樣東西。';
+ NODES.n0s.scene='大門鎖著，要先拿玄關櫃的備用鑰匙才能出去。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
 var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P6_heavy:'testimg/P6_heavy.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E2:'testimg/end_E2.jpg',end_E4:'testimg/end_E4.jpg'};
@@ -1747,21 +1749,21 @@ function setScene(id,title){curScene=id;var dm0=el('enddim');if(dm0)dm0.remove()
   sVid.src='video/'+vf+'.mp4'}}catch(e){}
  sImg.removeAttribute('src');sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b>';sPh.classList.remove('fxIn');void sPh.offsetWidth;sPh.classList.add('fxIn');
  var sf=SCENE_IMG[id];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=sf}}
-function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 你停了一下，想起一樓公布欄的住戶投票結果：頂樓防火門因為水塔維修暫時上鎖。往上是死路，你不往上跑。';return t}
+function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 你想起公布欄：頂樓防火門因水塔維修上鎖，往上是死路。';return t}
 /* ===== 主線場景對話框拆框（S01–S12，依《對話框設定包》）===== */
 var DLG_FRAMES={
-n0w:[['你關了燈，很快就睡著了。','不知過了多久，走廊傳來刺耳的警報聲，'],['把你從睡夢中吵醒，空氣裡有一股淡淡的焦味。','要起身出門查看，還是先看看手機？']],
-n0s:[['大門平常就是關緊上鎖的，','你被刺耳的警報聲吵醒，空氣裡已經瀰漫著焦味。'],['大門鎖著，要先拿到玄關櫃的備用鑰匙才能出去。','臥室通客廳，客廳通陽台，'],['浴室從臥室進出，陽台只通客廳。','你的手只能拿得動 3 樣東西。']],
-n0s_old:[['大門平常都是鎖緊的，你洗完澡就睡了。','刺耳的警報聲把你從睡夢中驚醒，'],['空氣裡已經瀰漫著焦味。','要先拿到玄關櫃的備用鑰匙才能出去。'],['臥室通客廳，客廳通陽台，浴室從臥室進出。','陽台只通客廳。你的手只能拿得動 3 樣東西。']],
-n1:[['你拿好鑰匙，來到大門前。','這是一扇沒有貓眼的實心鐵門，'],['看不到外面的情況，','只聽得到急促的警報聲和鄰居的腳步聲。']],
-n2c:[['門把是冰涼的。你的手握在上面，','準備開門。外面傳來警報聲和人聲。']],
-n3o:[['走廊裡有淡淡的煙，警報聲很吵。電梯就在左手邊，','走廊盡頭是標著綠色逃生指示牌的逃生門。']],
-n4o:[['才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，','完全遮住視線。前方什麼都看不見，往下不能走了。']],
-n4o_bb:[['才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，','完全遮住視線。前方什麼都看不見，往下不能走了。'],['你停了一下，想起一樓公布欄的住戶投票結果：','頂樓防火門因為水塔維修暫時上鎖。'],['往上是死路，','你不往上跑。']],
-n3t:[['你退回 5 樓，立刻把大門關緊反鎖。','煙正從各處縫隙往裡擠，趁還來得及，用毛巾和衣物堵住。']],
-n3s:[['縫隙都堵住了，你站在客廳中央。門外的警報聲還在響，','樓下隱約傳來消防車的鳴笛聲，仍有煙一點一點擠進來。']],
-n4s:[['外面的警報聲突然停了。你不知道是火被撲滅了，','還是別的原因。你站在塞好毛巾的大門前，要怎麼辦？']],
-n5s:[['火勢蔓延進客廳，熱氣從身後逼過來。','樓下的消防員正在架設雲梯，但還需要一點時間。'],['你抓著陽台欄杆往下看，','是 5 樓的高度。']]
+n0w:[['半夜，刺耳的警報聲把你吵醒，空氣裡有焦味。','要起身查看，還是先看手機？']],
+n0s:[['大門鎖著，要先拿玄關櫃的備用鑰匙才能出去。']],
+n0s_old:[['大門鎖著，要先拿玄關櫃的備用鑰匙才能出去。']],
+n1:[['大門是沒有貓眼的鐵門，看不到外面，','只聽得到警報聲和鄰居的腳步聲。']],
+n2c:[['門把不燙。你握著門把準備開門。']],
+n3o:[['走廊有薄煙。左邊是電梯，','盡頭是綠色指示牌的逃生門。']],
+n4o:[['跑到 3 樓，濃煙從樓下湧上來，','什麼都看不見，往下走不了了。']],
+n4o_bb:[['跑到 3 樓，濃煙從樓下湧上來，','什麼都看不見，往下走不了了。'],['你想起公布欄：頂樓防火門因水塔維修上鎖，','往上是死路。']],
+n3t:[['煙從門縫往裡擠，','趁還來得及，用毛巾和衣物堵住。']],
+n3s:[['樓下傳來消防車鳴笛，','還有煙一點一點擠進來。']],
+n4s:[['警報聲突然停了。','是火滅了，還是別的原因？']],
+n5s:[['火燒進客廳，熱氣從背後逼來。','消防員正在架雲梯，還要一點時間。']]
 };
 var DLG={frames:null,i:0,done:null,hw:0,t:0,id:''};
 /* 自動播放：依自然閱讀速度停留（中文約每秒 6 字：每字 170ms＋基本 900ms，介於 2.5～9 秒） */
@@ -1775,7 +1777,7 @@ function dlgRender(){
  var f=DLG.frames[DLG.i],last=DLG.i>=DLG.frames.length-1;
  var n=DLG.frames.length,a=Math.round(DLG.i/n*100),b=Math.round((DLG.i+1)/n*100);
  sCap.innerHTML='<span class="dlg-text">'+dlgJoin(f)+'</span>'+
-  '<span class="dlg-spark" style="right:172px;top:28px">✦</span><span class="dlg-spark" style="right:36px;bottom:58px;font-size:16px">✦</span>'+
+  '<span class="dlg-spark" style="right:calc(var(--capPadR,180px) - .4em);top:.5em">✦</span><span class="dlg-spark" style="right:36px;bottom:58px;font-size:16px">✦</span>'+
   (n>1?'<span class="dlg-progress"><i style="width:'+a+'%"></i></span>':'');
  if(n>1){var bar=sCap.querySelector('.dlg-progress i');bar.style.transitionDuration=(last?0:dlgDur(f))+'ms';bar.offsetWidth;bar.style.width=b+'%'}
  sCap._twFull=sCap.textContent; /* 避免逐字播放器把 <br> 洗掉 */
@@ -2035,14 +2037,14 @@ function perfectCheck(){var sum=0,cn=0;hist.forEach(function(h){if(h.node.search
 /* 第 6 頁（3 樓樓梯間）：濃煙擋住往下路線，往下嘗試會被濃煙逼退、強制退回 5 樓（雙結局版：不再有自行逃出 E1） */
 function prepP6(){var g=perfectCheck(),n=NODES.n4o;if(!n.all)n.all=n.opts.slice();n.kind='cover3';n.q='要往哪裡逃？';n.opts=n.all.slice();n.opts.forEach(function(x,i){x.at=[[22,38],[78,38],[50,56]][i]});var o=n.opts;lastGate=g;
 function set(i,p){for(var k in p)o[i][k]=p[k]}
-n.img=(smoke>=60?'P6_heavy':smoke>=30?'P6':'P6_light');o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene='才跑到 3 樓，濃煙像黑潮一樣從樓下湧上來，完全遮住視線。前方什麼都看不見，往下不能走了。';n.good=1;
-set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'delay',f:0.70,next:'n3t',sm:190,res:'你才往下踏了兩階，濃煙就嗆得你睜不開眼、連聲咳嗽，只能扶著扶手退回來，被濃煙逼回 5 樓，進家門把門關緊。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。往下被濃煙擋住，就立刻退回室內關門避難。'});
-set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你立刻停下，轉身退回 5 樓。進了家門，你把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'});
+n.img=(smoke>=60?'P6_heavy':smoke>=30?'P6':'P6_light');o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene='跑到 3 樓，濃煙從樓下湧上來，什麼都看不見，往下走不了了。';n.good=1;
+set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'delay',f:0.70,next:'n3t',sm:190,res:'才往下兩階，濃煙就嗆得你退回 5 樓，進家門把門關緊。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。往下被濃煙擋住，就立刻退回室內關門避難。'});
+set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'你立刻退回 5 樓，進門把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'});
 if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}}
 /* 第 8 頁：沒帶手機就沒辦法撥 119 */
 function prepP8(){var n=NODES.n3s,o=n.opts.filter(function(x){return x.shout||/119/.test(x.label)})[0]||n.opts[0];n.good=n.opts.indexOf(o);
  if(INV.items.indexOf('phone')<0){o.label='想撥 119，但手機沒帶在身上';o.q='bad';o.f=0.70;o.res='你想撥打 119，才想起手機還留在臥室的床頭櫃上。你只能走到陽台，用喊的向樓下呼救。';o.why='手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。';o.short='撥打119'}
- else{o.label='拿起手機撥打 119，說清楚地址和樓層';o.q='good';o.f=0.95;o.res='你冷靜地撥通電話，清楚報出公寓地址和所在樓層。';o.why='撥打 119 時要說清楚地址、樓層和你在屋裡的位置，救援人員才能第一時間找到你。'}}
+ else{o.label='拿起手機撥打 119，說清楚地址和樓層';o.q='good';o.f=0.95;o.res='你撥通 119，報出地址和樓層。';o.why='說清楚地址、樓層和你在屋裡的位置，救援人員才找得到你。'}}
 function after(o){if(dying)return;var nx=o.next;if(o.sleep){invAdd('phone');invAdd('key')}
  if(nx==='n4o')prepP6();if(nx==='n3s')prepP8();
  if(o.shout&&o.q==='good'&&nx==='n4s')return voiceGate(function(){node('n4s')});
@@ -4814,11 +4816,15 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]}catch(e){}
 /* 對話框起點：有角色頭像時，固定在頭像右側 10px（依實際畫面量測，視窗大小改變也跟著對齊） */
 (function(){function capAlign(){var c=document.getElementById('scap'),f=document.getElementById('face'),st=document.getElementById('stage');if(!c||!st)return;
  var on=f&&getComputedStyle(f).display!=='none'&&f.getBoundingClientRect().width>0;
- var sw=st.getBoundingClientRect().width,fs=Math.max(16,sw*0.011541);st.style.setProperty('--capFs',fs.toFixed(2)+'px');
- /* 替代寬度：框寬上限＝文字欄 27em（最長一句 26 字）＋左右內距 248px＋框線；右緣固定 10px，左緣取「頭像右緣+16px」與「右緣往左推一個上限寬」兩者較右者 */
- var capMax=Math.round(fs*27+252),capL=Math.round(sw-10-capMax);
- if(on){var x=Math.round(f.getBoundingClientRect().right-st.getBoundingClientRect().left+16);c.style.setProperty('width',Math.min(capMax,Math.round(sw-10-x))+'px','important');if(c.dataset.fx!==String(x)){c.dataset.fx=String(x);c.style.setProperty('left',x+'px','important');c.style.setProperty('transform','none','important')}}
- else{var x2=Math.max(capL,16);c.style.setProperty('width',Math.min(capMax,Math.round(sw-10-x2))+'px','important');if(c.dataset.fx!==String(x2)){c.dataset.fx=String(x2);c.style.setProperty('left',x2+'px','important');c.style.setProperty('transform','none','important')}}}
+ /* 對話框 v5（粉色框）：右、下各距舞台 10px；左緣＝頭像右緣 +16px（沒有頭像時距左 16px）；框高＝舞台高 22%。
+    字體由框高推算：上內距 .8em＋兩行台詞 2×1.65em＋讀條一行 1.65em＋下內距 .5em＝6.25em，所以 fs＝框高÷6.25；
+    再檢查文字欄寬至少放得下 26 字（最長一句），放不下才依寬度縮小 */
+ var sr=st.getBoundingClientRect(),sw=st.clientWidth,sh=st.clientHeight;/* 用內框尺寸，不含舞台 1px 邊框 */
+ var x=on?Math.round(f.getBoundingClientRect().right-sr.left-st.clientLeft+16):16;
+ var w=Math.round(sw-10-x),h=Math.round(sh*0.22),k=Math.max(.6,Math.min(1,(h-20)/118)),padR=Math.round(160*k+20);
+ var fs=Math.min(h/6.25,(w-padR-4)/(2+26*1.035));fs=Math.max(14,fs);
+ st.style.setProperty('--capFs',fs.toFixed(2)+'px');st.style.setProperty('--capPadR',padR+'px');
+ var key=[x,w,h].join(',');if(c.dataset.fx!==key){c.dataset.fx=key;c.style.setProperty('left',x+'px','important');c.style.setProperty('width',w+'px','important');c.style.setProperty('height',h+'px','important');c.style.setProperty('transform','none','important')}}
  setInterval(capAlign,200);window.addEventListener('resize',capAlign)})();
 
 /* 設定集「遊戲實機預覽」專用：只有網址帶 ?preview=1 才啟用，玩家正常遊玩不受影響。
@@ -4831,7 +4837,7 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]}catch(e){}
  function room(r){var n=NODES.n0s;nodeSearch('n0s');if(r==='bed')return;var i=-1;n.items.forEach(function(o,k){if(o.nav===r)i=k});
   if(i<0&&r==='bath'){}SR.room=r;n.items=n.rooms[r].items;n.title=n.rooms[r].title;setScene(n.rooms[r].img,n.title);searchRender()}
  function still(k,cap){view('stage');chipsEl.innerHTML='';mode='result';setScene(k,'');sCap.textContent=cap||''}
- var GO={e0:function(){exDoor()},e1:function(){INV.items=['key'];exBoard('公布欄上貼著好幾張紙。')},e_elev:function(){INV.items=['key'];exRender('e_elev','電梯','你走進電梯，按下 5 樓。電梯緩緩上升……',[])},
+ var GO={e0:function(){exDoor()},e1:function(){INV.items=['key'];exBoard('公布欄上貼著幾張公告。')},e_elev:function(){INV.items=['key'];exRender('e_elev','電梯','你搭電梯上 5 樓。',[])},
   e2:function(){exStage2()},e_room:function(){exDaily(0)},e_msg:function(){exRender('e_msg','睡前訊息','洗好澡，你走出浴室，拿起手機，想跟媽媽說一聲晚安。',[{label:'錄語音：我愛你媽媽～',short:'錄語音給媽媽',go:function(){}}])},
   P1:function(){inv();INV.items=[];room('bed')},P2:function(){inv();INV.items=['phone'];room('living')},B1:function(){inv();INV.items=['phone'];room('bath')},P9:function(){inv();room('balcony')},
   P3:function(){inv();node('n1')},P4:function(){inv();node('n2c')},P5:function(){inv();node('n3o')},
