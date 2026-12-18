@@ -817,7 +817,7 @@ var DEF_AT=[[22,38],[50,30],[78,38],[50,54]];
    whether（要不要）：板2 遮左孔＝「要」、遮右孔＝「不要」 */
 (function(){
  var PLAN={
-  n0w:{kind:'whether',q:'要不要起身出門查看？',order:[0,1],good:0,sh:['起身查看','繼續睡']},
+  n0w:{kind:'whether',order:[0,1],good:0,sh:['起身查看','先看群組']},
   n1:{kind:'where',order:[0,1],good:0,sh:['手背測溫','直接拉開']},
   n2c:{kind:'whether',q:'要不要把門整個拉開？',order:[1,0],good:1,sh:['整個拉開','只開門縫']},
   n3o:{kind:'where',order:[0,1],good:1,sh:['搭電梯','走逃生門樓梯']},
@@ -924,7 +924,7 @@ setInterval(function(){
   if(pct>=1){LC.armed=false;LC.start=null;if(pickI<n){choiceT=now-LIGHT_HOLD;PICKSRC='cover';PICKSIDE=['L','R','B'][rawpk]||'';pick(pickI);PICKSRC='';PICKSIDE=''}}
 },50);
 /* ===== 鍵盤模式（不用板子也能玩）：網址加 ?kb=1 也能直接開啟 ===== */
-var KEYMODE=(function(){var q=new URLSearchParams(location.search).get('kb');return q==='1'})(),VSIM=null,GSKIP=null,MIC_ON=((new URLSearchParams(location.search)).get('mic')!=='0');   // 麥克風預設關閉（不跳權限視窗）；網址加 ?mic=1 才開啟
+var KEYMODE=(function(){var q=new URLSearchParams(location.search).get('kb');return q==='1'})(),VSIM=null,GSKIP=null,MIC_ON=((new URLSearchParams(location.search)).get('mic')!=='0');   // 麥克風預設開啟；網址加 ?mic=0 關閉（改用鍵盤 V 代替呼救）
 function kbHelp(){var e=el('kbh');if(e)e.innerHTML=KEYMODE?'<b>鍵盤模式已開啟</b>（不使用板子）：<b>A／S</b> 選擇（A＝門把右轉，S＝遮孔；三選一那題 A＝遮左孔、S＝遮右孔、D＝門把右轉），也可以直接點選項；呼救按 <b>V</b>'+(MIC_ON?'（或對麥克風大聲喊）':'')+'。需要板子的關卡想直接略過，按 <b>S</b>。':''}
 function kbBadge(){var b=el('kbb');if(!b){b=document.createElement('div');b.id='kbb';b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.7);color:#f2c14e;padding:4px 12px;border-radius:99px;font-size:17.5px';b.textContent='鍵盤模式';document.body.appendChild(b)}b.style.display=KEYMODE?'block':'none'}
 function setKeyMode(on){KEYMODE=!!on;kbHelp();kbBadge()}
@@ -1609,7 +1609,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender();try{fxPlay('pop',(ITEMS[id]||{}).emoji||'✦')}catch(e){}}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
-function exInit(){SESSION_ID='';EX={bb:false,win:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
+function exInit(){SESSION_ID='';EX={bb:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
 function exCount(){return EX?(EX.bb?1:0):0}
 function exDone(){return exCount()===2}
 var TITLE_ON=false;
@@ -2354,12 +2354,12 @@ window.addEventListener('resize',q);q()})();
    自動測試：右上角「內測」切到開（或網址加 ?test=1）→右下「內測」→「自動測試」選路線後按開始；或網址加 ?auto=路線代號（例：?auto=E2、?auto=all）直接開跑，?autospeed=600 調速度（毫秒／步）。
    自動測試期間不寫入試算表紀錄。 */
 (function(){
-var DEF={bb:1,win:1,n0w:'up',n0s:['phone','key'],n1:'touch',n2c:'crack',n3o:'stairs',n4o:'back',n3t:'both',n3s:'call',n4s:'test',n5s:'close'};
+var DEF={bb:1,n0w:'up',n0s:['phone','key'],n1:'touch',n2c:'crack',n3o:'stairs',n4o:'back',n3t:'both',n3s:'call',n4s:'test',n5s:'close'};
 function RT(id,name,expect,o){var r={id:id,name:name,expect:expect},k;for(k in DEF)r[k]=DEF[k];for(k in o)r[k]=o[k];return r}
 var ROUTES=[
   RT('E2','E2 雲梯救援','E2',{bb:0}),
  RT('E4elev','E4 搭電梯受困送醫','E4',{n3o:'elev'}),
- RT('E4sleep','E2 先看群組延誤仍獲救','E2',{n0w:'sleep'}),
+ RT('E4sleep','E2 先看群組延誤仍獲救','E2',{n0w:'group'}),
  RT('E4towel','E4 去浴室拿濕毛巾','E4',{n0s:['phone','towel','key']}),
  RT('E4nophone','E2 沒帶手機不能打 119（非關鍵步驟）仍獲救','E2',{bb:0,n0s:['key']}),
  RT('E4open','E4 沒測溫直接開門','E4',{bb:0,n1:'open'}),
@@ -2373,7 +2373,7 @@ var ROUTES=[
  RT('E4opendoor','E4 警報停了拆毛巾開門','E4',{bb:0,n4s:'open'}),
  RT('E4window','E4 陽台猶豫沒關窗','E4',{bb:0,n5s:'hes'}),
  RT('hes','猶豫：警報不起床＋來不及堵縫','E4',{n0w:'hes',n3t:'hes'})];
-var MAP={n0w:{up:/起身/,sleep:/繼續睡|群組/},n1:{touch:/確認溫度|感受溫度/,open:/直接把門拉開|直接開門/},n2c:{crack:/細縫/,wide:/整個拉開|直接拉開/},n3o:{stairs:/逃生門/,elev:/電梯/},
+var MAP={n0w:{up:/起身/,group:/群組/},n1:{touch:/確認溫度|感受溫度/,open:/直接把門拉開|直接開門/},n2c:{crack:/細縫/,wide:/整個拉開|直接拉開/},n3o:{stairs:/逃生門/,elev:/電梯/},
  n4o:{down:/往下|硬闖/,back:/退回/,up:/頂樓/},n3s:{call:/119/,wait:/先等等/},n4s:{test:/測溫/,open:/拆掉毛巾/},n5s:{close:/關上落地窗|靠近欄杆/,open:/不關窗/}};
 var AUTO={on:false,route:null,queue:[],res:[],step:0,next:0,prog:0,ms:1200,endSeen:false,got:'',err:0,warn:[],skip:{},sig:''};
 function E(id){return document.getElementById(id)}
@@ -2423,7 +2423,7 @@ function doExplore(){
  if(CSMODE){csConfirm();return '選角色'}
  var sc=typeof curScene!=='undefined'?curScene:'';
  if(sc==='e1'&&BB){if(BB.zoom){bbUnzoom();return '公布欄：看完，退回'}if(rv('bb')&&!EX.bb){bbZoom(3);return '公布欄：讀頂樓水塔公告'}EXHEAD='';exElev();return '公布欄：走向電梯'}
- if(sc==='e2'){var wv=rv('win')&&!EX.win,it=exItems.filter(function(o){return wv?/窗戶/.test(o.label):/進房間/.test(o.label)})[0]||exItems[0];it.go();return '玄關：'+it.label}
+ if(sc==='e2'){var it=exItems[0];it.go();return '玄關：'+it.label}
  if(exItems.length){var a=exItems[0],tx=(EXHEAD&&/練習/.test(EXHEAD)?'練習：':'')+a.label;if(a.need){PICKSRC=a.need;PICKSIDE=a.side||'';expPick(0);PICKSRC='';PICKSIDE=''}else a.go();return tx}
  return ''}
 var LASTG=null;
@@ -2481,7 +2481,7 @@ document.addEventListener('keydown',function(e){if(e.repeat||!(e.key==='n'||e.ke
  var bar=document.createElement('div');bar.style.cssText='margin:2px 0 6px';g.appendChild(bar);
  var pre=row('路線',sel(ROUTES.map(function(r){return [r.id,r.name]}).concat([['all','全部路線依序跑（'+ROUTES.length+' 條）']])));
  var H=[['hes','猶豫']];
- var F=[['bb','公布欄',[['1','讀頂樓公告'],['0','不讀']]],['win','陽台窗戶',[['1','檢查'],['0','不檢查']]],['n0w','半夜醒來',[['up','起身查看'],['sleep','繼續睡']].concat(H)],
+ var F=[['bb','公布欄',[['1','讀頂樓公告'],['0','不讀']]],['n0w','半夜醒來',[['up','起身查看'],['group','先看群組']].concat(H)],
   ['n1','大門前',[['touch','手背測溫'],['open','直接拉開']].concat(H)],['n2c','開門',[['crack','只開門縫'],['wide','整個拉開']].concat(H)],['n3o','走廊',[['stairs','走樓梯'],['elev','搭電梯']].concat(H)],
   ['n4o','樓梯間',[['down','往下'],['back','退回 5 樓'],['up','往頂樓']].concat(H)],['n3t','客廳堵縫',[['both','門縫＋窗縫'],['door','只堵門縫'],['vent','只堵窗縫'],['none','不堵'],['hide','躲浴室'],['hes','時間到']]],
   ['n3s','撥 119',[['call','撥打'],['wait','先不打']].concat(H)],['n4s','警報停了',[['test','隔門測溫'],['open','拆毛巾開門']].concat(H)],['n5s','陽台',[['close','關窗'],['open','不關窗']].concat(H)],
@@ -2492,7 +2492,7 @@ document.addEventListener('keydown',function(e){if(e.repeat||!(e.key==='n'||e.ke
  var sp=row('速度',sel([['2000','慢（2 秒一步）'],['1200','中（1.2 秒）'],['600','快（0.6 秒）']]));sp.value='1200';
  function fill(r){F.forEach(function(f){var v=r[f[0]];S[f[0]].value=(typeof v==='number')?String(v):(v||'')});var w=r.n0s||[];for(var k in ck)ck[k].checked=w.indexOf(k)>=0}
  function read(){var base=ROUTES.filter(function(r){return r.id===pre.value})[0]||ROUTES[0],r={id:'custom',name:base.name,expect:S.expect.value},chg=false;
-  F.forEach(function(f){var k=f[0];if(k==='expect')return;var v=S[k].value;if(k==='bb'||k==='win')v=+v;r[k]=v;if(String(base[k])!==String(v))chg=true});
+  F.forEach(function(f){var k=f[0];if(k==='expect')return;var v=S[k].value;if(k==='bb')v=+v;r[k]=v;if(String(base[k])!==String(v))chg=true});
   var w=[];for(var k in ck)if(ck[k].checked)w.push(k);w.push('key');r.n0s=w;if(w.join()!==(base.n0s||[]).join())chg=true;if(r.expect!==base.expect)chg=true;
   if(chg)r.name='自訂（改自 '+base.name+'）';return r}
  pre.onchange=function(){if(pre.value!=='all')fill(ROUTES.filter(function(r){return r.id===pre.value})[0])};fill(ROUTES[0]);
