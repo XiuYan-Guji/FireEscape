@@ -884,9 +884,13 @@ var CHIP_AT={
  'n4o:憋氣往下衝，硬闖濃煙':[82,60],'n4o:立刻轉身，退回 5 樓住處，關門塞縫':[28,49],'n4o:往樓上跑，到頂樓去':[54,45],
  'n3s:拿起手機撥打 119，說清楚地址和樓層':[49,64],'n3s:不打電話，先等等看':[48,30],
  'n4s:先用手背隔著門板測溫，很燙就不開，退到陽台呼救':[44,44],'n4s:以為火滅了，拆掉毛巾開門看看':[70,60],
- 'n5s:靠近欄杆':[62,55]
+ 'n5s:靠近欄杆':[62,55],
+ /* 臥室避難支線（P1_heavy／B7）：bed: 開頭只在臥室支線使用 */
+ 'bed:n3s:拿起手機撥打 119，說清楚地址和樓層':[80,66],'bed:n3s:不打電話，先等等看':[48,30],
+ 'bed:n4s:先用手背隔著門板測溫，很燙就不開，退到窗邊呼救':[47,38],'bed:n4s:以為火滅了，拆掉毛巾開門看看':[47,68],
+ 'bed:n5s:打開窗戶，探出身子揮手呼救':[16,40]
 };
-function chipAt(key,fb){return CHIP_AT[key]||fb}
+function chipAt(key,fb){return (BEDR&&CHIP_AT['bed:'+key])||CHIP_AT[key]||fb}
 var DEF_AT=[[22,38],[50,30],[78,38],[50,54]];
 /* ===== 每關只有 2 個選項（防火巷樓梯間那關有 3 個）=====
    where（去哪裡）：板1 門把往右轉＝門把選項、板2 遮感光孔＝另一選項
@@ -1466,9 +1470,9 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
     if(!armedBack){if(!act&&now-t0>1200)armedBack=true;return}
     if(act){if(!backT)backT=now;if(now-backT>=250&&CRED){CRED.skip()}}else backT=0}
   function finishCard(){if(fdone)return;fdone=true;var f=el('crf');if(f)f.style.opacity=1;var v=el('crv');if(v)v.style.opacity=0;
-    (function waitEnd(){if(mode!=='credits')return;var a=(!noAudio&&hd&&hd.audio)?hd.audio():null;
+    (function waitEnd(){if(mode!=='credits'||!CRED)return;backCheck(performance.now());if(!CRED)return;var a=(!noAudio&&hd&&hd.audio)?hd.audio():null;
       var playing=a&&!a.ended&&!a.paused&&a.currentTime>0&&isFinite(a.duration);
-      if(playing&&performance.now()-t0<600000){setTimeout(waitEnd,400);return}
+      if(playing&&performance.now()-t0<600000){setTimeout(waitEnd,150);return}
       var cdn=10,cc=el('crc');(function cnt(){if(mode!=='credits'||!CRED)return;try{if(BT.on&&(sideCov('L')||sideCov('R'))){CRED.skip();return}}catch(e){}if(cdn<=0){if(hd)hd.pause();var c=el('credits');if(c)c.remove();CRED=null;exTitle();return}if(cc)cc.textContent=cdn+' 秒後回到主畫面';cdn--;setTimeout(cnt,1000)})()})()}
   function fr(n){if(fin||mode!=='credits')return;raf=requestAnimationFrame(fr);
     var now=performance.now(),dt=tlast?Math.min(0.1,(now-tlast)/1000):0;tlast=now;var crl=el('crl');if(!crl)return;
@@ -1972,13 +1976,13 @@ function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return
  sealRing(h.p/h.need,'塞門縫中');
  if(pr!==h.pr||tip!==h.tip){h.pr=pr;h.tip=tip;searchCap(tip)}
  if(h.p>=h.need){sealRing(null);stage.classList.remove('sealing');var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];if(o&&o.bath){SR.hold=null;searchHide(o);return}SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);SR.cur=NODES[curId].items.length;searchRender();searchCap('縫隙都堵住了，煙少了很多。')}}
-function searchDone(timeout){if(mode!=='search'||locked)return;try{if(!timeout&&NODES[curId].mustKey&&INV.items.indexOf('key')>=0)sfx('key',0.9)}catch(e){}sealRing(null);stage.classList.remove('sealing');locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
+function searchDone(timeout){if(mode!=='search'||locked)return;sealRing(null);stage.classList.remove('sealing');locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
  if(n.mustKey){
   if(INV.items.indexOf('key')<0){forced=true;if(INV.items.length>=INV.cap)invDel(INV.items[INV.items.length-1]);invAdd('key');addSmoke(25)}
   var mis=SR.mis;q=forced?'bad':((mis===0&&!SR.cat)?'good':(mis>=2?'bad':'delay'));
   var names=INV.items.map(function(x){return ITEMS[x].name});
   o={label:'出門：帶了'+names.join('、'),q:q,f:({good:0.97,delay:0.80,bad:0.65})[q],next:'n1',via:[],to:[135,100],sm:({good:60,delay:90,bad:120})[q],
-   res:forced?'在房間裡翻太久了，煙已經滲進來！我慌亂衝到客廳，抓起玄關櫃的鑰匙。':(q==='good'?'拿了鑰匙，打開房門。':'我帶著'+names.join('、')+'，打開房門，花了不少時間，走廊的空氣已經更嗆了。'),
+   res:forced?'在房間裡翻太久了，煙已經滲進來！我慌亂衝到客廳，抓起玄關櫃的鑰匙。':(q==='good'?'拿了鑰匙，走到大門前。':'我帶著'+names.join('、')+'，走到大門前，花了不少時間，屋裡的空氣已經更嗆了。'),
    why:forced?'逃生要帶的只有手機和鑰匙。在房間裡翻找太久，煙就趁機逼近了。':(q==='good'?n.opts[0].why:'逃生要帶的只有手機和鑰匙。財物可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。')};
   if(INV.items.indexOf('phone')<0&&q==='good'){o.res='拿了鑰匙就走……等等，手機好像還在床頭櫃上？';o.why='逃生要帶的只有鑰匙和求救用的手機。手機是求救的必備工具，起床時要順手帶上，之後才能撥打 119。'}
   if(INV.items.indexOf('towel')>=0){o.q='bad';o.f=0.55;o.next='E4';o.bimg='B1';o.sm=210;o.label='還去浴室把毛巾沾濕';o.res=B1R;o.why=B1W}
@@ -2159,7 +2163,7 @@ var ALARM_T0=performance.now(),DOOR_SMOKE=parseFloat((new URLSearchParams(locati
 function timedDoor(o,ctm){var e=(ctm-ALARM_T0)/1000,extra=(typeof SR!=='undefined'&&SR&&SR.mis>0);o.xs=0;delete o.bimg;
  if(e>DOOR_SMOKE||extra){o.next='n3t';o.bimg='B2';o.sm=170;o.xs=8;o.to=DOOR;o.res=(extra?'為了多拿東西耽誤了時間，煙已經爬到 5 樓。我沒確認溫度就拉開大門，':'在家裡拖太久了，煙已經爬到 5 樓。我沒確認溫度就拉開大門，')+'濃煙立刻灌進來，嗆得我一直咳、眼睛好痛。我趕緊用力關緊，退回客廳。';o.why='火災的煙是慢慢往上爬的：只帶手機和鑰匙、立刻行動，時間是夠的；但每多拿一樣東西、多拖一點時間，煙就越靠近你。被嗆到之後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}
  else{o.next='n3o';o.sm=90;o.to=CORR;o.res='動作夠快！打開大門，走廊上只有一點薄煙。';o.why='你沒有耽誤，煙還沒爬到5 樓，所以這次開門沒有出事。但沒有先用手背測溫就開門仍然不安全：門把可能很燙，門外也可能已有高溫和濃煙，下次還是先測溫再開。'}}
-function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;if(i!=='hes'&&NODES[curId].opts.length===1)i=0;chipsEl.innerHTML='';var ctm=choiceT||performance.now();var dt=i==='hes'?LIMIT:Math.max(0,Math.min(LIMIT,((choiceT||performance.now())-t0)/1000+((NODES[curId].opts[i]||{}).tp||0)));choiceT=null;locked=true;mode='result';idleDisarm();document.body.dataset.gmode='';var n=NODES[curId],o=i==='hes'?n.hes:n.opts[i];if(o.timed)timedDoor(o,ctm);
+function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;if(i!=='hes'&&NODES[curId].opts.length===1)i=0;chipsEl.innerHTML='';var ctm=choiceT||performance.now();var dt=i==='hes'?LIMIT:Math.max(0,Math.min(LIMIT,((choiceT||performance.now())-t0)/1000+((NODES[curId].opts[i]||{}).tp||0)));choiceT=null;locked=true;mode='result';idleDisarm();document.body.dataset.gmode='';var n=NODES[curId],o=i==='hes'?n.hes:n.opts[i];if(o.timed)timedDoor(o,ctm);if(!BEDR&&((curId==='n1'&&o.timed)||curId==='n2c')){try{sfx('key',0.9)}catch(e){}}
  if(i!=='hes'){flash(i);sfxPick()}var chipMark=chipsEl.firstChild;setTimeout(function(){if(chipsEl.firstChild===chipMark)chipsEl.classList.add('gone')},650);setTimeout(function(){if(chipsEl.firstChild===chipMark)chipsEl.innerHTML='';chipsEl.classList.remove('gone')},1150)
  var from=cur.slice(),path=[from].concat(o.via||[],[o.to]),nodeT0=t0,tname=curId+'_'+(i==='hes'?'hes':i);
  branchMark(curId,o.label);hist.push({dt:dt,node:n,opt:o,hes:i==='hes',from:from,path:path,best:n.opts[n.good],bestPath:[from].concat(n.opts[n.good].via||[],[n.opts[n.good].to])});
