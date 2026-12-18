@@ -390,7 +390,13 @@ body:has(#bbz) #hintp,body:has(#bbz) #panel.ov{visibility:hidden}
 #bbz li{margin:0 0 .5em;font-weight:700}
 #bbz .bzs{position:absolute;right:7%;bottom:6%;border:3px solid #b3261e;color:#b3261e;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:900;transform:rotate(-12deg);opacity:.78}
 #chips .chip .dl,#chips .chip .dsc{display:none}
-#chips.dec .chip .dl{display:block!important;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;padding:4px 14px;font-size:20px;font-weight:700;line-height:1.4;color:#dff2ff;background:rgba(6,18,32,.9);border:1px solid #aee6ff;border-radius:999px;box-shadow:0 0 10px rgba(87,183,255,.45);pointer-events:none;z-index:9}
+#opPill{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;padding:8px 16px;background:rgba(14,10,8,.9);border:1.5px solid #aee6ff;border-radius:999px;color:#f3e6cf;font-size:20px;font-weight:700;box-shadow:0 0 14px rgba(87,183,255,.45);pointer-events:none;white-space:nowrap}
+#opPill.on{display:flex}
+#opPill .op-h{padding:2px 10px;border-radius:999px;border:1.5px solid #6b5a44;color:#a99876;font-size:16px}
+#opPill .op-h.on{background:#4aa8e8;border-color:#cfeeff;color:#fff;box-shadow:0 0 10px rgba(120,200,255,.9)}
+#opPill .op-b{display:block;width:160px;height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+#opPill .op-b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7e8,#dff2ff);transition:width .1s linear}
+#chips .chip .dl.sdl,#chips.dec .chip .dl{display:block!important;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;padding:4px 14px;font-size:20px;font-weight:700;line-height:1.4;color:#dff2ff;background:rgba(6,18,32,.9);border:1px solid #aee6ff;border-radius:999px;box-shadow:0 0 10px rgba(87,183,255,.45);pointer-events:none;z-index:9}
 #chips.dec .chip .dsc{display:block!important;position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:300px;white-space:normal;text-align:center;padding:5px 12px;font-size:16px;line-height:1.45;color:#f3e6cf;background:rgba(20,14,10,.86);border:1px solid rgba(207,234,255,.45);border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #chips.dec .chip:hover .dsc,#chips.dec .chip.cur .dsc,#chips.dec .chip.hot .dsc,#chips.dec.hint1 .chip .dsc{opacity:1}
 #bbz .bzp.ntp{overflow:hidden;padding:6% 7%;background:#fffdf8;border:2px solid #c9a37a;outline:6px solid #fffdf8;font-family:'BiauKai','標楷體','DFKai-SB','Kaiti TC','STKaiti','Noto Serif TC',serif;color:#111}
@@ -1903,7 +1909,7 @@ function sealN(){return SR.done.seal_all?2:0}
 function searchCap(extra){sCap.textContent=extra||''}
 function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
 function searchRender(){firstHint();if(chipsEl)chipsEl.classList.remove('dec');var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'拿起鑰匙準備開門':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+((o.nav||o.hide)?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span></div>';
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+((o.nav||o.hide)?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span>'+(i===SR.cur?'<span class="dl sdl">'+(o.seal?'遮住左孔不放｜':'遮住任一孔｜')+o.label.replace(/（.*?）/g,'')+'</span>':'')+'</div>';
   h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;searchAct()},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}
@@ -1914,7 +1920,7 @@ function searchMove(d){if(mode!=='search'||locked||cfgOpen())return;sealRing(nul
 function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance.now()<SEARCH_LOCK_UNTIL)return;SEARCH_LOCK_UNTIL=performance.now()+250;var n=NODES[curId],its=n.items,o=its[SR.cur];
  if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('大門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
  if(o.nav){TRANS_LOCK_UNTIL=performance.now()+450;var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=rm.items;n.title=rm.title;setScene(rm.img||curId,rm.title);if(rm.img==='P2')cgUnlock('P2');beep(520,0.05,0.025);searchRender();searchCap('你走到了'+rm.title+'。');return}
- if(o.hold){if(SR.done[o.id])return;if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('按住 U 不放，把縫堵起來……（板子：先遮左孔不放，再加遮右孔）');searchRender();return}
+ if(o.hold){if(SR.done[o.id])return;if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('先遮住左孔不放，再加遮右孔，把縫堵起來……');searchRender();return}
  if(o.hide){return searchHide(o)}
  var has=INV.items.indexOf(o.id)>=0,msg='';
  if(has)return;
@@ -1933,7 +1939,7 @@ function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return
  if(ph===1){if(L&&!HELD.ku)h.p+=dtk;else if(!HELD.ku)h.p=Math.max(0,h.p-dtk*1.5)}
  else{if(L&&R&&!HELD.ku)h.p+=dtk;else if(!HELD.ku&&L)h.p=Math.max(half,h.p-dtk*0.3);else if(!HELD.ku)h.p=Math.max(0,h.p-dtk*2.5)}
  h.ph=(h.p>=half)?2:1;
- var pr=Math.round(h.p/h.need*100),tip=HELD.ku?'按住 U，繼續塞……':(h.ph===1?'按住 U 塞縫（或遮住左孔不要放開）':(L?(R?'很好，兩孔都壓住，繼續':'左手不放，再用右手遮右孔'):'按住 U 塞縫（或重新遮左孔）'));
+ var pr=Math.round(h.p/h.need*100),tip=HELD.ku?'兩孔繼續遮住，繼續塞……':(h.ph===1?'遮住左孔不要放開':(L?(R?'很好，兩孔都壓住，繼續':'左手不放，再用右手遮右孔'):'重新遮住左孔'));
  var pushing=HELD.ku||(h.ph===1?L:(L&&R));
  stage.classList.toggle('sealing',!!pushing&&fxOn);
  sealRing(h.p/h.need,'塞門縫中');
@@ -1999,7 +2005,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);if(!dlgStart(id))sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);ch+='<div class="chip key-act'+(mv?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,'')+'｜'+dd[0],dd[1]];ch+='<div class="chip key-act'+(mv?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -4948,7 +4954,11 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]}catch(e){}
 })();
 
 /* HOLD IT! 判定框：左右感光孔燈號（遮住＝亮藍）＋斜紋進度條，遮孔選擇與塞縫共用 */
+function opPill(o){var st=el('stage');if(!st)return;var p=el('opPill');if(!p){p=document.createElement('div');p.id='opPill';p.innerHTML='<span class="op-h" data-s="L">左孔</span><span class="op-h" data-s="R">右孔</span><span class="op-t"></span><span class="op-b"><i></i></span>';st.appendChild(p)}
+ var pct=Math.max(0,Math.min(1,o.pct||0)),done=pct>=1;p.querySelector('.op-t').textContent=o.wait?'先把手從感光孔移開':(done?'完成！':(o.name||'保持不動'));p.querySelector('.op-b i').style.width=Math.round(pct*100)+'%';
+ p.querySelector('[data-s="L"]').classList.toggle('on',!o.wait&&!!o.L);p.querySelector('[data-s="R"]').classList.toggle('on',!o.wait&&!!o.R);p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},350)}
 function holdRender(ind,o){
+ if(ind&&(ind.id==='lcInd'||ind.id==='holdSeal')){ind.style.setProperty('display','none','important');opPill(o);return}
  if(!ind.dataset.v3){ind.dataset.v3='1';ind.className='hold3';ind.innerHTML='<div class="h3-card"><div class="h3-holes"><span class="h3-h" data-s="L">左</span><span class="h3-h" data-s="R">右</span></div><div class="h3-main"><span class="h3-tag"></span><div class="h3-title"></div><div class="h3-track"><div class="h3-fill"></div><div class="h3-tip"></div></div><div class="h3-sub"></div></div><i class="h3-em e1"></i><i class="h3-em e2"></i><i class="h3-em e3"></i></div>'}
  var q=function(c){return ind.querySelector(c)},p=o.wait?0:Math.max(0,Math.min(1,o.pct||0))*100,done=!o.wait&&p>=100;
  ind.classList.toggle('wait',!!o.wait);ind.classList.toggle('done',done);
