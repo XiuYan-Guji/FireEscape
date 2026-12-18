@@ -338,7 +338,34 @@ body[data-view=stage] #hdr{grid-column:1}
 .tmenu{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:34px;pointer-events:auto}.tmenu button{width:300px;padding:12px 18px;background:rgba(20,14,10,.78);border:1px solid #6b5a44;color:#f3e6cf;border-radius:6px;font-size:23px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline}.tmenu button:hover{border-color:#f2c14e;background:rgba(60,40,20,.85)}.tmenu small{font-size:13px;opacity:.65;font-weight:400}
 #credits{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;z-index:60;overflow:hidden;color:#f3e6cf;text-align:center}
 #crf,#crk{font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans TC',serif;font-weight:900}
-#crl{font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans TC',serif;font-weight:900;position:absolute;left:0;right:0;top:0;will-change:transform;padding:0 10%}
+#crl{font-family:'Noto Serif TC','Songti TC','PMingLiU','Noto Sans TC',serif;font-weight:900;position:absolute;left:50%;right:3%;top:0;will-change:transform;padding:0;text-align:left}
+#crl .crw{margin:0 0 56px}
+#crl .crm{font-size:40px;margin:0 0 10px;letter-spacing:.12em;color:#f3e6cf}
+#crl .crm small{font-size:20px;color:#a99876;margin-left:16px;letter-spacing:.1em;font-weight:500}
+#crl .crr{font-size:24px;margin:0 0 6px;color:#d8c9ad;font-weight:500;letter-spacing:.05em}
+#cra{position:absolute;left:3%;top:6%;width:44%;bottom:6%;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 0 40px rgba(0,0,0,.9)}
+#cra .cro{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+#cra .cro.on{opacity:1}
+#cra .crs0{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:crKen 14s ease-in-out infinite alternate;filter:brightness(.78)}
+#cra .crc0{position:absolute;left:50%;bottom:-2%;translate:-50% 0;transform-origin:50% 100%;animation:crBreath 3.6s ease-in-out infinite,crSway 7.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(0,0,0,.7))}
+#cra .crc0.bust{height:88%}
+#cra .crc0.full{height:104%}
+#crpa{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
+#crpa.on{opacity:1}
+#crpa .pq{position:absolute;left:50%;bottom:1%;height:96%;aspect-ratio:442/1400;translate:-50% 0;opacity:0;transition:opacity .38s;transform-origin:50% 100%;animation:crBreathA 3.6s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
+#crpa .pq.on{opacity:1}
+#crpa .pq img{position:absolute;inset:0;width:100%;height:100%}
+#crpa .pq .pb{opacity:0;transition:opacity 55ms}
+#crpa .pq.bl .pb{opacity:1}
+#crpa .pq.bl .pm{opacity:0;transition:opacity 55ms}
+@keyframes crBreathA{0%,100%{translate:-50% 0;scale:1 1}50%{translate:-50% -2px;scale:1 1.0035}}
+#bbz .bzx{position:absolute;right:3%;bottom:6%;z-index:5;background:rgba(20,14,10,.88);color:#ffe9b8;border:2px solid #aee6ff;border-radius:14px;padding:10px 22px;font-size:26px;font-weight:700;pointer-events:none;animation:bzxF 2.4s ease-in-out infinite}
+@keyframes bzxF{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#cra video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity 1.4s}
+#cra video.on{opacity:1}
+@keyframes crBreath{0%,100%{scale:1 1}50%{scale:1.006 1.018}}
+@keyframes crSway{0%,100%{rotate:-.6deg}50%{rotate:.6deg}}
+@keyframes crKen{from{transform:scale(1.04) translateX(-1%)}to{transform:scale(1.12) translateX(1.5%)}}
 #crl .crt{font-size:52px;letter-spacing:.3em;margin:0 0 80px;color:#f2c14e}
 #crl .crh{font-size:21px;color:#a99876;letter-spacing:.35em;margin:64px 0 16px}
 #crl .crn{font-size:31px;margin:0 0 8px;letter-spacing:.08em}
@@ -362,6 +389,17 @@ body:has(#bbz) #hintp,body:has(#bbz) #panel.ov{visibility:hidden}
 #bbz ul{margin:0;padding-left:1.2em;line-height:1.9}
 #bbz li{margin:0 0 .5em;font-weight:700}
 #bbz .bzs{position:absolute;right:7%;bottom:6%;border:3px solid #b3261e;color:#b3261e;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;font-weight:900;transform:rotate(-12deg);opacity:.78}
+#bbz .bzp.ntp{padding:6% 7%;background:#fffdf8;border:2px solid #c9a37a;outline:6px solid #fffdf8;font-family:'BiauKai','標楷體','DFKai-SB','Kaiti TC','STKaiti','Noto Serif TC',serif;color:#111}
+#bbz .nt{height:100%;display:flex;flex-direction:column}
+#bbz .ntt{align-self:center;white-space:nowrap;border:2px solid #222;padding:.2em .7em;font-size:2.1em;letter-spacing:.3em;margin:0 0 .9em;font-weight:500;color:#111}
+#bbz .nt p,#bbz .nt div{color:#111!important;opacity:1!important}
+#bbz .nt p{margin:0 0 .7em;line-height:1.8;letter-spacing:.06em;text-align:justify}
+#bbz .nt u{text-underline-offset:.22em;text-decoration-thickness:2px}
+#bbz .nt b{font-weight:900}
+#bbz .nt mark{background:#e2e2e2;color:#111!important;padding:0 .1em}
+#bbz .nts{margin-top:auto;text-align:right;font-size:1.05em;letter-spacing:.1em}
+#bbz .ntd{text-align:right;font-size:1.05em;margin-top:.3em}
+#bbz .ntp .bzs{right:9%;bottom:11%;opacity:.5}
 #bbz .bzh{position:absolute;bottom:2.5%;left:0;right:0;text-align:center;font-size:16px;color:#cfc7b8;letter-spacing:.15em}
 #bbd .mk{display:none;pointer-events:none}
 #bbd .mk.on{display:block}
@@ -1347,36 +1385,48 @@ function exCgView(k,i){var l=cgList(k),c=l[i],ok=cgHas(c.id),n=l.length;EXHEAD='
   {label:'上一張',short:'上一張',go:function(){exCgView(k,(i+n-1)%n)}},{label:'下一張',short:'下一張',go:function(){exCgView(k,(i+1)%n)}},{label:'回到 CG 選單',short:'返回',go:exCgMenu}]);
  if(!ok){sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>？？？</b><span>尚未解鎖</span>'}}
 /* ===== 製作人員名單（電影謝幕）：配合結局音樂整首播完。姓名請在這裡改 ===== */
+var CREW=[
+ ['張依帆','課程博二',['美術設計','現場擺攤']],
+ ['陳姿羽','大傳碩二',['圖片生成']],
+ ['陳崴崙','資教碩二',['圖片生成','擺攤前兩次上台報告','實體互動道具小卡（鑰匙、毛巾、手機）','現場擺攤']],
+ ['黃佳宜','國文碩一',['遊戲企劃・劇情發想','程式構思與設計','劇情心智圖・分鏡','音效整合','QR 紀錄頁','現場擺攤']]];
 var CREDITS=[
- ['遊戲企劃・劇情發想',['黃佳宜　國文碩一']],
- ['程式構思與設計',['黃佳宜　國文碩一']],
- ['美術設計',['張依帆　課程博二']],
- ['圖片生成',['陳姿羽　大傳碩二']],
- ['劇情心智圖・分鏡',['黃佳宜　國文碩一']],
- ['報告・擺攤統籌',['陳崴崙　資教碩二']],
  ['音樂與音效',['Suno AI 生成（Generated with Suno）','程式合成音效']],
  ['互動裝置',['Web:Bit 旋轉板・光感測板','筆電麥克風']],
  ['字體',['思源宋體 Noto Serif TC（SIL OFL）','WD-XL Lubrifont TC（SIL OFL）']],
  ['火場逃生知識參考',['消防署宣導資料（引自媒體與政府文宣）','聯合新聞網：火場逃生避難流程','健康醫療網：消防署逃生避難原則','TVBS：火災逃生判斷']],
  ['課程',['教學軟體設計']],
  ['特別感謝',['所有試玩的朋友','還有正在聽這首歌的你']]];
+/* 左側仿 Live2D 立繪：場景圖＋林小安立繪疊在上面，呼吸／輕晃／場景緩推，依序交叉淡化 */
+var CRART=[['e2','img/face_f_smile.png','b']];
 function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML='';mode='credits';view('stage');
   var old=el('credits');if(old)old.remove();
   var d=document.createElement('div');d.id='credits';
   var h='<div id="crl"><p class="crt">火場逃生</p>';
+  CREW.forEach(function(p){h+='<div class="crw"><p class="crm">'+p[0]+'<small>'+p[1]+'</small></p>'+p[2].map(function(r){return '<p class="crr">'+r+'</p>'}).join('')+'</div>'});
   CREDITS.forEach(function(g){h+='<p class="crh">'+g[0]+'</p>';g[1].forEach(function(n){h+='<p class="crn">'+n+'</p>'})});
   h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crc"></div></div><div id="crv"></div><div id="crk">門把右轉＝加速　遮任一邊感光孔＝回到主畫面</div>';
+  h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crs0" src="'+(SCENE_IMG.e2||'')+'"><div class="pq"><img class="pm"><img class="pb"></div><div class="pq"><img class="pm"><img class="pb"></div></div></div>'+h;
   d.innerHTML=h;stage.appendChild(d);
+  (function(){var L=d.querySelectorAll('.cro'),k=0,cur=0,vidOK=false,v=el('crvid');
+   function put(o,a){o.innerHTML='<img class="crs0" src="'+(SCENE_IMG[a[0]]||'')+'"><img class="crc0 '+(a[2]==='f'?'full':'bust')+'" src="'+a[1]+'">'}
+   /* 整段片尾（不使用綠色睡衣立繪）：序章外出服全身立繪在客廳，待機／揮手／比 YA／手指愛心輪播，待機與揮手會眨眼 */
+   var PA=d.querySelector('#crpa'),PO=[['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_wave.png','img/char_f_walk_wave_blink.png'],['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_peace.png',''],['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_heart.png','']],pi=0,ph=0;
+   PO.forEach(function(p){[p[0],p[1]].forEach(function(u){if(u){var im=new Image();im.src=u}})});
+   function pose(i){var a=PA.querySelector('.pq.on'),b=PA.querySelector('.pq:not(.on)');b.querySelector('.pm').src=PO[i][0];b.querySelector('.pb').src=PO[i][1]||PO[i][0];b.dataset.bl=PO[i][1]?'1':'';b.classList.add('on');if(a)a.classList.remove('on')}
+   pose(0);PA.classList.add('on');
+   (function blink(){if(mode!=='credits'||!el('cra'))return;var q=PA.querySelector('.pq.on');if(q&&q.dataset.bl){var n=Math.random()<.15?2:1;(function one(k){q.classList.add('bl');setTimeout(function(){q.classList.remove('bl');if(k>1)setTimeout(function(){one(k-1)},160)},130)})(n)}setTimeout(blink,2400+Math.random()*2200)})();
+   var pt=setInterval(function(){if(mode!=='credits'||!el('cra')){clearInterval(pt);return}if(ph)return;pi=(pi+1)%PO.length;pose(pi)},3200);
+   put(L[0],CRART[0]);
+   var it=setInterval(function(){if(mode!=='credits'||!el('cra')){clearInterval(it);return}
+    return;
+    if(vidOK&&CRED&&CRED.pos&&CRED.pos()>0.72){if(!v.classList.contains('on')){v.classList.add('on');L[0].classList.remove('on');L[1].classList.remove('on');try{v.play()}catch(e){}}return}
+    k=(k+1)%CRART.length;var nx=1-cur;put(L[nx],CRART[k]);L[nx].classList.add('on');L[cur].classList.remove('on');cur=nx},6500)})();
   var noAudio=false,hd=audFile(['Sunrise Rescue-lacuna_無傷','end_safe','end_E2'],0.8,false,function(){noAudio=true});
   var tl=performance.now(),pos=0,fin=false,raf=0,T=70,nShots=0,KS=1,fdone=false,t0=performance.now(),tlast=0;
-  CRED={skip:function(){fin=true;fdone=true;cancelAnimationFrame(raf);if(hd)hd.pause();var c=el('credits');if(c)c.remove();CRED=null;exTitle()},
+  CRED={pos:function(){return pos},skip:function(){fin=true;fdone=true;cancelAnimationFrame(raf);if(hd)hd.pause();var c=el('credits');if(c)c.remove();CRED=null;exTitle()},
         step:function(k){KS=KS>=4?1:Math.min(4,KS*1.5);var v=el('crv');if(v){v.style.opacity=.8;v.textContent=KS>1?('▶▶ '+(Math.round(KS*10)/10)+' 倍速'):'▶ 原速';clearTimeout(CRVT);CRVT=setTimeout(function(){var v2=el('crv');if(v2)v2.textContent=''},1500)}}};
   el('crk').onclick=function(){CRED&&CRED.skip()};
-  /* 製作過程截圖：把圖片放進 process/ 資料夾，檔名 1.jpg、2.jpg、3.png…（連號，jpg／png／jpeg 都可），會自動接在名單後面播放 */
-  (function probe(i){if(i>40||mode!=='credits'||!el('crp'))return;var ex=['jpg','png','jpeg','JPG','PNG'],k=0;
-    (function tryNext(){if(k>=ex.length)return;var im=new Image(),src='process/'+i+'.'+ex[k];
-      im.onload=function(){var p=el('crp');if(!p)return;if(i===1)p.innerHTML='<p class="crh">製作過程</p>';var f=document.createElement('img');f.src=src;p.appendChild(f);nShots++;probe(i+1)};
-      im.onerror=function(){k++;tryNext()};im.src=src})()})(1);
   var CSPD=3.0,armedBack=false,backT=0,fR=true;
   function speed(){return CSPD*KS}
   /* 轉動門把或遮任一邊感光孔 → 回主畫面（要先放開、回正一次，避免剛從標題用同一個動作進來就被彈回） */
@@ -1651,7 +1701,12 @@ function exStage1(){
 /* 公布欄：照片上的每張紙都可以選，不顯示標題；轉門把（或 A／S）移動，選中的紙邊框發光，遮感光孔（或 D、空白鍵、Enter）閱讀 */
 var BBMODE=false,BB=null;
 var BBP=[
- {x:1130,y:400,w:170,h:230,t:'公告：水塔維修期間，頂樓防火門上鎖，請勿上頂樓。',bb:1}];
+ {x:1130,y:400,w:170,h:230,t:'公告：水塔維修期間，頂樓防火門上鎖，請勿上頂樓；一樓樓梯間請勿堆放雜物。',bb:1,
+  html:'<div class="nt"><div class="ntt">公　　告</div>'
+  +'<p>本大樓頂樓水塔將進行維修及清洗，自 12 月 23 日起至 12 月 26 日止，<u><b>維修期間頂樓防火門上鎖，請勿前往頂樓</b></u>，造成不便，敬請見諒。</p>'
+  +'<p>近日<u>一樓樓梯間常有住戶堆放紙箱、舊家具及回收物</u>，<mark><b>樓梯間為逃生通道，請勿堆放雜物</b></mark>，本會將於月底統一清除。</p>'
+  +'<p>另一樓樓梯間電燈開關近日偶有焦味，已通知水電師傅檢修，請住戶暫勿使用該處插座為電動車充電。</p>'
+  +'<p>特此公告，謝謝。</p><div class="nts">本大樓管理委員會　關心您</div><div class="ntd">中華民國 115 年 12 月 24 日</div></div>'}];
 var HINT=''; /* 不直接告訴玩家玩法：只用藍光圈提示可互動處 */
 function exBoard(cap){
  exRender('e1','一樓公布欄',cap||'公布欄上貼著幾張公告。',[]);
@@ -1689,8 +1744,9 @@ function bbZoom(i0){var r=stage.getBoundingClientRect(),sx=r.width/1728,H=r.heig
 function bbPage(i){var z=BB&&BB.zoom;if(!z)return;i=Math.max(0,Math.min(BBP.length-1,i));BB.zi=i;var p=BBP[i],c=z.querySelector('.bzp'),fs=c.offsetHeight*0.058,
  t=p.t,k=t.indexOf('：'),ti=k>0?t.slice(0,k):'公告',bd=k>0?t.slice(k+1):t,ls=bd.split(/[；。]/).filter(function(x){return x.trim()});
  c.style.fontSize=fs+'px';
+ if(p.html){c.classList.add('ntp');c.style.fontSize=(c.offsetHeight*0.027)+'px';c.innerHTML=p.html+'<div class="bzs" style="width:'+(fs*2.6)+'px;height:'+(fs*2.6)+'px;font-size:'+(fs*.55)+'px">管理<br>委員會</div>'}else
  c.innerHTML='<h4 style="font-size:'+(fs*1.35)+'px">'+ti+'</h4><ul>'+ls.map(function(x){return '<li>'+x.trim()+'</li>'}).join('')+'</ul><div class="bzs" style="width:'+(fs*3)+'px;height:'+(fs*3)+'px;font-size:'+(fs*.62)+'px">管理<br>委員會</div>';
- z.querySelector('.bzh').textContent=(i+1)+'／'+BBP.length;
+ z.querySelector('.bzh').textContent=(i+1)+'／'+BBP.length;if(!z.querySelector('.bzx')){var bx=document.createElement('div');bx.className='bzx';bx.textContent='遮住雙孔退出當前頁面';z.appendChild(bx)}
  EX.bbr=EX.bbr||{};if(!EX.bbr[i]){EX.bbr[i]=1;EX.log.push(p.t)}if(p.bb)EX.bb=true}
 function bbUnzoom(){var z=BB&&BB.zoom;if(!z)return;BB.zoom=null;var a=z.querySelector('.bzp').animate([{transform:'none',opacity:1},{transform:'scale(.6)',opacity:0}],{duration:240,fill:'both'});z.querySelector('.bzbg').animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'});setTimeout(function(){z.remove();var sg=el('bbd');if(sg)sg.style.visibility=''},250);beep(440,0.05,0.025)}
 /* 量座標小工具：網址加 ?hs=1，在場景圖上拖曳畫框，下方即時顯示可貼給我的座標 */
@@ -1708,6 +1764,7 @@ function exElev(){faceSet('smile');
  var done=false;function adv(){if(done)return;done=true;locked=false;stage.classList.remove('elevFx');beep(880,0.09,0.04);exStage2()}
  setTimeout(adv,3600)}
 function exStage2(){
+ try{INV.items=INV.items.filter(function(x){return x!=='key'});invRender()}catch(e){}
  exRender('e2','玄關','你把鑰匙放進玄關櫃的小碗。回到家，你只想立刻洗澡。',[
   {label:'立刻去洗澡',short:'去洗澡',go:function(){exDaily(0)}}])}
 var HOWTO={cover:'用左手遮住感光孔（左孔或右孔都可以，鍵盤 A）',flip:'用右手把門把往右轉（鍵盤 A）',coverL:'用左手遮住左邊的感光孔（鍵盤 A）',coverR:'用右手遮住右邊的感光孔（鍵盤 S）'};
