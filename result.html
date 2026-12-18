@@ -77,7 +77,7 @@ var ENDS={/* 未使用素材：E1 為舊版結局，遊戲已定案 E2／E4 雙�
  E2:['雲梯救援，平安落地','雲梯車的工作籃緩緩降落地面，你平安步出雲梯，消防員立刻扶住你。冷靜關門等待救援，讓這場驚魂夜迎來最安心的落地。'],
  /* 未使用素材：E3 為舊版結局，遊戲已定案 E2／E4 雙結局；保留以讀取舊 QR */
  E3:['電梯受困，驚魂獲救','消防員用破壞器材撬開卡在 3 樓的電梯門時，你早已在漆黑的濃煙裡嗆咳發抖。看著警戒線外的消防車與人群，你才深刻記住：火場絕對不能搭電梯。'],
- E4:['獲救，但是……','雖然及時被消防員救出火場，但濃煙與高溫熱浪仍讓你戴上了氧氣面罩、手臂纏滿白色紗布。躺在病床上，你慶幸自己活了下來，卻也記住了這場慘痛的教訓。']};
+ E4:['獲救，但是……','雖然你及時被消防員救出火場，但火場的煙與高溫讓你身體不適。最終仍送往醫院確認安全。']};
 var ITM={p:'手機',k:'鑰匙',w:'錢包',t:'毛巾'};
 var GEN={n0s:{g:'只帶手機和鑰匙、立刻行動，是逃生的正確做法。',x:'逃生要帶的只有手機和鑰匙。財物可以事後再補；為了帶走東西或寵物耽誤的每一秒，煙都在逼近。'},
  n3t:{g:'把門縫、窗縫都堵住，煙就少很多。',x:'煙從任何一道縫都能進來，要把門縫、窗縫、通風口都堵住。別為了財物耽誤時間，東西可以補，人只有一個。'}};
@@ -87,8 +87,10 @@ function tbl(key,idx,q,fv,ph){
  if(key==='n3s')return TB['n3s'+((idx===0&&q==='b')?'n':'p')];
  return TB[key]}
 function pick(t,idx){if(!t)return null;for(var i=0;i<t.o.length;i++)if(t.o[i].i===idx)return t.o[i];return null}
+function escTxt(t){t=Math.max(0,Math.round(t||0));return t>=60?Math.floor(t/60)+' 分 '+(t%60)+' 秒':t+' 秒'}
 function parse(){var m=location.hash.match(/d=([^&]+)/);if(!m)return null;var s=decodeURIComponent(m[1]).split('~');if(s.length<3)return null;
- var o={end:s[0],fv:s[1]==='f1',t:+s[2]||0,sid:'',steps:[]},si=3;
+ var rt=[];s=s.filter(function(p){if(p.charAt(0)==='R'&&p.indexOf(':')<0){rt=p.slice(1).split('-').map(function(z){var q=[];for(var j=0;j+3<z.length;j+=4)q.push([parseInt(z.substr(j,2),36),parseInt(z.substr(j+2,2),36)]);return q});return false}return true});
+ var o={route:rt,end:s[0],fv:s[1].slice(0,2)==='f1',esc:+((s[1].match(/e(\d+)/)||[])[1]||0),t:+s[2]||0,sid:'',steps:[]},si=3;
  if(s.length>3&&s[3].indexOf(':')<0){o.sid=s[3];si=4}
  for(var i=si;i<s.length;i++){var a=s[i].split(':');o.steps.push({k:a[0],i:+a[1],q:a[2]||'b',dt:(+a[3]||0)/10,x:a[4]||''})}return o}
 var QS=[
@@ -114,28 +116,35 @@ function stepInfo(s,d){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),tit
  return{title:title,lab:lab,why:why,best:best,good:good,search:search,hes:s.i===-2}}
 var D=parse(),INFO=[],ST={n:0,ok:0,avg:0,hes:0,val:0};
 if(D){var sum=0,cn=0;D.steps.forEach(function(s){var f=stepInfo(s,D);INFO.push(f);ST.n++;if(f.good)ST.ok++;if(!f.search){sum+=s.dt;cn++}if(f.hes)ST.hes++;if(/w/.test(s.x)&&s.k==='n0s')ST.val=1});ST.avg=cn?sum/cn:0}
-function typeOf(){var bad=ST.n-ST.ok,fast=ST.avg<=8,slow=ST.avg>=20;
- if(ST.n&&bad===0)return fast?{e:'🧭',n:'沉著的逃生指揮官',tag:'每一步都選對，而且反應很快。',tr:['聽到警報，你沒有賴床','開門前，你先確認了溫度','火場裡你的腦袋是清楚的']}:{e:'🔍',n:'穩紮穩打的觀察家',tag:'每一步都選對，你習慣想清楚再行動。',tr:['你不衝動，每個決定都有依據','多花一點時間確認，換來全部做對','下次再快一點，就是完美逃生']};
+function typeOf(){var fast=ST.avg<=8,slow=ST.avg>=20;
  if(ST.hes>0)return{e:'🧊',n:'壓力下會定格的人',tag:'在最關鍵的時刻，你愣住了一下。',tr:['這很正常，大多數人遇到火災都會先僵住','但是火場裡每一秒煙都在逼近','平時先想好「第一步做什麼」，就能少愣一下']};
  if(ST.val)return{e:'🎒',n:'捨不得放手的守護者',tag:'你想把重要的東西一起帶走。',tr:['那些東西，都是你在乎的','但火場裡每多拿一樣，煙就靠近一步','東西可以補，人只有一個']};
- if(bad>=3&&ST.avg<6)return{e:'⚡',n:'憑直覺衝刺的行動派',tag:'你動作很快，但有些決定來不及想。',tr:['反應快是優點，警報一響你就動了','不過「先測溫、再開門」要比快更重要','快一秒，也要快得對']};
- return{e:'🌱',n:'正在學習的逃生新手',tag:'有幾個選擇可以做得更好。',tr:['你已經做對了一部分','看看每一步的「為什麼」，下次就會更穩','知道原因，比背規則更有用']}}
+ if(fast)return{e:'⚡',n:'說走就走的行動派',tag:'警報一響，你很快就做出決定。',tr:['聽到警報，你沒有賴床','你能在很短的時間內下判斷','快的同時，也別忘了開門前先確認安全']};
+ if(slow)return{e:'🔍',n:'穩紮穩打的觀察家',tag:'你習慣想清楚再行動。',tr:['你不衝動，每個決定都想過','火場裡煙不等人，可以再快一點','平時先想好第一步，真的遇到時就能更快']};
+ return{e:'🌱',n:'一步一步前進的逃生者',tag:'你在每個關卡都認真做了判斷。',tr:['每一步的「說明」都值得再看一次','知道原因，比背規則更有用','下次試試不同的選擇，看看會發生什麼事']}}
 var T=D?typeOf():null,slides=[],cur=0,quiz={score:0,done:0};
 var NAME='';
 function nm(def,suf){return '<span class="nm" data-d="'+def+'" data-s="'+suf+'">'+def+'</span>'}
 function updateNames(){Array.prototype.forEach.call(document.querySelectorAll('.nm'),function(e){e.textContent=NAME?NAME+e.getAttribute('data-s'):e.getAttribute('data-d')})}
+function drawRoute(cv){if(!cv||!D||!D.route)return;var g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#0f0d0c';g.fillRect(0,0,480,300);
+ [['臥室',20,30,100,120],['浴室',20,150,100,90],['客廳',120,30,140,140],['陽台',140,170,80,60],['走廊',260,30,80,240],['電梯',340,110,60,60],['樓梯',340,200,120,70]].forEach(function(q){g.fillStyle='#17130f';g.fillRect(q[1],q[2],q[3],q[4]);g.strokeStyle='#4a3f36';g.lineWidth=2;g.strokeRect(q[1],q[2],q[3],q[4]);g.fillStyle='#8a8174';g.font="500 15px 'Noto Serif TC',serif";g.textAlign='left';g.fillText(q[0],q[1]+6,q[2]+16)});
+ g.fillStyle='#8a7458';g.fillRect(118,90,4,20);g.fillRect(55,148,20,4);g.fillRect(172,168,32,4);g.fillRect(338,225,4,20);
+ g.fillStyle='#e0a14a';g.fillRect(258,100,4,20);g.font="500 14px 'Noto Serif TC',serif";g.fillText('大門',266,96);g.fillStyle='#7fb8a4';g.fillText('出口',438,262);
+ D.route.forEach(function(p){if(p.length<2)return;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(var i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.strokeStyle='rgba(224,88,74,.85)';g.lineWidth=2.5;g.setLineDash([]);g.stroke()});
+ D.route.forEach(function(p,i){if(!p.length)return;var e=p[p.length-1];g.beginPath();g.arc(e[0],e[1],11,0,6.2832);g.fillStyle='#e0584a';g.fill();g.fillStyle='#fff';g.font="700 15px sans-serif";g.textAlign='center';g.fillText(String(i+1),e[0],e[1]+5)});g.textAlign='left'}
 function S(html,o){slides.push({h:html,o:o||{}})}
 (function build(){
  var dt=(D&&D.t)?new Date(D.t*60000):null,ds=dt?(dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
  if(D&&ENDS[D.end]){
   S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">'+nm('你的','的')+'<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p><div class="nmbox"><label for="nmi">你的名字（可以不填）</label><input id="nmi" type="text" maxlength="10" placeholder="輸入名字或暱稱" autocomplete="off" autocapitalize="off"><small>只會顯示在你的手機上，不會傳給任何人。</small></div>'+(ds?'<p class="mut">'+ds+'</p>':'')+(D.sid?'<p class="mut" style="font-size:13px">紀錄編號 '+esc(D.sid)+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
   S('<div class="rv"><p class="kick">'+nm('你的結局','的結局')+'</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
-  S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b data-n="'+ST.ok+'">0</b><span>個最佳解</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">'+(ST.ok===ST.n?'每一個選擇都是最佳解。':'其中 '+(ST.n-ST.ok)+' 個選擇，還有更好的做法。')+'</p></div>',{count:1});
+  S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b>'+escTxt(D.esc)+'</b><span>逃生花了</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">逃生時間從半夜被警報吵醒開始算。</p></div>',{count:1});
+  if(D.route&&D.route.some(function(p){return p.length}))S('<div class="rv"><p class="kick">你的移動路線</p><canvas id="rmap" width="960" height="600" style="width:100%;height:auto;border-radius:12px;background:#0f0d0c"></canvas><p class="mut" style="margin-top:10px">紅線是你走過的路，圓圈裡的數字是每一步最後到達的位置。</p></div>',{map:1});
   var spd=Math.max(.08,Math.min(1,1-ST.avg/40)),acc=ST.n?ST.ok/ST.n:0;
-  S('<div class="rv"><p class="kick">如果把這個夜晚當成一個測驗</p><p class="mid">在火場裡的你，是⋯⋯</p><h2 class="big gold">'+T.e+' '+T.n+'</h2><p class="txt">'+T.tag+'</p><div><div class="meter"><p>反應速度</p><div class="bar"><i data-w="'+Math.round(spd*100)+'"></i></div></div><div class="meter"><p>做對的比例</p><div class="bar"><i data-w="'+Math.round(acc*100)+'"></i></div></div></div></div>',{bars:1});
+  S('<div class="rv"><p class="kick">看看這個夜晚的你</p><p class="mid">在火場裡的你，是⋯⋯</p><h2 class="big gold">'+T.e+' '+T.n+'</h2><p class="txt">'+T.tag+'</p><div><div class="meter"><p>反應速度</p><div class="bar"><i data-w="'+Math.round(spd*100)+'"></i></div></div></div></div>',{bars:1});
   S('<div class="rv"><p class="kick">這個類型的你</p>'+T.tr.map(function(x){return '<p class="mid" style="font-size:22px">・'+x+'</p>'}).join('')+'<p class="mut">（只是依這場遊戲的選擇做的小測驗，不代表真實的你。）</p></div>',{});
   D.steps.forEach(function(s,n){var f=INFO[n];
-   S('<div class="rv"><p class="kick">第 '+(n+1)+' 步／共 '+ST.n+' 步　｜　'+esc(f.title)+'</p><p class="txt" style="margin-bottom:4px">你選了：</p><h2 class="mid">'+esc(f.lab)+'</h2><div><span class="chip '+(f.good?'g':'b')+'">'+(f.good?'✓ 最佳解':'✗ 還可以更好')+(s.dt?'　'+s.dt.toFixed(1)+' 秒':'')+'</span></div>'+(f.why?'<div class="why"><small>'+(f.good?'為什麼對':'為什麼不好')+'</small>'+esc(f.why)+'</div>':'<div></div>')+(f.best?'<div class="why" style="border-left-color:var(--good)"><small style="color:var(--good)">較佳做法</small>'+esc(f.best)+'</div>':'')+'</div>',{});
+   S('<div class="rv"><p class="kick">第 '+(n+1)+' 步／共 '+ST.n+' 步　｜　'+esc(f.title)+'</p><p class="txt" style="margin-bottom:4px">你選了：</p><h2 class="mid">'+esc(f.lab)+'</h2><div>'+(s.dt?'<span class="chip">判斷 '+s.dt.toFixed(1)+' 秒</span>':'')+'</div>'+(f.why?'<div class="why"><small>說明</small>'+esc(f.why)+'</div>':'<div></div>')+(f.best?'<div class="why" style="border-left-color:var(--good)"><small style="color:var(--good)">也可以這樣做</small>'+esc(f.best)+'</div>':'')+'</div>',{});
   })
  }else{
   S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">火場逃生<br>防災小學堂</h1><p class="txt">想看自己的火場紀錄，請用遊戲結束畫面上的 QR code 開啟這個網頁。<br>下面的防災學習，任何人都能看。</p></div>',{});
@@ -154,6 +163,7 @@ function countUp(root){Array.prototype.forEach.call(root.querySelectorAll('[data
 function unlock(n){var root=els[n],o=slides[n].o;
  if(!root.classList.contains('on')){root.classList.add('on');
   if(o.ending){var g=document.getElementById('glow');g.className='glow'+(o.ending==='E1'?' e1':o.ending==='E2'?' e2':'')}
+  if(o.map)drawRoute(root.querySelector('#rmap'));
   if(o.count)setTimeout(function(){countUp(root)},900);
   if(o.bars)setTimeout(function(){Array.prototype.forEach.call(root.querySelectorAll('[data-w]'),function(b){b.style.width=b.getAttribute('data-w')+'%'})},1300)}
  if(o.qres){document.getElementById('qs').textContent=quiz.score+' / '+QS.length;document.getElementById('qt').textContent=quiz.done<QS.length?'有 '+(QS.length-quiz.done)+' 題還沒作答，可以往上滑回去答答看。':(quiz.score===QS.length?'全對！你已經記住了火場逃生的重點。':'看看每題的解說，下次遇到火災就知道怎麼做了。')}
@@ -172,17 +182,17 @@ function drawPoster(H){var W=1080,rows=Math.min(INFO.length,12),cv=document.crea
  c.fillStyle='#f4eee3';var ttl=NAME?NAME+'的火場紀錄':'我的火場紀錄',fs=78;c.font='900 '+fs+'px '+F;while(c.measureText(ttl).width>W-144&&fs>36){fs-=4;c.font='900 '+fs+'px '+F}c.fillText(ttl,72,215);
  c.fillStyle=D.end==='E1'?'#74d49a':D.end==='E2'?'#f2c14e':'#ff7a66';c.font='900 64px '+F;var y=wrapText(c,ENDS[D.end][0],72,330,W-144,80,2);
  c.fillStyle='#e6dccb';c.font='500 34px '+F;y=wrapText(c,ENDS[D.end][1],72,y+10,W-144,52,5);
- y+=24;var bw=(W-144-40)/3;[[ST.n,'個選擇'],[ST.ok,'個最佳解'],[ST.avg.toFixed(1),'平均判斷秒數']].forEach(function(a,i){var x=72+i*(bw+20);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x,y,bw,170);c.strokeStyle='rgba(255,255,255,.2)';c.strokeRect(x,y,bw,170);c.textAlign='center';c.fillStyle='#f2c14e';c.font='900 76px '+F;c.fillText(String(a[0]),x+bw/2,y+95);c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText(a[1],x+bw/2,y+142)});
+ y+=24;var bw=(W-144-40)/3;[[ST.n,'個選擇'],[escTxt(D.esc),'逃生花了'],[ST.avg.toFixed(1),'平均判斷秒數']].forEach(function(a,i){var x=72+i*(bw+20);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x,y,bw,170);c.strokeStyle='rgba(255,255,255,.2)';c.strokeRect(x,y,bw,170);c.textAlign='center';c.fillStyle='#f2c14e';c.font='900 76px '+F;c.fillText(String(a[0]),x+bw/2,y+95);c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText(a[1],x+bw/2,y+142)});
  c.textAlign='left';y+=250;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('在火場裡的你是⋯⋯',72,y);y+=70;c.fillStyle='#f2c14e';c.font='900 56px '+F;c.fillText(T.e+' '+T.n,72,y);y+=58;c.fillStyle='#e6dccb';c.font='500 32px '+F;y=wrapText(c,T.tag,72,y,W-144,48,2);
  y+=30;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('我的每一步',72,y);y+=34;
- for(var i=0;i<rows;i++){var f=INFO[i];c.fillStyle='rgba(255,255,255,.06)';c.fillRect(72,y,W-144,76);c.fillStyle=f.good?'#74d49a':'#ff8f7e';c.font='900 40px '+F;c.fillText(f.good?'✓':'✗',92,y+53);c.fillStyle='#f4eee3';c.font='500 31px '+F;var lab=(i+1)+'. '+f.lab;while(c.measureText(lab).width>W-144-120&&lab.length>6)lab=lab.slice(0,-2);if(lab!==(i+1)+'. '+f.lab)lab+='…';c.fillText(lab,150,y+52);y+=92}
+ for(var i=0;i<rows;i++){var f=INFO[i];c.fillStyle='rgba(255,255,255,.06)';c.fillRect(72,y,W-144,76);c.fillStyle='#f4eee3';c.font='500 31px '+F;var lab=(i+1)+'. '+f.lab;while(c.measureText(lab).width>W-144-120&&lab.length>6)lab=lab.slice(0,-2);if(lab!==(i+1)+'. '+f.lab)lab+='…';c.fillText(lab,96,y+52);y+=92}
  if(INFO.length>rows){c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText('⋯ 還有 '+(INFO.length-rows)+' 步',150,y+20);y+=50}
  y+=40;c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText('記住：聽到警報就行動、開門先測溫、不搭電梯、遇煙退回室內、撥打 119。',72,y);
  c.fillText('遊戲為教學模擬，真實火場請以消防人員的指示為準。',72,y+44);
  var ds=(D.t?new Date(D.t*60000):new Date());c.textAlign='right';c.fillText(ds.getFullYear()+'/'+(ds.getMonth()+1)+'/'+ds.getDate(),W-72,H-50);
  return {cv:cv,end:y+44}}
 function poster(){var a=drawPoster(6000);return drawPoster(Math.ceil(a.end+130)).cv}
-function makePoster(cb){var txt=ENDS[D.end][0]+ENDS[D.end][1]+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步✓✗記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
+function makePoster(cb){var txt=ENDS[D.end][0]+ENDS[D.end][1]+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步逃生花了分秒從半夜被警報吵醒開始算說明也可以這樣做判斷記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('900 60px "Noto Serif TC"',txt),document.fonts.load('500 30px "Noto Serif TC"',txt)]).then(run,run);setTimeout(run,3500)}else run()}catch(e){run()}}
 var posterBlob=null;function fname(){var n=NAME.replace(/[\\\/:*?"<>|.]/g,'');return (n?n+'的':'')+'火場逃生紀錄.png'}
 function openPoster(){var b=document.getElementById('dl');b.textContent='產生中⋯';makePoster(function(cv){b.textContent='下載我的火場紀錄（圖片）';if(!cv){alert('產生圖片失敗，請重新整理後再試。');return}
