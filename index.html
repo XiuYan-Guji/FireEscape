@@ -1345,7 +1345,10 @@ function summaryMap(){mode='summap';SMBUSY=false;var seq=++SMSEQ,n=hist.length;v
  SM={t0:performance.now()+600,per:Math.max(450,Math.min(1000,9000/Math.max(1,n))),lastI:-2};
  show('<div class="rp1 c"><h2 style="margin:0 0 4px">你的移動路線</h2><p class="muted" id="smcap" style="margin:0 0 12px;min-height:1.6em">　</p></div>');
  
- setTimeout(function(){if(mode==='summap'&&seq===SMSEQ)goSummary()},600+n*SM.per+4500)}
+ SM.dur=600+n*SM.per;holdNext('summap',function(){return mode==='summap'&&seq===SMSEQ&&!SMBUSY},goSummary)}
+/* 結尾兩頁（移動路線、行動軌跡）：左右兩孔同時遮住、連續 3 秒才換頁；先要看到兩孔都沒遮過一次，避免上一頁延續的遮孔直接觸發。進度顯示在左上角操作提示 */
+var HN={t:0};function holdNext(m,ok,fn){var W=HN={t:0,free:false,m:m};var pl=setInterval(function(){if(!ok()){clearInterval(pl);if(HN===W)HN={t:0};return}var both=false;try{if(!cfgOpen())both=!!(BT.on&&sideCov('L')&&sideCov('R'))}catch(e){}
+ if(!both)W.free=true;if(both&&W.free)W.t+=100;else W.t=0;var b=el('hnbar');if(b)b.style.width=Math.min(100,W.t/30)+'%';if(W.t>=3000){clearInterval(pl);if(HN===W)HN={t:0};fn()}},100)}
 /* 邊框特效：①紅色漸層邊框＝溫度（從畫面邊緣往內逐漸變淡，越熱越寬越亮、越會閃）②邊緣白煙＝濃煙（越濃，白煙從四邊往中間堆） */
 var EDGEB=[];(function(){for(var i=0;i<40;i++)EDGEB.push({u:i/40+Math.random()*0.012,s:Math.random()*6.28,r:0.7+Math.random()*0.7,sp:(Math.random()-0.5)*0.006})})();
 function edgePt(w,h,p){var P=2*(w+h),d=((p%1)+1)%1*P;if(d<w)return[d,0,0,1];if(d<w+h)return[w,d-w,-1,0];if(d<2*w+h)return[w-(d-w-h),h,0,-1];return[0,h-(d-2*w-h),1,0]}
@@ -1515,12 +1518,12 @@ setInterval(function(){var n=performance.now();
   if(MIC.on&&MIC.level>=VOICE.loud)actTouch()}catch(e){}
  var cd=el('idlecd');
  /* 行動軌跡（總結）→ 30 秒沒操作自動進總結報告；總結報告 → 30 秒自動播製作名單；名單播完倒數 10 秒回主畫面 */
- if(mode!=='summary'&&mode!=='report'){if(cd)cd.style.display='none';ACT=n;IDLE_M='';return}
+ if(mode!=='summary'&&mode!=='report'&&mode!=='summap'){if(cd)cd.style.display='none';ACT=n;IDLE_M='';return}
  var isR=mode==='report'&&!!el('again'),key=mode+(isR?'2':'');if(key!==IDLE_M){IDLE_M=key;ACT=n}
- var LIM=mode==='summary'?QR_GO:IDLE_MS,left=Math.ceil((LIM-(n-ACT))/1000);
+ var LIM=mode==='summap'?IDLE_MS+((SM&&SM.dur)||0):IDLE_MS,left=Math.ceil((LIM-(n-ACT))/1000);
  if(!cd){cd=document.createElement('div');cd.id='idlecd';cd.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;background:rgba(20,16,12,.9);border:1px solid #f2c14e;color:#f2ece0;padding:8px 22px;border-radius:8px;font-size:22px;letter-spacing:.1em;pointer-events:none;display:none';document.body.appendChild(cd)}
- if(left<=(mode==='summary'?QR_GO/1000:10)&&left>0){cd.textContent=left+(isR?' 秒後播放製作名單':(mode==='summary'?' 秒後產生紀錄 QR code':' 秒後進入總結報告'));cd.style.display='block'}else cd.style.display='none';
- if(n-ACT>=LIM){cd.style.display='none';IDLE_M='';ACT=n;if(isR){try{audioInit()}catch(e){}exCredits()}else if(mode==='summary')qrPage();else report2()}},500);
+ if(left<=10&&left>0){cd.textContent=left+(isR?' 秒後播放製作名單':(mode==='summary'?' 秒後產生紀錄 QR code':(mode==='summap'?' 秒後進入下一頁':' 秒後進入總結報告')));cd.style.display='block'}else cd.style.display='none';
+ if(n-ACT>=LIM){cd.style.display='none';IDLE_M='';ACT=n;if(isR){try{audioInit()}catch(e){}exCredits()}else if(mode==='summary')qrPage();else if(mode==='summap')goSummary();else report2()}},500);
 var IDLE_M='';
 function coverFx(){var W=1600,H=400,L=[['#4a0706',0.75,14,80],['#8f1109',0.7,18,70],['#c71d10',0.6,24,60],['#e8401a',0.42,30,50],['#ff7a22',0.22,34,40]],h='<svg class="fl" viewBox="0 0 1600 400" preserveAspectRatio="none"><defs><filter id="burn" x="-5%" y="-25%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.010 0.028" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="2.4s" values="0.010 0.028;0.016 0.05;0.010 0.028" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#burn)">';
  L.forEach(function(l,li){var n=l[2];for(var i=0;i<n;i++){var cx=(i+Math.random()*.8)*(W/n),w=l[3]+Math.random()*50,t=H*(1-l[1]*(0.35+Math.random()*.45)),x0=cx-w,x1=cx+w;h+='<path fill="'+l[0]+'" opacity="'+(li===0?.9:.88)+'" style="animation-duration:'+(0.7+Math.random()*1)+'s;animation-delay:-'+(Math.random()*2).toFixed(2)+'s" d="M'+x0+' '+H+'C'+(x0+w*.5)+' '+(H-80)+' '+(cx-w*.1)+' '+(t+90)+' '+cx+' '+t+'C'+(cx+w*.15)+' '+(t+100)+' '+(x1-w*.5)+' '+(H-90)+' '+x1+' '+H+'Z"/>'}});
@@ -2320,7 +2323,9 @@ function summary(){mode='summary';view('none');ghostOn=false;anim=null;gAnim=nul
  function sumReset(){document.body.removeAttribute('data-sm');document.body.removeAttribute('data-rp');document.body.dataset.gmode='';P.style.visibility='';locked=false;dying=false;hist=[];exInit()}
  if(sa)sa.onclick=function(){sumReset();DONE_S=false;bgmStop();audioInit();micInit();CHOSEN=false;FACE_E='';exChar()};
  if(stt)stt.onclick=function(){sumReset();exTitle()};
+ var sq=++SUMSEQ;holdNext('summary',function(){return mode==='summary'&&sq===SUMSEQ},qrPage);
  }
+var SUMSEQ=0;
 /* ===== 帶走你的火場紀錄：把遊玩紀錄壓成一小串文字放進網址，產生 QR code；手機掃描後開啟 result.html 顯示回顧、可下載，不需要伺服器 ===== */
 var ITL={key:'k',phone:'p',laptop:'l',cat:'c',towel:'t'};
 function qrPayload(){var cd={good:'g',delay:'d',bad:'b',fatal:'f'},parts=[END||'E4','f'+((lastGate&&lastGate.ok)?1:0)+'e'+ESC_SEC+(SKIPPED?'s1':''),Math.floor(Date.now()/60000),ensureSession()];
@@ -5041,7 +5046,13 @@ setInterval(function(){var st=el('stage');if(!st)return;var h=el('opHint');if(!h
  else if(mode==='search'&&typeof SR!=='undefined'){var n=NODES[curId],o=n&&n.items&&n.items[SR.cur],many=n&&n.items&&n.items.length>1;
   if(o&&o.seal)t=many?TURN+'<b>濕毛巾卡</b>蓋住兩孔＝確定':'<b>濕毛巾卡</b>蓋住兩孔＝塞門縫';else if(o&&!o.nav&&ITEMS[o.id])t=TURN+'<b>左孔</b>＝要　<b>右孔</b>＝不要';else t=TURN+'<b>遮住任一孔</b>＝前往'}
  else if(mode==='decide'&&curId==='n3s')t='<b>手機卡</b>蓋孔＝撥 119';
+
  if(h._t!==t){h._t=t;h.innerHTML=t}h.style.display=t?'block':'none';st.classList.toggle('hasHint',!!t)},200);
+/* 結尾兩頁不在 #stage 裡，另放一個固定在左上角（板子狀態列下方）的提示與遮孔進度 */
+setInterval(function(){var on=(mode==='summap'||mode==='summary')&&HN.m===mode,h=el('hnHint');
+ if(!h){h=document.createElement('div');h.id='hnHint';h.style.cssText='position:fixed;left:12px;top:56px;z-index:60;padding:5px 14px;background:rgba(14,10,8,.85);border:1.5px solid #f2c14e;border-radius:12px;color:#f3e6cf;font-size:clamp(14px,1.45vw,19px);font-weight:700;pointer-events:none;white-space:nowrap;display:none';
+  h.innerHTML='<b style="color:#f2c14e">同時遮住左右兩孔 3 秒</b>＝下一頁<span style="display:inline-block;vertical-align:middle;width:90px;height:8px;margin-left:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden"><i id="hnbar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7e8,#dff2ff)"></i></span>';document.body.appendChild(h)}
+ h.style.display=on?'block':'none'},200);
 function opPill(o){var st=el('stage');if(!st)return;var p=el('opPill');if(!p){p=document.createElement('div');p.id='opPill';p.innerHTML='<span class="op-h" data-s="L">左孔</span><span class="op-h" data-s="R">右孔</span><span class="op-t"></span><span class="op-b"><i></i></span>';st.appendChild(p)}
  var pct=Math.max(0,Math.min(1,o.pct||0)),done=pct>=1;p.querySelector('.op-t').textContent=o.wait?'先把手從感光孔移開':(done?'完成！':(o.name||'保持不動'));p.querySelector('.op-b i').style.width=Math.round(pct*100)+'%';
  p.querySelector('[data-s="L"]').classList.toggle('on',!o.wait&&!!o.L);p.querySelector('[data-s="R"]').classList.toggle('on',!o.wait&&!!o.R);p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},350)}
