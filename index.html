@@ -1439,9 +1439,9 @@ function exCgView(k,i){var l=cgList(k),c=l[i],ok=cgHas(c.id),n=l.length;EXHEAD='
 /* ===== 製作人員名單（電影謝幕）：配合結局音樂整首播完。姓名請在這裡改 ===== */
 var CREW=[
  ['張依帆','課程博二',['美術設計','現場擺攤']],
- ['陳姿羽','大傳碩二',['全部場景圖生成','配音','（以 Vtuber 的樣子陪伴大家）']],
+ ['陳姿羽','大傳碩二',['配音','（以 Vtuber 的樣子陪伴大家）']],
  ['陳崴崙','資教碩二',['圖片生成','角色立繪圖生成','實體物品卡製作（鑰匙、毛巾、手機）','擺攤前兩次上台報告','現場擺攤']],
- ['黃佳宜','國文碩一',['遊戲企劃・劇情發想','程式構思與設計','劇情心智圖・分鏡','音效整合','QR 紀錄頁','現場擺攤']]];
+ ['黃佳宜','國文碩一',['遊戲企劃・劇情發想','程式構思與設計','劇情心智圖・分鏡','場景圖生成','音效整合','QR 紀錄頁','現場擺攤']]];
 var CREDITS=[
  ['音樂',['Suno AI 生成（Generated with Suno）']],
  ['音效',['BigSoundBank（CC0）','程式合成音效']],
@@ -1862,7 +1862,7 @@ function exStage3(){EXHEAD='';
  NODES.n0s.scene='鑰匙都固定放在玄關櫃上，得快點走。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={e0:'testimg/e0.jpg',e1:'testimg/e1.jpg',e_elev:'testimg/e_elev.jpg',e2:'testimg/e2.jpg',e_msg:'testimg/e_msg.jpg',P1:'testimg/P1.jpg',P1b:'testimg/P1b.jpg',P1b_lit:'testimg/P1b_lit.jpg',P2:'testimg/P2.jpg',P2b:'testimg/P2b.jpg',P3:'testimg/P3.jpg',P4:'testimg/P4.jpg',P5:'testimg/P5.jpg',P6:'testimg/P6.jpg',P6_light:'testimg/P6_light.jpg',P6_heavy:'testimg/P6_heavy.jpg',P7:'testimg/P7.jpg',P8:'testimg/P8.jpg',P9:'testimg/P9.jpg',P9b:'testimg/P9b.jpg',P10:'testimg/P10.jpg',B1:'testimg/B1.jpg',B2:'testimg/B2.jpg',B3:'testimg/B3.jpg',B4:'testimg/B4.jpg',B5:'testimg/B5.jpg',B6:'testimg/B6.jpg',e_room:'testimg/e_room.jpg',end_E1:'testimg/end_E1.jpg',end_E3:'testimg/end_E3.jpg',end_E2:'testimg/end_E2.jpg',end_E4:'testimg/end_E4.jpg',P1_light:'testimg/P1_light.jpg',P1_heavy:'testimg/P1_heavy.jpg',B7:'testimg/B7.jpg',B8:'testimg/B8.jpg'};
+var SCENE_IMG={e0:'img/e0.jpg',e1:'img/e1.jpg',e_elev:'img/e_elev.jpg',e2:'img/e2.jpg',e_msg:'img/e_msg.jpg',P1:'img/P1.jpg',P1b:'img/P1b.jpg',P1b_lit:'img/P1b_lit.jpg',P2:'img/P2.jpg',P2b:'img/P2b.jpg',P3:'img/P3.jpg',P4:'img/P4.jpg',P5:'img/P5.jpg',P6:'img/P6.jpg',P6_light:'img/P6_light.jpg',P6_heavy:'img/P6_heavy.jpg',P7:'img/P7.jpg',P8:'img/P8.jpg',P9:'img/P9.jpg',P9b:'img/P9b.jpg',P10:'img/P10.jpg',B1:'img/B1.jpg',B2:'img/B2.jpg',B3:'img/B3.jpg',B4:'img/B4.jpg',B5:'img/B5.jpg',B6:'img/B6.jpg',e_room:'img/e_room.jpg',end_E1:'img/end_E1.jpg',end_E3:'img/end_E3.jpg',end_E2:'img/end_E2.jpg',end_E4:'img/end_E4.jpg',P1_light:'img/P1_light.jpg',P1_heavy:'img/P1_heavy.jpg',B7:'img/B7.jpg',B8:'img/B8.jpg'};
 function setScene(id,title){var dt0=el('dlgTip');if(dt0)dt0.classList.remove('on');curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
   var vf=null;
