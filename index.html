@@ -352,6 +352,15 @@ body[data-view=stage] #hdr{grid-column:1}
 #cra .crc0.full{height:104%}
 #crpa{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
 #crpa.on{opacity:1}
+#csel .tmenu button.lk{opacity:.55}
+#csel .tmenu button.lkshake{animation:lkShake .45s}
+@keyframes lkShake{0%,100%{translate:0}20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+#vt{position:absolute;left:50%;bottom:-2%;height:95%;aspect-ratio:560/611;translate:-50% 0;transform-origin:50% 100%;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
+#vt img{position:absolute;pointer-events:none}
+#vt .vb,#vt .vw{inset:0;width:100%;height:100%;transition:opacity .25s}
+#vt .vw{opacity:0}
+#vt .vp{opacity:0;transition:opacity 50ms}
+#vt .vbl{position:absolute;width:12%;height:5%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,110,130,.55),transparent 70%);opacity:0;transition:opacity .4s}
 #crpa .pq{position:absolute;left:50%;bottom:-92%;height:190%;aspect-ratio:442/1400;translate:-50% 0;opacity:0;transition:opacity .38s;transform-origin:50% 100%;animation:crBreathA 3.6s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
 #crpa .pq.on{opacity:1}
 #crpa .pq img{position:absolute;inset:0;width:100%;height:100%}
@@ -1449,6 +1458,67 @@ var CREDITS=[
  ['字體',['思源宋體 Noto Serif TC（SIL OFL）','WD-XL Lubrifont TC（SIL OFL）']],
  ['火場逃生知識參考',['消防署宣導資料（引自媒體與政府文宣）','聯合新聞網：火場逃生避難流程','健康醫療網：消防署逃生避難原則','TVBS：火災逃生判斷']],
  ['課程',['教學軟體設計']]];
+/* ===== 片尾 Vtuber（林筱安）：底圖固定，只換眼睛／嘴巴小貼片＋程式腮紅；自動播放動作並依配音對口型 ===== */
+var VT_POS={eyeC:[35.0,27.82,27.86,8.02],eyeL:[34.64,27.17,28.57,8.67],eyeS:[34.29,26.51,29.29,9.98],eyeB:[35.0,27.82,27.86,8.02],mT:[41.61,38.46,16.96,8.35],mO:[41.61,38.46,16.96,9.0],mL:[41.25,37.97,17.68,9.33]};
+function VT_HTML(){var h='<div id="vt"><img class="vb" src="img/vt/base.png"><img class="vw" src="img/vt/wave.png">';
+ Object.keys(VT_POS).forEach(function(k){var p=VT_POS[k];h+='<img class="vp" data-k="'+k+'" src="img/vt/'+k+'.png" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%">'});
+ return h+'<i class="vbl" style="left:34.5%;top:34.6%"></i><i class="vbl" style="left:53.5%;top:33%"></i></div>'}
+/* 配音：audio/voice/檔名.mp3／.m4a／.wav 依序嘗試；能讀到檔就算出音量包絡對口型，讀不到（例如直接雙擊開檔）就用假口型 */
+function vtVoice(name,cb){if(typeof soundOn!=='undefined'&&!soundOn)return cb(null);
+ var ex=['mp3','m4a','wav'],i=0;
+ (function next(){if(i>=ex.length)return cb(null);var url='audio/voice/'+name+'.'+ex[i++],a=new Audio(url),ok=false;a.preload='auto';
+  a.addEventListener('error',function(){if(!ok)next()},{once:true});
+  a.addEventListener('canplaythrough',function(){if(ok)return;ok=true;var v={a:a,env:null};
+   try{fetch(url).then(function(r){return r.arrayBuffer()}).then(function(b){var C=window.AudioContext||window.webkitAudioContext;return new C().decodeAudioData(b)}).then(function(buf){
+    var d=buf.getChannelData(0),n=Math.floor(buf.sampleRate/60),env=[],mx=1e-4;
+    for(var s=0;s<d.length;s+=n){var q=0;for(var j=s;j<Math.min(d.length,s+n);j++)q+=d[j]*d[j];q=Math.sqrt(q/n);env.push(q);if(q>mx)mx=q}
+    v.env=env.map(function(x){return Math.min(1,x/mx*1.25)})}).catch(function(){})}catch(e){}
+   cb(v)},{once:true});a.load()})()}
+function vtStart(V,getHd){if(!V)return;
+ var P={};V.querySelectorAll('.vp').forEach(function(im){P[im.dataset.k]=im});
+ var B=V.querySelector('.vb'),W=V.querySelector('.vw'),BL=V.querySelectorAll('.vbl'),t0=performance.now();
+ var st={expr:'',exprUntil:0,wave:0,talk:null,blinkAt:t0+1800,blinkT:-1e9},cur=null;
+ function alive(){return mode==='credits'&&document.body.contains(V)}
+ function duck(on){try{var h=getHd&&getHd(),a=h&&h.audio&&h.audio();if(a)a.volume=on?0.28:0.8}catch(e){}}
+ function face(e,sec){st.expr=e;st.exprUntil=performance.now()+sec*1000}
+ function wave(sec){st.wave=performance.now()+sec*1000}
+ function say(name,e,done){vtVoice(name,function(v){if(!alive())return;if(!v){done&&done();return}
+   cur=v;st.talk=v;if(e)face(e,99);duck(true);
+   v.a.onended=function(){st.talk=null;cur=null;duck(false);face(e==='laugh'?'laugh':'',1.2);done&&done()};
+   var p=v.a.play();if(p&&p.catch)p.catch(function(){v.a.onended()})})}
+ /* 自動播放腳本：揮手 → 打招呼（笑） → 驚訝 → 害羞 → 說明片尾 → 之後每 6～8 秒隨機一個小動作 */
+ var Q=[[800,function(n){wave(2.6);setTimeout(n,3000)}],
+        [0,function(n){say('voice_promo','laugh',function(){setTimeout(n,1200)})}],
+        [0,function(n){face('surp',1.3);setTimeout(function(){face('blush',3);setTimeout(n,3400)},1300)}],
+        [0,function(n){say('voice_thanks','',function(){setTimeout(n,1500)})}]],qi=0;
+ function step(){if(!alive())return;if(qi<Q.length){var it=Q[qi++];setTimeout(function(){if(alive())it[1](step)},it[0]);return}
+   var r=Math.random();if(r<.3)wave(2.4);else if(r<.55)face('laugh',2.2);else if(r<.75)face('blush',2.6);else face('surp',1.1);
+   setTimeout(step,6000+Math.random()*2000)}
+ step();
+ function show(k,o){if(P[k])P[k].style.opacity=o}
+ (function fr(){if(!alive()){if(cur)try{cur.a.pause()}catch(e){};duck(false);return}requestAnimationFrame(fr);
+  var now=performance.now(),s=(now-t0)/1000;
+  if(st.exprUntil&&now>st.exprUntil&&!st.talk){st.expr='';st.exprUntil=0}
+  var waving=now<st.wave;
+  /* 呼吸＋輕晃（以腳底為軸），揮手時加一點彈跳 */
+  var br=Math.sin(s*1.75),hop=waving?Math.abs(Math.sin(s*6))*-4:0;
+  V.style.transform='translateY('+(br*2.5+hop)+'px) rotate('+(Math.sin(s*.55)*1.1+Math.sin(s*1.3)*.35)+'deg) scale('+(1+br*.004)+','+(1+br*.008)+')';
+  B.style.opacity=waving?0:1;W.style.opacity=waving?1:0;
+  /* 眨眼：開 → 半閉 → 閉 → 開，偶爾連眨兩下 */
+  if(now>st.blinkAt){st.blinkT=now;st.blinkAt=now+2300+Math.random()*2800+(Math.random()<.15?-2100:0)}
+  var bt=now-st.blinkT,bl=bt<45?.55:bt<120?1:bt<165?.55:0;
+  var ex=st.expr,eye=ex==='laugh'?'eyeL':ex==='surp'?'eyeS':ex==='blush'?'eyeB':'';
+  ['eyeC','eyeL','eyeS','eyeB','mT','mO','mL'].forEach(function(k){show(k,0)});
+  if(!waving){
+   if(bl>0&&ex!=='laugh'){show('eyeC',bl);if(eye&&bl<1)show(eye,1-bl)}else if(eye)show(eye,1);
+   /* 口型：有配音就照音量，張大 → 大笑嘴／O 嘴，小 → 微張；沒配音時照表情 */
+   var m='';if(st.talk){var a=st.talk.a,lv;
+     if(st.talk.env&&isFinite(a.currentTime))lv=st.talk.env[Math.floor(a.currentTime*60)]||0;
+     else lv=a.paused?0:(.25+.5*Math.abs(Math.sin(s*15))*Math.abs(Math.sin(s*4.3)));
+     m=lv>.6?(ex==='laugh'?'mL':'mO'):lv>.2?'mT':''}
+   else m=ex==='laugh'?'mL':ex==='surp'?'mO':'';
+   if(m)show(m,1)}
+  var bo=waving?0:ex==='blush'?.9:ex==='laugh'?.45:0;BL.forEach(function(b){b.style.opacity=bo})})()}
 /* 左側仿 Live2D 立繪：場景圖＋林筱安立繪疊在上面，呼吸／輕晃／場景緩推，依序交叉淡化 */
 var CRART=[['e2','img/face_f_smile.png','b']];
 function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML='';mode='credits';view('stage');
@@ -1459,17 +1529,12 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
   CREDITS.forEach(function(g){h+='<p class="crh">'+g[0]+'</p>';g[1].forEach(function(n){h+='<p class="crn">'+n+'</p>'})});
   h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crc"></div></div><div id="crv"></div><div id="crk">門把右轉＝加速　遮任一邊感光孔＝回到主畫面</div>';
   h=h.replace('門把右轉＝加速　遮任一邊感光孔＝回到主畫面','門把右轉＝加速<br>遮任一邊感光孔＝回到主畫面');
-  h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crs0" src="'+(SCENE_IMG.e2||'')+'"><div class="pq"><img class="pm"><img class="pb"></div><div class="pq"><img class="pm"><img class="pb"></div></div></div>'+h;
+  h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crs0" src="'+(SCENE_IMG.e2||'')+'">'+VT_HTML()+'</div></div>'+h;
   d.innerHTML=h;stage.appendChild(d);
   (function(){var L=d.querySelectorAll('.cro'),k=0,cur=0,vidOK=false,v=el('crvid');
    function put(o,a){o.innerHTML='<img class="crs0" src="'+(SCENE_IMG[a[0]]||'')+'"><img class="crc0 '+(a[2]==='f'?'full':'bust')+'" src="'+a[1]+'">'}
-   /* 整段片尾（不使用綠色睡衣立繪）：序章外出服全身立繪在客廳，待機／揮手／比 YA／手指愛心輪播，待機與揮手會眨眼 */
-   var PA=d.querySelector('#crpa'),PO=[['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_wave.png','img/char_f_walk_wave_blink.png'],['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_peace.png',''],['img/char_f_walk.png','img/char_f_walk_blink.png'],['img/char_f_walk_heart.png','']],pi=0,ph=0;
-   PO.forEach(function(p){[p[0],p[1]].forEach(function(u){if(u){var im=new Image();im.src=u}})});
-   function pose(i){var a=PA.querySelector('.pq.on'),b=PA.querySelector('.pq:not(.on)');b.querySelector('.pm').src=PO[i][0];b.querySelector('.pb').src=PO[i][1]||PO[i][0];b.dataset.bl=PO[i][1]?'1':'';b.classList.add('on');if(a)a.classList.remove('on')}
-   pose(0);PA.classList.add('on');
-   (function blink(){if(mode!=='credits'||!el('cra'))return;var q=PA.querySelector('.pq.on');if(q&&q.dataset.bl){var n=Math.random()<.15?2:1;(function one(k){q.classList.add('bl');setTimeout(function(){q.classList.remove('bl');if(k>1)setTimeout(function(){one(k-1)},160)},130)})(n)}setTimeout(blink,2400+Math.random()*2200)})();
-   var pt=setInterval(function(){if(mode!=='credits'||!el('cra')){clearInterval(pt);return}if(ph)return;pi=(pi+1)%PO.length;pose(pi)},3200);
+   /* 整段片尾：林筱安 Vtuber 自動播放（見 vtStart） */
+   var PA=d.querySelector('#crpa');PA.classList.add('on');vtStart(PA.querySelector('#vt'),function(){return hd});
    put(L[0],CRART[0]);
    var it=setInterval(function(){if(mode!=='credits'||!el('cra')){clearInterval(it);return}
     return;
@@ -1503,6 +1568,8 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
     var p=Math.max(0,Math.min(1,pos)),H=crl.offsetHeight,vh=stage.clientHeight;crl.style.transform='translateY('+Math.round(vh-p*(H+vh))+'px)'}
   raf=requestAnimationFrame(fr)}
  var CRED=null,CRVT=0;
+/* 主畫面按 P：不用破關，直接播製作人員名單（展示／測試用，畫面上不顯示這個按鍵） */
+ window.addEventListener('keydown',function(e){if((e.key==='p'||e.key==='P')&&TITLE_ON&&mode==='explore'&&!cfgOpen()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();var t=el('csel');if(t)t.remove();TITLE_ON=false;audioInit();exCredits()}},true);
  window.addEventListener('keydown',function(e){if(mode!=='credits'||!CRED)return;
   if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();CRED.skip();return}
   if(e.key==='a'||e.key==='A'||e.key==='ArrowRight'){e.preventDefault();CRED.step(1);return}if('sdSD'.indexOf(e.key)>=0||e.key===' '||e.key==='ArrowLeft'){e.preventDefault();CRED.skip()}},true);
@@ -1530,8 +1597,8 @@ function coverFx(){var W=1600,H=400,L=[['#4a0706',0.75,14,80],['#8f1109',0.7,18,
  h+='</g></svg>';var e='',dy=Math.round((window.innerHeight||800)*.82),cols=['#ff7a22','#ffb347','#ff4a1a','#ffd27a'];for(var j=0;j<70;j++){var sz=2+Math.random()*5;e+='<i class="em" style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;background:'+cols[j%4]+';--dx:'+Math.round(Math.random()*180-90)+'px;--dy:'+dy+'px;animation-duration:'+(5+Math.random()*7).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s"></i>'}
  var man='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#ffe9dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="22" height="22" rx="3"/><path d="M9 11h12M9 15h12M9 19h7"/></svg>';
  return '<div class="fx"><div class="alm"></div>'+h+e+'</div>'}
-function exTitle(){csClear();bgmTitleStart();INV.show=false;EXHEAD='　';exRender('title','火場逃生','',[{label:'開始遊戲',short:'開始遊戲',go:function(){DONE_S=false;bgmStop();audioInit();micInit();exInit();CHOSEN=false;FACE_E='';exChar()}},].concat(doneAny()?[{label:'製作人員名單',short:'製作人員名單',go:function(){audioInit();exCredits()}}]:[]));
- var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"><b>'+it.short+'</b><small>'+(KEYMODE?['鍵盤 A｜左孔','鍵盤 S｜右孔','鍵盤 D｜兩孔都遮'][i]:['左孔','右孔','兩孔都遮'][i])+'</small></button>'}).join('')+'</div>';chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
+function exTitle(){csClear();bgmTitleStart();INV.show=false;EXHEAD='　';exRender('title','火場逃生','',[{label:'開始遊戲',short:'開始遊戲',go:function(){DONE_S=false;bgmStop();audioInit();micInit();exInit();CHOSEN=false;FACE_E='';exChar()}},].concat([{label:'製作人員名單',short:'製作人員名單',go:function(){if(!doneAny()){var b=document.querySelector('#csel [data-i="1"]');if(b){b.classList.remove('sel');b.classList.add('lkshake');setTimeout(function(){b.classList.remove('lkshake')},450)}beep(220,0.12,0.04);return}audioInit();exCredits()}}]));
+ var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"'+(i===1&&!doneAny()?' class="lk"':'')+'><b>'+it.short+'</b><small>'+(KEYMODE?['鍵盤 A｜左孔','鍵盤 S｜右孔','鍵盤 D｜兩孔都遮'][i]:['左孔','右孔','兩孔都遮'][i])+(i===1&&!doneAny()?'<br>🔒 完成一輪遊戲後解鎖':'')+'</small></button>'}).join('')+'</div>';chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
 /* 連線設定浮層：只建立一次，任何時候按右上角「⚙ 板子連線」都能打開 */
 function cfgInit(){
  el('dev').value=(lsGet('fire_dev')[0]||BOARD1_ID);el('dev2').value=dv2();
