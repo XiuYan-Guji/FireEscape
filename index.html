@@ -356,11 +356,7 @@ body[data-view=stage] #hdr{grid-column:1}
 #csel .tmenu button.lkshake{animation:lkShake .45s}
 @keyframes lkShake{0%,100%{translate:0}20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
 #vt{position:absolute;left:50%;bottom:-2%;height:95%;aspect-ratio:560/611;translate:-50% 0;transform-origin:50% 100%;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
-#vt img{position:absolute;pointer-events:none}
-#vt .vb,#vt .vw{inset:0;width:100%;height:100%;transition:opacity .25s}
-#vt .vw{opacity:0}
-#vt .vp{opacity:0;transition:opacity 50ms}
-#vt .vbl{position:absolute;width:12%;height:5%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,110,130,.55),transparent 70%);opacity:0;transition:opacity .4s}
+#vt .vc{position:absolute;inset:0;width:100%;height:100%}
 #crpa .pq{position:absolute;left:50%;bottom:-92%;height:190%;aspect-ratio:442/1400;translate:-50% 0;opacity:0;transition:opacity .38s;transform-origin:50% 100%;animation:crBreathA 3.6s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
 #crpa .pq.on{opacity:1}
 #crpa .pq img{position:absolute;inset:0;width:100%;height:100%}
@@ -1458,67 +1454,127 @@ var CREDITS=[
  ['字體',['思源宋體 Noto Serif TC（SIL OFL）','WD-XL Lubrifont TC（SIL OFL）']],
  ['火場逃生知識參考',['消防署宣導資料（引自媒體與政府文宣）','聯合新聞網：火場逃生避難流程','健康醫療網：消防署逃生避難原則','TVBS：火災逃生判斷']],
  ['課程',['教學軟體設計']]];
-/* ===== 片尾 Vtuber（林筱安）：底圖固定，只換眼睛／嘴巴小貼片＋程式腮紅；自動播放動作並依配音對口型 ===== */
+/* ===== 片尾 Vtuber（林筱安）2.5D 版 =====
+   1) 每格先在 2D 畫布合成：底圖（或揮手圖）＋眼睛／嘴巴貼片＋程式畫的眼鏡與腮紅
+   2) 再用 WebGL 依深度圖（img/vt/depth.png：R＝深度、G＝頭部範圍）做視差變形 → 轉頭、點頭、歪頭有立體感，而且只有一張圖，不會重影
+   3) 動作與配音（audio/voice/）照腳本自動播放；WebGL 不能用時退回平面版 */
+var VT_W=560,VT_H=611,VT_WAVE_OFF=[-13,1];
 var VT_POS={eyeC:[35.0,27.82,27.86,8.02],eyeL:[34.64,27.17,28.57,8.67],eyeS:[34.29,26.51,29.29,9.98],eyeB:[35.0,27.82,27.86,8.02],mT:[41.61,38.46,16.96,8.35],mO:[41.61,38.46,16.96,9.0],mL:[41.25,37.97,17.68,9.33]};
-function VT_HTML(){var h='<div id="vt"><img class="vb" src="img/vt/base.png"><img class="vw" src="img/vt/wave.png">';
- Object.keys(VT_POS).forEach(function(k){var p=VT_POS[k];h+='<img class="vp" data-k="'+k+'" src="img/vt/'+k+'.png" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+p[2]+'%;height:'+p[3]+'%">'});
- return h+'<i class="vbl" style="left:34.5%;top:34.6%"></i><i class="vbl" style="left:53.5%;top:33%"></i></div>'}
-/* 配音：audio/voice/檔名.mp3／.m4a／.wav 依序嘗試；能讀到檔就算出音量包絡對口型，讀不到（例如直接雙擊開檔）就用假口型 */
+function VT_HTML(){return '<div id="vt"><canvas class="vc" width="'+VT_W+'" height="'+VT_H+'"></canvas></div>'}
+/* 配音：audio/voice/檔名.mp3／.m4a／.wav 依序嘗試，同一個檔只載入一次；能讀到檔就算出音量包絡對口型 */
+var VT_VO={};
 function vtVoice(name,cb){if(typeof soundOn!=='undefined'&&!soundOn)return cb(null);
+ var c=VT_VO[name];if(c){if(c.done)cb(c.v);else c.wait.push(cb);return}
+ c=VT_VO[name]={done:false,v:null,wait:[cb]};function fin(v){c.done=true;c.v=v;c.wait.forEach(function(f){f(v)});c.wait=[]}
  var ex=['mp3','m4a','wav'],i=0;
- (function next(){if(i>=ex.length)return cb(null);var url='audio/voice/'+name+'.'+ex[i++],a=new Audio(url),ok=false;a.preload='auto';
+ (function next(){if(i>=ex.length)return fin(null);var url='audio/voice/'+name+'.'+ex[i++],a=new Audio(url),ok=false;a.preload='auto';
   a.addEventListener('error',function(){if(!ok)next()},{once:true});
   a.addEventListener('canplaythrough',function(){if(ok)return;ok=true;var v={a:a,env:null};
    try{fetch(url).then(function(r){return r.arrayBuffer()}).then(function(b){var C=window.AudioContext||window.webkitAudioContext;return new C().decodeAudioData(b)}).then(function(buf){
     var d=buf.getChannelData(0),n=Math.floor(buf.sampleRate/60),env=[],mx=1e-4;
     for(var s=0;s<d.length;s+=n){var q=0;for(var j=s;j<Math.min(d.length,s+n);j++)q+=d[j]*d[j];q=Math.sqrt(q/n);env.push(q);if(q>mx)mx=q}
     v.env=env.map(function(x){return Math.min(1,x/mx*1.25)})}).catch(function(){})}catch(e){}
-   cb(v)},{once:true});a.load()})()}
-function vtStart(V,getHd){if(!V)return;
- var P={};V.querySelectorAll('.vp').forEach(function(im){P[im.dataset.k]=im});
- var B=V.querySelector('.vb'),W=V.querySelector('.vw'),BL=V.querySelectorAll('.vbl'),t0=performance.now();
- var st={expr:'',exprUntil:0,wave:0,talk:null,blinkAt:t0+1800,blinkT:-1e9},cur=null;
+   fin(v)},{once:true});a.load()})()}
+function vtGL(cv,src,dep){var gl=null;try{gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true})}catch(e){}if(!gl)return null;
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+ var pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D T,D;uniform vec2 ang,piv;uniform float roll,asp,bod;'+
+  'void main(){vec4 m=texture2D(D,v);float d=m.r,h=m.g;vec2 q=v-piv;q.x*=asp;float a=-roll*h,c=cos(a),s=sin(a);q=vec2(c*q.x-s*q.y,s*q.x+c*q.y);q.x/=asp;vec2 u=piv+q;'+
+  'u-=ang*(d-.45)*mix(bod,1.,h)+ang*vec2(.18,.12)*h;'+
+  'if(u.x<0.||u.y<0.||u.x>1.||u.y>1.){gl_FragColor=vec4(0.);return;}gl_FragColor=texture2D(T,u);}'));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ var lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+ function tx(u){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)});
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
+ var tT=tx(0),tD=tx(1);gl.uniform1i(gl.getUniformLocation(pr,'T'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,dep);
+ var U={};['ang','piv','roll','asp','bod'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k)});
+ gl.uniform2f(U.piv,0.5,0.56);gl.uniform1f(U.asp,VT_W/VT_H);gl.uniform1f(U.bod,0.3);gl.viewport(0,0,VT_W,VT_H);
+ return function(yaw,pitch,roll){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  gl.uniform2f(U.ang,yaw,pitch);gl.uniform1f(U.roll,roll);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+function vtStart(V,getHd){if(!V)return null;
+ var cv=V.querySelector('.vc'),src=document.createElement('canvas');src.width=VT_W;src.height=VT_H;var cx=src.getContext('2d');
+ var IM={},need=['base','wave','depth'].concat(Object.keys(VT_POS)),left=need.length,gl=null,flat=false;
+ need.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--left===0)ready()};im.src='img/vt/'+k+'.png';IM[k]=im});
+ function ready(){try{gl=vtGL(cv,src,IM.depth)}catch(e){gl=null}if(!gl){flat=true;cv.getContext('2d')}}
+ var t0=performance.now(),cur={},playing=0,ended=false;
+ /* 狀態：表情、眼鏡、揮手；姿勢目標值（tg）與目前值（ps）用彈簧平滑 */
+ var st={expr:'',exprUntil:0,eyesShut:0,mouth:'',wave:0,glasses:0,glassT:0,talk:null,blinkAt:t0+1800,blinkT:-1e9,hopUntil:0,shrinkUntil:0,swayUntil:0,lookT:0};
+ var tg={yaw:0,pitch:0,roll:0},ps={yaw:0,pitch:0,roll:0,vy:0,vp:0,vr:0},hold=null;
  function alive(){return mode==='credits'&&document.body.contains(V)}
- function duck(on){try{var h=getHd&&getHd(),a=h&&h.audio&&h.audio();if(a)a.volume=on?0.28:0.8}catch(e){}}
+ function duck(){try{var h=getHd&&getHd(),a=h&&h.audio&&h.audio();if(a)a.volume=playing>0?0.28:0.8}catch(e){}}
  function face(e,sec){st.expr=e;st.exprUntil=performance.now()+sec*1000}
- function wave(sec){st.wave=performance.now()+sec*1000}
- function say(name,e,done){vtVoice(name,function(v){if(!alive())return;if(!v){done&&done();return}
-   cur=v;st.talk=v;if(e)face(e,99);duck(true);
-   v.a.onended=function(){st.talk=null;cur=null;duck(false);face(e==='laugh'?'laugh':'',1.2);done&&done()};
-   var p=v.a.play();if(p&&p.catch)p.catch(function(){v.a.onended()})})}
- /* 自動播放腳本：揮手 → 打招呼（笑） → 驚訝 → 害羞 → 說明片尾 → 之後每 6～8 秒隨機一個小動作 */
- var Q=[[800,function(n){wave(2.6);setTimeout(n,3000)}],
-        [0,function(n){say('voice_promo','laugh',function(){setTimeout(n,1200)})}],
-        [0,function(n){face('surp',1.3);setTimeout(function(){face('blush',3);setTimeout(n,3400)},1300)}],
-        [0,function(n){say('voice_thanks','',function(){setTimeout(n,1500)})}]],qi=0;
- function step(){if(!alive())return;if(qi<Q.length){var it=Q[qi++];setTimeout(function(){if(alive())it[1](step)},it[0]);return}
-   var r=Math.random();if(r<.3)wave(2.4);else if(r<.55)face('laugh',2.2);else if(r<.75)face('blush',2.6);else face('surp',1.1);
-   setTimeout(step,6000+Math.random()*2000)}
+ function pose(y,p,r,sec){tg.yaw=y;tg.pitch=p;tg.roll=r;clearTimeout(hold);if(sec)hold=setTimeout(function(){tg.yaw=0;tg.pitch=0;tg.roll=0},sec*1000)}
+ function play(name,o,done){o=o||{};vtVoice(name,function(v){if(!alive()){done&&done();return}if(!v){done&&done();return}
+   var a=v.a;try{a.pause();a.currentTime=0}catch(e){}playing++;duck();if(o.talk){st.talk=v;if(o.expr)face(o.expr,99)}
+   var fin=false;function end(){if(fin)return;fin=true;playing=Math.max(0,playing-1);duck();if(st.talk===v){st.talk=null;face(o.expr==='laugh'?'laugh':'',1.2)}done&&done()}
+   a.onended=end;var p=a.play();if(p&&p.catch)p.catch(end)})}
+ function after(ms,f){setTimeout(function(){if(alive()&&!ended)f()},ms)}
+ /* ---- 動作 ---- */
+ var ACT={
+  wave:function(n){st.wave=performance.now()+2600;st.hopUntil=st.wave;pose(-.012,0,.05,2.6);after(3000,n)},
+  laugh:function(n){face('laugh',2.2);st.hopUntil=performance.now()+900;pose(0,-.012,-.04,2.2);play('voice_laugh');after(2600,n)},
+  surp:function(n){face('surp',1.4);st.shrinkUntil=performance.now()+700;pose(0,-.03,0,1.2);play('voice_gasp');after(1700,n)},
+  blush:function(n){face('blush',3.2);st.swayUntil=performance.now()+3000;pose(.018,.03,.1,3);after(3600,n)},
+  look:function(n){pose(.05,0,.02);after(1400,function(){pose(-.05,0,-.03);after(1400,function(){pose(0,0,0);after(800,n)})})},
+  tilt:function(n){var s=Math.random()<.5?1:-1;pose(.012*s,.008,.14*s,2.2);face('',0);after(2600,n)},
+  hum:function(n){st.eyesShut=performance.now()+6400;st.swayUntil=st.eyesShut;play('voice_hum',{},function(){after(600,n)})},
+  relief:function(n){st.eyesShut=performance.now()+1300;st.shrinkUntil=performance.now()+900;pose(0,.02,0,1.4);play('voice_sigh_relief');after(2000,n)},
+  glasses:function(n){st.glasses=!st.glasses;st.glassT=performance.now();pose(0,.035,0,.5);after(500,function(){pose(0,-.01,0,.6);after(900,n)})},
+  promo:function(n){play('voice_promo',{talk:true,expr:'laugh'},function(){after(1000,n)})},
+  thanks:function(n){play('voice_thanks',{talk:true},function(){after(1200,n)})}};
+ /* 自動播放腳本：揮手 → 打招呼 → 驚訝 → 害羞 → 東張西望 → 說明片尾 → 戴眼鏡 → 之後隨機（不連續重複） */
+ var Q=['wave','promo','surp','blush','look','thanks','glasses','laugh','hum'],qi=0,last='',pool=['laugh','blush','surp','look','tilt','relief','wave','glasses','tilt','look'];
+ function step(){if(!alive()||ended)return;var k;if(qi<Q.length)k=Q[qi++];else{do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last)}last=k;
+   after(k==='wave'&&qi===1?800:300+Math.random()*900,function(){ACT[k](step)})}
  step();
- function show(k,o){if(P[k])P[k].style.opacity=o}
- (function fr(){if(!alive()){if(cur)try{cur.a.pause()}catch(e){};duck(false);return}requestAnimationFrame(fr);
-  var now=performance.now(),s=(now-t0)/1000;
+ /* 片尾字卡出現：打哈欠 → 揮手說晚安 */
+ function end(){if(ended)return;ended=true;face('',0);st.talk=null;
+   st.eyesShut=performance.now()+2900;pose(0,-.03,.08,2.9);
+   play('voice_yawn',{},function(){if(!alive())return;st.wave=performance.now()+6000;st.hopUntil=performance.now()+1200;face('laugh',6);play('voice_goodnight')})}
+ /* ---- 每格繪製 ---- */
+ function drawP(k,o,dx,dy){if(o<=0)return;var p=VT_POS[k],im=IM[k];if(!im||!im.width)return;cx.globalAlpha=o;cx.drawImage(im,p[0]/100*VT_W+dx,p[1]/100*VT_H+dy,p[2]/100*VT_W,p[3]/100*VT_H)}
+ function glassesDraw(o,dx,dy){if(o<=0)return;cx.save();cx.globalAlpha=o;cx.translate(dx,dy);
+  [[230,201,68,37,-.12],[316,189,72,39,-.12]].forEach(function(g){cx.save();cx.translate(g[0],g[1]);cx.rotate(g[4]);
+   cx.fillStyle='rgba(255,255,255,.07)';cx.strokeStyle='#1d1715';cx.lineWidth=4.2;cx.beginPath();
+   var w=g[2],h=g[3],r=9;cx.moveTo(-w/2+r,-h/2);cx.arcTo(w/2,-h/2,w/2,h/2,r);cx.arcTo(w/2,h/2,-w/2,h/2,r);cx.arcTo(-w/2,h/2,-w/2,-h/2,r);cx.arcTo(-w/2,-h/2,w/2,-h/2,r);cx.closePath();cx.fill();cx.stroke();
+   cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-w/2+8,-h/2+5);cx.lineTo(-w/2+22,-h/2+5);cx.stroke();cx.restore()});
+  cx.strokeStyle='#1d1715';cx.lineWidth=3.6;cx.beginPath();cx.moveTo(264,195);cx.quadraticCurveTo(271,188,280,192);cx.stroke();
+  cx.beginPath();cx.moveTo(196,199);cx.lineTo(182,197);cx.stroke();cx.beginPath();cx.moveTo(352,180);cx.lineTo(370,176);cx.stroke();cx.restore()}
+ function blushDraw(o,dx,dy){if(o<=0)return;[[228,228],[334,218]].forEach(function(c){var g=cx.createRadialGradient(c[0]+dx,c[1]+dy,0,c[0]+dx,c[1]+dy,34);
+   g.addColorStop(0,'rgba(255,110,130,'+(.5*o)+')');g.addColorStop(1,'rgba(255,110,130,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.save();cx.translate(c[0]+dx,c[1]+dy);cx.scale(1,.55);cx.translate(-c[0]-dx,-c[1]-dy);cx.beginPath();cx.arc(c[0]+dx,c[1]+dy,34,0,7);cx.fill();cx.restore()})}
+ var wv=0,gv=0,lastT=t0;
+ (function fr(){if(!alive()){Object.keys(VT_VO).forEach(function(k){var c=VT_VO[k];if(c.v)try{c.v.a.pause()}catch(e){}});playing=0;duck();return}requestAnimationFrame(fr);
+  var now=performance.now(),s=(now-t0)/1000,dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!IM.base.width)return;
   if(st.exprUntil&&now>st.exprUntil&&!st.talk){st.expr='';st.exprUntil=0}
-  var waving=now<st.wave;
-  /* 呼吸＋輕晃（以腳底為軸），揮手時加一點彈跳 */
-  var br=Math.sin(s*1.75),hop=waving?Math.abs(Math.sin(s*6))*-4:0;
-  V.style.transform='translateY('+(br*2.5+hop)+'px) rotate('+(Math.sin(s*.55)*1.1+Math.sin(s*1.3)*.35)+'deg) scale('+(1+br*.004)+','+(1+br*.008)+')';
-  B.style.opacity=waving?0:1;W.style.opacity=waving?1:0;
-  /* 眨眼：開 → 半閉 → 閉 → 開，偶爾連眨兩下 */
+  var waving=now<st.wave;wv+=((waving?1:0)-wv)*Math.min(1,dt*14);gv+=((st.glasses?1:0)-gv)*Math.min(1,dt*7);
+  /* 姿勢：彈簧追目標＋待機微動＋說話點頭 */
+  var lv=0;if(st.talk){var a=st.talk.a;if(st.talk.env&&isFinite(a.currentTime))lv=st.talk.env[Math.floor(a.currentTime*60)]||0;else lv=a.paused?0:(.25+.5*Math.abs(Math.sin(s*15))*Math.abs(Math.sin(s*4.3)))}
+  var sway=now<st.swayUntil?Math.sin(s*2.4):0;
+  var ty=tg.yaw+Math.sin(s*.45)*.012+sway*.02,tp=tg.pitch+Math.sin(s*.7)*.006+lv*.022,tr=tg.roll+Math.sin(s*.6)*.025+sway*.09;
+  ['yaw','pitch','roll'].forEach(function(k,i){var t=[ty,tp,tr][i],vk=['vy','vp','vr'][i];ps[vk]+=((t-ps[k])*60-ps[vk]*11)*dt;ps[k]+=ps[vk]*dt});
+  /* 身體：呼吸、跳、縮 */
+  var br=Math.sin(s*1.75),hop=now<st.hopUntil?-Math.abs(Math.sin(s*7))*6:0,shr=now<st.shrinkUntil?.985:1;
+  V.style.transform='translateY('+(br*2.2+hop+(1-shr)*120)+'px) scale('+(shr*(1+br*.003))+','+(shr*(1+br*.007))+')';
+  /* 合成 2D 畫布 */
+  cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,VT_W,VT_H);
+  cx.globalAlpha=1;cx.drawImage(IM.base,0,0);if(wv>.01){cx.globalAlpha=wv;cx.drawImage(IM.wave,0,0)}
+  var fo=1-wv,dx=VT_WAVE_OFF[0]*wv,dy=VT_WAVE_OFF[1]*wv;
   if(now>st.blinkAt){st.blinkT=now;st.blinkAt=now+2300+Math.random()*2800+(Math.random()<.15?-2100:0)}
-  var bt=now-st.blinkT,bl=bt<45?.55:bt<120?1:bt<165?.55:0;
+  var bt=now-st.blinkT,bl=bt<45?.55:bt<120?1:bt<165?.55:0;if(now<st.eyesShut)bl=1;
   var ex=st.expr,eye=ex==='laugh'?'eyeL':ex==='surp'?'eyeS':ex==='blush'?'eyeB':'';
-  ['eyeC','eyeL','eyeS','eyeB','mT','mO','mL'].forEach(function(k){show(k,0)});
-  if(!waving){
-   if(bl>0&&ex!=='laugh'){show('eyeC',bl);if(eye&&bl<1)show(eye,1-bl)}else if(eye)show(eye,1);
-   /* 口型：有配音就照音量，張大 → 大笑嘴／O 嘴，小 → 微張；沒配音時照表情 */
-   var m='';if(st.talk){var a=st.talk.a,lv;
-     if(st.talk.env&&isFinite(a.currentTime))lv=st.talk.env[Math.floor(a.currentTime*60)]||0;
-     else lv=a.paused?0:(.25+.5*Math.abs(Math.sin(s*15))*Math.abs(Math.sin(s*4.3)));
-     m=lv>.6?(ex==='laugh'?'mL':'mO'):lv>.2?'mT':''}
-   else m=ex==='laugh'?'mL':ex==='surp'?'mO':'';
-   if(m)show(m,1)}
-  var bo=waving?0:ex==='blush'?.9:ex==='laugh'?.45:0;BL.forEach(function(b){b.style.opacity=bo})})()}
+  if(fo>.01){
+   if(eye==='eyeL')drawP('eyeL',fo,0,0);else{if(eye)drawP(eye,fo*(1-bl),0,0);drawP('eyeC',fo*bl,0,0)}
+   var m='';if(st.talk)m=lv>.6?(ex==='laugh'?'mL':'mO'):lv>.2?'mT':'';else if(ended&&now<st.eyesShut)m='mO';else m=ex==='laugh'?'mL':ex==='surp'?'mO':'';
+   if(m)drawP(m,fo,0,0)}
+  blushDraw(ex==='blush'?1:ex==='laugh'?.5:0,dx,dy);
+  glassesDraw(gv,dx,dy);
+  if(gl)gl(ps.yaw,ps.pitch,ps.roll);else if(flat){var c2=cv.getContext('2d');c2.clearRect(0,0,VT_W,VT_H);c2.drawImage(src,0,0)}})();
+ return {end:end}}
 /* 左側仿 Live2D 立繪：場景圖＋林筱安立繪疊在上面，呼吸／輕晃／場景緩推，依序交叉淡化 */
 var CRART=[['e2','img/face_f_smile.png','b']];
 function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML='';mode='credits';view('stage');
@@ -1534,7 +1590,7 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
   (function(){var L=d.querySelectorAll('.cro'),k=0,cur=0,vidOK=false,v=el('crvid');
    function put(o,a){o.innerHTML='<img class="crs0" src="'+(SCENE_IMG[a[0]]||'')+'"><img class="crc0 '+(a[2]==='f'?'full':'bust')+'" src="'+a[1]+'">'}
    /* 整段片尾：林筱安 Vtuber 自動播放（見 vtStart） */
-   var PA=d.querySelector('#crpa');PA.classList.add('on');vtStart(PA.querySelector('#vt'),function(){return hd});
+   var PA=d.querySelector('#crpa');PA.classList.add('on');VTC=vtStart(PA.querySelector('#vt'),function(){return hd});
    put(L[0],CRART[0]);
    var it=setInterval(function(){if(mode!=='credits'||!el('cra')){clearInterval(it);return}
     return;
@@ -1551,7 +1607,7 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
   function backCheck(now){if(cfgOpen())return;var act=false,r=false;try{r=!!(FLIP.on&&FLIP.dir==='R');if(BT.on&&(sideCov('L')||sideCov('R')))act=true}catch(e){}if(r&&!fR&&now-t0>1200&&CRED)CRED.step(1);fR=r;
     if(!armedBack){if(!act&&now-t0>1200)armedBack=true;return}
     if(act){if(!backT)backT=now;if(now-backT>=250&&CRED){CRED.skip()}}else backT=0}
-  function finishCard(){if(fdone)return;fdone=true;var f=el('crf');if(f)f.style.opacity=1;var v=el('crv');if(v)v.style.opacity=0;
+  function finishCard(){if(fdone)return;fdone=true;try{VTC&&VTC.end()}catch(e){}var f=el('crf');if(f)f.style.opacity=1;var v=el('crv');if(v)v.style.opacity=0;
     (function waitEnd(){if(mode!=='credits'||!CRED)return;backCheck(performance.now());if(!CRED)return;var a=(!noAudio&&hd&&hd.audio)?hd.audio():null;
       var playing=a&&!a.ended&&!a.paused&&a.currentTime>0&&isFinite(a.duration);
       /* 字卡出現就直接倒數 10 秒，不等片尾音樂播完 */
@@ -1567,7 +1623,7 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
     if(pos>=1){fin=true;cancelAnimationFrame(raf);var H0=crl.offsetHeight,vh0=stage.clientHeight;crl.style.transform='translateY('+Math.round(-H0)+'px)';fin=false;finishCard();fin=true;return}
     var p=Math.max(0,Math.min(1,pos)),H=crl.offsetHeight,vh=stage.clientHeight;crl.style.transform='translateY('+Math.round(vh-p*(H+vh))+'px)'}
   raf=requestAnimationFrame(fr)}
- var CRED=null,CRVT=0;
+ var CRED=null,CRVT=0,VTC=null;
 /* 主畫面按 P：不用破關，直接播製作人員名單（展示／測試用，畫面上不顯示這個按鍵）；用 e.code 判斷，注音輸入法開著也能用 */
  window.addEventListener('keydown',function(e){if((e.code==='KeyP'||e.key==='p'||e.key==='P'||e.key==='ㄣ')&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')&&TITLE_ON&&mode==='explore'&&!cfgOpen()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();var t=el('csel');if(t)t.remove();TITLE_ON=false;audioInit();exCredits()}},true);
  window.addEventListener('keydown',function(e){if(mode!=='credits'||!CRED)return;
