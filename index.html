@@ -1223,7 +1223,7 @@ function doorGate(kind,nodeT0,next){mode='body';chipsEl.innerHTML='';
 var smoke=0,smokeV=0,coughMark={},coughT=-9999,dying=false,tickLast=0,lastFilter='';
 function addSmoke(x){smoke=Math.max(0,Math.min(100,smoke+x))}
 function noise(len,vol){if(!ac||!soundOn)return;try{var n=Math.floor(ac.sampleRate*len),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);var sr=ac.createBufferSource(),gn=ac.createGain();gn.gain.value=vol||0.08;sr.buffer=b;sr.connect(gn);gn.connect(ac.destination);sr.start()}catch(e){}}
-function cough(){coughT=performance.now();doShake();noise(0.12,0.1);setTimeout(function(){noise(0.12,0.08)},160);setTimeout(function(){noise(0.18,0.09)},340)}
+function cough(){coughT=performance.now();try{gvSfx(smoke>=60?'voice_cough_heavy':'voice_cough_light',2500)}catch(e){}doShake();noise(0.12,0.1);setTimeout(function(){noise(0.12,0.08)},160);setTimeout(function(){noise(0.18,0.09)},340)}
 function smokeDeath(){if(dying)return;facePhaseSet('soot');faceSet('scared');dying=true;locked=true;var n=NODES[curId]||NODES.n1,o={label:'（耽誤太久，被濃煙嗆暈）',q:'bad',f:0.1,next:'E4',via:[],to:cur.slice(),sm:280,res:'煙越來越濃，吸不到空氣……好痛苦……',why:'火場中最致命的是濃煙。每一次的耽誤、每一次沒有及時把門關上，都會讓煙一點一點累積，最後先看不清、咳到站不住，然後昏倒。'};
  hist.push({dt:0,node:n,opt:o,hes:false,from:cur.slice(),path:[cur.slice()],best:n.opts[n.good],bestPath:[cur.slice()].concat(n.opts[n.good].via||[],[n.opts[n.good].to])});mode='dead';alarmOff();view('none');show('<div class="dead"><p style="animation-delay:.3s">'+o.res+'</p><p style="animation-delay:2.2s">畫面漸漸暗了下去，直到消防員把你救出來。</p><div class="row" style="justify-content:center;opacity:0;animation:fade 1s 4s forwards"><button class="big" id="go">繼續</button></div></div>');el('go').onclick=function(){dying=false;ending('E4')}}
 /* 濃煙三階段：1（30～60）輕微模糊、偶爾咳嗽晃動；2（60～80）明顯模糊＋持續輕微抖動；3（80 以上）嚴重模糊、變暗＋劇烈抖動 */
@@ -1256,7 +1256,7 @@ function audFile(names,vol,loop,onFail){if(!soundOn)return null;if(typeof names=
   var bad=false;function fail(){if(bad)return;bad=true;next()}a.onerror=fail;var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotAllowedError')gestWait(function(){if(holder.dead||holder.a!==a)return;var p2=a.play();if(p2&&p2.catch)p2.catch(fail)});else fail()})}
  next();
  return {pause:function(){holder.dead=true;if(holder.a)try{holder.a.pause()}catch(e){}},audio:function(){return holder.a}}}
-function sfxBurn(){var bh=audFile(['Close-Up Fire Whoosh_被燙到','burn'],0.9,false,function(){
+function sfxBurn(){try{gvSfx('voice_pain',2500)}catch(e){}var bh=audFile(['Close-Up Fire Whoosh_被燙到','burn'],0.9,false,function(){
  for(var i=0;i<9;i++){nz(0.07,0.07,i*0.06+Math.random()*0.05,3200)}
  nz(0.9,0.05,0.05,4500);tone(90,0.5,0.06,'sawtooth',0,45);tone(1800,0.25,0.015,'square',0.1,600)});if(bh)setTimeout(function(){bh.pause()},4000)}
 function endStop(){if(AUD.end){AUD.end.pause();AUD.end=null}}
@@ -1271,14 +1271,14 @@ function audFade(h,ms,cb){var a=h&&h.audio&&h.audio();if(!a){if(h)h.pause();if(c
 function loopSet(k,name,vol,on){if(on&&!AUD[k]&&soundOn)AUD[k]=audFile([name],vol,true,function(){AUD[k]=null});else if(!on&&AUD[k]){var h=AUD[k];AUD[k]=null;audFade(h,800)}}
 function sfxPick(){tone(520,0.07,0.04,'triangle')}
 function steps(n,gap){for(var i=0;i<n;i++){tone(95,0.09,0.05,'sine',i*(gap||0.2),55);nz(0.05,0.03,i*(gap||0.2),400)}}
-function sfxResult(o){if(!o)return;if(/拍門/.test(o.label||''))sfx('knock',0.9);var q=o.q;if(o.bimg==='B2'||o.bimg==='B6'||(curId==='n5s'&&q!=='good'))sfxBurn();
+function sfxResult(o){if(!o)return;try{var lb=o.label||'';if(/119/.test(lb)&&o.q==='good')gvSfx('voice_119_1',0,{done:function(){gvSfx('voice_119_2',0)}});else if(/拍門/.test(lb))gvSfx(['voice_anyone','voice_help'],0);else if(o.shout||/呼救/.test(lb))gvSfx(['voice_help','voice_help_2','voice_help_3'].slice(Math.floor(Math.random()*3)).concat(['voice_help']),0);else if(o.next==='n4o'||o.next==='n3t')gvSfx('voice_panting',6000)}catch(e){}if(/拍門/.test(o.label||''))sfx('knock',0.9);var q=o.q;if(o.bimg==='B2'||o.bimg==='B6'||(curId==='n5s'&&q!=='good'))sfxBurn();
  tone(660,0.09,0.04,'triangle');tone(880,0.12,0.035,'triangle',0.08);
  if(o.bimg==='B4'){tone(1318,0.35,0.05,'sine',0.35);tone(300,1.2,0.06,'sawtooth',0.9,35);nz(0.6,0.04,1.0,300)}
  else if(o.bimg==='B2'||o.bimg==='B6'){nz(0.7,0.09,0.15,1600);tone(70,0.8,0.07,'sine',0.1,40)}
  else if(o.bimg==='B5'){for(var i=0;i<4;i++)nz(0.08,0.06,0.2+i*0.12,500)}
  else if(o.bimg==='B3'){nz(0.9,0.06,0.2,1100)}
  else if(o.next==='n3o'||o.next==='n4o'||o.next==='n3t')steps(4,0.17)}
-function sfxEnding(k){if(!soundOn)return;var fa=AUD.end=audFile(({E2:['Sunrise Rescue-lacuna_無傷','end_E2','end_safe'],E4:['Silent Beeping-送醫','end_E4']})[k]||['end_'+k],0.7,false,function(){sfxEndingSynth(k)});if(fa)return;sfxEndingSynth(k)}
+function sfxEnding(k){try{gvEnding(k)}catch(e){}if(!soundOn)return;var fa=AUD.end=audFile(({E2:['Sunrise Rescue-lacuna_無傷','end_E2','end_safe'],E4:['Silent Beeping-送醫','end_E4']})[k]||['end_'+k],0.7,false,function(){sfxEndingSynth(k)});if(fa)return;sfxEndingSynth(k)}
 function sfxEndingSynth(k){if(!ac||!soundOn)return;
  if(k==='E2'){[262,330,392,523].forEach(function(f,i){tone(f,2,0.04,'sine',i*0.6)});tone(196,3.5,0.035,'sine',0.2)
   for(var i=0;i<3;i++){tone(700,0.5,0.03,'sine',3+i*0.9,900);tone(900,0.5,0.03,'sine',3.45+i*0.9,700)}}
@@ -1495,7 +1495,8 @@ function vtGL(cv,src,dep){var gl=null;try{gl=cv.getContext('webgl',{premultiplie
  gl.uniform2f(U.piv,0.5,0.56);gl.uniform1f(U.asp,VT_W/VT_H);gl.uniform1f(U.bod,0.3);gl.viewport(0,0,VT_W,VT_H);
  return function(yaw,pitch,roll){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-  gl.uniform2f(U.ang,yaw,pitch);gl.uniform1f(U.roll,roll);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+  var cl=function(x,m){return Math.max(-m,Math.min(m,x))};
+  gl.uniform2f(U.ang,cl(yaw,.06),cl(pitch,.04));gl.uniform1f(U.roll,cl(roll,.12));gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 function vtStart(V,getHd){if(!V)return null;
  var cv=V.querySelector('.vc'),src=document.createElement('canvas');src.width=VT_W;src.height=VT_H;var cx=src.getContext('2d');
  var IM={},need=['base','wave','depth'].concat(Object.keys(VT_POS)),left=need.length,gl=null,flat=false;
@@ -1503,14 +1504,14 @@ function vtStart(V,getHd){if(!V)return null;
  function ready(){try{gl=vtGL(cv,src,IM.depth)}catch(e){gl=null}if(!gl){flat=true;cv.getContext('2d')}}
  var t0=performance.now(),cur={},playing=0,ended=false;
  /* 狀態：表情、眼鏡、揮手；姿勢目標值（tg）與目前值（ps）用彈簧平滑 */
- var st={expr:'',exprUntil:0,eyesShut:0,mouth:'',wave:0,glasses:0,glassT:0,talk:null,blinkAt:t0+1800,blinkT:-1e9,hopUntil:0,shrinkUntil:0,swayUntil:0,lookT:0};
+ var st={expr:'',exprUntil:0,eyesShut:0,mouth:'',wave:0,talk:null,blinkAt:t0+1800,blinkT:-1e9,hopUntil:0,shrinkUntil:0,swayUntil:0,lookT:0};
  var tg={yaw:0,pitch:0,roll:0},ps={yaw:0,pitch:0,roll:0,vy:0,vp:0,vr:0},hold=null;
  function alive(){return mode==='credits'&&document.body.contains(V)}
  function duck(){try{var h=getHd&&getHd(),a=h&&h.audio&&h.audio();if(a)a.volume=playing>0?0.28:0.8}catch(e){}}
  function face(e,sec){st.expr=e;st.exprUntil=performance.now()+sec*1000}
  function pose(y,p,r,sec){tg.yaw=y;tg.pitch=p;tg.roll=r;clearTimeout(hold);if(sec)hold=setTimeout(function(){tg.yaw=0;tg.pitch=0;tg.roll=0},sec*1000)}
  function play(name,o,done){o=o||{};vtVoice(name,function(v){if(!alive()){done&&done();return}if(!v){done&&done();return}
-   var a=v.a;try{a.pause();a.currentTime=0}catch(e){}playing++;duck();if(o.talk){st.talk=v;if(o.expr)face(o.expr,99)}
+   var a=v.a;try{a.pause();a.currentTime=0;a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=1.2}catch(e){}playing++;duck();if(o.talk){st.talk=v;if(o.expr)face(o.expr,99)}
    var fin=false;function end(){if(fin)return;fin=true;playing=Math.max(0,playing-1);duck();if(st.talk===v){st.talk=null;face(o.expr==='laugh'?'laugh':'',1.2)}done&&done()}
    a.onended=end;var p=a.play();if(p&&p.catch)p.catch(end)})}
  function after(ms,f){setTimeout(function(){if(alive()&&!ended)f()},ms)}
@@ -1524,11 +1525,10 @@ function vtStart(V,getHd){if(!V)return null;
   tilt:function(n){var s=Math.random()<.5?1:-1;pose(.012*s,.008,.14*s,2.2);face('',0);after(2600,n)},
   hum:function(n){st.eyesShut=performance.now()+6400;st.swayUntil=st.eyesShut;play('voice_hum',{},function(){after(600,n)})},
   relief:function(n){st.eyesShut=performance.now()+1300;st.shrinkUntil=performance.now()+900;pose(0,.02,0,1.4);play('voice_sigh_relief');after(2000,n)},
-  glasses:function(n){st.glasses=!st.glasses;st.glassT=performance.now();pose(0,.035,0,.5);after(500,function(){pose(0,-.01,0,.6);after(900,n)})},
   promo:function(n){play('voice_promo',{talk:true,expr:'laugh'},function(){after(1000,n)})},
   thanks:function(n){play('voice_thanks',{talk:true},function(){after(1200,n)})}};
- /* 自動播放腳本：揮手 → 打招呼 → 驚訝 → 害羞 → 東張西望 → 說明片尾 → 戴眼鏡 → 之後隨機（不連續重複） */
- var Q=['wave','promo','surp','blush','look','thanks','glasses','laugh','hum'],qi=0,last='',pool=['laugh','blush','surp','look','tilt','relief','wave','glasses','tilt','look'];
+ /* 自動播放腳本：揮手 → 打招呼 → 驚訝 → 害羞 → 東張西望 → 說明片尾 → 哼歌 → 之後隨機（不連續重複） */
+ var Q=['wave','promo','surp','blush','look','thanks','laugh','hum'],qi=0,last='',pool=['laugh','blush','surp','look','tilt','relief','wave','tilt','look'];
  function step(){if(!alive()||ended)return;var k;if(qi<Q.length)k=Q[qi++];else{do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last)}last=k;
    after(k==='wave'&&qi===1?800:300+Math.random()*900,function(){ACT[k](step)})}
  step();
@@ -1538,20 +1538,13 @@ function vtStart(V,getHd){if(!V)return null;
    play('voice_yawn',{},function(){if(!alive())return;st.wave=performance.now()+6000;st.hopUntil=performance.now()+1200;face('laugh',6);play('voice_goodnight')})}
  /* ---- 每格繪製 ---- */
  function drawP(k,o,dx,dy){if(o<=0)return;var p=VT_POS[k],im=IM[k];if(!im||!im.width)return;cx.globalAlpha=o;cx.drawImage(im,p[0]/100*VT_W+dx,p[1]/100*VT_H+dy,p[2]/100*VT_W,p[3]/100*VT_H)}
- function glassesDraw(o,dx,dy){if(o<=0)return;cx.save();cx.globalAlpha=o;cx.translate(dx,dy);
-  [[230,201,68,37,-.12],[316,189,72,39,-.12]].forEach(function(g){cx.save();cx.translate(g[0],g[1]);cx.rotate(g[4]);
-   cx.fillStyle='rgba(255,255,255,.07)';cx.strokeStyle='#1d1715';cx.lineWidth=4.2;cx.beginPath();
-   var w=g[2],h=g[3],r=9;cx.moveTo(-w/2+r,-h/2);cx.arcTo(w/2,-h/2,w/2,h/2,r);cx.arcTo(w/2,h/2,-w/2,h/2,r);cx.arcTo(-w/2,h/2,-w/2,-h/2,r);cx.arcTo(-w/2,-h/2,w/2,-h/2,r);cx.closePath();cx.fill();cx.stroke();
-   cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(-w/2+8,-h/2+5);cx.lineTo(-w/2+22,-h/2+5);cx.stroke();cx.restore()});
-  cx.strokeStyle='#1d1715';cx.lineWidth=3.6;cx.beginPath();cx.moveTo(264,195);cx.quadraticCurveTo(271,188,280,192);cx.stroke();
-  cx.beginPath();cx.moveTo(196,199);cx.lineTo(182,197);cx.stroke();cx.beginPath();cx.moveTo(352,180);cx.lineTo(370,176);cx.stroke();cx.restore()}
  function blushDraw(o,dx,dy){if(o<=0)return;[[228,228],[334,218]].forEach(function(c){var g=cx.createRadialGradient(c[0]+dx,c[1]+dy,0,c[0]+dx,c[1]+dy,34);
    g.addColorStop(0,'rgba(255,110,130,'+(.5*o)+')');g.addColorStop(1,'rgba(255,110,130,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.save();cx.translate(c[0]+dx,c[1]+dy);cx.scale(1,.55);cx.translate(-c[0]-dx,-c[1]-dy);cx.beginPath();cx.arc(c[0]+dx,c[1]+dy,34,0,7);cx.fill();cx.restore()})}
- var wv=0,gv=0,lastT=t0;
+ var wv=0,lastT=t0;
  (function fr(){if(!alive()){Object.keys(VT_VO).forEach(function(k){var c=VT_VO[k];if(c.v)try{c.v.a.pause()}catch(e){}});playing=0;duck();return}requestAnimationFrame(fr);
   var now=performance.now(),s=(now-t0)/1000,dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!IM.base.width)return;
   if(st.exprUntil&&now>st.exprUntil&&!st.talk){st.expr='';st.exprUntil=0}
-  var waving=now<st.wave;wv+=((waving?1:0)-wv)*Math.min(1,dt*14);gv+=((st.glasses?1:0)-gv)*Math.min(1,dt*7);
+  var waving=now<st.wave;wv+=((waving?1:0)-wv)*Math.min(1,dt*14);
   /* 姿勢：彈簧追目標＋待機微動＋說話點頭 */
   var lv=0;if(st.talk){var a=st.talk.a;if(st.talk.env&&isFinite(a.currentTime))lv=st.talk.env[Math.floor(a.currentTime*60)]||0;else lv=a.paused?0:(.25+.5*Math.abs(Math.sin(s*15))*Math.abs(Math.sin(s*4.3)))}
   var sway=now<st.swayUntil?Math.sin(s*2.4):0;
@@ -1572,12 +1565,11 @@ function vtStart(V,getHd){if(!V)return null;
    var m='';if(st.talk)m=lv>.6?(ex==='laugh'?'mL':'mO'):lv>.2?'mT':'';else if(ended&&now<st.eyesShut)m='mO';else m=ex==='laugh'?'mL':ex==='surp'?'mO':'';
    if(m)drawP(m,fo,0,0)}
   blushDraw(ex==='blush'?1:ex==='laugh'?.5:0,dx,dy);
-  glassesDraw(gv,dx,dy);
   if(gl)gl(ps.yaw,ps.pitch,ps.roll);else if(flat){var c2=cv.getContext('2d');c2.clearRect(0,0,VT_W,VT_H);c2.drawImage(src,0,0)}})();
  return {end:end}}
 /* 左側仿 Live2D 立繪：場景圖＋林筱安立繪疊在上面，呼吸／輕晃／場景緩推，依序交叉淡化 */
 var CRART=[['e2','img/face_f_smile.png','b']];
-function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML='';mode='credits';view('stage');
+function exCredits(){try{gvStop()}catch(e){}csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML='';mode='credits';view('stage');
   var old=el('credits');if(old)old.remove();
   var d=document.createElement('div');d.id='credits';
   var h='<div id="crl"><p class="crt">火場逃生</p>';
@@ -2002,6 +1994,30 @@ var PRE={};
  function run(){var L=list(),i=0;(function nx(){if(i>=L.length)return;var u=L[i++];if(PRE[u]){nx();return}var im=new Image();PRE[u]=im;im.decoding='async';im.onload=im.onerror=function(){setTimeout(nx,0)};im.src=u})()}
  if(document.readyState==='complete')setTimeout(run,800);else window.addEventListener('load',function(){setTimeout(run,800)})})();
 function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 等一下，電梯裡的公告好像說頂樓的門鎖起來了？';return t}
+/* ===== 角色配音：audio/voice/*.mp3（組員錄音，找不到檔案就無聲略過；語速 1.2 倍、音調不變）===== */
+var GV={line:null,sfx:null,cd:{},rate:1.2,vd:0,n:0,tok:0,dk:{}};
+function gvDuckSet(on){['bgm','end'].forEach(function(k){try{var h=AUD[k],a=h&&h.audio&&h.audio();if(on){if(a&&!GV.dk[k]){GV.dk[k]=[a,a.volume];a.volume=Math.min(a.volume,0.2)}}else if(GV.dk[k]){GV.dk[k][0].volume=GV.dk[k][1];delete GV.dk[k]}}catch(e){}})}
+function gvPlay(names,o){o=o||{};if(!soundOn)return null;if(typeof names==='string')names=[names];
+ var h={a:null,dead:false,done:false},i=0;
+ function fin(){if(h.done)return;h.done=true;GV.n=Math.max(0,GV.n-1);if(!GV.n)gvDuckSet(false);if(o.done&&!h.dead)o.done()}
+ function next(){if(h.dead)return;if(i>=names.length){fin();return}
+  var a;try{a=new Audio('audio/voice/'+encodeURI(names[i++])+'.mp3')}catch(e){return next()}
+  a.volume=o.vol==null?1:o.vol;try{a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=o.rate||GV.rate}catch(e){}h.a=a;
+  var bad=false;function fail(){if(bad)return;bad=true;next()}
+  a.onerror=fail;a.onended=fin;a.addEventListener('loadedmetadata',function(){if(o.meta&&!h.dead)o.meta(a.duration/(a.playbackRate||1))});
+  var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotAllowedError')gestWait(function(){if(h.dead||h.a!==a)return;var p2=a.play();if(p2&&p2.catch)p2.catch(fail)});else fail()})}
+ GV.n++;gvDuckSet(true);next();
+ h.stop=function(){if(h.dead)return;h.dead=true;if(!h.done){h.done=true;GV.n=Math.max(0,GV.n-1);if(!GV.n)gvDuckSet(false)}try{h.a&&h.a.pause()}catch(e){}};
+ return h}
+function gvStop(){GV.tok++;GV.vd=0;if(GV.line){GV.line.stop();GV.line=null}if(GV.sfx){GV.sfx.stop();GV.sfx=null}}
+var GV_FB={n0s_old:['n0s'],n4o_fast:['n4o'],n4o_bb_clear:['n4o_bb','n4o_clear'],n4o_bb_fast:['n4o_bb'],n4s_bed:['n4s'],n5s_fast:['n5s']};
+function gvLine(key){gvStop();var names=['vo_'+key].concat((GV_FB[key]||[]).map(function(x){return 'vo_'+x}));
+ GV.line=gvPlay(names,{meta:function(d){GV.vd=d;try{if(DLG.frames&&DLG.i===0&&dlgPending())dlgSchedule()}catch(e){}}})}
+/* 音效型語音（咳嗽、燙傷、呼救…）：有台詞在播時不插入，同一句有冷卻時間 */
+function gvSfx(names,cd,o){if(!soundOn)return;var now=performance.now(),k=String(names);if(GV.cd[k]&&now-GV.cd[k]<(cd==null?3000:cd))return;if(GV.line&&!GV.line.done)return;GV.cd[k]=now;if(GV.sfx)GV.sfx.stop();GV.sfx=gvPlay(names,o)}
+function gvEnding(k){if(!soundOn)return;gvStop();var bed=false;try{bed=BEDR&&!hist.some(function(h){return h.opt&&h.opt.bimg==='B3'})}catch(e){}
+ var L={E1:[['voice_panting'],['vo_end_E1']],E2:[['voice_here'],['vo_end_E2']],E3:[['voice_cough_heavy'],['vo_end_E3'],['voice_cry_soft']],E4:[['voice_pain'],bed?['vo_end_E4_bed','vo_end_E4']:['vo_end_E4']]}[k];if(!L)return;
+ var tok=GV.tok,i=0;(function nx(){if(tok!==GV.tok||i>=L.length)return;GV.line=gvPlay(L[i++],{done:function(){setTimeout(nx,350)}})})()}
 /* ===== 主線場景對話框拆框（S01–S12，依《對話框設定包》）===== */
 var DLG_FRAMES={
 n0w:[['什麼聲音……警報？好像還有焦味。','我是不是該起來看看？']],
@@ -2030,7 +2046,7 @@ n5s_fast:[['好燙……','雲梯快到了，再撐一下就好！']]
 var DLG={frames:null,i:0,done:null,hw:0,t:0,id:''};
 /* 自動播放：依自然閱讀速度停留（中文約每秒 6 字：每字 170ms＋基本 900ms，介於 2.5～9 秒） */
 var DLG_MS_PER_CHAR=170,DLG_MS_BASE=900,DLG_MS_MIN=2500,DLG_MS_MAX=9000;
-function dlgDur(f){var n=f.join('').replace(/\s/g,'').length;return Math.max(DLG_MS_MIN,Math.min(DLG_MS_MAX,DLG_MS_BASE+n*DLG_MS_PER_CHAR))}
+function dlgDur(f){var n=f.join('').replace(/\s/g,'').length;if(GV.vd>0&&DLG.frames){var tot=0;DLG.frames.forEach(function(x){tot+=x.join('').replace(/\s/g,'').length});return Math.max(1800,Math.round(GV.vd*1000*n/Math.max(1,tot))+500)}return Math.max(DLG_MS_MIN,Math.min(DLG_MS_MAX,DLG_MS_BASE+n*DLG_MS_PER_CHAR))}
 function dlgSchedule(){clearTimeout(DLG.t);if(!dlgPending())return;var id=DLG.id;DLG.t=setTimeout(function(){if(curId===id&&(mode==='decide'||mode==='search'))dlgAdvance()},dlgDur(DLG.frames[DLG.i]))}
 function dlgPending(){return !!(DLG.frames&&DLG.i<DLG.frames.length-1)}
 function dlgJoin(f){if(f.join('').replace(/\s/g,'').length>52)return f.join('<br>');return f.reduce(function(a,x,i){return i?a+(/^[（(「『]/.test(x)?'<br>':'')+x:x},'')}
@@ -2053,7 +2069,7 @@ function dlgStart(id,done){
  /* 全程最佳解（每步都對且夠快）時，改用不綁樓層與時間的敘述 */
  try{if(!/_clear$/.test(key)&&DLG_FRAMES[key+'_fast']&&(id==='n4o'?perfectCheck().ok:(lastGate&&lastGate.ok&&hist.every(function(h){return h.opt.q==='good'}))))key=key+'_fast'}catch(e){}
  var frames=DLG_FRAMES[key];if(!frames){DLG.frames=null;return false}
- DLG.frames=frames;DLG.i=0;DLG.done=done||null;DLG.hw=1;DLG.id=id;dlgRender();dlgSchedule();
+ DLG.frames=frames;DLG.i=0;DLG.done=done||null;DLG.hw=1;DLG.id=id;try{gvLine(key)}catch(e){}dlgRender();dlgSchedule();
  if(frames.length>1){locked=true;chipsEl.style.visibility='hidden';P.style.visibility='hidden'}
  return true;
 }
@@ -2303,7 +2319,7 @@ var ALARM_T0=performance.now(),DOOR_SMOKE=parseFloat((new URLSearchParams(locati
 function timedDoor(o,ctm){var e=(ctm-ALARM_T0)/1000,extra=(typeof SR!=='undefined'&&SR&&SR.mis>0);o.xs=0;delete o.bimg;
  if(e>DOOR_SMOKE||extra){o.next='n3t';o.bimg='B2';o.sm=170;o.xs=8;o.to=DOOR;o.res=(extra?'為了多拿東西耽誤了時間，煙已經爬到 5 樓。我沒確認溫度就拉開大門，':'在家裡拖太久了，煙已經爬到 5 樓。我沒確認溫度就拉開大門，')+'濃煙立刻灌進來，嗆得我一直咳、眼睛好痛。我趕緊用力關緊，退回客廳。';o.why='火災的煙是慢慢往上爬的：只帶手機和鑰匙、立刻行動，時間是夠的；但每多拿一樣東西、多拖一點時間，煙就越靠近你。被嗆到之後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}
  else{o.next='n3o';o.sm=90;o.to=CORR;o.res='動作夠快！打開大門，走廊上只有一點薄煙。';o.why='你沒有耽誤，煙還沒爬到5 樓，所以這次開門沒有出事。但沒有先用手背測溫就開門仍然不安全：門把可能很燙，門外也可能已有高溫和濃煙，下次還是先測溫再開。'}}
-function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;if(i!=='hes'&&NODES[curId].opts.length===1)i=0;chipsEl.innerHTML='';var ctm=choiceT||performance.now();var dt=i==='hes'?LIMIT:Math.max(0,Math.min(LIMIT,((choiceT||performance.now())-t0)/1000+((NODES[curId].opts[i]||{}).tp||0)));choiceT=null;locked=true;mode='result';idleDisarm();document.body.dataset.gmode='';var n=NODES[curId],o=i==='hes'?n.hes:n.opts[i];if(o.timed)timedDoor(o,ctm);if(!BEDR&&((curId==='n1'&&o.timed)||curId==='n2c')){try{sfx('key',0.9)}catch(e){}}
+function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;try{gvStop()}catch(e){}if(i!=='hes'&&NODES[curId].opts.length===1)i=0;chipsEl.innerHTML='';var ctm=choiceT||performance.now();var dt=i==='hes'?LIMIT:Math.max(0,Math.min(LIMIT,((choiceT||performance.now())-t0)/1000+((NODES[curId].opts[i]||{}).tp||0)));choiceT=null;locked=true;mode='result';idleDisarm();document.body.dataset.gmode='';var n=NODES[curId],o=i==='hes'?n.hes:n.opts[i];if(o.timed)timedDoor(o,ctm);if(!BEDR&&((curId==='n1'&&o.timed)||curId==='n2c')){try{sfx('key',0.9)}catch(e){}}
  if(i!=='hes'){flash(i);sfxPick()}var chipMark=chipsEl.firstChild;setTimeout(function(){if(chipsEl.firstChild===chipMark)chipsEl.classList.add('gone')},650);setTimeout(function(){if(chipsEl.firstChild===chipMark)chipsEl.innerHTML='';chipsEl.classList.remove('gone')},1150)
  var from=cur.slice(),path=[from].concat(o.via||[],[o.to]),nodeT0=t0,tname=curId+'_'+(i==='hes'?'hes':i);
  branchMark(curId,o.label);hist.push({dt:dt,node:n,opt:o,hes:i==='hes',from:from,path:path,best:n.opts[n.good],bestPath:[from].concat(n.opts[n.good].via||[],[n.opts[n.good].to])});
