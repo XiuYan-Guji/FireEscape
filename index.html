@@ -1568,8 +1568,8 @@ function exCredits(){csClear();bgmStop();endStop();alarmOff();chipsEl.innerHTML=
     var p=Math.max(0,Math.min(1,pos)),H=crl.offsetHeight,vh=stage.clientHeight;crl.style.transform='translateY('+Math.round(vh-p*(H+vh))+'px)'}
   raf=requestAnimationFrame(fr)}
  var CRED=null,CRVT=0;
-/* 主畫面按 P：不用破關，直接播製作人員名單（展示／測試用，畫面上不顯示這個按鍵） */
- window.addEventListener('keydown',function(e){if((e.key==='p'||e.key==='P')&&TITLE_ON&&mode==='explore'&&!cfgOpen()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();var t=el('csel');if(t)t.remove();TITLE_ON=false;audioInit();exCredits()}},true);
+/* 主畫面按 P：不用破關，直接播製作人員名單（展示／測試用，畫面上不顯示這個按鍵）；用 e.code 判斷，注音輸入法開著也能用 */
+ window.addEventListener('keydown',function(e){if((e.code==='KeyP'||e.key==='p'||e.key==='P'||e.key==='ㄣ')&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')&&TITLE_ON&&mode==='explore'&&!cfgOpen()&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();var t=el('csel');if(t)t.remove();TITLE_ON=false;audioInit();exCredits()}},true);
  window.addEventListener('keydown',function(e){if(mode!=='credits'||!CRED)return;
   if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();CRED.skip();return}
   if(e.key==='a'||e.key==='A'||e.key==='ArrowRight'){e.preventDefault();CRED.step(1);return}if('sdSD'.indexOf(e.key)>=0||e.key===' '||e.key==='ArrowLeft'){e.preventDefault();CRED.skip()}},true);
