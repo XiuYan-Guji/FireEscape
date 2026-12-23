@@ -801,7 +801,7 @@ body.btnlock .micfloat button,body.btnlock #sumAgain{opacity:1;pointer-events:au
 <section class="stp" id="stp3"><div class="sh"><span class="sn">3</span><b>再校準角度</b><span class="sk" id="sk3"></span></div>
 <div class="lock" id="lk3">請先完成「2 校準光線」</div>
 <div class="lrow">目前門把角度 <b id="ctA">—</b>　<button id="fz" type="button">設定靜止姿勢</button><span class="muted">（門把放在不轉動的位置時按）</span></div>
-<div class="lrow">門把右轉角度（越小越靈敏） <input type="range" id="cAng" min="12" max="75" step="1"> <b id="cAngV"></b></div><div class="lrow"><button type="button" id="flLearn">學習右轉門把</button> <span class="muted" id="flMsg">門把放在起點不要碰，按這顆鍵，再照提示轉到底</span></div>
+<div class="lrow">門把右轉角度（越小越靈敏） <input type="range" id="cAng" min="6" max="75" step="1"> <b id="cAngV"></b></div><div class="lrow"><button type="button" id="flLearn">學習右轉門把</button> <span class="muted" id="flMsg">門把放在起點不要碰，按這顆鍵，再照提示轉到底</span></div>
 <div class="lrow">驗證：把門把往右轉 <span id="ctR"></span> <button id="ctRs" type="button">重測</button></div>
 </section>
 <div id="hidd" style="display:none"><span id="tA"></span><span id="tB"></span><span id="tA2"></span><span id="tF"></span><span id="tS"></span><div id="lt"></div></div>
@@ -984,7 +984,7 @@ function connectLight(id){if(!id){setBit2('請先輸入第二塊板子的裝置 
 /* ===== 感光選擇（第二塊板子的兩個感光孔）=====
    遮左孔＝選項 A；遮右孔＝選項 B；兩孔同時遮住＝選項 C。
    遮住要維持 LIGHT_HOLD 毫秒才算數；選完要兩孔都放開，才能做下一個選擇。 */
-var LIGHT_HOLD=800;      // 遮住多久才算選定（毫秒）
+var LIGHT_HOLD=600;      // 遮住多久才算選定（毫秒）
 var LIGHT_SWAP=false;
 var SHOW_RATIO=true;     // 提示條顯示兩孔暗度（調整時用；正式擺攤可改 false）    // 左右孔對調（若遮左孔卻選到 B，改成 true）
 var COVER_RATIO=0.6;     // 亮度掉到環境亮度的幾成以下算「遮住」（越大越容易觸發；原本約 0.35 且要接近全黑）
@@ -999,23 +999,26 @@ function coverPick(){var rL=sideRatio('L'),rR=sideRatio('R'),L=rL<=COVER_RATIO,R
   if(L)return 0;if(R)return 1;return -1}
 function mOf(n){return n.kind==='cover3'?['C','C','R']:(n.opts&&n.opts.length===1?['R']:['R','C'])}
 function cIdx(n){var m=mOf(n),r=[];m.forEach(function(x,i){if(x==='C')r.push(i)});return r}
+/* 三選一（半夜醒來、樓梯間）：右轉門把換選項，遮住感光孔＝確定 */
+var DSEL=0;function triOn(){return mode==='decide'&&!!NODES[curId]&&!!NODES[curId].opts&&NODES[curId].opts.length===3}
+function triShow(){chipsEl.classList.add('tri');chipsEl.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('tsel',+c.getAttribute('data-i')===DSEL)})}
 var LC={armed:false,start:null,lastMode:null,lastPick:-1};
 setInterval(function(){
   var on=(mode==='decide'||mode==='explore'||mode==='search')&&!locked&&BT.on&&!KEYMODE&&!CHKMODE&&!cfgOpen();
   var ind=el('lcInd');
   if(!on){LC.armed=false;LC.start=null;if(ind)ind.style.display='none';return}
   if(mode==='decide'&&cIdx(NODES[curId]).length===0){LC.armed=false;LC.start=null;if(ind)ind.style.display='none';return}
-  var pk=coverPick(),L=pk===0||pk===2,R=pk===1||pk===2,now=performance.now();
-  var rawpk=pk,cx=mode==='decide'?cIdx(NODES[curId]):null;if(mode==='search'&&pk===2)pk=0;if(cx){if(cx.length===1)pk=pk>=0?cx[0]:-1;else if(pk===2){pk=-1;L=R=false}else if(pk>=0)pk=cx[pk]}
-  if(!LC.armed){if(!L&&!R)LC.armed=true;if(ind){ind.style.display='block';lcRender(ind,{wait:true})}return}
-  if(!L&&!R){LC.start=null;if(ind)ind.style.display='none';return}
+  /* 12/23 晚改寫：不分左右孔，遮一孔、兩孔都一樣算「遮住」。上一題的卡片還沒拿開時，只要有新的遮住動作就算 */
+  var L=sideCov('L'),R=sideCov('R'),c=(L?1:0)+(R?1:0),now=performance.now();
+  if(!LC.armed){LC.armed=true;LC.base=c;LC.wt=now;LC.start=null}
+  if(c<LC.base){LC.base=c;LC.wt=now}
+  if(c<=LC.base){LC.start=null;if(ind){if(c>0&&now-LC.wt>1500)lcRender(ind,{wait:true});else ind.style.display='none'}return}
+  if(mode==='search'){if(SR.hold)return;var so=NODES[curId].items[SR.cur];if(so&&so.hold&&!SR.done[so.id]){PICKSRC='cover';PICKSIDE='B';searchAct();PICKSRC='';PICKSIDE='';return}}   /* 塞門縫：蓋上就直接開始唯一一次讀條 */
   if(LC.start==null)LC.start=now;
-  var n=mode==='search'?3:(mode==='explore'?((CSMODE||BBMODE||EXN===1)?3:EXN):NODES[curId].opts.length);
-  var pickI=pk, name=cx?['遮左孔','遮右孔','兩孔都遮'][rawpk]:['左','右','雙孔'][pickI];
-  if(LC.lastPick!==pickI){LC.lastPick=pickI;LC.start=now}   // 換了選擇就重新計時，避免手移動中途被判定
   var pct=Math.min(1,(now-LC.start)/LIGHT_HOLD);
-  if(ind){ind.style.display='block';lcRender(ind,{name:pickI<n?name:'',L:L,R:R,pct:pct,left:Math.max(0,(1-pct)*LIGHT_HOLD/1000),ratio:SHOW_RATIO?('左 '+sideRatio('L').toFixed(2)+'／右 '+sideRatio('R').toFixed(2)):''})}
-  if(pct>=1){LC.armed=false;LC.start=null;if(pickI<n){choiceT=now-LIGHT_HOLD;PICKSRC='cover';PICKSIDE=['L','R','B'][rawpk]||'';pick(pickI);PICKSRC='';PICKSIDE=''}}
+  if(ind)lcRender(ind,{name:'選定中',L:L,R:R,pct:pct});
+  if(pct>=1){LC.base=c;LC.wt=now;LC.start=null;choiceT=now-LIGHT_HOLD;PICKSRC='cover';PICKSIDE='B';
+   pick(mode==='decide'?(NODES[curId].opts.length===3?DSEL:cIdx(NODES[curId])[0]):0);PICKSRC='';PICKSIDE=''}
 },50);
 /* ===== 鍵盤模式（不用板子也能玩）：網址加 ?kb=1 也能直接開啟 ===== */
 var KEYMODE=(function(){var q=new URLSearchParams(location.search).get('kb');return q==='1'})(),VSIM=null,GSKIP=null,MIC_ON=((new URLSearchParams(location.search)).get('mic')!=='0');   // 麥克風預設開啟；網址加 ?mic=0 關閉（改用鍵盤 V 代替呼救）
@@ -1040,9 +1043,9 @@ var tbN={A:0,B:0,A2:0},HELD={A:0,B:0,A2:0,ka:0,ks:0,kd:0,kg:0,ku:0};
 /* ===== 第一塊板子：門把翻轉（僅偵測右轉）=====
    擺法：板子垂直立起來，A、B 那面朝向玩家（翻轉測試頁實測的設定）。
    只偵測往右轉（角度 >= FLIP_TH），左轉（負角度）一律忽略。 */
-var FLIP_TH=(function(){var v=Number((lsGet('fire_flipth3')||[])[0]);return (v>=12&&v<=75)?v:15})();   // 12/23：新門把實測最大 26～30°，預設 15°；        // 往右轉超過幾度就算「有轉動」
+var FLIP_TH=(function(){var v=Number((lsGet('fire_flipth4')||[])[0]);return (v>=6&&v<=75)?v:10})();   // 12/23：新門把實測最大 26～30°，預設 15°；        // 往右轉超過幾度就算「有轉動」
 var FLIP_HOLD=0;       // 不需要維持，超過角度立刻算
-function flipBack(){return Math.max(6,Math.min(15,FLIP_TH*.45))}      // 回到幾度以內才算「放回原位」
+function flipBack(){return FLIP_TH*.3}      // 回到幾度以內才算「放回原位」
 var FLIP_SWAP=false;   // 若感測方向相反（右轉變成負值），改成 true
 var FLIP={on:false,acc:[0,0,1],g0:null,uR:null,ang:0,dir:null,since:0,armed:true};
 function fu(a){var n=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/n,a[1]/n,a[2]/n]}
@@ -1052,21 +1055,23 @@ function fd(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 var FCAL0=[0.9812,0.1932,-0.0048];   // 12/23 實機學到的右轉方向，寫成預設，不必每次重新學習
 var FCAL=(function(){try{var c=JSON.parse(localStorage.getItem('fire_flipcal2')||'null');return c&&c.r&&c.r.length===3?c.r:FCAL0}catch(e){return FCAL0}})(),FLEARN=null;
 function flipZero(g){FLIP.g0=fu(g||FLIP.acc);var x=FCAL||[1,0,0],k=fd(x,FLIP.g0),p=[x[0]-k*FLIP.g0[0],x[1]-k*FLIP.g0[1],x[2]-k*FLIP.g0[2]];
-  FLIP.uR=fu(Math.hypot(p[0],p[1],p[2])<.05?[1,0,0]:p);FLIP.armed=true;FLIP.latch=null;FLIP.raw=null;FLIP.dir=null;FLIP.st=null}
+  FLIP.uR=fu(Math.hypot(p[0],p[1],p[2])<.05?[1,0,0]:p);FLIP.armed=true;FLIP.latch=null;FLIP.raw=null;FLIP.dir=null;FLIP.st=null;FLIP.b=0;FLIP.pk=0}
 function tiltFeed(x,y,z){x=Number(x);y=Number(y);z=Number(z);if(isNaN(x)||isNaN(y)||isNaN(z))return;
   var o=FLIP.f;FLIP.f=o?[o[0]+(x-o[0])*.5,o[1]+(y-o[1])*.5,o[2]+(z-o[2])*.5]:[x,y,z];FLIP.acc=FLIP.f;if(!FLIP.g0)flipZero();
   var v=fu(FLIP.acc),c=Math.max(-1,Math.min(1,fd(v,FLIP.g0))),tot=Math.acos(c)*180/Math.PI,s1=Math.max(1e-6,Math.sqrt(1-c*c)),
       dirc=fd(v,FLIP.uR)/s1*(FLIP_SWAP?-1:1);                      /* 1＝正好朝右轉方向，-1＝反方向 */
-  FLIP.ang=Math.min(90,dirc>.4?tot:(dirc<0?-tot:tot*Math.max(0,dirc)));
   if(FLEARN&&tot>FLEARN.max){FLEARN.max=tot;FLEARN.v=v.slice()}
-  /* 停住不動一段時間就把目前位置當新的靜止點（未達門檻 3 秒；卡在門檻以上 8 秒） */
-  var nw=performance.now();if(!FLIP.st||Math.acos(Math.max(-1,Math.min(1,fd(v,FLIP.st.v))))*180/Math.PI>3)FLIP.st={v:v,t:nw};
-  else if(!FLEARN&&Math.abs(FLIP.ang)>2&&nw-FLIP.st.t>(Math.abs(FLIP.ang)<FLIP_TH*.8?3000:8000)){var ar=FLIP.latch;flipZero();if(ar)FLIP.armed=true;FLIP.ang=0}
-  var now=performance.now(),raw=FLIP.ang>=FLIP_TH?'R':null;  /* 門把只偵測「右轉」，左轉一律忽略 */
+  /* 12/23 晚改寫：看「從最低點往右轉了幾度」，慢慢轉、沒有完全回正、方向稍微偏都算；
+     轉到門檻就成立；小心翼翼只轉到門檻的 7 成但停住 0.9 秒也成立。往回 5° 就能再轉下一次 */
+  var now=performance.now(),sg=dirc>-.25?tot:0;
+  if(FLIP.b==null)FLIP.b=sg;FLIP.b=Math.min(FLIP.b,sg);var rel=sg-FLIP.b;
+  if(!FLIP.st||Math.acos(Math.max(-1,Math.min(1,fd(v,FLIP.st.v))))*180/Math.PI>1.8)FLIP.st={v:v,t:now};var still=now-FLIP.st.t;
+  if(FLIP.latch||!FLIP.armed){FLIP.pk=Math.max(FLIP.pk||0,sg);if(sg<=FLIP.pk-5||rel<=2.5){FLIP.latch=null;FLIP.armed=true;FLIP.b=sg;FLIP.pk=0;rel=0}}
+  if(!FLEARN&&((tot>2&&still>2500&&rel<FLIP_TH*.5&&!FLIP.latch)||(still>8000&&tot>2))){var am=FLIP.armed;flipZero();FLIP.armed=am||rel<FLIP_TH*.5;rel=0}   /* 停著不動：把現在的位置當新的起點 */
+  var raw=(rel>=FLIP_TH||(rel>=FLIP_TH*.7&&still>900))?'R':null;
   if(raw!==FLIP.raw){FLIP.raw=raw;FLIP.rawT=now}
-  var d=(raw&&now-FLIP.rawT>=250)?raw:null;                              // 要穩定超過 0.12 秒才算右轉到位，避免晃動誤觸
-  if(FLIP.ang<flipBack()){FLIP.latch=null;FLIP.armed=true}                // 回到起始位置以內才解除鎖定，允許下一次右轉
-  if(d){if(FLIP.latch&&FLIP.latch!==d)d=null;else FLIP.latch=d}          // 右轉到位後，沒回正之前不重複觸發
+  if(raw&&now-FLIP.rawT>=80&&!FLIP.latch){FLIP.latch='R';FLIP.pk=sg}
+  var d=FLIP.latch?'R':null;FLIP.ang=Math.min(90,d?Math.max(rel,FLIP_TH):rel);
   if(d!==FLIP.dir){FLIP.dir=d;FLIP.since=now}
   HELD.tilt=(d&&now-FLIP.since>=FLIP_HOLD)?1:0;                       // 門把往右轉住不放＝「壓住門把」
   var e=el('tF');if(e)e.textContent='門把 '+(FLIP.ang>0?'右 '+FLIP.ang.toFixed(0)+'°':'0°')+(d==='R'?'（右轉）':'');
@@ -1115,7 +1120,7 @@ function sealRing(fill,label){
 }
 /* 門把右轉觸發選擇與切換：轉完要回到起始位置（< FLIP_BACK）才能再選 */
 setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore')){if(mode!=='search')flipRing(null);return}if(mode==='decide'&&mOf(NODES[curId]).indexOf('R')<0){flipRing(null);return}if(CHKMODE)return;if(CSMODE){if(flipRingTick(350,'右轉門把・切換')){FLIP.armed=false;flipRing(null);csRot((CSF+1)%CHARS.length)}return}if(BBMODE){if(flipRingTick(350,'右轉門把・移動')){FLIP.armed=false;flipRing(null);bbMove(1)}return}
-  if(flipRingTick(600,'右轉門把・保持住')){FLIP.armed=false;flipRing(null);choiceT=FLIP.since;PICKSRC='flip';pick(mode==='decide'?mOf(NODES[curId]).indexOf('R'):1);PICKSRC=''}},50);
+  if(flipRingTick(200,'右轉門把')){FLIP.armed=false;flipRing(null);if(triOn()){DSEL=(DSEL+1)%3;beep(520,0.05,0.025);triShow();return}choiceT=FLIP.since;PICKSRC='flip';pick(mode==='decide'?mOf(NODES[curId]).indexOf('R'):1);PICKSRC=''}},50);
 setInterval(function(){if(mode==='end'&&FLIP.on&&!KEYMODE&&window.END_SKIP&&flipRingTick(400,'右轉門把・繼續')){FLIP.armed=false;flipRing(null);END_SKIP()}},50);
 setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(mode!=='search'||locked||!FLIP.on||KEYMODE)return;if(flipRingTick(400,'右轉門把・切換')){FLIP.armed=false;flipRing(null);searchTurn(1)}},50);
 function heldAny(){return !!(HELD.A||HELD.B||HELD.A2||HELD.ka||HELD.ks||HELD.tilt)}
@@ -1174,6 +1179,12 @@ function kwStop(){KW.on=false;KW.hit=-1e9;KW.txt='';KW.best=0;try{KW.rec&&KW.rec
 /* 通過＝最近 2.5 秒內聽到 ≥4 個字，且同時音量夠大；瀏覽器不支援／沒網路時，退而只看音量連續夠大 */
 function kwFallback(){return !KW.supported||KW.err==='network'||KW.err==='service-not-allowed'||KW.err==='language-not-supported'}
 function kwPassNow(volHold){var t=performance.now();if(kwFallback())return volHold>=4;return t-KW.hit<2500&&t-MIC.lastMid<2500}
+/* 麥克風提示卡：圖示＋要說的話＋音量圈，說話時圈圈跟著變大 */
+function micCue(say,stId){var o=el('micCue');if(o)o.remove();o=document.createElement('div');o.id='micCue';
+ o.innerHTML='<div class="mc-i"><i class="mc-r"></i><svg viewBox="0 0 48 48"><rect x="17" y="5" width="14" height="24" rx="7" fill="#fff"/><path d="M10 22v2a14 14 0 0 0 28 0v-2M24 38v6M16 44h16" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg></div><div class="mc-t"><small>對著電腦大聲說</small><b>「'+say+'」</b><div class="mc-b"><i></i></div><span class="mc-s"></span></div>';
+ stage.appendChild(o);var iv=setInterval(function(){if(mode!=='body'||!o.isConnected){clearInterval(iv);o.remove();return}
+  var lv=MIC.ok?MIC.level:0,ok=lv>=VOICE.loud*.6;o.style.setProperty('--lv',Math.min(1,lv/70).toFixed(2));o.classList.toggle('loud',ok);
+  var t=(el(stId)||{}).textContent||'';o.querySelector('.mc-s').textContent=/聽到/.test(t)?t.replace(/（.*$/,''):(/關閉|沒有開啟|不支援|需要網路|拒絕|正在開啟/.test(t)?t:(ok?'聽到你的聲音了，把話說完！':'麥克風正在聽……'))},60)}
 function voiceStop(){MIC.on=false;MIC.cb=null;try{MIC.rec&&MIC.rec.stop()}catch(e){}}
 function voiceGate(next){mode='body';chipsEl.innerHTML='';try{if(BEDR)setScene(BED_IMG.shout,'臥室・窗邊');else setScene('P9','陽台')}catch(e){}micInit();facePhaseSet('soot');faceSet('shout');
   sCap.textContent='要對著樓下大聲呼救，讓他們知道我在這裡！';
@@ -1186,6 +1197,7 @@ function voiceGate(next){mode='body';chipsEl.innerHTML='';try{if(BEDR)setScene(B
     beep(880,0.12,0.04);setTimeout(function(){beep(1175,0.2,0.04)},120);
     el('vgp').textContent='樓下的人聽見我了！';sCap.textContent='樓下的人聽見我了！';el('vgb').style.width='100%';
     setTimeout(function(){if(mode==='body')next()},1100)}
+  micCue(BEDR?'救命！我在這裡！':'救命！我在這裡！','vgs');
   GSKIP=function(){SKIPPED=1;fin('按 S 鍵跳過')};VSIM=function(){fin('鍵盤')};
   iv=setInterval(function(){if(mode!=='body'||done){micFloatClear();clearInterval(iv);return}
     var b=el('vgb');if(b){b.style.width=Math.round(MIC.level)+'%';b.style.background=MIC.level>=VOICE.loud?'#f2c14e':'#4caf50'}
@@ -1251,7 +1263,8 @@ function smokeStage(v){return v>=90?3:(v>=60?2:(v>=30?1:0))}
 function applySmokeFx(){var act=(mode==='decide'||mode==='result'||mode==='body'||mode==='search'),on=act&&fxOn,st=on?smokeStage(smokeV):0,
  b=on?([0,1.5,3.5,6.5][st]+Math.max(0,Math.min(1,(smokeV-[0,30,60,90][st])/10))*[0,1,1.5,2][st]):0;
  if(on)b+=Math.max(0,1-(performance.now()-coughT)/700)*3;
- var br=act?(1-Math.min(1,smokeV/100)*0.35):1,f=(b>0.2||br<0.99)?('blur('+b.toFixed(1)+'px) brightness('+br.toFixed(2)+')'):'';
+ var br=1,   /* 12/23：畫面亮度固定，濃煙只變模糊、不變暗 */
+ f=(b>0.2||br<0.99)?('blur('+b.toFixed(1)+'px) brightness('+br.toFixed(2)+')'):'';
  if(f!==lastFilter){lastFilter=f;sImg.style.filter=f;sVid.style.filter=f}
  stage.classList.toggle('sm2',st===2);stage.classList.toggle('sm3',st===3);if((mode==='decide'||mode==='search')&&CHOSEN)faceSet(faceForSmoke(st))}
 /* ===== 聲音 ===== */
@@ -1263,16 +1276,41 @@ function nz(len,vol,delay,freq){if(!ac||!soundOn)return;try{var t=ac.currentTime
 /* ===== 音檔支援：audio/ 資料夾有對應檔案就播放（可用 Suno 生成），沒有就用程式合成的音效 =====
    檔名（.mp3）：burn＝被火燒到　bgm_title＝標題音樂　end_E2／end_E4＝結局音樂 */
 var AUD={bgm:null};
+/* ===== 素材先下載（12/23 晚）：進標題就把場景圖、頭像、Vtuber、配音、音效全部抓進記憶體，全部好了才能開始；之後整場不再受網路影響。
+   圖片用 img/fast/ 的壓縮版（webp），找不到就用原圖。AS(路徑)＝已下載就回傳記憶體網址，還沒有就回傳原路徑 */
+/* 螢幕保持常亮：遊戲開著時不讓電腦自動變暗或休眠 */
+(function(){var L=null;function on(){if(L||!navigator.wakeLock||document.visibilityState!=='visible')return;L=1;navigator.wakeLock.request('screen').then(function(k){L=k;window.FE_WAKE=true;k.addEventListener('release',function(){L=null;window.FE_WAKE=false})}).catch(function(){L=null})}
+ on();setInterval(on,5000);document.addEventListener('visibilitychange',on);document.addEventListener('pointerdown',on)})();
+var ASB={},FE_LOAD={ready:false,pct:0,bad:0},ASKEEP=[];
+function AS(u){return ASB[u]||u}
+function assetRun(){
+ var im=[],k,vo='vo_n0w vo_n0s vo_n1 vo_n2c vo_n3o vo_n4o vo_n4o_bb vo_n4o_clear vo_n4r vo_n3t vo_n3s vo_n4s vo_n5s vo_n3t_bed vo_n3s_bed vo_n5s_bed vo_end_E1 vo_end_E2 vo_end_E3 vo_end_E4 vo_end_E4_bed voice_119_1 voice_119_2 voice_anyone voice_cough_heavy voice_cough_light voice_cry_soft voice_gasp voice_goodnight_class voice_help voice_help_2 voice_help_3 voice_here voice_laugh voice_pain voice_panting voice_promo voice_sigh_relief voice_thanks'.split(' ');
+ for(k in SCENE_IMG)if(/^img\//.test(SCENE_IMG[k])&&im.indexOf(SCENE_IMG[k])<0)im.push(SCENE_IMG[k]);
+ 'smile normal surprised worried cough scared shout pain sad relieved'.split(' ').forEach(function(f){im.push('img/face_f_'+f+'.png')});
+ ['key','phone','wet_towel'].forEach(function(f){im.push('img/item_'+f+'.png')});
+ ['base','body2','body3','hand','arm'].concat(Object.keys(VT_POS)).forEach(function(f){im.push('img/vt/'+f+'.png')});im.push('img/vt/bg.jpg');
+ var A=im.concat(['key','msg','shower','alarm','hiss','knock','burn'].map(function(n){return 'audio/'+n+'.mp3'}),vo.map(function(n){return 'audio/voice/'+n+'.mp3'})),
+     B=['bgm_title','Home','end_E2','end_E4','end_E1','end_E3'].map(function(n){return 'audio/'+n+'.mp3'});
+ function get(u,done){var img=/^img\//.test(u),us=img?[u.replace(/^img\//,'img/fast/').replace(/\.(jpg|png)$/,'.webp'),u,u]:[u,u,u],i=0;
+  (function nx(){if(i>=us.length){FE_LOAD.bad++;return done()}
+   var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){c&&c.abort()},25000);
+   fetch(us[i++],c?{signal:c.signal}:{}).then(function(q){if(!q.ok)throw 0;return q.blob()}).then(function(b){clearTimeout(tm);var bu=URL.createObjectURL(b);
+     if(!img){ASB[u]=bu;return done()}
+     var m=new Image();m.onload=function(){ASB[u]=bu;ASKEEP.push(m);done()};m.onerror=function(){nx()};m.src=bu}).catch(function(){clearTimeout(tm);setTimeout(nx,300)})})()}
+ function pool(L,n,step,end){var i=0,d=0;function nx(){if(i>=L.length)return;get(L[i++],function(){d++;step&&step(d);if(d>=L.length)end&&end();else nx()})}for(var j=0;j<n;j++)nx()}
+ pool(A,6,function(d){FE_LOAD.pct=Math.round(d/A.length*100)},function(){FE_LOAD.ready=true;pool(B,2)});
+ setTimeout(function(){FE_LOAD.ready=true},90000)}   /* 網路太差時最多等 90 秒，之後照舊邊玩邊載 */
+
 /* 依序試 Audio/ 與 audio/ 兩個資料夾（GitHub 分大小寫），再依序試每個檔名；全部找不到才用內建音效 */
 /* 瀏覽器規定：頁面剛載入、還沒被點過之前不能自動播放聲音。被擋下時先等第一次點擊／按鍵再播（板子的感測器不算），並在畫面下方提示 */
 var GW=[];
 function gestWait(f){GW.push(f)}
 ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){var q=GW.splice(0);q.forEach(function(f){try{f()}catch(e){}});},true)});
 function audFile(names,vol,loop,onFail){if(!soundOn)return null;if(typeof names==='string')names=[names];
- var list=[];names.forEach(function(n){['audio','Audio'].forEach(function(d){list.push(encodeURI(d+'/'+n+'.mp3'))})});
+ var list=[];names.forEach(function(n){['audio','Audio'].forEach(function(d){list.push(encodeURI(d+'/'+n+'.mp3'))})});list.sort(function(a,b){return (ASB[b]?1:0)-(ASB[a]?1:0)});   /* 已下載的排最前面 */
  var holder={a:null,dead:false},i=0,rt=0;
  function next(){if(holder.dead)return;if(i>=list.length){if(loop&&rt<8){rt++;i=0;setTimeout(next,1500);return}   /* 背景音樂載入失敗：每 1.5 秒重試，最多 8 次 */holder.dead=true;if(onFail)onFail();return}
-  var a;try{a=new Audio(list[i++])}catch(e){return next()}a.volume=vol==null?0.8:vol;a.loop=!!loop;holder.a=a;
+  var a;try{a=new Audio(AS(list[i++]))}catch(e){return next()}a.volume=vol==null?0.8:vol;a.loop=!!loop;holder.a=a;
   var bad=false;function fail(){if(bad)return;bad=true;next()}a.onerror=fail;var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotAllowedError')gestWait(function(){if(holder.dead||holder.a!==a)return;var p2=a.play();if(p2&&p2.catch)p2.catch(fail)});else fail()})}
  next();
  return {pause:function(){holder.dead=true;if(holder.a)try{holder.a.pause()}catch(e){}},audio:function(){return holder.a}}}
@@ -1482,14 +1520,14 @@ var CREDITS=[
    3) 動作與配音（audio/voice/）照腳本自動播放；WebGL 不能用時改成整個人輕輕傾斜 */
 var VT_W=560,VT_H=611;
 var VT_POS={eyeC:[35.0,27.82,27.86,8.02],eyeL:[34.64,27.17,28.57,8.67],eyeS:[34.29,26.51,29.29,9.98],eyeB:[35.0,27.82,27.86,8.02],mT:[41.61,38.46,16.96,8.35],mO:[41.61,38.46,16.96,9.0],mL:[41.25,37.97,17.68,9.33]};
-function VT_HTML(){return '<div id="vt"><canvas class="vc" width="'+VT_W+'" height="'+VT_H+'"></canvas><img class="va" src="img/vt/arm.png" alt=""></div><div id="vtb"></div>'}
+function VT_HTML(){return '<div id="vt"><canvas class="vc" width="'+VT_W+'" height="'+VT_H+'"></canvas><img class="va" src="'+AS('img/vt/arm.png')+'" alt=""></div><div id="vtb"></div>'}
 /* 配音：audio/voice/檔名.mp3／.m4a／.wav 依序嘗試，同一個檔只載入一次；能讀到檔就算出音量包絡對口型 */
 var VT_VO={};
 function vtVoice(name,cb){if(typeof soundOn!=='undefined'&&!soundOn)return cb(null);
  var c=VT_VO[name];if(c){if(c.done)cb(c.v);else c.wait.push(cb);return}
  c=VT_VO[name]={done:false,v:null,wait:[cb]};function fin(v){c.done=true;c.v=v;c.wait.forEach(function(f){f(v)});c.wait=[]}
  var ex=['mp3','m4a','wav'],i=0;
- (function next(){if(i>=ex.length)return fin(null);var url='audio/voice/'+name+'.'+ex[i++],a=new Audio(url),ok=false;a.preload='auto';
+ (function next(){if(i>=ex.length)return fin(null);var url=AS('audio/voice/'+name+'.'+ex[i++]),a=new Audio(url),ok=false;a.preload='auto';
   a.addEventListener('error',function(){if(!ok)next()},{once:true});
   a.addEventListener('canplaythrough',function(){if(ok)return;ok=true;var v={a:a,env:null};
    try{fetch(url).then(function(r){return r.arrayBuffer()}).then(function(b){var C=window.AudioContext||window.webkitAudioContext;return new C().decodeAudioData(b)}).then(function(buf){
@@ -1529,8 +1567,8 @@ function vtGL(cv,src){var gl=null,K=2;cv.width=VT_W*K;cv.height=VT_H*K;try{gl=cv
 function vtStart(V,getHd){if(!V)return null;
  var cv=V.querySelector('.vc'),arm=V.querySelector('.va'),src=document.createElement('canvas');src.width=VT_W;src.height=VT_H;var cx=src.getContext('2d');
  var IM={},need=['base','body2','body3','hand'].concat(Object.keys(VT_POS)),left=need.length,gl=null,flat=false;
- need.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--left===0)ready()};im.src='img/vt/'+k+'.png';IM[k]=im});
- function ready(){try{gl=vtGL(cv,src)}catch(e){gl=null}if(!gl){flat=true;cv.getContext('2d')}}
+ need.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--left===0)ready()};im.src=AS('img/vt/'+k+'.png');IM[k]=im});
+ function ready(){try{gl=vtGL(cv,src)}catch(e){gl=null}if(!gl){flat=true;try{var n2=cv.cloneNode(false);n2.width=VT_W;n2.height=VT_H;cv.parentNode.replaceChild(n2,cv);cv=n2}catch(e){}cv.getContext('2d')}}
  var t0=performance.now(),cur={},playing=0,ended=false;
  /* 狀態：表情、揮手；姿勢目標值（tg）與目前值（ps）用彈簧平滑 */
  var st={expr:'',exprUntil:0,eyesShut:0,mouth:'',wave:0,talk:null,blinkAt:t0+1800,blinkT:-1e9,hopUntil:0,shrinkUntil:0,swayUntil:0,lookT:0};
@@ -1621,10 +1659,10 @@ function exCredits(){try{gvStop()}catch(e){}csClear();bgmStop();endStop();alarmO
   CREDITS.forEach(function(g){h+='<p class="crh">'+g[0]+'</p>';g[1].forEach(function(n){h+='<p class="crn">'+n+'</p>'})});
   h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crg">各位同學，晚安</div><div id="crc"></div></div><div id="crv"></div><div id="crk">門把右轉＝加速　遮任一邊感光孔＝回到主畫面</div>';
   h=h.replace('門把右轉＝加速　遮任一邊感光孔＝回到主畫面','門把右轉＝加速<br>遮任一邊感光孔＝回到主畫面');
-  h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crbg" src="img/vt/bg.jpg" alt="">'+VT_HTML()+'</div></div>'+h;
+  h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crbg" src="'+AS('img/vt/bg.jpg')+'" alt="">'+VT_HTML()+'</div></div>'+h;
   d.innerHTML=h;stage.appendChild(d);
   (function(){var L=d.querySelectorAll('.cro'),k=0,cur=0,vidOK=false,v=el('crvid');
-   function put(o,a){o.innerHTML='<img class="crs0" src="'+(SCENE_IMG[a[0]]||'')+'"><img class="crc0 '+(a[2]==='f'?'full':'bust')+'" src="'+a[1]+'">'}
+   function put(o,a){o.innerHTML='<img class="crs0" src="'+AS(SCENE_IMG[a[0]]||'')+'"><img class="crc0 '+(a[2]==='f'?'full':'bust')+'" src="'+AS(a[1])+'">'}
    /* 整段片尾：林筱安 Vtuber 自動播放（見 vtStart） */
    var PA=d.querySelector('#crpa');PA.classList.add('on');VTC=vtStart(PA.querySelector('#vt'),function(){return hd});
    put(L[0],CRART[0]);
@@ -1641,8 +1679,8 @@ function exCredits(){try{gvStop()}catch(e){}csClear();bgmStop();endStop();alarmO
   function speed(){return CSPD*KS}
   /* 轉動門把或遮任一邊感光孔 → 回主畫面（要先放開、回正一次，避免剛從標題用同一個動作進來就被彈回） */
   function backCheck(now){if(cfgOpen())return;var act=false,r=false;try{r=!!(FLIP.on&&FLIP.dir==='R');if(BT.on&&(sideCov('L')||sideCov('R')))act=true}catch(e){}if(r&&!fR&&now-t0>1200&&CRED)CRED.step(1);fR=r;
-    if(!armedBack){if(!act&&now-t0>1200)armedBack=true;return}
-    if(act){if(!backT)backT=now;if(now-backT>=250&&CRED){CRED.skip()}}else backT=0}
+    if(!armedBack){if(!act&&now-t0>8000)armedBack=true;return}   /* 前 8 秒不能跳出，避免從 QR 頁遮孔進來時手還沒離開就被跳過、看不到 Vtuber */
+    if(act){if(!backT)backT=now;if(now-backT>=1500&&CRED){CRED.skip()}}else backT=0}
   function finishCard(){if(fdone)return;fdone=true;try{VTC&&VTC.end()}catch(e){}var f=el('crf');if(f)f.style.opacity=1;var v=el('crv');if(v)v.style.opacity=0;
     (function waitEnd(){if(mode!=='credits'||!CRED)return;backCheck(performance.now());if(!CRED)return;var a=(!noAudio&&hd&&hd.audio)?hd.audio():null;
       var playing=a&&!a.ended&&!a.paused&&a.currentTime>0&&isFinite(a.duration);
@@ -1689,8 +1727,9 @@ function coverFx(){var W=1600,H=400,L=[['#4a0706',0.75,14,80],['#8f1109',0.7,18,
  h+='</g></svg>';var e='',dy=Math.round((window.innerHeight||800)*.82),cols=['#ff7a22','#ffb347','#ff4a1a','#ffd27a'];for(var j=0;j<70;j++){var sz=2+Math.random()*5;e+='<i class="em" style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz.toFixed(1)+'px;height:'+sz.toFixed(1)+'px;background:'+cols[j%4]+';--dx:'+Math.round(Math.random()*180-90)+'px;--dy:'+dy+'px;animation-duration:'+(5+Math.random()*7).toFixed(1)+'s;animation-delay:-'+(Math.random()*12).toFixed(1)+'s"></i>'}
  var man='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#ffe9dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="22" height="22" rx="3"/><path d="M9 11h12M9 15h12M9 19h7"/></svg>';
  return '<div class="fx"><div class="alm"></div>'+h+e+'</div>'}
+setInterval(function(){if(!TITLE_ON)return;var q=document.querySelector('#csel.ti [data-i="0"] small');if(!q)return;var t=FE_LOAD.ready?'遮住感光孔':'載入中 '+FE_LOAD.pct+'%';if(q.textContent!==t)q.textContent=t},200);
 function exTitle(){csClear();bgmTitleStart();INV.show=false;EXHEAD='　';exRender('title','火場逃生','',[{label:'開始遊戲',short:'開始遊戲',go:function(){DONE_S=false;bgmStop();audioInit();micInit();exInit();CHOSEN=false;FACE_E='';exChar()}},].concat([{label:'製作人員名單',short:'製作人員名單',go:function(){if(!doneAny()){var b=document.querySelector('#csel [data-i="1"]');if(b){b.classList.remove('sel');b.classList.add('lkshake');setTimeout(function(){b.classList.remove('lkshake')},450)}beep(220,0.12,0.04);return}audioInit();exCredits()}}]));
- var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"'+(i===1&&!doneAny()?' class="lk"':'')+'><b>'+it.short+'</b><small>'+(KEYMODE?['鍵盤 A｜左孔','鍵盤 S｜右孔','鍵盤 D｜兩孔都遮'][i]:['遮住左孔','遮住右孔','兩孔都遮'][i])+(i===1&&!doneAny()?'<br>🔒 完成一輪遊戲後解鎖':'')+'</small></button>'}).join('')+'</div>';chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
+ var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"'+(i===1&&!doneAny()?' class="lk"':'')+'><b>'+it.short+'</b><small>'+['遮住感光孔','右轉門把'][i]+(i===1&&!doneAny()?'<br>🔒 完成一輪遊戲後解鎖':'')+'</small></button>'}).join('')+'</div>';chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
 /* 連線設定浮層：只建立一次，任何時候按右上角「⚙ 板子連線」都能打開 */
 function cfgInit(){
  el('dev').value=(lsGet('fire_dev')[0]||BOARD1_ID);el('dev2').value=dv2();
@@ -1831,10 +1870,10 @@ function faceNode(id){
    normal 的衣服若仍是白色（非鼠尾草綠睡衣）視為未就緒，改用同階段的鼠尾草綠表情；
    重做成鼠尾草綠睡衣版放進 img/ 後，會自動正常顯示。 */
 function faceWhiteRef(im){try{var c=document.createElement('canvas');c.width=40;c.height=40;var x=c.getContext('2d');x.drawImage(im,0,0,40,40);var d=x.getImageData(8,30,24,9).data,white=0,sage=0,n=0;for(var i=0;i<d.length;i+=4){if(d[i+3]<40)continue;n++;var r=d[i],g=d[i+1],b=d[i+2];if(r>205&&g>205&&b>200&&Math.max(r,g,b)-Math.min(r,g,b)<28)white++;if(g>r+8&&g>=b)sage++}return n>0&&white/n>0.45&&sage/n<0.15}catch(e){return false}}
-function faceTry(kind,e,cb){var k=kind+'_'+e;if(k in FACE_OK)return cb(FACE_OK[k]);var im=new Image();im.onload=function(){var ok=!(e==='normal'&&faceWhiteRef(im));FACE_OK[k]=ok;cb(ok)};im.onerror=function(){cb(false)};im.src='img/face_'+k+'.png'}   /* 載入失敗不記住，之後會再試 */
+function faceTry(kind,e,cb){var k=kind+'_'+e;if(k in FACE_OK)return cb(FACE_OK[k]);var im=new Image();im.onload=function(){var ok=!(e==='normal'&&faceWhiteRef(im));FACE_OK[k]=ok;cb(ok)};im.onerror=function(){cb(false)};im.src=AS('img/face_'+k+'.png')}   /* 載入失敗不記住，之後會再試 */
 function faceSet(e){e=faceAllowed(e);if(!CHOSEN||e===FACE_E)return;FACE_E=e;var kind=CH.kind,chain=[e].concat(FACE_FALL[e]||['normal']),box=el('face');
  if(!box){box=document.createElement('div');box.id='face';box.innerHTML='<img alt="">';stage.appendChild(box)}
- (function nx(i){if(i>=chain.length){box.dataset.has='';setTimeout(function(){if(e===FACE_E&&box.dataset.has!=='1')nx(0)},1500);return}faceTry(kind,chain[i],function(ok){if(e!==FACE_E)return;if(ok){var im=box.querySelector('img');im.src='img/face_'+kind+'_'+chain[i]+'.png';box.dataset.has='1'}else nx(i+1)})})(0)}
+ (function nx(i){if(i>=chain.length){box.dataset.has='';setTimeout(function(){if(e===FACE_E&&box.dataset.has!=='1')nx(0)},1500);return}faceTry(kind,chain[i],function(ok){if(e!==FACE_E)return;if(ok){var im=box.querySelector('img');im.src=AS('img/face_'+kind+'_'+chain[i]+'.png');box.dataset.has='1'}else nx(i+1)})})(0)}
 setInterval(function(){var box=el('face'),on=CHOSEN&&vis==='stage'&&!CSMODE&&box&&box.dataset.has==='1';if(box)box.style.display=on?'block':'none';stage.classList.toggle('hf',!!on)},150);
 var CHKMODE=false,CHKDONE=false,CHK={};
 var CHK_RATIO=0.2,CHK_HOLD=5000;   // 出發前檢查：要把整個孔遮到幾乎全暗（亮度掉到環境的 2 成以下），而且連續遮住 10 秒才算通過
@@ -1853,9 +1892,9 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
    var iv=setInterval(function(){n--;if(n>0){m.textContent='② 現在往右轉到底，停住不動！　'+n+'　（目前 '+Math.round(FLEARN.max)+'°）';return}clearInterval(iv);b.disabled=false;var L=FLEARN,g=FLIP.g0;FLEARN=null;
     if(!L.v||L.max<12){m.textContent='只轉到 '+Math.round(L.max)+'°，太小了。請確認板子有跟著門把轉，再試一次';return}
     var k=fd(L.v,g);FCAL=fu([L.v[0]-k*g[0],L.v[1]-k*g[1],L.v[2]-k*g[2]]);try{localStorage.setItem('fire_flipcal2',JSON.stringify({r:FCAL}))}catch(e){}
-    flipZero(g);FLIP.armed=false;FLIP_TH=Math.max(12,Math.min(45,Math.round(L.max*.55)));lsSet('fire_flipth3',[FLIP_TH]);var a=el('cAng');if(a)a.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';
+    flipZero(g);FLIP.armed=false;FLIP_TH=Math.max(8,Math.min(30,Math.round(L.max*.4)));lsSet('fire_flipth4',[FLIP_TH]);var a=el('cAng');if(a)a.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';
     m.textContent='完成！最大 '+Math.round(L.max)+'°，超過 '+FLIP_TH+'° 就算右轉。放手回正後再轉一次試試'},1000)},2000)}})();
-(function(){var an=el('cAng');if(an){an.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';an.oninput=function(){FLIP_TH=Number(an.value);el('cAngV').textContent=FLIP_TH+'°';lsSet('fire_flipth3',[FLIP_TH])}}})();
+(function(){var an=el('cAng');if(an){an.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';an.oninput=function(){FLIP_TH=Number(an.value);el('cAngV').textContent=FLIP_TH+'°';lsSet('fire_flipth4',[FLIP_TH])}}})();
 (function(){var thr=el('cThr');if(!thr)return;thr.value=Math.round(LIGHT_ABS*100);
  thr.oninput=function(){LIGHT_ABS=thr.value/100;lsSet('fire_lightabs2',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0};
  el('ctRs').onclick=function(){TST.hR=0};el('ctBr').onclick=function(){TST.sB=0;TST.cB=0};
@@ -1893,7 +1932,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  if(!INV.show){b.style.display='none';return}
  var h='<div class="r">';
  for(var i=0;i<3;i++){var id=INV.items[i],lk=i>=INV.cap&&!id,c='sl'+(lk?' lk':'')+(id&&id===INV.pop?' pop':'');
-  h+='<div class="'+c+'">'+(id?'<img src="img/item_'+(id==='towel'?'wet_towel':id)+'.png" alt="" onerror="this.replaceWith(document.createTextNode(\''+ITEMS[id].emoji+'\'))">':(lk?'✕':''))+'</div>'}
+  h+='<div class="'+c+'">'+(id?'<img src="'+AS('img/item_'+(id==='towel'?'wet_towel':id)+'.png')+'" alt="" onerror="this.replaceWith(document.createTextNode(\''+ITEMS[id].emoji+'\'))">':(lk?'✕':''))+'</div>'}
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender();try{fxPlay('pop',(ITEMS[id]||{}).emoji||'✦')}catch(e){}}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
@@ -1914,7 +1953,7 @@ function exRender(sceneId,title,cap,items){if(chipsEl)chipsEl.classList.remove('
  var cs=chipsEl.querySelectorAll('.chip');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';cs[j].onclick=(function(k,elm){return function(){mousePick('ex',k,function(){expPick(k)},function(){chipsEl.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('cur',c===elm)})})}})(j,cs[j])}
  var hs=HS[sceneId];if(!hs&&AUTOHOT.indexOf(sceneId)>=0&&items.length&&!items.some(function(o){return o.need}))hs=autoHS(items.length);if(hs&&items.length&&hs.length>=items.length&&!items.some(function(o){return o.need})){chipsEl.innerHTML='';P.querySelectorAll('.opt').forEach(function(b){b.style.display='none'});P.querySelectorAll('.meta').forEach(function(m){m.querySelectorAll('br,span').forEach(function(x){x.remove()})});
   exHot(items.map(function(o,i){return {x:hs[i][0],y:hs[i][1],w:hs[i][2],h:hs[i][3],dx:hs[i][4],dy:hs[i][5],label:o.short||o.label,go:function(){o.go()}}}),HINT,{hl:true});items.forEach(function(o,i){if(o.done)BB.rd[i]=1});bbApply()}}
-function expPick(i){if(mode!=='explore'||locked||cfgOpen())return;if(performance.now()<TRANS_LOCK_UNTIL)return;if(CHKMODE)return;if(BBMODE){bbPick(i);return}if(CSMODE){csConfirm();return}TRANS_LOCK_UNTIL=performance.now()+750;var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&((PICKSRC&&PICKSRC!==it.need)||(it.side&&PICKSIDE&&PICKSIDE!=='B'&&PICKSIDE!==it.side))){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace(/（鍵盤 [A-Z]）/,'')+'。';return}if(TITLE_ON){var tb=document.querySelector('#csel [data-i="'+i+'"]');if(tb){tb.classList.add('sel');locked=true;beep(660,0.07,0.04);setTimeout(function(){locked=false;it.go()},240);return}}it.go()}
+function expPick(i){if(mode!=='explore'||locked||cfgOpen())return;if(performance.now()<TRANS_LOCK_UNTIL)return;if(CHKMODE)return;if(BBMODE){bbPick(i);return}if(CSMODE){csConfirm();return}TRANS_LOCK_UNTIL=performance.now()+750;var it=exItems[i]||(exItems.length===1?exItems[0]:null);if(!it)return;if(it.need&&((PICKSRC&&PICKSRC!==it.need)||(it.side&&PICKSIDE&&PICKSIDE!=='B'&&PICKSIDE!==it.side))){beep(220,0.12,0.04);sCap.textContent='這一步要這樣做：'+(it.how||HOWTO[it.need]).replace(/（鍵盤 [A-Z]）/,'')+'。';return}if(TITLE_ON){if(i===0&&!FE_LOAD.ready){beep(220,0.1,0.03);return}var tb=document.querySelector('#csel [data-i="'+i+'"]');if(tb){tb.classList.add('sel');locked=true;beep(660,0.07,0.04);setTimeout(function(){locked=false;it.go()},240);return}}it.go()}
 function exDoor(){ALARM_T0=0;faceSet('smile');INV.items=['key'];INV.cap=3;INV.show=true;
  exRender('e0','公寓大門',CH.story+CH.day+'我在一樓大門前掏出鑰匙。鑰匙插進去了，轉開門把……',[
   {label:'用鑰匙開門',short:'用鑰匙開門',go:function(){sfx('key',0.9);INV.pop='key';invRender();beep(880,0.05,0.04);setTimeout(function(){beep(520,0.08,0.04)},120);EX.phone=true;doShake();faceSet('smile');exStage1()}}])}
@@ -2005,10 +2044,11 @@ function exDaily(i,pre,rep){var st=DAILY[CH.kind],pf='';rep=rep||0;
 function exGoodnight(){INV.show=INV.show;EXHEAD='操作練習　｜　對著筆電麥克風，大聲說「我愛你媽媽～」';micInit();facePhaseSet('pajama');faceSet('normal');
  exRender('e_msg','睡前訊息','洗好澡，突然有點想家。錄一段語音給媽媽好了：「我愛你媽媽～」',[{label:'錄語音：我愛你媽媽～',short:'錄語音給媽媽',go:function(){}}]);
  mode='body';chipsEl.innerHTML='';
- sCap.textContent='對著筆電麥克風大聲說「我愛你媽媽～」，聲音夠大就會送出。';
+ sCap.textContent='洗好澡，突然有點想家。錄一段語音給媽媽好了。';
  show('<div class="meta">操作練習</div>'
   +'<div style="display:none;height:14px;background:#2a211c;border-radius:7px;overflow:hidden;margin:12px 0"><i id="gnb" style="display:block;height:100%;width:0;background:#4caf50"></i></div><p class="muted" id="gns"></p>'
   +'');
+ micCue('我愛你媽媽～','gns');
  var done=false,hold=0,iv;kwStart();
  function fin(){if(done)return;done=true;VSIM=null;GSKIP=null;micFloatClear();clearInterval(iv);kwStop();if(mode!=='body')return;beep(880,0.1,0.04);setTimeout(function(){beep(1175,0.15,0.04)},110);setTimeout(function(){if(mode==='body')exSent()},700)}
  VSIM=fin;GSKIP=fin;
@@ -2036,7 +2076,7 @@ function setScene(id,title){var dt0=el('dlgTip');if(dt0)dt0.classList.remove('on
   if(vf){sVid.onloadeddata=function(){sVid.style.display='block';try{sVid.play()}catch(e){}};sVid.onerror=function(){sVid.style.display='none'};
   sVid.src='video/'+vf+'.mp4'}}catch(e){}
  sImg.removeAttribute('src');sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b>';sPh.classList.remove('fxIn');void sPh.offsetWidth;sPh.classList.add('fxIn');
- var sf=SCENE_IMG[id];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=sf}}
+ var sf=SCENE_IMG[id];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=AS(sf)}}
 /* ===== 圖片預載（2026-12-18）：進遊戲後在背景依劇情順序逐張下載場景圖與頭像，
    切換場景／換表情時直接從快取顯示；一次只下載一張，不搶目前畫面的頻寬；同一張圖只建一個 Image 物件 ===== */
 var PRE={};
@@ -2044,7 +2084,7 @@ var PRE={};
  function list(){var L=[];['e0','e1','e_elev','e2','e_room','e_msg','P1','P1b_lit','P2','P2b','B1','P3','P4','P5','P6_light','P6','P6_heavy','P7','P8','P9b','P9','P10','P1_light','P1_heavy','B7','B8','B2','B3','B4','B5','B6','end_E2','end_E4'].forEach(function(k){if(SCENE_IMG[k])L.push(SCENE_IMG[k])});
   FACE.forEach(function(f){L.splice(Math.min(L.length,FACE.indexOf(f)*2+1),0,'img/'+f)});return L}
  function run(){var L=list(),i=0;(function nx(){if(i>=L.length)return;var u=L[i++];if(PRE[u]){nx();return}var im=new Image();PRE[u]=im;im.decoding='async';im.onload=im.onerror=function(){setTimeout(nx,0)};im.src=u})()}
- if(document.readyState==='complete')setTimeout(run,800);else window.addEventListener('load',function(){setTimeout(run,800)})})();
+ assetRun()})();   /* 改用 assetRun：六個一起下載，全部好了才開始 */
 function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 等一下，電梯裡的公告好像說頂樓的門鎖起來了？';return t}
 /* ===== 角色配音：audio/voice/*.mp3（組員錄音，找不到檔案就無聲略過；語速 1.2 倍、音調不變）===== */
 var GV={line:null,sfx:null,cd:{},rate:1.2,vd:0,n:0,tok:0,dk:{}};
@@ -2053,7 +2093,7 @@ function gvPlay(names,o){o=o||{};if(!soundOn)return null;if(typeof names==='stri
  var h={a:null,dead:false,done:false},i=0;
  function fin(){if(h.done)return;h.done=true;GV.n=Math.max(0,GV.n-1);if(!GV.n)gvDuckSet(false);if(o.done&&!h.dead)o.done()}
  function next(){if(h.dead)return;if(i>=names.length){fin();return}
-  var a;try{a=new Audio('audio/voice/'+encodeURI(names[i++])+'.mp3')}catch(e){return next()}
+  var a;try{a=new Audio(AS('audio/voice/'+encodeURI(names[i++])+'.mp3'))}catch(e){return next()}
   a.volume=o.vol==null?1:o.vol;try{a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=o.rate||GV.rate}catch(e){}h.a=a;
   var bad=false;function fail(){if(bad)return;bad=true;next()}
   a.onerror=fail;a.onended=fin;a.addEventListener('loadedmetadata',function(){if(o.meta&&!h.dead)o.meta(a.duration/(a.playbackRate||1))});
@@ -2177,16 +2217,13 @@ function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance
 function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return;
  var L=KEYMODE?!!HELD.kd:(BT.on&&sideCov('L')),R=KEYMODE?!!HELD.kg:(BT.on&&sideCov('R')),half=h.need/2,ph=h.p<half?1:2;
  if(HELD.ku){h.p+=dtk;L=true;R=true}
- /* 兩段式：先遮住左孔不放，累計到一半後，左手繼續壓著，再加遮右孔。左手放開就會一路退回；只有右孔不算 */
- if(ph===1){if(L&&!HELD.ku)h.p+=dtk;else if(!HELD.ku)h.p=Math.max(0,h.p-dtk*1.5)}
- else{if(L&&R&&!HELD.ku)h.p+=dtk;else if(!HELD.ku&&L)h.p=Math.max(half,h.p-dtk*0.3);else if(!HELD.ku)h.p=Math.max(0,h.p-dtk*2.5)}
- h.ph=(h.p>=half)?2:1;
- var pr=Math.round(h.p/h.need*100),tip=HELD.ku?'毛巾卡繼續蓋住兩孔，繼續塞……':(h.ph===1?'用濕毛巾卡蓋住左右兩孔':(L?(R?'很好，兩孔都蓋住了，繼續':'毛巾卡要同時蓋住右孔'):'重新用毛巾卡蓋住兩孔'));
- var pushing=HELD.ku||(h.ph===1?L:(L&&R));
+ /* 12/23 晚改寫：一條讀條到底。兩孔都蓋住＝全速，只蓋到一孔＝半速；手鬆開只會慢慢退，再蓋上接著累計 */
+ if(!HELD.ku){if(L&&R)h.p+=dtk;else if(L||R)h.p+=dtk*.5;else h.p=Math.max(0,h.p-dtk*.25)}
+ var pr=Math.round(h.p/h.need*100),pushing=HELD.ku||L||R,tip=pushing?((L&&R)?'把濕毛巾緊緊塞進門縫……':'毛巾再蓋好一點，兩邊都要塞住！'):'還有煙……毛巾要壓住！';
  stage.classList.toggle('sealing',!!pushing&&fxOn);
- sealRing(h.p/h.need,'塞門縫中');
+ sealRing(pushing||h.p>0.05?h.p/h.need:null,'塞門縫中');
  if(pr!==h.pr||tip!==h.tip){h.pr=pr;h.tip=tip;searchCap(tip)}
- if(h.p>=h.need){sealRing(null);stage.classList.remove('sealing');var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];if(o&&o.bath){SR.hold=null;searchHide(o);return}SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);SR.cur=NODES[curId].items.length;searchRender();searchCap('縫隙都堵住了，煙少了很多。')}}
+ if(h.p>=h.need){sealRing(null);stage.classList.remove('sealing');var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];if(o&&o.bath){SR.hold=null;searchHide(o);return}SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);SR.cur=NODES[curId].items.length;searchRender();searchCap('縫隙都堵住了，煙少了很多。');var cid=curId;setTimeout(function(){if(mode==='search'&&curId===cid&&!locked)searchDone(false)},1100)}}   /* 塞完自動往下走，不用再遮一次 */
 function searchDone(timeout){if(mode!=='search'||locked)return;sealRing(null);stage.classList.remove('sealing');locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
  if(n.mustKey){
   if(INV.items.indexOf('key')<0){forced=true;if(INV.items.length>=INV.cap)invDel(INV.items[INV.items.length-1]);invAdd('key');addSmoke(25)}
@@ -2240,9 +2277,9 @@ function srchLab(o){var nm=o.label.replace(/（.*?）/g,'');if(o.seal)return '�
 function decLab(o){var L=o.label||'';for(var i=0;i<DECLAB.length;i++)if(DECLAB[i][0].test(L))return [DECLAB[i][1],DECLAB[i][2]];return [o.short||L,L]}
 /* 動作固定（12/23 定案，取代每局隨機）：開門、推門＝門把右轉；手背測溫、按電梯、拍門＝遮孔。
    n2c 兩個都是開門：圖示在門把上的「細縫」＝右轉，在門板上的「整個拉開」＝遮孔。
-   兩選一：[右轉, 遮孔]；樓梯間三選一：[遮左孔, 遮右孔, 右轉] */
+   兩選一：[右轉, 遮孔]；樓梯間三選一：右轉換選項、遮孔確定 */
 var FIXOPT={n1:[/直接開門/,/感受溫度/],n2c:[/細縫/,/^直接拉開/],n3o:[/逃生門/,/電梯/],n4r:[/退回/,/拍門/],n4s:[/拆掉毛巾/,/測溫/]};
-var FIX4O=[/頂樓/,/往下/,/退回/];
+var FIX4O=[/往下/,/頂樓/,/退回/];
 function fixOpts(n){var id=Object.keys(NODES).filter(function(k){return NODES[k]===n})[0],F=id==='n4o'?(n.opts.length===3?FIX4O:[/往下/,/頂樓/]):FIXOPT[id];if(!F)return false;
  var good=n.opts[n.good],rk=function(o){for(var i=0;i<F.length;i++)if(F[i].test(o.label))return i;return 9};n.opts.sort(function(a,b){return rk(a)-rk(b)});n.good=n.opts.indexOf(good);return true}
 function shuffleOpts(n){if(n&&n.opts&&!n.base)n.base=n.opts.slice();if(!n.opts||n.opts.length<2)return;if(n===NODES.n0w)return;   /* 半夜醒來固定：遮左孔＝起身查看、遮右孔＝先看群組、門把右轉＝繼續睡 */if(fixOpts(n))return;var good=n.opts[n.good];
@@ -2257,7 +2294,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);if(!dlgStart(id))sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜'+dd[0],dd[1]];ch+='<div class="chip key-act'+(mv?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':(n.kind==='cover3'?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(n.opts.length===3?'':(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜')+dd[0],dd[1]];ch+='<div class="chip key-act'+(mv?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');chipsEl.classList.remove('tri');if(n.opts.length===3){DSEL=0;triShow()}
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -2357,8 +2394,8 @@ setInterval(function(){try{
  if(typeof BT==='undefined'||typeof LIGHT_ABS==='undefined')return;
  immEls();
  var inGame=(mode==='decide'||mode==='search'||mode==='body');
- el('dimLImm').style.opacity=(inGame&&BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS)?1:0;
- el('dimRImm').style.opacity=(inGame&&BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS)?1:0;
+ el('dimLImm').style.opacity=(inGame&&BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS)?0:0;   /* 12/23：遮孔時畫面不再變暗 */
+ el('dimRImm').style.opacity=(inGame&&BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS)?0:0;
 }catch(e){}},180);
 var TRANS_FX={press_elev_btn:'glitch',push_fire_door:'doorlight',open_door_smoke:'smokePro',close_apt_door:'fade',touch_door_temp:'heat',push_locked_roof_door:'shake',bathroom_smoke_trap:'smokePro',call_119:'fade',close_balcony_door:'pan',unlock_apt_door:'zoomPro'};
 function playTrans(name,okCb,failCb,label,bad){var sem0=label?transSemantic(label):null;if(sem0&&TRANS_FX[sem0]){window.TRANS_PLAYING=true;fxPlay(TRANS_FX[sem0]);if(sem0==='open_door_smoke'||sem0==='touch_door_temp')doShake();setTimeout(function(){window.TRANS_PLAYING=false;okCb()},950);return}failCb();return;window.TRANS_PLAYING=true;var sem=label?transSemantic(label):null,url='video/'+(sem||name)+'.mp4',pr=document.createElement('video'),done=false,fin=false,started=0,hintT=null;
@@ -5244,10 +5281,11 @@ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"]}catch(e){}
 /* HOLD IT! 判定框：左右感光孔燈號（遮住＝亮藍）＋斜紋進度條，遮孔選擇與塞縫共用 */
 setInterval(function(){var st=el('stage');if(!st)return;var h=el('opHint');if(!h){h=document.createElement('div');h.id='opHint';st.appendChild(h)}
  var t='',TURN='<b>右轉門把</b>＝切換目標　';if(mode==='body'||(typeof BBMODE!=='undefined'&&BBMODE&&BB&&BB.zoom))t='';   /* 對麥克風說話、公告放大頁：不顯示 */
- else if(typeof BBMODE!=='undefined'&&BBMODE&&el('bbd'))t=curScene==='e0'?'':(BB.list.filter(function(q,i){return !BB.rd[i]}).length>1?TURN:'')+'<b>遮住任一孔</b>＝確定';   /* 只剩一個目標就不寫「切換目標」 */
+ else if(typeof BBMODE!=='undefined'&&BBMODE&&el('bbd'))t=curScene==='e0'?'':(BB.list.filter(function(q,i){return !BB.rd[i]}).length>1?TURN:'')+'<b>遮住感光孔</b>＝確定';   /* 只剩一個目標就不寫「切換目標」 */
  else if(mode==='search'&&typeof SR!=='undefined'){var n=NODES[curId],o=n&&n.items&&n.items[SR.cur],many=n&&n.items&&(n.items.filter(function(q){return q.nav||!(INV.items.indexOf(q.id)>=0||SR.done[q.id])}).length+(searchLeave(n)?1:0))>1;
   if(!many)TURN='';
-  if(leaveReady())t='';else if(o&&o.seal)t=many?TURN+'<b>濕毛巾卡</b>蓋住兩孔＝確定':'<b>濕毛巾卡</b>蓋住兩孔＝塞門縫';else if(o&&!o.nav&&ITEMS[o.id])t=TURN+'<b>左孔</b>＝要　<b>右孔</b>＝不要';else t=TURN+'<b>遮住任一孔</b>＝前往'}
+  if(leaveReady())t='';else if(o&&o.seal)t=many?TURN+'<b>濕毛巾卡</b>蓋住兩孔＝確定':'<b>濕毛巾卡</b>蓋住兩孔＝塞門縫';else if(o&&!o.nav&&ITEMS[o.id])t=TURN+'<b>遮住感光孔</b>＝拿起';else t=TURN+'<b>遮住感光孔</b>＝前往'}
+ else if(triOn()&&!locked)t=TURN+'<b>遮住感光孔</b>＝確定';
  else if(mode==='decide'&&curId==='n3s')t='<b>手機卡</b>蓋孔＝撥 119';
 
  if(h._t!==t){h._t=t;h.innerHTML=t}h.style.display=t?'block':'none';st.classList.toggle('hasHint',!!t)},200);
@@ -5256,7 +5294,7 @@ setInterval(function(){var on=(mode==='summap'||mode==='summary')&&HN.m===mode,h
  if(!h){h=document.createElement('div');h.id='hnHint';h.style.cssText='position:fixed;left:12px;top:56px;z-index:60;padding:5px 14px;background:rgba(14,10,8,.85);border:1.5px solid #f2c14e;border-radius:12px;color:#f3e6cf;font-size:clamp(14px,1.45vw,19px);font-weight:700;pointer-events:none;white-space:nowrap;display:none';
   h.innerHTML='<b style="color:#f2c14e">同時遮住左右兩孔 3 秒</b>＝下一頁<span style="display:inline-block;vertical-align:middle;width:90px;height:8px;margin-left:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden"><i id="hnbar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7e8,#dff2ff)"></i></span>';document.body.appendChild(h)}
  h.style.display=on?'block':'none'},200);
-function opPill(o){var st=el('stage');if(!st)return;var p=el('opPill');if(!p){p=document.createElement('div');p.id='opPill';p.innerHTML='<span class="op-h" data-s="L">左孔</span><span class="op-h" data-s="R">右孔</span><span class="op-t"></span><span class="op-b"><i></i></span>';st.appendChild(p)}
+function opPill(o){var st=el('stage');if(!st)return;var p=el('opPill');if(!p){p=document.createElement('div');p.id='opPill';p.innerHTML='<span class="op-h" data-s="L">●</span><span class="op-h" data-s="R">●</span><span class="op-t"></span><span class="op-b"><i></i></span>';st.appendChild(p)}
  var pct=Math.max(0,Math.min(1,o.pct||0)),done=pct>=1;p.querySelector('.op-t').textContent=o.wait?'先把手從感光孔移開':(done?'完成！':(o.name||'保持不動'));p.querySelector('.op-b i').style.width=Math.round(pct*100)+'%';
  p.querySelector('[data-s="L"]').classList.toggle('on',!o.wait&&!!o.L);p.querySelector('[data-s="R"]').classList.toggle('on',!o.wait&&!!o.R);p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},350)}
 function holdRender(ind,o){
@@ -5288,11 +5326,11 @@ function lcRender(ind,o){holdRender(ind,{wait:o.wait,name:o.name?(o.name+'・保
 /* ===== 擺攤外框模式：畫面填滿紙板開口（12/23）=====
    板子狀態與選單預設隱藏（L 鍵切換）；K 鍵對框微調（方向鍵移動、＋－縮放），存在這台電腦 */
 /* 預設值依 12/23 紙板實拍：右側約 2.6% 會被遮住，所以縮到 95%、往左 1.3% */
-:root{--fz:.95;--fx:-1.3vw;--fy:0vw}
+:root{--fz:.86;--fx:-1.3vw;--fy:0vw}
 body:not(.ui) #boardMenu,body:not(.ui) #boardMenuR{display:none!important}
 body:not(.ui)[data-view=stage]{background:#000}
-body:not(.ui) #app{padding:14px 4.5vw 14px 1.8vw}
-#hnHint{left:1.8vw!important;top:16px!important}
+body:not(.ui) #app{padding:5vh 8.5vw 5vh 6vw}
+#hnHint{left:6vw!important;top:4.2vh!important}
 #app{padding-bottom:14px}
 body:not(.ui)[data-view=stage] #app{padding:0}
 body:not(.ui)[data-view=stage] #stage{width:calc(min(100vw,100dvh*16/9)*var(--fz))!important;max-width:none!important;max-height:none!important;left:var(--fx);top:var(--fy);border:0}
@@ -5303,6 +5341,18 @@ body[data-view=stage] #csel.ti{position:fixed;inset:0}
 #amb{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none;background:#0b0908}
 #amb img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.5)}
 #fitBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;padding:16px 26px;border-radius:12px;border:2px solid #f2c14e;background:rgba(14,10,8,.94);color:#f3e6cf;font-size:20px;line-height:1.7;text-align:center;pointer-events:none}
+/* 三選一：目前選到的亮起來，其他淡一點 */
+#chips.tri .chip{opacity:.62}#chips.tri .chip.tsel{opacity:1}
+#chips.dec.tri .chip.tsel .dl{background:#0d5f9e!important;border:2px solid #dff4ff!important;color:#fff!important;font-size:25px!important;box-shadow:0 0 22px rgba(120,205,255,.95)!important}
+/* 麥克風提示卡 */
+#micCue{position:absolute;left:50%;top:9%;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:30px;padding:18px 40px 18px 34px;border-radius:26px;background:rgba(8,18,30,.93);border:3px solid #6cc6ff;box-shadow:0 0 34px rgba(87,183,255,.55);color:#fff;pointer-events:none;white-space:nowrap}
+#micCue .mc-i{position:relative;width:96px;height:96px;border-radius:50%;background:#1b7fd0;display:grid;place-items:center;flex:none}#micCue svg{width:56px;height:56px;position:relative}
+#micCue .mc-r{position:absolute;inset:0;border-radius:50%;border:5px solid #8fd6ff;transform:scale(calc(1 + var(--lv,0)*.55));opacity:.85;transition:transform .08s;animation:mcP 1.3s ease-in-out infinite}
+@keyframes mcP{50%{opacity:.3}}
+#micCue small{display:block;font-size:22px;color:#bfe3ff}#micCue b{display:block;font-size:40px;line-height:1.35;letter-spacing:.04em}
+#micCue .mc-b{height:12px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 4px}#micCue .mc-b i{display:block;height:100%;width:calc(var(--lv,0)*100%);background:#6cc6ff;transition:width .08s}
+#micCue .mc-s{font-size:18px;color:#d8ecfb}#micCue.loud{border-color:#8ff0a4}#micCue.loud .mc-i{background:#2f9e4f}#micCue.loud .mc-b i{background:#8ff0a4}
+#gns,#vgs{display:none!important}
 body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
 </style>
 <script>
@@ -5310,7 +5360,7 @@ body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
  setInterval(function(){var v=document.body.getAttribute('data-view')==='stage',u=v&&mode!=='credits'&&!TITLE_ON&&getComputedStyle(sImg).display!=='none'&&sImg.getAttribute('src')||'';
   if(v&&!u&&mode!=='credits'&&!TITLE_ON&&getComputedStyle(sVid).display!=='none')u=cur;   /* 播轉場影片時沿用上一張 */
   if(u&&u!==cur){cur=u;ai.src=u}A.style.display=u?'block':'none'},200);
- var F={z:.95,x:-1.3,y:0};try{var o=JSON.parse(localStorage.getItem('fire_fit2')||'null');if(o&&o.z)F=o}catch(e){}
+ var F={z:.86,x:-1.3,y:0};try{var o=JSON.parse(localStorage.getItem('fire_fit3')||'null');if(o&&o.z)F=o}catch(e){}
  var R=document.documentElement.style,box=null;
  function ap(){R.setProperty('--fz',F.z);R.setProperty('--fx',F.x+'vw');R.setProperty('--fy',F.y+'vw');try{window.dispatchEvent(new Event('resize'))}catch(e){}}
  function tip(){if(box)box.innerHTML='<b style="color:#f2c14e">對框調整</b><br>方向鍵移動　＋／－ 縮放　0 還原<br>大小 '+Math.round(F.z*100)+'%　左右 '+F.x+'　上下 '+F.y+'<br>按 K 完成並儲存'}
@@ -5318,13 +5368,13 @@ body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
  window.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyL'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();document.body.classList.toggle('ui');ap();return}
   if(e.code==='KeyK'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();
-   if(box){box.remove();box=null;document.body.classList.remove('fit');try{localStorage.setItem('fire_fit2',JSON.stringify(F))}catch(x){}}
+   if(box){box.remove();box=null;document.body.classList.remove('fit');try{localStorage.setItem('fire_fit3',JSON.stringify(F))}catch(x){}}
    else{box=document.createElement('div');box.id='fitBox';document.body.appendChild(box);document.body.classList.add('fit');tip()}return}
   if(!box)return;var c=e.code,k=e.key,hit=true;
   if(c==='ArrowLeft')F.x=+(F.x-.2).toFixed(1);else if(c==='ArrowRight')F.x=+(F.x+.2).toFixed(1);else if(c==='ArrowUp')F.y=+(F.y-.2).toFixed(1);else if(c==='ArrowDown')F.y=+(F.y+.2).toFixed(1);
   else if(c==='Equal'||c==='NumpadAdd'||k==='+')F.z=Math.min(1.1,+(F.z+.01).toFixed(2));
   else if(c==='Minus'||c==='NumpadSubtract'||k==='-')F.z=Math.max(.6,+(F.z-.01).toFixed(2));
-  else if(c==='Digit0'||c==='Numpad0')F={z:.95,x:-1.3,y:0};else hit=false;
+  else if(c==='Digit0'||c==='Numpad0')F={z:.86,x:-1.3,y:0};else hit=false;
   e.preventDefault();e.stopImmediatePropagation();if(hit){ap();tip()}},true)})();
 </script>
 <style>
