@@ -987,8 +987,8 @@ var LIGHT_SWAP=false;
 var SHOW_RATIO=true;     // 提示條顯示兩孔暗度（調整時用；正式擺攤可改 false）    // 左右孔對調（若遮左孔卻選到 B，改成 true）
 var COVER_RATIO=0.6;     // 亮度掉到環境亮度的幾成以下算「遮住」（越大越容易觸發；原本約 0.35 且要接近全黑）
 var BOTH_GAP=0.25;       // 兩孔都變暗時，暗度差距小於這個值才算「兩孔都遮」；差很多就只算較暗的那一孔
-var LIGHT_ABS=(function(){var v=Number((lsGet('fire_lightabs')||[])[0]);return (v>0&&v<=1)?v:0.12})();   // 遮住門檻（亮度 0～1）：低於這個值就算遮住，可在出發前檢查畫面右上角拖曳調整
-var LIGHT_CAL=!!(lsGet('fire_lightabs')||[])[0];   // 之前校準存下的門檻直接沿用；從未校準才需要先校準
+var LIGHT_ABS=(function(){var v=Number((lsGet('fire_lightabs2')||[])[0]);return (v>0&&v<=1)?v:0.01})();   // 遮住門檻（亮度 0～1）：低於這個值就算遮住，可在出發前檢查畫面右上角拖曳調整
+var LIGHT_CAL=true;   // 12/23：預設門檻 0.01 直接啟用，不必先校準；拖曳或校準過就沿用存下的值
 function sideRatio(sd){var v=BT[sd];if(!LIGHT_CAL||v==null||isNaN(v))return 1;return v/(LIGHT_ABS/COVER_RATIO)}   // 換算成「≤ COVER_RATIO 就是遮住」，其他判斷照舊
 function sideCov(sd){return sideRatio(sd)<=COVER_RATIO}
 /* 判斷這次遮的是左、右、還是兩孔：手遮一孔時，影子常讓另一孔也稍微變暗，所以比較兩孔的暗度 */
@@ -1038,7 +1038,7 @@ var tbN={A:0,B:0,A2:0},HELD={A:0,B:0,A2:0,ka:0,ks:0,kd:0,kg:0,ku:0};
 /* ===== 第一塊板子：門把翻轉（僅偵測右轉）=====
    擺法：板子垂直立起來，A、B 那面朝向玩家（翻轉測試頁實測的設定）。
    只偵測往右轉（角度 >= FLIP_TH），左轉（負角度）一律忽略。 */
-var FLIP_TH=(function(){var v=Number((lsGet('fire_flipth2')||[])[0]);return (v>=12&&v<=75)?v:22})();   // 12/23：紙盒搖桿實測最多倒 30°，預設改 22°；        // 往右轉超過幾度就算「有轉動」
+var FLIP_TH=(function(){var v=Number((lsGet('fire_flipth3')||[])[0]);return (v>=12&&v<=75)?v:15})();   // 12/23：新門把實測最大 26～30°，預設 15°；        // 往右轉超過幾度就算「有轉動」
 var FLIP_HOLD=0;       // 不需要維持，超過角度立刻算
 function flipBack(){return Math.max(6,Math.min(15,FLIP_TH*.45))}      // 回到幾度以內才算「放回原位」
 var FLIP_SWAP=false;   // 若感測方向相反（右轉變成負值），改成 true
@@ -1047,7 +1047,8 @@ function fu(a){var n=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/n,a[1]/n,a[2]/n]}
 function fd(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
 /* 12/23：板子用彈力繩懸著，轉動不會剛好繞著同一軸。改成「學習右轉」：記住實際轉過去的方向（存在這台電腦），
    角度＝離開靜止姿勢的總傾斜量，只要大致朝學到的方向就算右轉；放手沒完全回正時會自動重抓靜止點 */
-var FCAL=(function(){try{var c=JSON.parse(localStorage.getItem('fire_flipcal')||'null');return c&&c.r&&c.r.length===3?c.r:null}catch(e){return null}})(),FLEARN=null;
+var FCAL0=[0.9812,0.1932,-0.0048];   // 12/23 實機學到的右轉方向，寫成預設，不必每次重新學習
+var FCAL=(function(){try{var c=JSON.parse(localStorage.getItem('fire_flipcal2')||'null');return c&&c.r&&c.r.length===3?c.r:FCAL0}catch(e){return FCAL0}})(),FLEARN=null;
 function flipZero(g){FLIP.g0=fu(g||FLIP.acc);var x=FCAL||[1,0,0],k=fd(x,FLIP.g0),p=[x[0]-k*FLIP.g0[0],x[1]-k*FLIP.g0[1],x[2]-k*FLIP.g0[2]];
   FLIP.uR=fu(Math.hypot(p[0],p[1],p[2])<.05?[1,0,0]:p);FLIP.armed=true;FLIP.latch=null;FLIP.raw=null;FLIP.dir=null;FLIP.st=null}
 function tiltFeed(x,y,z){x=Number(x);y=Number(y);z=Number(z);if(isNaN(x)||isNaN(y)||isNaN(z))return;
@@ -1847,12 +1848,12 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
   b.disabled=true;m.textContent='① 手放開，不要碰門把…';setTimeout(function(){flipZero();FLEARN={max:0,v:null};var n=5;m.textContent='② 現在往右轉到底，停住不動！　'+n;
    var iv=setInterval(function(){n--;if(n>0){m.textContent='② 現在往右轉到底，停住不動！　'+n+'　（目前 '+Math.round(FLEARN.max)+'°）';return}clearInterval(iv);b.disabled=false;var L=FLEARN,g=FLIP.g0;FLEARN=null;
     if(!L.v||L.max<12){m.textContent='只轉到 '+Math.round(L.max)+'°，太小了。請確認板子有跟著門把轉，再試一次';return}
-    var k=fd(L.v,g);FCAL=fu([L.v[0]-k*g[0],L.v[1]-k*g[1],L.v[2]-k*g[2]]);try{localStorage.setItem('fire_flipcal',JSON.stringify({r:FCAL}))}catch(e){}
-    flipZero(g);FLIP.armed=false;FLIP_TH=Math.max(12,Math.min(45,Math.round(L.max*.55)));lsSet('fire_flipth2',[FLIP_TH]);var a=el('cAng');if(a)a.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';
+    var k=fd(L.v,g);FCAL=fu([L.v[0]-k*g[0],L.v[1]-k*g[1],L.v[2]-k*g[2]]);try{localStorage.setItem('fire_flipcal2',JSON.stringify({r:FCAL}))}catch(e){}
+    flipZero(g);FLIP.armed=false;FLIP_TH=Math.max(12,Math.min(45,Math.round(L.max*.55)));lsSet('fire_flipth3',[FLIP_TH]);var a=el('cAng');if(a)a.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';
     m.textContent='完成！最大 '+Math.round(L.max)+'°，超過 '+FLIP_TH+'° 就算右轉。放手回正後再轉一次試試'},1000)},2000)}})();
-(function(){var an=el('cAng');if(an){an.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';an.oninput=function(){FLIP_TH=Number(an.value);el('cAngV').textContent=FLIP_TH+'°';lsSet('fire_flipth2',[FLIP_TH])}}})();
+(function(){var an=el('cAng');if(an){an.value=FLIP_TH;el('cAngV').textContent=FLIP_TH+'°';an.oninput=function(){FLIP_TH=Number(an.value);el('cAngV').textContent=FLIP_TH+'°';lsSet('fire_flipth3',[FLIP_TH])}}})();
 (function(){var thr=el('cThr');if(!thr)return;thr.value=Math.round(LIGHT_ABS*100);
- thr.oninput=function(){LIGHT_ABS=thr.value/100;lsSet('fire_lightabs',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0};
+ thr.oninput=function(){LIGHT_ABS=thr.value/100;lsSet('fire_lightabs2',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0};
  el('ctRs').onclick=function(){TST.hR=0};el('ctBr').onclick=function(){TST.sB=0;TST.cB=0};
  el('cCal').onclick=function(){if(!BT.on||!BT.n){el('cCalT').textContent='第二塊還沒連線或沒收到數值';return}CAL={st:1,t:performance.now(),s:0,n:0,open:0};TST.sB=0};
  setInterval(function(){if(!el('cfg').classList.contains('open'))return;
@@ -1864,7 +1865,7 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
    else{cm.innerHTML='<b style="color:#ff8a7a">② 請把兩孔都遮住… '+Math.max(0,Math.ceil(3-e2))+'</b>';if(e2>1&&av!=null){CAL.s+=av;CAL.n++}
     if(e2>=3){var cl=CAL.n?CAL.s/CAL.n:0,op=CAL.open;CAL.st=0;
      if(op-cl<0.03)cm.innerHTML='<b style="color:#ff8a7a">不遮與遮住差太少（'+op.toFixed(2)+'→'+cl.toFixed(2)+'），沒有更新。請確認兩孔真的遮住</b>';
-     else{LIGHT_ABS=Math.max(0.01,Math.min(0.9,cl+(op-cl)*0.5));thr.value=Math.round(LIGHT_ABS*100);lsSet('fire_lightabs',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0;cm.innerHTML='<b style="color:#8fd18f">校準完成：不遮 '+op.toFixed(2)+'、遮住 '+cl.toFixed(2)+'，門檻 '+LIGHT_ABS.toFixed(2)+'</b>'}}}}
+     else{LIGHT_ABS=Math.max(0.01,Math.min(0.9,cl+(op-cl)*0.5));thr.value=Math.round(LIGHT_ABS*100);lsSet('fire_lightabs2',[LIGHT_ABS]);LIGHT_CAL=true;TST.sB=0;cm.innerHTML='<b style="color:#8fd18f">校準完成：不遮 '+op.toFixed(2)+'、遮住 '+cl.toFixed(2)+'，門檻 '+LIGHT_ABS.toFixed(2)+'</b>'}}}}
   var cL=BT.on&&BT.L!=null&&!isNaN(BT.L)&&BT.L<=LIGHT_ABS,cR=BT.on&&BT.R!=null&&!isNaN(BT.R)&&BT.R<=LIGHT_ABS;
   if(!TST.cB){if(cL&&cR){if(!TST.sB)TST.sB=tn;if(tn-TST.sB>=5000){TST.cB=1;LIGHT_CAL=true}}else TST.sB=0}
   el('ctR').innerHTML=m(TST.hR);
