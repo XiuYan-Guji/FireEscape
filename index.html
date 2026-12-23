@@ -821,13 +821,13 @@ var NODES={
 n0s:{title:'臥室',search:true,mustKey:true,scene:'鑰匙都固定放在玄關櫃上，得快點走。',good:0,
  opts:[{label:'帶著手機和鑰匙，立刻出門',q:'good',f:0.97,next:'n1',via:[],to:[135,100],sm:60,res:'手機、鑰匙都帶了，出門！',why:'只帶求救的手機和開門的鑰匙；財物事後再補，也別花時間找濕毛巾。'}],
  rooms:{bed:{title:'臥室',img:'P1',goal:'手機就在身邊……鑰匙應該在玄關。',items:[{id:'phone',label:'手機（床頭櫃）',t:2,sm:0},{nav:'living',label:'走出房間，到客廳',t:2},{nav:'bath',label:'到浴室',t:2}]},
-  living:{title:'客廳',img:'P2',goal:'鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'鑰匙（玄關櫃）',t:3,sm:0,must:1}]},
+  living:{title:'客廳',img:'P2',goal:'鑰匙在玄關櫃；拿到鑰匙就能開大門離開。陽台只通客廳',items:[{id:'key',label:'鑰匙（玄關櫃）',t:3,sm:0,must:1},{nav:'bed',label:'回臥室拿手機',t:2,ifNoPhone:1}]},
   balcony:{title:'陽台',img:'P9',goal:'陽台待援',items:[]},
   bath:{title:'浴室',img:'B1',goal:'沾濕毛巾後直接回客廳',items:[{id:'towel',label:'毛巾（沾濕）',t:5,sm:0,mis:1},{nav:'bed',label:'回臥室',t:2}]}}},
 n0w:{title:'半夜醒來',img:'P1',scene:'什麼聲音……警報？好像還有焦味。我是不是該起來看看？',good:0,
  opts:[
  {short:'起身',label:'起身，出門查看',q:'good',f:0.97,next:'n0s',start:'living',via:[],to:[135,100],sm:60,res:'抓起床頭的手機，立刻衝出房間。警報聲越來越響了。',why:'聽到警報不要當成誤報，立刻起身，才有時間逃生。'},
- {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b_lit',via:[],to:[100,100],sm:150,xs:6,res:'群組一直跳出「一樓起火、快逃」。我一直滑訊息，回過神時火已經燒到三樓了。',why:'先看群組會吃掉逃生時間，火幾分鐘就能燒上三樓。先行動，到安全的地方再看消息。'},
+ {short:'看群組',label:'先看一下群組裡面發生了什麼事',q:'delay',f:0.75,next:'n0s',bimg:'P1b_lit',via:[],to:[100,100],sm:150,xs:6,res:'群組一直跳出「一樓起火、快逃」。我一直滑訊息，回過神時火已經燒到三樓了。我嚇得把手機丟回床頭櫃，跳下床。',why:'先看群組會吃掉逃生時間，火幾分鐘就能燒上三樓。先行動，到安全的地方再看消息。'},
  {short:'繼續睡',label:'繼續睡，不理會警報',q:'bad',f:0.55,next:'n3t',bimg:'P1_heavy',sleep:1,via:[BDOOR],to:BED,sm:190,xs:10,res:'應該只是誤報吧……再睡一下。當我聞到煙味，打開臥室門的瞬間，濃煙就馬上灌進來！我趕緊關門退回臥室。',why:'警報響了就要立刻行動，不能當成誤報繼續睡；警報停了也不代表火滅了。沒有確認溫度就開門，會被濃煙嗆傷。被嗆到後不要硬闖，立刻關門，用毛巾和衣物塞住門縫，等待救援。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'n3t',bimg:'P1_heavy',sleep:1,via:[BDOOR],to:BED,sm:190,xs:10,res:'我猶豫太久，警報停了以為是誤報，一打開臥室門，濃煙就灌進來！我趕緊關門退回臥室。',why:'警報響了就立刻行動，不能當成誤報；沒測溫就開門會被嗆傷，嗆到要立刻關門塞縫。'}},
 n1:{title:'大門前',img:'P3',scene:'門沒有貓眼，外面到底怎麼了？只聽得到警報聲和腳步聲，好焦慮。',good:0,
@@ -859,6 +859,11 @@ n4r:{title:'頂樓防火門前',img:'B5',scene:'推不開……門上寫著水�
 n3t:{title:'客廳',img:'P7',search:true,smokeOn:true,seal:true,scene:'煙從門縫一直跑進來……要是有東西能把縫塞住就好了。',good:0,
  opts:[{label:'用毛巾和衣物堵住所有縫隙',q:'good',f:0.97,next:'n3s',via:[],to:[200,150],sm:150,res:'縫隙都堵好了，煙少了很多。',why:'關門、堵住縫隙，擋住濃煙，爭取等待救援的時間。'}],
  items:[{id:'seal_all',label:'堵住所有縫隙',hold:3,seal:'all'}]},
+n3p:{title:'客廳',img:'P7',scene:'要打 119……手機呢？對了，還放在臥室的床頭櫃上！',good:0,
+ opts:[
+ {short:'拿手機',navc:true,label:'回臥室拿手機',getPhone:1,q:'delay',f:0.85,next:'n3s',bimg:'P1_light',via:[],to:[135,100],sm:195,res:'門縫塞好了，屋裡的煙還不多。我跑回臥室抓起床頭的手機，馬上回到客廳。',why:'手機是求救的必備工具，起床時就該順手帶上。門縫塞好、屋裡煙還不多時可以回房間拿，但絕對不要再開大門。'},
+ {short:'等待',label:'守在門邊等',waitGate:1,q:'bad',f:0.70,next:'n4s',via:[],to:[200,150],sm:240,res:'沒有手機，消防員不知道我在哪裡……',why:'手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。'}],
+ hes:{label:'（猶豫，倒數結束）',waitGate:1,q:'bad',f:0.70,next:'n4s',via:[],to:[200,150],sm:240,res:'我不知道該不該回去拿手機……',why:'手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。'}},
 n3s:{title:'客廳',img:'P8',scene:'是消防車的聲音，他們知道 5 樓還有人嗎？',good:0,
  opts:[
  {short:'手機',label:'拿起手機撥打 119，說清楚地址和樓層',shout:true,q:'good',f:0.95,next:'n4s',via:[],to:[200,150],sm:190,res:'通了！我以最快的語速說出了自己目前在哪一棟和樓層：「5 樓，還有人在裡面！」',why:'說清楚地址、樓層和你在屋裡的位置，救援人員才找得到你。'},
@@ -871,7 +876,7 @@ n4s:{title:'客廳・大門前',img:'P9b',scene:'警報停了……火滅了嗎�
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.60,next:'n5s',via:[],to:[188,205],sm:240,res:'我愣在門前不知道怎麼辦，煙又多了，只好退到陽台。',why:'警報停了更要冷靜：先測溫，再退到陽台持續呼救。'}},
 n5s:{title:'陽台・最後關頭',img:'P10',scene:'好燙……雲梯快到了，再撐一下就好！',good:0,
  opts:[
- {short:'落地窗',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[188,205],sm:260,res:'關緊落地窗擋住濃煙，抓著欄杆等雲梯。',why:'關窗擋住火煙，留在消防員看得見的陽台持續呼救。'}],
+ {short:'欄杆',label:'靠近欄杆',q:'good',f:0.93,next:'rescue',via:[],to:[188,205],sm:260,res:'我靠近欄杆、緊緊抓穩，雲梯正朝我伸過來。',why:'關窗擋住火煙，留在消防員看得見的陽台持續呼救。'}],
  hes:{label:'（猶豫，倒數結束）',q:'bad',f:0.55,next:'E4',via:[],to:[188,205],sm:270,res:'我站在欄杆邊不知道怎麼辦，窗沒關，熱氣和濃煙越來越近。',why:'最後關頭更要立刻決定：關窗、抓穩欄杆、持續呼救。'}}
 };
 /* 2026-12-18 依定案平面圖重畫：臥室西北、浴室在臥室正南（只從臥室進出）、客廳在東、陽台在客廳南側西段（只通客廳，和浴室不相連）、大門在客廳東牆 */
@@ -885,7 +890,7 @@ var CHIP_AT={
  'e0:用鑰匙開門':[59,50],'e2:立刻去洗澡':[49,40],'e_room:轉開水龍頭':[14.2,62],'e_msg:錄語音：我愛你媽媽～':[80,63],
  /* 搜尋 n0s 各房間 */
  'n0s:bed:phone':[80,63],'n0s:bed:nav:living':[48,49],
- 'n0s:living:key':[25,54],'n0s:living:nav:balcony':[8,50],'n0s:living:nav:bed':[92,50],'n0s:living:_leave':[56,44],
+ 'n0s:living:key':[29,51.5],'n0s:living:nav:balcony':[8,50],'n0s:living:nav:bed':[92,50],'n0s:living:_leave':[56,44],
  'n0s:balcony:nav:bath':[11,50],'n0s:balcony:nav:living':[89,50],
  'n0s:bath:towel':[38,64],'n0s:bath:nav:bed':[89,50],'n0s:bed:nav:bath':[92,50],
  /* 搜尋 n3t 塞縫 */
@@ -896,7 +901,7 @@ var CHIP_AT={
  'n2c:只把門拉開一條細縫，觀察走廊':[60,44],'n2c:直接拉開':[48,58],
  'n3o:按電梯，快一點下去':[11,44],'n3o:往逃生門':[56,46],
  'n4o:憋氣往下衝，硬闖濃煙':[82,60],'n4o:立刻轉身，退回 5 樓住處，關門塞縫':[28,49],'n4o:往樓上跑，到頂樓去':[54,45],
- 'n3s:拿起手機撥打 119，說清楚地址和樓層':[49,64],'n3s:不打電話，先等等看':[48,30],
+ 'n3p:回臥室拿手機':[86,48],'n3p:守在門邊等':[48,42],'n3s:拿起手機撥打 119，說清楚地址和樓層':[49,64],'n3s:不打電話，先等等看':[48,30],
  'n4s:先用手背隔著門板測溫，很燙就不開，退到陽台呼救':[44,44],'n4s:以為火滅了，拆掉毛巾開門看看':[70,60],
  'n5s:靠近欄杆':[62,55],
  /* 臥室避難支線（P1_heavy／B7）：bed: 開頭只在臥室支線使用 */
@@ -997,8 +1002,9 @@ function sideCov(sd){return sideRatio(sd)<=COVER_RATIO}
 function coverPick(){var rL=sideRatio('L'),rR=sideRatio('R'),L=rL<=COVER_RATIO,R=rR<=COVER_RATIO;
   if(L&&R){if(Math.abs(rL-rR)<=BOTH_GAP)return 2;return rL<rR?0:1}
   if(L)return 0;if(R)return 1;return -1}
-function mOf(n){return n.kind==='cover3'?['C','C','R']:(n.opts&&n.opts.length===1?['R']:['R','C'])}
-function cIdx(n){var m=mOf(n),r=[];m.forEach(function(x,i){if(x==='C')r.push(i)});return r}
+function mOf(n){return n.kind==='cover3'?['C','C','R']:(n.opts&&n.opts.length===1?[n===NODES.n5s&&!BEDR?'C':'R']:['R','C'])}
+function cIdx(n){if(n.opts&&n.opts.length===1)return [0];   /* 只有一個選項時，右轉、遮孔都可以 */
+ var m=mOf(n),r=[];m.forEach(function(x,i){if(x==='C')r.push(i)});return r}
 /* 三選一（半夜醒來、樓梯間）：右轉門把換選項，遮住感光孔＝確定 */
 var DSEL=0;function triOn(){return mode==='decide'&&!!NODES[curId]&&!!NODES[curId].opts&&NODES[curId].opts.length===3}
 function triShow(){chipsEl.classList.add('tri');chipsEl.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('tsel',+c.getAttribute('data-i')===DSEL)})}
@@ -1065,9 +1071,9 @@ function tiltFeed(x,y,z){x=Number(x);y=Number(y);z=Number(z);if(isNaN(x)||isNaN(
      轉到門檻就成立；小心翼翼只轉到門檻的 7 成但停住 0.9 秒也成立。往回 5° 就能再轉下一次 */
   var now=performance.now(),sg=dirc>-.25?tot:0;
   if(FLIP.b==null)FLIP.b=sg;FLIP.b=Math.min(FLIP.b,sg);var rel=sg-FLIP.b;
-  if(!FLIP.st||Math.acos(Math.max(-1,Math.min(1,fd(v,FLIP.st.v))))*180/Math.PI>1.8)FLIP.st={v:v,t:now};var still=now-FLIP.st.t;
+  if(!FLIP.st||Math.acos(Math.max(-1,Math.min(1,fd(v,FLIP.st.v))))*180/Math.PI>4)FLIP.st={v:v,t:now};var still=now-FLIP.st.t;
   if(FLIP.latch||!FLIP.armed){FLIP.pk=Math.max(FLIP.pk||0,sg);if(sg<=FLIP.pk-5||rel<=2.5){FLIP.latch=null;FLIP.armed=true;FLIP.b=sg;FLIP.pk=0;rel=0}}
-  if(!FLEARN&&((tot>2&&still>2500&&rel<FLIP_TH*.5&&!FLIP.latch)||(still>8000&&tot>2))){var am=FLIP.armed;flipZero();FLIP.armed=am||rel<FLIP_TH*.5;rel=0}   /* 停著不動：把現在的位置當新的起點 */
+  if(!FLEARN&&((tot>4&&sg===0&&still>700)||(tot>2&&still>1800&&rel<FLIP_TH*.5&&!FLIP.latch)||(still>8000&&tot>2))){var am=FLIP.armed;flipZero();FLIP.armed=am||rel<FLIP_TH*.5;rel=0}   /* 停著不動：把現在的位置當新的起點 */
   var raw=(rel>=FLIP_TH||(rel>=FLIP_TH*.7&&still>900))?'R':null;
   if(raw!==FLIP.raw){FLIP.raw=raw;FLIP.rawT=now}
   if(raw&&now-FLIP.rawT>=80&&!FLIP.latch){FLIP.latch='R';FLIP.pk=sg}
@@ -1119,8 +1125,8 @@ function sealRing(fill,label){
  b.style.display='flex';holdRender(b,{tag:'HOLD IT!',name:(label||'塞門縫中')+'・保持不動',L:pk===0||pk===2,R:pk===1||pk===2,pct:Math.max(0,Math.min(1,fill)),ratio:''});
 }
 /* 門把右轉觸發選擇與切換：轉完要回到起始位置（< FLIP_BACK）才能再選 */
-setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore')){if(mode!=='search')flipRing(null);return}if(mode==='decide'&&mOf(NODES[curId]).indexOf('R')<0){flipRing(null);return}if(CHKMODE)return;if(CSMODE){if(flipRingTick(350,'右轉門把・切換')){FLIP.armed=false;flipRing(null);csRot((CSF+1)%CHARS.length)}return}if(BBMODE){if(flipRingTick(350,'右轉門把・移動')){FLIP.armed=false;flipRing(null);bbMove(1)}return}
-  if(flipRingTick(200,'右轉門把')){FLIP.armed=false;flipRing(null);if(triOn()){DSEL=(DSEL+1)%3;beep(520,0.05,0.025);triShow();return}choiceT=FLIP.since;PICKSRC='flip';pick(mode==='decide'?mOf(NODES[curId]).indexOf('R'):1);PICKSRC=''}},50);
+setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(!FLIP.on||KEYMODE||locked||(mode!=='decide'&&mode!=='explore')){if(mode!=='search')flipRing(null);return}if(mode==='decide'&&NODES[curId].opts.length>1&&mOf(NODES[curId]).indexOf('R')<0){flipRing(null);return}if(CHKMODE)return;if(CSMODE){if(flipRingTick(350,'右轉門把・切換')){FLIP.armed=false;flipRing(null);csRot((CSF+1)%CHARS.length)}return}if(BBMODE){if(flipRingTick(350,'右轉門把・移動')){FLIP.armed=false;flipRing(null);bbMove(1)}return}
+  if(flipRingTick(200,'右轉門把')){FLIP.armed=false;flipRing(null);if(triOn()){DSEL=(DSEL+1)%3;beep(520,0.05,0.025);triShow();return}choiceT=FLIP.since;PICKSRC='flip';pick(mode==='decide'?Math.max(0,mOf(NODES[curId]).indexOf('R')):1);PICKSRC=''}},50);
 setInterval(function(){if(mode==='end'&&FLIP.on&&!KEYMODE&&window.END_SKIP&&flipRingTick(400,'右轉門把・繼續')){FLIP.armed=false;flipRing(null);END_SKIP()}},50);
 setInterval(function(){if(cfgOpen()){FLIP.armed=false;flipRing(null);return}if(mode!=='search'||locked||!FLIP.on||KEYMODE)return;if(flipRingTick(400,'右轉門把・切換')){FLIP.armed=false;flipRing(null);searchTurn(1)}},50);
 function heldAny(){return !!(HELD.A||HELD.B||HELD.A2||HELD.ka||HELD.ks||HELD.tilt)}
@@ -1203,6 +1209,8 @@ function voiceGate(next){mode='body';chipsEl.innerHTML='';try{if(BEDR)setScene(B
     var b=el('vgb');if(b){b.style.width=Math.round(MIC.level)+'%';b.style.background=MIC.level>=VOICE.loud?'#f2c14e':'#4caf50'}
     if(!MIC_ON)el('vgs').textContent='麥克風目前關閉。';else if(!MIC.ok)el('vgs').textContent=MIC.trying?'正在開啟麥克風……':'麥克風沒有開啟（請允許麥克風權限）。';
     if((performance.now()-t0)/1000>VOICE.timeout&&!el('vgh').textContent){el('vgh').textContent='1';sCap.innerHTML='要對著樓下大聲呼救，讓他們知道我在這裡！<br>提示：試試大聲喊「救命」或「我在這裡」。'}},80);
+  /* 林筱安先喊一次「救命」，喊完才開始聽玩家（免得錄音自己觸發過關） */
+  var vDone=false,vGo=null;gvStop();gvSfx('voice_help',0,{done:function(){if(!vDone){vDone=true;if(vGo)setTimeout(vGo,250)}}});if(!soundOn||!GV.sfx||GV.sfx.done)vDone=true;setTimeout(function(){if(!vDone){vDone=true;if(vGo)vGo()}},3500);
   if(!MIC_ON)return;
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){el('vgs').textContent='這個瀏覽器不支援語音辨識，請用 Chrome。';return}
@@ -1212,7 +1220,7 @@ function voiceGate(next){mode='body';chipsEl.innerHTML='';try{if(BEDR)setScene(B
     if(performance.now()-MIC.lastLoud<VOICE.loudWithin)fin(hit);else{el('vgp').textContent='再大聲一點！';sCap.textContent='再大聲一點！'}};
   rec.onerror=function(e){if(e.error==='network')el('vgs').textContent='語音辨識需要網路。';else if(e.error==='not-allowed')el('vgs').textContent='麥克風權限被拒絕。'};
   rec.onend=function(){if(MIC.on&&!done){try{rec.start()}catch(e){}}};
-  try{rec.start()}catch(e){}
+  vGo=function(){if(!done&&mode==='body')try{rec.start()}catch(e){}};if(vDone)vGo();
 }
 function bodyGate(kind,next){mode='body';chipsEl.innerHTML='';try{fxPlay(kind==='handle'?'doorlight':'sos')}catch(e){}
  var isH=kind==='handle';
@@ -1284,7 +1292,7 @@ var AUD={bgm:null};
 var ASB={},FE_LOAD={ready:false,pct:0,bad:0},ASKEEP=[];
 function AS(u){return ASB[u]||u}
 function assetRun(){
- var im=[],k,vo='vo_n0w vo_n0s vo_n1 vo_n2c vo_n3o vo_n4o vo_n4o_bb vo_n4o_clear vo_n4r vo_n3t vo_n3s vo_n4s vo_n5s vo_n3t_bed vo_n3s_bed vo_n5s_bed vo_end_E1 vo_end_E2 vo_end_E3 vo_end_E4 vo_end_E4_bed voice_119_1 voice_119_2 voice_anyone voice_cough_heavy voice_cough_light voice_cry_soft voice_gasp voice_goodnight_class voice_help voice_help_2 voice_help_3 voice_here voice_laugh voice_pain voice_panting voice_promo voice_sigh_relief voice_thanks'.split(' ');
+ var im=[],k,vo='vo_n0w vo_n0s vo_n1 vo_n2c vo_n3o vo_n4o vo_n4o_bb vo_n4o_clear vo_n4r vo_n3t vo_n3s vo_n4s vo_n5s vo_n3t_bed vo_n3s_bed vo_n5s_bed vo_end_E1 vo_end_E2 vo_end_E3 vo_end_E4 vo_end_E4_bed voice_119_1 voice_119_2 voice_anyone voice_cough_heavy voice_cough_light voice_cry_soft voice_gasp voice_goodnight_class voice_help voice_help_2 voice_help_3 voice_here voice_laugh voice_pain voice_panting voice_promo voice_sigh_relief voice_thanks voice_scare voice_bye'.split(' ');
  for(k in SCENE_IMG)if(/^img\//.test(SCENE_IMG[k])&&im.indexOf(SCENE_IMG[k])<0)im.push(SCENE_IMG[k]);
  'smile normal surprised worried cough scared shout pain sad relieved'.split(' ').forEach(function(f){im.push('img/face_f_'+f+'.png')});
  ['key','phone','wet_towel'].forEach(function(f){im.push('img/item_'+f+'.png')});
@@ -1329,7 +1337,7 @@ function audFade(h,ms,cb){var a=h&&h.audio&&h.audio();if(!a){if(h)h.pause();if(c
 function loopSet(k,name,vol,on){if(on&&!AUD[k]&&soundOn)AUD[k]=audFile([name],vol,true,function(){AUD[k]=null});else if(!on&&AUD[k]){var h=AUD[k];AUD[k]=null;audFade(h,800)}}
 function sfxPick(){tone(520,0.07,0.04,'triangle')}
 function steps(n,gap){for(var i=0;i<n;i++){tone(95,0.09,0.05,'sine',i*(gap||0.2),55);nz(0.05,0.03,i*(gap||0.2),400)}}
-function sfxResult(o){if(!o)return;try{var lb=o.label||'';if(/119/.test(lb)&&o.q==='good')gvSfx('voice_119_1',0,{done:function(){gvSfx('voice_119_2',0)}});else if(/拍門/.test(lb))gvSfx(['voice_anyone','voice_help'],0);else if(o.shout||/呼救/.test(lb))gvSfx(['voice_help','voice_help_2','voice_help_3'].slice(Math.floor(Math.random()*3)).concat(['voice_help']),0);else if(o.next==='n4o'||o.next==='n3t')gvSfx('voice_panting',6000)}catch(e){}if(/拍門/.test(o.label||''))sfx('knock',0.9);var q=o.q;if(o.bimg==='B2'||o.bimg==='B6'||(curId==='n5s'&&q!=='good'))sfxBurn();
+function sfxResult(o){if(!o)return;try{var lb=o.label||'';if(/119/.test(lb)&&o.q==='good')gvSfx('voice_119_1',0,{done:function(){gvSfx('voice_119_2',0)}});else if(/拍門/.test(lb))gvSfx(['voice_anyone','voice_help'],0);else if(/揮手呼救/.test(lb)&&!o.shout)gvSfx('voice_help_2',0);else if(o.next==='n4o'||o.next==='n3t')gvSfx('voice_panting',6000)}catch(e){}if(/拍門/.test(o.label||''))sfx('knock',0.9);var q=o.q;if(o.bimg==='B2'||o.bimg==='B6'||(curId==='n5s'&&q!=='good'))sfxBurn();
  tone(660,0.09,0.04,'triangle');tone(880,0.12,0.035,'triangle',0.08);
  if(o.bimg==='B4'){tone(1318,0.35,0.05,'sine',0.35);tone(300,1.2,0.06,'sawtooth',0.9,35);nz(0.6,0.04,1.0,300)}
  else if(o.bimg==='B2'||o.bimg==='B6'){nz(0.7,0.09,0.15,1600);tone(70,0.8,0.07,'sine',0.1,40)}
@@ -1411,9 +1419,15 @@ function summaryMap(){mode='summap';SMBUSY=false;var seq=++SMSEQ,n=hist.length;v
  show('<div class="rp1 c"><h2 style="margin:0 0 4px">你的移動路線</h2><p class="muted" id="smcap" style="margin:0 0 12px;min-height:1.6em">　</p></div>');
  
  SM.dur=600+n*SM.per;holdNext('summap',function(){return mode==='summap'&&seq===SMSEQ&&!SMBUSY},goSummary)}
-/* 結尾兩頁（移動路線、行動軌跡）：左右兩孔同時遮住、連續 3 秒才換頁；先要看到兩孔都沒遮過一次，避免上一頁延續的遮孔直接觸發。進度顯示在左上角操作提示 */
-var HN={t:0};function holdNext(m,ok,fn){var W=HN={t:0,free:false,m:m};var pl=setInterval(function(){if(!ok()){clearInterval(pl);if(HN===W)HN={t:0};return}var both=false;try{if(!cfgOpen())both=!!(BT.on&&sideCov('L')&&sideCov('R'))}catch(e){}
- if(!both)W.free=true;if(both&&W.free)W.t+=100;else W.t=0;var b=el('hnbar');if(b)b.style.width=Math.min(100,W.t/30)+'%';if(W.t>=3000){clearInterval(pl);if(HN===W)HN={t:0};fn()}},100)}
+/* 結尾兩頁（移動路線、行動軌跡）：自動倒數 15 秒到下一頁，按方向鍵直接跳過；不再用遮孔換頁 */
+var NEXT_SEC=15,HN={t:0};function holdNext(m,ok,fn){var h0=performance.now(),W=HN={m:m,left:NEXT_SEC,go:null};
+ var pl=setInterval(function(){if(!ok()){clearInterval(pl);if(HN===W)HN={t:0};return}W.left=Math.max(0,Math.ceil(NEXT_SEC-(performance.now()-h0)/1000));if(performance.now()-h0>=NEXT_SEC*1000)W.go()},100);
+ W.go=function(){if(!ok())return;clearInterval(pl);if(HN===W)HN={t:0};fn()}}
+window.addEventListener('keydown',function(e){if(!/^Arrow/.test(e.key||'')||e.repeat||document.body.classList.contains('fit')||cfgOpen())return;
+ if((mode==='summap'||mode==='summary')&&HN.go){e.preventDefault();HN.go()}
+ else if(mode==='qr'){e.preventDefault();qrNext()}
+ else if(mode==='end'&&window.END_SKIP){e.preventDefault();END_SKIP()}
+ else if(mode==='credits'&&CRED){e.preventDefault();e.stopImmediatePropagation();CRED.skip()}},true);
 /* 邊框特效：①紅色漸層邊框＝溫度（從畫面邊緣往內逐漸變淡，越熱越寬越亮、越會閃）②邊緣白煙＝濃煙（越濃，白煙從四邊往中間堆） */
 var EDGEB=[];(function(){for(var i=0;i<40;i++)EDGEB.push({u:i/40+Math.random()*0.012,s:Math.random()*6.28,r:0.7+Math.random()*0.7,sp:(Math.random()-0.5)*0.006})})();
 function edgePt(w,h,p){var P=2*(w+h),d=((p%1)+1)%1*P;if(d<w)return[d,0,0,1];if(d<w+h)return[w,d-w,-1,0];if(d<2*w+h)return[w-(d-w-h),h,0,-1];return[0,h-(d-2*w-h),1,0]}
@@ -1579,7 +1593,7 @@ function vtStart(V,getHd){if(!V)return null;
  function face(e,sec){if(e!==st.expr)st.blinkT=performance.now();st.expr=e;st.exprUntil=performance.now()+sec*1000}
  /* 姿勢：r 歪頭（正＝往畫面右、負＝往左）、x／y 頭部平移、lean 身體傾斜，sec 秒後回正 */
  function pose(r,x,y,lean,sec){tg.roll=r;tg.x=x;tg.y=y;tg.lean=lean;clearTimeout(hold);if(sec)hold=setTimeout(function(){tg.roll=tg.x=tg.y=tg.lean=0},sec*1000)}
- function play(name,o,done){o=o||{};vtVoice(name,function(v){if(!alive()){done&&done();return}if(!v){done&&done();return}
+ var once={};function play(name,o,done){o=o||{};if(once[name]){if(done)setTimeout(done,0);return}once[name]=1;vtVoice(name,function(v){if(!alive()){done&&done();return}if(!v){done&&done();return}
    var a=v.a;try{a.pause();a.currentTime=0;a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=o.rate||1.2}catch(e){}playing++;duck();if(o.talk){st.talk=v;if(o.expr)face(o.expr,99)}
    var fin=false;function end(){if(fin)return;fin=true;playing=Math.max(0,playing-1);duck();if(st.talk===v){st.talk=null;face(o.expr==='laugh'?'laugh':'',1.2)}done&&done()}
    a.onended=end;var p=a.play();if(p&&p.catch)p.catch(end)})}
@@ -1920,7 +1934,8 @@ var TST={hR:0,sB:0,cB:0},CAL={st:0};
   Array.prototype.forEach.call(document.querySelectorAll('#cfg .thm'),function(u){u.style.left=(LIGHT_ABS*100)+'%'});
   el('cThrV').textContent=LIGHT_ABS.toFixed(2);el('cCalS').innerHTML=!(BT.on&&BT.n>0)?'<b style="color:#ff8a7a">○ 第二塊未連線：光線偵測目前無法使用</b>'+(LIGHT_CAL?'<span class="muted">（已保存門檻 '+LIGHT_ABS.toFixed(2)+'，連線後沿用）</span>':''):(LIGHT_CAL?'<span class="ok">✔ 光線偵測已啟用</span>':'<b style="color:#ff8a7a">○ 尚未校準：遊戲裡的遮光偵測目前不會觸發</b>')},200)})();
 function exStory(){CSLOCK=false;csClear();facePhaseReset('outdoor');EXHEAD='';exDoor()}
-var SKIPPED=0;function startAlarm(){SKIPPED=0;BEDR=false;bedApply();try{immAlarm();setTimeout(function(){fxPlay('alarm');fxPlay('ember');for(var i=0;i<5;i++)tone(880,0.3,0.03,'triangle',i*0.62)},1300)}catch(e){}BBMODE=false;BB=null;var bd1=el('bbd');if(bd1)bd1.remove();ALARM_T0=performance.now();applyDiff();recorded=false;SESSION_ID='';hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null; 
+var SKIPPED=0;function startAlarm(){SKIPPED=0;try{if(FLIP.on&&FLIP.f)flipZero()}catch(e){}   /* 講完話後門把位置可能偏了，警報響時重新抓起點 */
+ BEDR=false;bedApply();try{immAlarm();setTimeout(function(){fxPlay('alarm');fxPlay('ember');for(var i=0;i<5;i++)tone(880,0.3,0.03,'triangle',i*0.62)},1300)}catch(e){}BBMODE=false;BB=null;var bd1=el('bbd');if(bd1)bd1.remove();ALARM_T0=performance.now();applyDiff();recorded=false;SESSION_ID='';hist=[];lastGate=null;cur=BED.slice();dotPos=BED.slice();smokeR=smokeT=40;ghostOn=false;anim=null;gAnim=null; 
  smoke=smokeV=0;coughMark={};dying=false;lastFilter='';tickLast=0;INV.items=[];INV.cap=3;INV.show=true;
  bgmTitleStart();node('n0w')}
 /* ===== 探索階段（沒有倒數）===== */
@@ -1936,7 +1951,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender();try{fxPlay('pop',(ITEMS[id]||{}).emoji||'✦')}catch(e){}}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
-function exInit(){SESSION_ID='';EX={bb:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
+function exInit(){GV.used={};SESSION_ID='';EX={bb:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
 function exCount(){return EX?(EX.bb?1:0):0}
 function exDone(){return exCount()===2}
 var TITLE_ON=false;
@@ -1968,7 +1983,7 @@ var BBP=[
   +'<p>本大樓頂樓水塔將進行維修及清洗，自 12 月 23 日起至 12 月 26 日止，<u><b>維修期間頂樓防火門上鎖，請勿前往頂樓</b></u>，造成不便，敬請見諒。</p>'
   +'<p>近日<u>一樓樓梯間常有住戶堆放紙箱、舊家具及回收物</u>，<mark><b>樓梯間為逃生通道，請勿堆放雜物</b></mark>，本會將於月底統一清除。</p>'
   +'<p>另一樓樓梯間電燈開關近日偶有焦味，已通知水電師傅檢修，請住戶暫勿使用該處插座為電動車充電。</p>'
-  +'<p>特此公告，謝謝。</p><div class="nts">本大樓管理委員會　關心您</div><div class="ntd">中華民國 115 年 12 月 24 日</div></div>'}];
+  +'<p>特此公告，謝謝。</p><div class="nts">本大樓管理委員會　關心您</div><div class="ntd">中華民國 115 年 12 月 20 日</div></div>'}];
 var HINT=''; /* 不直接告訴玩家玩法：只用藍光圈提示可互動處 */
 function exBoard(cap){
  exRender('e1','一樓公布欄',cap||'公布欄上貼著幾張公告。',[]);
@@ -1981,7 +1996,7 @@ function exHot(L,head,opt){
  var EXI=L.filter(function(q){return q.ex})[0];L=L.filter(function(q){return !q.ex});BBMODE=true;BB={sel:0,rd:{},list:L,exit:EXI||null,zoom:null};if(head){P.insertAdjacentHTML('afterbegin','<div class="meta">'+head+'</div>')}
  var h='<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';/* 與場景圖 object-fit:cover 置中完全對齊：熱點座標＝1920×1080 原圖座標 */
  L.forEach(function(p,i){{var x0=p.x,y0=p.y,W=p.w,H=p.h,cx=p.dx||(p.x+p.w/2),cy=p.dy||(p.y+p.h/2);h+='<g class="pp" data-i="'+i+'"><rect class="fr" x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'"/><g transform="translate('+(cx-30)+' '+(cy-30)+') scale(.6)"><circle class="ring" cx="50" cy="50" r="44"/><path class="tri" d="M42 12L58 12L50 26ZM42 88L58 88L50 74ZM12 42L12 58L26 50ZM88 42L88 58L74 50Z"/></g></g>';
-  var lb=p.label||'',tw=lb?Math.min(900,lb.length*44+56):0,below=cy<170,my=below?(cy+52):(cy-52);
+  var lb=(curScene==='e1'||curScene==='e2'?'遮孔｜':'')+(p.label||''),tw=lb?Math.min(900,lb.length*44+56):0,below=cy<170,my=below?(cy+52):(cy-52);
   h+='<g class="mk" data-i="'+i+'" transform="translate('+cx+' '+my+')"><g class="mkb">'+(lb?'<rect x="'+(-tw/2)+'" y="'+(below?18:-96)+'" width="'+tw+'" height="78" rx="39"/><text x="0" y="'+(below?72:-42)+'" text-anchor="middle" font-size="42">'+lb+'</text>':'')+'<path d="'+(below?'M0 0L-24 22H24Z':'M0 0L-24 -24H24Z')+'"/></g></g>'}});
  if(EXI)h+='<g class="exbtn"><rect x="690" y="936" width="540" height="92" rx="46"/><text x="760" y="995" font-size="54" fill="#f2ece0">↩</text><text x="830" y="994" font-size="40" fill="#f2ece0" letter-spacing="4">遮住兩孔　退出</text></g>';
  h+='</svg>';
@@ -2020,7 +2035,7 @@ function bbUnzoom(){var z=BB&&BB.zoom;if(!z)return;BB.zoom=null;var a=z.querySel
  document.addEventListener('mouseup',function(e){if(!st)return;var q=pt(e),x0=Math.min(st[0],q[0]),y0=Math.min(st[1],q[1]),w=Math.abs(q[0]-st[0]),h=Math.abs(q[1]-st[1]);st=null;if(w>8&&h>8){var id=curScene||'?';(D[id]=D[id]||[]).push([x0,y0,w,h]);out()}else if(tmp)tmp.remove();e.preventDefault()},true);
  document.addEventListener('keydown',function(e){if(e.key==='Backspace'&&curScene&&D[curScene]){D[curScene].pop();out()}},true)})();
 function exElev(){faceSet('smile');
- exRender('e_elev','電梯','我搭電梯到 5 樓。',[]);
+ exRender('e_elev','電梯',EX.bb?'我搭電梯到 5 樓。電梯裡也貼著同一張公告：頂樓的門鎖起來了。':'我搭電梯到 5 樓。',[]);
  locked=true;chipsEl.innerHTML='';
  stage.classList.add('elevFx');
  var done=false;function adv(){if(done)return;done=true;locked=false;stage.classList.remove('elevFx');beep(880,0.09,0.04);exStage2()}
@@ -2069,14 +2084,17 @@ function exStage3(){EXHEAD='';
  NODES.n0s.scene='鑰匙都固定放在玄關櫃上，得快點走。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={e0:'img/e0.jpg',e1:'img/e1.jpg',e_elev:'img/e_elev.jpg',e2:'img/e2.jpg',e_msg:'img/e_msg.jpg',P1:'img/P1.jpg',P1b:'img/P1b.jpg',P1b_lit:'img/P1b_lit.jpg',P2:'img/P2.jpg',P2b:'img/P2b.jpg',P3:'img/P3.jpg',P4:'img/P4.jpg',P5:'img/P5.jpg',P6:'img/P6.jpg',P6_light:'img/P6_light.jpg',P6_heavy:'img/P6_heavy.jpg',P7:'img/P7.jpg',P8:'img/P8.jpg',P9:'img/P9.jpg',P9b:'img/P9b.jpg',P10:'img/P10.jpg',B1:'img/B1.jpg',B2:'img/B2.jpg',B3:'img/B3.jpg',B4:'img/B4.jpg',B5:'img/B5.jpg',B6:'img/B6.jpg',e_room:'img/e_room.jpg',end_E1:'img/end_E1.jpg',end_E3:'img/end_E3.jpg',end_E2:'img/end_E2.jpg',end_E4:'img/end_E4.jpg',P1_light:'img/P1_light.jpg',P1_heavy:'img/P1_heavy.jpg',B7:'img/B7.jpg',B8:'img/B8.jpg'};
+var SCENE_IMG={e0:'img/e0.jpg',e1:'img/e1.jpg',e_elev:'img/e_elev.jpg',e2:'img/e2.jpg',e_msg:'img/e_msg.jpg',P1:'img/P1.jpg',P1b:'img/P1b.jpg',P1b_lit:'img/P1b_lit.jpg',P2:'img/P2.jpg',P2k:'img/P2k.jpg',P2b:'img/P2b.jpg',P3:'img/P3.jpg',P4:'img/P4.jpg',P5:'img/P5.jpg',P6:'img/P6.jpg',P6_light:'img/P6_light.jpg',P6_heavy:'img/P6_heavy.jpg',P7:'img/P7.jpg',P7a:'img/P7a.jpg',P8:'img/P8.jpg',P9:'img/P9.jpg',P9b:'img/P9b.jpg',P10:'img/P10.jpg',B1:'img/B1.jpg',B2:'img/B2.jpg',B3:'img/B3.jpg',B4:'img/B4.jpg',B5:'img/B5.jpg',B6:'img/B6.jpg',e_room:'img/e_room.jpg',end_E1:'img/end_E1.jpg',end_E3:'img/end_E3.jpg',end_E2:'img/end_E2.jpg',end_E4:'img/end_E4.jpg',P1_light:'img/P1_light.jpg',P1_heavy:'img/P1_heavy.jpg',B7:'img/B7.jpg',B8:'img/B8.jpg'};
+/* 同一場景依進度換圖：鑰匙拿走後小碗是空的（P2k）；門縫塞好之前先顯示沒有毛巾的門（P7a） */
+function sceneVar(id){if(id==='P2'&&INV.items.indexOf('key')>=0)return 'P2k';if(id==='P7'&&curId==='n3t'&&!SR.done.seal_all)return 'P7a';return id}
+function sceneSwap(){var f=SCENE_IMG[sceneVar(curScene)];if(f&&sImg.style.display!=='none')sImg.src=AS(f)}
 function setScene(id,title){var dt0=el('dlgTip');if(dt0)dt0.classList.remove('on');curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
   var vf=null;
   if(vf){sVid.onloadeddata=function(){sVid.style.display='block';try{sVid.play()}catch(e){}};sVid.onerror=function(){sVid.style.display='none'};
   sVid.src='video/'+vf+'.mp4'}}catch(e){}
  sImg.removeAttribute('src');sImg.style.display='none';sPh.style.display='flex';sPh.innerHTML='<b>'+title+'</b>';sPh.classList.remove('fxIn');void sPh.offsetWidth;sPh.classList.add('fxIn');
- var sf=SCENE_IMG[id];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=AS(sf)}}
+ var sf=SCENE_IMG[sceneVar(id)];if(sf){sImg.style.display='block';sPh.style.display='none';sImg.onerror=function(){if(curScene!==id)return;sImg.style.display='none';sPh.style.display='flex'};sImg.src=AS(sf)}}
 /* ===== 圖片預載（2026-12-18）：進遊戲後在背景依劇情順序逐張下載場景圖與頭像，
    切換場景／換表情時直接從快取顯示；一次只下載一張，不搶目前畫面的頻寬；同一張圖只建一個 Image 物件 ===== */
 var PRE={};
@@ -2087,16 +2105,17 @@ var PRE={};
  assetRun()})();   /* 改用 assetRun：六個一起下載，全部好了才開始 */
 function sceneText(id){var n=NODES[id],t=n.scene;if(EX&&EX.bb&&id==='n4o')t+=' 等一下，電梯裡的公告好像說頂樓的門鎖起來了？';return t}
 /* ===== 角色配音：audio/voice/*.mp3（組員錄音，找不到檔案就無聲略過；語速 1.2 倍、音調不變）===== */
-var GV={line:null,sfx:null,cd:{},rate:1.2,vd:0,n:0,tok:0,dk:{}};
+var GV={used:{},line:null,sfx:null,cd:{},rate:1.2,vd:0,n:0,tok:0,dk:{}};
 function gvDuckSet(on){['bgm','end'].forEach(function(k){try{var h=AUD[k],a=h&&h.audio&&h.audio();if(on){if(a&&!GV.dk[k]){GV.dk[k]=[a,a.volume];a.volume=Math.min(a.volume,0.2)}}else if(GV.dk[k]){GV.dk[k][0].volume=GV.dk[k][1];delete GV.dk[k]}}catch(e){}})}
 function gvPlay(names,o){o=o||{};if(!soundOn)return null;if(typeof names==='string')names=[names];
+ names=names.filter(function(n){return !GV.used[n]});if(!names.length){if(o.done)setTimeout(o.done,0);return null}   /* 每個錄音一局只播一次（exInit 清空） */
  var h={a:null,dead:false,done:false},i=0;
  function fin(){if(h.done)return;h.done=true;GV.n=Math.max(0,GV.n-1);if(!GV.n)gvDuckSet(false);if(o.done&&!h.dead)o.done()}
  function next(){if(h.dead)return;if(i>=names.length){fin();return}
   var a;try{a=new Audio(AS('audio/voice/'+encodeURI(names[i++])+'.mp3'))}catch(e){return next()}
   a.volume=o.vol==null?1:o.vol;try{a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=o.rate||GV.rate}catch(e){}h.a=a;
   var bad=false;function fail(){if(bad)return;bad=true;next()}
-  a.onerror=fail;a.onended=fin;a.addEventListener('loadedmetadata',function(){if(o.meta&&!h.dead)o.meta(a.duration/(a.playbackRate||1))});
+  var nm=names[i-1];a.addEventListener('playing',function(){GV.used[nm]=1});a.onerror=fail;a.onended=fin;a.addEventListener('loadedmetadata',function(){if(o.meta&&!h.dead)o.meta(a.duration/(a.playbackRate||1))});
   var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){if(e&&e.name==='NotAllowedError')gestWait(function(){if(h.dead||h.a!==a)return;var p2=a.play();if(p2&&p2.catch)p2.catch(fail)});else fail()})}
  GV.n++;gvDuckSet(true);next();
  h.stop=function(){if(h.dead)return;h.dead=true;if(!h.done){h.done=true;GV.n=Math.max(0,GV.n-1);if(!GV.n)gvDuckSet(false)}try{h.a&&h.a.pause()}catch(e){}};
@@ -2106,10 +2125,10 @@ var GV_FB={n0s_old:['n0s'],n4o_fast:['n4o'],n4o_bb_clear:['n4o_bb','n4o_clear'],
 function gvLine(key){gvStop();var names=['vo_'+key].concat((GV_FB[key]||[]).map(function(x){return 'vo_'+x}));
  GV.line=gvPlay(names,{meta:function(d){GV.vd=d;try{if(DLG.frames&&DLG.i===0&&dlgPending())dlgSchedule()}catch(e){}}})}
 /* 音效型語音（咳嗽、燙傷、呼救…）：有台詞在播時不插入，同一句有冷卻時間 */
-function gvSfx(names,cd,o){if(!soundOn)return;var now=performance.now(),k=String(names);if(GV.cd[k]&&now-GV.cd[k]<(cd==null?3000:cd))return;if(GV.line&&!GV.line.done)return;GV.cd[k]=now;if(GV.sfx)GV.sfx.stop();GV.sfx=gvPlay(names,o)}
+function gvSfx(names,cd,o){if(!soundOn)return;if([].concat(names).every(function(n){return GV.used[n]}))return;var now=performance.now(),k=String(names);if(GV.cd[k]&&now-GV.cd[k]<(cd==null?3000:cd))return;if(GV.line&&!GV.line.done)return;GV.cd[k]=now;if(GV.sfx)GV.sfx.stop();GV.sfx=gvPlay(names,o)}
 function gvEnding(k){if(!soundOn)return;gvStop();var bed=false;try{bed=BEDR&&!hist.some(function(h){return h.opt&&h.opt.bimg==='B3'})}catch(e){}
  var L={E1:[['voice_panting'],['vo_end_E1']],E2:[['voice_here'],['vo_end_E2']],E3:[['voice_cough_heavy'],['vo_end_E3'],['voice_cry_soft']],E4:[['voice_pain'],bed?['vo_end_E4_bed','vo_end_E4']:['vo_end_E4']]}[k];if(!L)return;
- var tok=GV.tok,i=0;(function nx(){if(tok!==GV.tok||i>=L.length)return;GV.line=gvPlay(L[i++],{done:function(){setTimeout(nx,350)}})})()}
+ var tok=GV.tok,i=0;(function nx(){if(tok!==GV.tok||i>=L.length)return;GV.line=gvPlay(L[i++],{rate:/^vo_end/.test(String(L[i-1]))?2:0,done:function(){setTimeout(nx,200)}})})()}
 /* ===== 主線場景對話框拆框（S01–S12，依《對話框設定包》）===== */
 var DLG_FRAMES={
 n0w:[['什麼聲音……警報？好像還有焦味。','我是不是該起來看看？']],
@@ -2157,7 +2176,7 @@ function dlgStart(id,done){
  if(BEDR&&DLG_FRAMES[id+'_bed'])key=id+'_bed';
  if(id==='n0s'&&/洗完澡/.test(NODES.n0s.scene))key='n0s_old';
  if(id==='n4o'&&EX&&EX.bb)key='n4o_bb';
- try{if(id==='n4o'&&lastGate&&lastGate.good&&DLG_FRAMES[key.replace('n4o','n4o')+'_clear'])key=key+'_clear'}catch(e){}
+ try{if(id==='n4o'&&NODES.n4o.e1&&DLG_FRAMES[key.replace('n4o','n4o')+'_clear'])key=key+'_clear'}catch(e){}
  /* 全程最佳解（每步都對且夠快）時，改用不綁樓層與時間的敘述 */
  try{if(!/_clear$/.test(key)&&DLG_FRAMES[key+'_fast']&&(id==='n4o'?perfectCheck().ok:(lastGate&&lastGate.ok&&hist.every(function(h){return h.opt.q==='good'}))))key=key+'_fast'}catch(e){}
  var frames=DLG_FRAMES[key];if(!frames){DLG.frames=null;return false}
@@ -2192,16 +2211,17 @@ function searchRender(){firstHint();if(chipsEl)chipsEl.classList.remove('dec');v
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;searchAct()},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}
 function nodeSearch(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];cgUnlock(n.rooms?'P1':n.img);saveGame();/* 選「起身」：順手帶上床頭的手機，直接到客廳 */var r0=(n.rooms&&hist.length&&hist[hist.length-1].opt&&hist[hist.length-1].opt.start&&n.rooms[hist[hist.length-1].opt.start])?hist[hist.length-1].opt.start:'bed';
- SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:n.rooms?r0:''};if(n.rooms&&r0!=='bed'&&INV.items.indexOf('phone')<0&&INV.items.length<INV.cap){INV.items.push('phone');try{invRender()}catch(e){}}if(n.rooms){n.items=n.rooms[r0].items;n.title=n.rooms[r0].title}
+ SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:n.rooms?r0:''};if(n.rooms&&r0!=='bed'&&INV.items.indexOf('phone')<0&&INV.items.length<INV.cap){INV.items.push('phone');try{invRender()}catch(e){}}if(n.rooms){n.items=roomItems(n.rooms[r0]);n.title=n.rooms[r0].title}
  bgmTitleStart();var sb=el('stbar');if(sb)sb.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene((n.rooms?n.rooms[SR.room].img:null)||n.img||id,n.title);if(id==='n3t'){facePhaseSet('soot');faceSet('cough')}else{facePhaseSet('pajama');faceSet('surprised')}searchRender();if(!dlgStart(id))searchCap(n.scene);alarmOn()}
 function searchMove(d){if(mode!=='search'||locked||cfgOpen())return;sealRing(null);stage.classList.remove('sealing');var n=NODES[curId].items.length+(searchLeave(NODES[curId])?1:0);SR.hold=null;var c0=SR.cur,its=NODES[curId].items;do{SR.cur=(SR.cur+d+n)%n;var q=its[SR.cur]}while(q&&!q.nav&&(INV.items.indexOf(q.id)>=0||SR.done[q.id])&&SR.cur!==c0);beep(520,0.04,0.02);searchRender()}
 /* 拿到鑰匙、選中大門時，右轉門把＝開門出去（和第一關一樣）；其他時候右轉＝切換目標 */
-function leaveReady(){var n=NODES[curId];return !!(mode==='search'&&n&&n.mustKey&&SR.room==='living'&&SR.cur===n.items.length&&INV.items.indexOf('key')>=0)}
+function leaveReady(){var n=NODES[curId];return !!(mode==='search'&&n&&n.mustKey&&SR.room==='living'&&SR.cur===n.items.length&&INV.items.indexOf('key')>=0&&!n.items.some(function(o){return o.nav}))}
 function searchTurn(d){if(leaveReady())searchAct();else searchMove(d)}
+function roomItems(rm){return rm.items.filter(function(o){return !(o.ifNoPhone&&INV.items.indexOf('phone')>=0)})}   /* 手機沒帶時，客廳才會出現「回臥室拿手機」 */
 function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance.now()<SEARCH_LOCK_UNTIL)return;SEARCH_LOCK_UNTIL=performance.now()+250;var n=NODES[curId],its=n.items,o=its[SR.cur];
  if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('大門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
  if(PICKSRC==='cover'&&PICKSIDE==='R'&&!o.nav&&!o.hold&&!o.seal&&ITEMS[o.id]){beep(440,0.05,0.025);searchMove(1);searchCap(ITEMS[o.id].name+'先不拿了。');return}
- if(o.nav){TRANS_LOCK_UNTIL=performance.now()+450;var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=rm.items;n.title=rm.title;setScene(rm.img||curId,rm.title);if(rm.img==='P2')cgUnlock('P2');beep(520,0.05,0.025);searchRender();searchCap('我走到'+rm.title+'。');return}
+ if(o.nav){TRANS_LOCK_UNTIL=performance.now()+450;var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=roomItems(rm);n.title=rm.title;while(SR.cur<n.items.length&&!n.items[SR.cur].nav&&INV.items.indexOf(n.items[SR.cur].id)>=0)SR.cur++;setScene(rm.img||curId,rm.title);if(rm.img==='P2')cgUnlock('P2');beep(520,0.05,0.025);searchRender();searchCap('我走到'+rm.title+'。');return}
  if(o.hold){if(SR.done[o.id])return;if(o.needs&&INV.items.indexOf(o.needs)<0){beep(220,0.12,0.04);searchCap('要先有濕毛巾：去浴室拿毛巾沾濕。');return}SR.hold={id:o.id,p:0,need:o.hold,last:performance.now()};searchCap('把濕毛巾卡蓋住左右兩孔，保持不動，把縫堵起來……');searchRender();return}
  if(o.hide){return searchHide(o)}
  var has=INV.items.indexOf(o.id)>=0,msg='';
@@ -2209,11 +2229,11 @@ function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance
  else{var hasCat=INV.items.indexOf('cat')>=0,len=INV.items.length;
   if(o.cat){if(len>=2){searchCap('手上拿不下了，先放下一樣東西。');beep(220,0.1,0.03);return}INV.cap=2}
   else if(len>=INV.cap){if(o.must&&hasCat){invDel('cat');INV.cap=3;msg='手拿不下了，只好先放下麻糬。'}else{searchCap('手上拿不下了，先放下一樣東西。');beep(220,0.1,0.03);return}}
-  invAdd(o.id);t0-=(o.t||0)*1000;if(o.mis)SR.mis++;if(o.cat)SR.cat=true;
+  invAdd(o.id);sceneSwap();t0-=(o.t||0)*1000;if(o.mis)SR.mis++;if(o.cat)SR.cat=true;
   msg=msg||('拿起'+o.label.split('（')[0]+((o.t||0)>3?'，花了不少時間。':'。'));if(o.cat)faceSet('worried')}
  SR.acts++;if(SR.acts>=3&&!SR.smokeOn){SR.smokeOn=true;faceSet('worried');msg+='　我忽然聞到更濃的焦味，煙開始從門縫滲進來了。'}
  if(SR.smokeOn&&!has&&o.sm){addSmoke(o.sm);doShake()}
- beep(660,0.05,0.03);(function(){var L=n.items,k=0;for(;k<L.length;k++){if(L[k].nav||!(INV.items.indexOf(L[k].id)>=0||SR.done[L[k].id]))break}SR.cur=k<L.length?k:L.length})();searchRender();searchCap(msg)}
+ beep(660,0.05,0.03);(function(){var L=n.items,k=0;for(;k<L.length;k++){if(L[k].nav||!(INV.items.indexOf(L[k].id)>=0||SR.done[L[k].id]))break}SR.cur=k<L.length?k:L.length})();searchRender();if(o.id==='key'&&INV.items.indexOf('phone')<0)msg+='　……等等，手機還放在臥室。';searchCap(msg)}
 function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return;
  var L=KEYMODE?!!HELD.kd:(BT.on&&sideCov('L')),R=KEYMODE?!!HELD.kg:(BT.on&&sideCov('R')),half=h.need/2,ph=h.p<half?1:2;
  if(HELD.ku){h.p+=dtk;L=true;R=true}
@@ -2223,7 +2243,7 @@ function searchHoldTick(dtk){var h=SR.hold;if(!h||mode!=='search'||locked)return
  stage.classList.toggle('sealing',!!pushing&&fxOn);
  sealRing(pushing||h.p>0.05?h.p/h.need:null,'塞門縫中');
  if(pr!==h.pr||tip!==h.tip){h.pr=pr;h.tip=tip;searchCap(tip)}
- if(h.p>=h.need){sealRing(null);stage.classList.remove('sealing');var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];if(o&&o.bath){SR.hold=null;searchHide(o);return}SR.done[h.id]=true;SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);SR.cur=NODES[curId].items.length;searchRender();searchCap('縫隙都堵住了，煙少了很多。');var cid=curId;setTimeout(function(){if(mode==='search'&&curId===cid&&!locked)searchDone(false)},1100)}}   /* 塞完自動往下走，不用再遮一次 */
+ if(h.p>=h.need){sealRing(null);stage.classList.remove('sealing');var o=NODES[curId].items.filter(function(x){return x.id===h.id})[0];if(o&&o.bath){SR.hold=null;searchHide(o);return}SR.done[h.id]=true;sceneSwap();SR.hold=null;SR.acts++;addSmoke(-6);if(o.needs)invDel(o.needs);beep(880,0.08,0.04);SR.cur=NODES[curId].items.length;searchRender();searchCap('縫隙都堵住了，煙少了很多。');var cid=curId;setTimeout(function(){if(mode==='search'&&curId===cid&&!locked)searchDone(false)},1100)}}   /* 塞完自動往下走，不用再遮一次 */
 function searchDone(timeout){if(mode!=='search'||locked)return;sealRing(null);stage.classList.remove('sealing');locked=true;SR.hold=null;var n=NODES[curId],dt=Math.max(0,Math.min(LIMIT,(performance.now()-t0)/1000)),forced=false,o,q;
  if(n.mustKey){
   if(INV.items.indexOf('key')<0){forced=true;if(INV.items.length>=INV.cap)invDel(INV.items[INV.items.length-1]);invAdd('key');addSmoke(25)}
@@ -2265,20 +2285,20 @@ document.addEventListener('keydown',function(){if(mode==='decide'||mode==='searc
 
 /* 防避錯：每局隨機交換選項順序（位置槽不變、正確答案跟著移動），不能靠選第一個避錯 */
 /* 抉擇互動點的短標籤（動作）與補充說明（做了會怎樣）；只說明動作，不透露對錯 */
-var DECLAB=[[/沿著樓梯往下/,'往下逃生','沿著樓梯往下，衝出一樓大門。'],[/起身/,'起身查看','起身，帶著手機出去看看狀況。'],[/群組/,'先看群組','先滑手機，看群組裡大家在說什麼。'],
+var DECLAB=[[/回臥室拿手機/,'回臥室拿手機','門縫塞好了，快去快回。'],[/守在門邊/,'守在門邊等','不回去拿，留在這裡等。'],[/沿著樓梯往下/,'往下逃生','沿著樓梯往下，衝出一樓大門。'],[/起身/,'起身查看','起身，帶著手機出去看看狀況。'],[/群組/,'先看群組','先滑手機，看群組裡大家在說什麼。'],
  [/感受溫度|手背輕觸/,'手背測溫','先用手背碰門把，確認門外有沒有高溫。'],[/^直接開門|直接把門拉開/,'直接開門','不確認溫度，直接把門打開。'],
  [/細縫/,'開一條細縫','只把門拉開一條縫，先看走廊狀況。'],[/整個拉開|^直接拉開/,'整個拉開','把大門一次整個拉開。'],
  [/電梯/,'搭電梯','按電梯，搭電梯下樓。'],[/逃生門/,'走逃生門','推開逃生門，走樓梯往下。'],
  [/往下衝|硬闖/,'往下衝','憋氣穿過濃煙繼續往下跑。'],[/退回/,'退回 5 樓','轉身回到 5 樓家裡，關門塞縫。'],[/頂樓/,'往頂樓跑','往樓上跑，到頂樓去。'],
  [/手機沒帶/,'到陽台呼救','手機不在身上，改到陽台用喊的求救。'],[/119/,'撥打 119','用手機撥 119，說清楚地址和樓層。'],[/先等等/,'先等等看','先不打電話，留在原地觀察。'],
  [/門板測溫/,'隔門測溫','隔著門板用手背測溫，燙就不開門。'],[/拆掉毛巾/,'拆毛巾開門','拆掉門縫的毛巾，開門出去看看。'],
- [/欄杆/,'關上落地窗','關上落地窗，抓著欄杆等雲梯。'],[/拍門/,'拍門求救','在上鎖的門前拍門大喊，等人來開門。']];
-function srchLab(o){var nm=o.label.replace(/（.*?）/g,'');if(o.seal)return '濕毛巾卡蓋住兩孔｜'+nm;if(o.id==='_leave'&&leaveReady())return '門把右轉｜用鑰匙開門';if(o.nav||!ITEMS[o.id])return '遮孔前往｜'+nm;return nm}
+ [/欄杆/,'靠近欄杆','抓穩欄杆，等雲梯靠過來。'],[/拍門/,'拍門求救','在上鎖的門前拍門大喊，等人來開門。']];
+function srchLab(o){var nm=o.label.replace(/（.*?）/g,'');if(o.seal)return '濕毛巾卡蓋住兩孔｜'+nm;if(o.id==='_leave'&&leaveReady())return '門把右轉｜用鑰匙開門';if(o.nav||!ITEMS[o.id])return '遮孔｜'+nm;return '遮孔｜拿'+nm}
 function decLab(o){var L=o.label||'';for(var i=0;i<DECLAB.length;i++)if(DECLAB[i][0].test(L))return [DECLAB[i][1],DECLAB[i][2]];return [o.short||L,L]}
 /* 動作固定（12/23 定案，取代每局隨機）：開門、推門＝門把右轉；手背測溫、按電梯、拍門＝遮孔。
    n2c 兩個都是開門：圖示在門把上的「細縫」＝右轉，在門板上的「整個拉開」＝遮孔。
    兩選一：[右轉, 遮孔]；樓梯間三選一：右轉換選項、遮孔確定 */
-var FIXOPT={n1:[/直接開門/,/感受溫度/],n2c:[/細縫/,/^直接拉開/],n3o:[/逃生門/,/電梯/],n4r:[/退回/,/拍門/],n4s:[/拆掉毛巾/,/測溫/]};
+var FIXOPT={n3p:[/回臥室/,/守在/],n1:[/直接開門/,/感受溫度/],n2c:[/細縫/,/^直接拉開/],n3o:[/逃生門/,/電梯/],n4r:[/退回/,/拍門/],n4s:[/拆掉毛巾/,/測溫/]};
 var FIX4O=[/往下/,/頂樓/,/退回/];
 function fixOpts(n){var id=Object.keys(NODES).filter(function(k){return NODES[k]===n})[0],F=id==='n4o'?(n.opts.length===3?FIX4O:[/往下/,/頂樓/]):FIXOPT[id];if(!F)return false;
  var good=n.opts[n.good],rk=function(o){for(var i=0;i<F.length;i++)if(F[i].test(o.label))return i;return 9};n.opts.sort(function(a,b){return rk(a)-rk(b)});n.good=n.opts.indexOf(good);return true}
@@ -2434,16 +2454,16 @@ function perfectCheck(){var sum=0,cn=0;hist.forEach(function(h){if(h.node.search
 /* 第 6 頁（3 樓樓梯間）：濃煙擋住往下路線，往下嘗試會被濃煙逼退、強制退回 5 樓（雙結局版：不再有自行逃出 E1） */
 function prepP6(){var g=perfectCheck(),n=NODES.n4o;if(!n.all)n.all=n.opts.slice();n.kind='cover3';n.q='要往哪裡逃？';n.opts=n.all.slice();n.opts.forEach(function(x,i){x.at=[[22,38],[78,38],[50,56]][i]});var o=n.opts;lastGate=g;
 function set(i,p){for(var k in p)o[i][k]=p[k]}
-n.img=(smoke>=60?'P6_heavy':smoke>=30?'P6':'P6_light');o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene=g.ok?'好嗆……下面全是煙，根本看不到路，下不去了。':'好嗆……下面全是煙，根本看不到路，下不去了。';n.good=1;
+n.img=(smoke>=60?'P6_heavy':'P6');n.e1=false;o[0].nav='down';o[0].rot=90;o[2].nav='up';o[2].rot=-90;n.scene=g.ok?'好嗆……下面全是煙，根本看不到路，下不去了。':'好嗆……下面全是煙，根本看不到路，下不去了。';n.good=1;
 set(0,{short:'往下',label:'憋氣往下衝，硬闖濃煙',q:'delay',f:0.70,next:'n3t',sm:190,res:'才往下兩階就被嗆得受不了，我退回 5 樓，進家門把門關緊。',why:'遇到濃煙絕對不要憋氣硬闖穿越，穿越濃煙逃生非常危險。往下被濃煙擋住，就立刻退回室內關門避難。'});
 set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q:'good',f:0.95,next:'n3t',res:'不行，立刻退回 5 樓，進門把門關上。',why:'遇到濃煙不要穿越，要立刻退回室內關門避難。這棟樓只有一座樓梯，退回室內塞縫、撥打 119，比硬闖煙霧安全。'});
 if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}
  /* 一路都沒有拖延或選錯：煙還沒追上來，樓梯間只有薄煙，可以直接往下逃出，或往上跑 */
  var e1ok=hist.some(function(h){return h.node===NODES.n0w&&/群組/.test(h.opt.label||'')})&&INV.items.indexOf('phone')<0&&hist.some(function(h){return h.node===NODES.n1&&h.opt.timed&&h.opt.next==='n3o'});
- if(e1ok){n.img='P6_light';n.kind='';n.scene='煙還不多，現在往下應該還來得及。';var dn={short:'往下',label:'沿著樓梯往下，衝出一樓大門',q:'good',f:0.97,next:'E1',nav:'down',rot:90,via:[],to:[440,255],sm:120,at:[46,66],res:'壓低身子，沿著樓梯一路往下——衝出一樓大門了！',why:'煙還不濃時，往下、往外逃是最好的選擇。動作快、不帶多餘東西，才來得及。'};var up=n.all[2];up.at=[66,40];n.opts=(EX&&EX.bb)?[dn]:[dn,up];n.good=0}}
+ if(e1ok){n.e1=true;n.img='P6_light';n.kind='';n.scene='煙還不多，現在往下應該還來得及。';var dn={short:'往下',label:'沿著樓梯往下，衝出一樓大門',q:'good',f:0.97,next:'E1',nav:'down',rot:90,via:[],to:[440,255],sm:120,at:[46,66],res:'壓低身子，沿著樓梯一路往下——衝出一樓大門了！',why:'煙還不濃時，往下、往外逃是最好的選擇。動作快、不帶多餘東西，才來得及。'};var up=n.all[2];up.at=[66,40];n.opts=(EX&&EX.bb)?[dn]:[dn,up];n.good=0}}
 /* 第 8 頁：沒帶手機就沒辦法撥 119 */
 function prepP8(){var n=NODES.n3s,o=n.opts.filter(function(x){return x.shout||/119/.test(x.label)})[0]||n.opts[0];n.good=n.opts.indexOf(o);
- if(INV.items.indexOf('phone')<0){o.label='想撥 119，但手機沒帶在身上';o.q='bad';o.f=0.70;o.res='要打 119……手機呢？還在臥室的床頭櫃上！顧不上那麼多了，得趕快到陽台求救！';o.why='手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。';o.short='撥打119'}
+ if(INV.items.indexOf('phone')<0){o.label='想撥 119，但手機沒帶在身上';o.q='bad';o.f=0.70;o.res='要打 119……手機呢？還在臥室的床頭櫃上！現在沒辦法打電話了，只能守在門邊，先等外面的動靜。';o.why='手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。';o.short='撥打119'}
  else{o.label='拿起手機撥打 119，說清楚地址和樓層';o.q='good';o.f=0.95;o.res='通了！我以最快的語速說出了自己目前在哪一棟和樓層：「5 樓，還有人在裡面！」';o.why='說清楚地址、樓層和你在屋裡的位置，救援人員才找得到你。'}}
 function readMs(t){t=String(t||'').replace(/\s/g,'');return Math.max(1800,t.length*120)}
 /* 臥室避難支線：繼續睡／猶豫太久 → 退回臥室塞縫 → 臥室撥 119 → 房門前 → 臥室窗邊等消防員破門 → E4（臥室版） */
@@ -2466,8 +2486,14 @@ function bedApply(){var k=['n3t','n3s','n4s','n5s'];
  W.hes=Object.assign({},BEDBAK.n5s.hes,{next:'E4',via:[],to:BWIN,res:'我縮在窗邊不知道怎麼辦，房門縫又開始冒煙了。',why:'最後關頭更要立刻決定：靠近窗邊、讓消防員看見你、持續呼救。'})}
 /* 臥室支線場景圖：之後換成專用圖，改這裡即可 */
 var BED_IMG={n3t:'P1_light',n3s:'P1_heavy',n4s:'P1_heavy',n5s:'B7',shout:'B7',end:'B8'};
-function after(o){if(dying)return;var nx=o.next;if(o.sleep){invAdd('phone');invAdd('key');BEDR=true}bedApply();
- if(nx==='n4o')prepP6();if(nx==='n3s')prepP8();
+/* 沒帶手機（12/23 定案）：先問要不要回臥室拿（n3p）；不拿就守在門邊等，直到警報停了 → 隔門測溫（n4s）→ 才到陽台呼救 */
+function waitNoPhone(){var W=8000,w0=performance.now();
+ curId='n3s';mode='result';locked=true;view('stage');stage.classList.remove('zoom');setScene('P7','客廳');chipsEl.innerHTML='';show('<div class="meta">客廳</div>');facePhaseSet('soot');faceSet('sad');
+ sCap.textContent='現在沒辦法打電話了，只能守在門邊，先等外面的動靜……';
+ var b=el('waitBar');if(b)b.remove();b=document.createElement('div');b.id='waitBar';b.innerHTML='<span>等待中……</span><i><u></u></i>';stage.appendChild(b);
+ var iv=setInterval(function(){if(dying||curId!=='n3s'||mode!=='result'){clearInterval(iv);b.remove();return}var p=Math.min(1,(performance.now()-w0)/W);b.querySelector('u').style.width=p*100+'%';if(p>=1){clearInterval(iv);b.remove();node('n4s')}},80)}
+function after(o){if(dying)return;var nx=o.next;if(o.getPhone)invAdd('phone');if(o.waitGate)return waitNoPhone();if(o.sleep){invAdd('phone');BEDR=true}bedApply();
+ if(nx==='n4o')prepP6();if(nx==='n3s'){prepP8();if(INV.items.indexOf('phone')<0)return node('n3p')}
  if(nx==='n5s'&&!BEDR){try{NODES.n5s.scene=(lastGate&&lastGate.ok&&hist.every(function(h){return h.opt.q==='good'}))?'好燙……雲梯快到了，再撐一下就好！':'好燙……雲梯快到了，再撐一下就好！'}catch(e){}}
  if(o.shout&&o.q==='good'&&nx==='n5s')return voiceGate(function(){node('n5s')});
  if(nx==='rescue'||nx==='E4'||nx==='E1'||nx==='E3')ending(nx);else if(NODES[nx]&&NODES[nx].search)nodeSearch(nx);else node(nx)}
@@ -2491,7 +2517,7 @@ function ending(kind){ESC_SEC=Math.round((performance.now()-ALARM_T0)/1000);var 
  var title=T[0],t=T[1],seq=++ENDSEQ;
  /* 結局流程：CG 圖單獨呈現 5 秒 → 畫面變暗 → 敘述文字 → 讀完自動進入總結（不需按鈕） */
  function alive(){return mode==='end'&&seq===ENDSEQ}
- function go2(){document.removeEventListener('pointerdown',endSkip,true);if(!alive())return;var dm=el('enddim');if(dm)dm.remove();var et=el('endtxt');if(et)et.remove();P.style.visibility='';P.classList.remove('ovend');summaryMap()}
+ function go2(){document.removeEventListener('pointerdown',endSkip,true);if(!alive())return;try{gvStop()}catch(e){}var dm=el('enddim');if(dm)dm.remove();var et=el('endtxt');if(et)et.remove();P.style.visibility='';P.classList.remove('ovend');summaryMap()}
  function txt(dim){if(!alive())return;sCap.textContent='';
   if(dim){var dm=el('enddim');if(!dm){dm=document.createElement('div');dm.id='enddim';stage.appendChild(dm)}requestAnimationFrame(function(){requestAnimationFrame(function(){dm.style.opacity=1})})}
   setTimeout(function(){if(!alive())return;var et=el('endtxt');if(!et){et=document.createElement('div');et.id='endtxt';stage.appendChild(et)}et.textContent=t;try{twPlay('endt',[et])}catch(e){}setTimeout(go2,ENDREAD+t.length*110)},dim?1300:0)}
@@ -2582,13 +2608,14 @@ function qrHtml(){try{var q=qrcode(0,'L');q.addData(qrUrl());q.make();return '<i
 var QR_GO=3000,QR_LIM=45,QRTM=null;
 
 /* 紀錄從「半夜醒來」開始算：臥室帶東西（n0s）之前的準備階段不列入 QR 與試算表 */
-function rhist(){return hist.filter(function(h){return h.node!==NODES.n0s})}
+function rhist(){return hist.filter(function(h){return h.node!==NODES.n0s&&!(h.node===NODES.n3p&&h.opt.getPhone)})}
 function nodeKey(n){for(var k in NODES)if(NODES[k]===n)return k;return ''}
-function encodeRec(){var steps=rhist().map(function(h){var k=nodeKey(h.node),n=h.node,base=(k==='n4o'&&n.all)?n.all:n.opts,i=base.indexOf(h.opt),x='';if(i<0&&h.opt)i=base.map(function(o){return o.label}).indexOf(h.opt.label);
-  if(h.hes)i=-2;else if(k==='n3t'){i=0;var lb=h.opt.label||'';if(/躲進浴室/.test(lb))x='h';else{if(/門縫|所有縫隙/.test(lb))x+='d';if(/窗縫|所有縫隙/.test(lb))x+='v';if(/還去拿/.test(lb))x+='m'}}else if(i<0)i=-1;
+function encodeRec(){var steps=rhist().map(function(h){var k=nodeKey(h.node),n=h.node;if(k==='n3p')return 'n3s:0:b:'+Math.round(h.dt*10);   /* 沒手機、守在門邊等 */
+  var base=(k==='n4o'&&n.all)?n.all:(n.base||n.opts),i=base.indexOf(h.opt),x='';if(i<0&&h.opt)i=base.map(function(o){return o.label}).indexOf(h.opt.label);
+  if(h.hes)i=-2;else if(k==='n4o'&&/沿著樓梯往下/.test(h.opt.label))i=0;else if(k==='n4s')i=h.opt.q==='good'?1:0;   /* 紀錄頁的表：0＝拆毛巾開門、1＝測溫 */else if(k==='n3t'){i=0;var lb=h.opt.label||'';if(/躲進浴室/.test(lb))x='h';else{if(/門縫|所有縫隙/.test(lb))x+='d';if(/窗縫|所有縫隙/.test(lb))x+='v';if(/還去拿/.test(lb))x+='m'}}else if(i<0)i=-1;
   var q=({good:'g',delay:'d',bad:'b'})[h.opt.q]||'b';return k+':'+i+':'+q+':'+Math.round(h.dt*10)+(x?':'+x:'')});
- var fv=(typeof lastGate!=='undefined'&&lastGate&&lastGate.ok)?1:0;
- return [END||'E4','f'+fv,Math.floor(Date.now()/60000),ensureSession()].concat(steps).join('~')}
+ var fv=NODES.n4o.e1&&hist.some(function(h){return h.node===NODES.n4o})?1:0;   /* 煙還淺、可以往下的那一局才用「往下逃」的說明 */
+ return [END||'E4','f'+fv+'e'+ESC_SEC,Math.floor(Date.now()/60000),ensureSession()].concat(steps).join('~')}
 function resultUrl(){return qrBase()+'result.html#d='+encodeRec()}
 function qrText(){var st=stats(),d=new Date(),pad=function(x){return(x<10?'0':'')+x};
  var en=({E2:'獲救',E4:'受傷送醫'})[END]||'未能逃出';
@@ -2600,11 +2627,9 @@ function qrSvg(txt,px){var q=qrcode(0,'L');q.addData(txt,'Byte');q.make();var n=
  return'<svg id="qrsvg" xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'" viewBox="0 0 '+px+' '+px+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">'+r+'</g></svg>'}
 function qrPage(){mode='qr';view('none');document.body.setAttribute('data-rp','1');
  var html;try{html=qrSvg(resultUrl(),460)}catch(e){html='<div class="muted" style="width:460px;height:460px;display:flex;align-items:center;justify-content:center">QR code 產生失敗</div>'}
- show('<div class="qrw"><div class="qrbox">'+html+'</div><div class="qrtx"><h2 style="margin:0 0 10px">帶走你的行動紀錄</h2><p style="font-size:24px;line-height:1.6;margin:0 0 14px">請用手機掃描 QR code，<br>看你的火場紀錄，進入防災小學堂。</p>'+(location.protocol==='file:'?'<p style="color:#ff8f7e;font-size:18px;margin:0 0 8px">（目前是本機檔案開啟，手機掃了會打不開；請從 GitHub 網址開啟遊戲）</p>':'')+'<p class="qrwarn">⚠ 有時間限制！<br>請在倒數結束前快點掃描存檔。</p><p style="font-size:22px;line-height:1.6;margin:0 0 12px;color:#cfc6b4">掃描完成後，<b>同時遮住左右兩孔 3 秒</b>，<br>繼續觀看製作人員名單。</p><div id="qrhold" style="height:10px;width:min(420px,100%);border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:0 0 12px"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7e8,#dff2ff)"></i></div><div class="qrcd"><span id="qrn">'+QR_LIM+'</span><small> 秒</small></div><button class="minor-act big" id="qrnext" style="margin-top:10px">工作人員：下一步</button></div></div>');var qn=el('qrnext');if(qn)qn.onclick=function(){qrNext()};
+ show('<div class="qrw"><div class="qrbox">'+html+'</div><div class="qrtx"><h2 style="margin:0 0 10px">帶走你的行動紀錄</h2><p style="font-size:24px;line-height:1.6;margin:0 0 14px">請用手機掃描 QR code，<br>看你的火場紀錄，進入防災小學堂。</p>'+(location.protocol==='file:'?'<p style="color:#ff8f7e;font-size:18px;margin:0 0 8px">（目前是本機檔案開啟，手機掃了會打不開；請從 GitHub 網址開啟遊戲）</p>':'')+'<p class="qrwarn">⚠ 有時間限制！<br>請在倒數結束前快點掃描存檔。</p><p style="font-size:22px;line-height:1.6;margin:0 0 12px;color:#cfc6b4">倒數結束後，自動播放製作人員名單。</p><div class="qrcd"><span id="qrn">'+QR_LIM+'</span><small> 秒</small></div><button class="minor-act big" id="qrnext" style="margin-top:10px">工作人員：下一步</button></div></div>');var qn=el('qrnext');if(qn)qn.onclick=function(){qrNext()};
  var t0=performance.now(),my=QRTM=setInterval(function(){if(mode!=='qr'||QRTM!==my){clearInterval(my);return}var l=Math.max(0,Math.ceil(QR_LIM-(performance.now()-t0)/1000)),e=el('qrn');if(e){e.textContent=l;if(l<=10)e.parentNode.classList.add('hot')}if(l<=0){clearInterval(my);QRTM=null;qrNext()}},250);
- QRW={free:false,t:0};var pl=setInterval(function(){if(mode!=='qr'||QRTM!==my){clearInterval(pl);return}var both=false;try{if(!cfgOpen())both=!!(BT.on&&sideCov('L')&&sideCov('R'))}catch(e){}
-  /* 只有「左右兩孔同時遮住、連續 3 秒」才換頁；先要看到兩孔都沒遮過一次，避免從上一頁延續的遮孔直接觸發 */
-  if(!both)QRW.free=true;if(both&&QRW.free)QRW.t+=100;else QRW.t=0;var b=document.querySelector('#qrhold i');if(b)b.style.width=Math.min(100,QRW.t/30)+'%';if(QRW.t>=3000){clearInterval(pl);qrNext()}},100)}
+}
 var QRW={};
 function qrNext(){if(mode!=='qr')return;QRTM=null;try{audioInit()}catch(e){}exCredits()}
 window.addEventListener('keydown',function(e){if(mode!=='qr')return;if(e.key==='a'||e.key==='A'||e.key==='s'||e.key==='S'||e.key==='d'||e.key==='D'||e.key===' '||e.key==='Enter'){e.preventDefault();qrNext()}},true);
@@ -2763,6 +2788,7 @@ window.addEventListener('keydown',function(e){if(e.repeat||cfgOpen())return;var 
  if((mode==='end'||mode==='endnews')&&(k==='d'||k===' '||(e.key||'')==='Enter')){var gb=document.getElementById('go')||document.querySelector('#panel button.big');if(gb){gb.click();return}}
  if(mode==='explore'&&BBMODE){if(k==='a'||k==='arrowleft')bbMove(-1);else if(k==='s'||k==='arrowright')bbMove(1);else if(k==='d')bbPick(2);else if(k===' '||(e.key||'')==='Enter')bbConfirm();return}
  if(mode==='explore'&&CSMODE){if(k==='a'||k==='arrowleft')csRot(0);else if(k==='s'||k==='arrowright')csRot(1);else if(k==='d'||k===' '||(e.key||'')==='Enter')csConfirm();return}
+ if(triOn()&&!locked){if(k==='a'||k==='s'||k==='arrowleft'||k==='arrowright'||k==='arrowup'||k==='arrowdown'){DSEL=(DSEL+(k==='arrowleft'||k==='arrowup'?2:1))%3;beep(520,0.05,0.025);triShow()}else if(k==='d'||k===' '||(e.key||'')==='Enter')pick(DSEL);return}
  if(mode==='decide'||mode==='explore'){var n=mode==='explore'?EXN:NODES[curId].opts.length;if(k==='a'){PICKSIDE='L';pick(0);PICKSIDE=''}else if(k==='s'){PICKSIDE='R';pick(1);PICKSIDE=''}else if(k==='d'&&n>2)pick(2);return}});
 window.addEventListener('keyup',function(e){var k=kn(e);if(k==='c')BK=false;if(k==='d'||k===' ')HELD.kd=0;if(k==='g')HELD.kg=0;if(k==='u')HELD.ku=0;if(k==='a')HELD.ka=0;if(k==='s')HELD.ks=0});
 el('fxt').setAttribute('aria-checked',fxOn?'true':'false');el('fxt').onclick=function(){fxOn=!fxOn;lsSet('fire_fx',[fxOn]);el('fxt').setAttribute('aria-checked',fxOn?'true':'false')};
@@ -2788,7 +2814,7 @@ window.addEventListener('resize',q);q()})();
    自動測試：右上角「內測」切到開（或網址加 ?test=1）→右下「內測」→「自動測試」選路線後按開始；或網址加 ?auto=路線代號（例：?auto=E2、?auto=all）直接開跑，?autospeed=600 調速度（毫秒／步）。
    自動測試期間不寫入試算表紀錄。 */
 (function(){
-var DEF={bb:1,n0w:'up',n0s:['key'],n1:'touch',n2c:'crack',n3o:'stairs',n4o:'back',n3t:'both',n3s:'call',n4s:'test',n5s:'close'};
+var DEF={n3p:'wait',bb:1,n0w:'up',n0s:['key'],n1:'touch',n2c:'crack',n3o:'stairs',n4o:'back',n3t:'both',n3s:'call',n4s:'test',n5s:'close'};
 function RT(id,name,expect,o){var r={id:id,name:name,expect:expect},k;for(k in DEF)r[k]=DEF[k];for(k in o)r[k]=o[k];return r}
 var ROUTES=[
   RT('E2','E2 先看群組延誤、雲梯救援','E2',{bb:0,n0w:'group',n0s:['phone','key']}),
@@ -2811,7 +2837,7 @@ var ROUTES=[
  RT('E4nocall','E2 不打 119（非關鍵步驟）仍獲救','E2',{bb:0,n0w:'group',n3s:'wait'}),
  RT('E4opendoor','E4 警報停了拆毛巾開門','E4',{bb:0,n0w:'group',n4s:'open'}),
  RT('hes','猶豫：警報不起床＋來不及堵縫','E4',{n0w:'hes',n3t:'hes'})];
-var MAP={n4r:{back:/退回/,bang:/拍門/},n0w:{up:/起身/,group:/群組/,sleep:/繼續睡/},n1:{touch:/確認溫度|感受溫度/,open:/直接把門拉開|直接開門/},n2c:{crack:/細縫/,wide:/整個拉開|直接拉開/},n3o:{stairs:/逃生門/,elev:/電梯/},
+var MAP={n3p:{wait:/守在/,phone:/回臥室/},n4r:{back:/退回/,bang:/拍門/},n0w:{up:/起身/,group:/群組/,sleep:/繼續睡/},n1:{touch:/確認溫度|感受溫度/,open:/直接把門拉開|直接開門/},n2c:{crack:/細縫/,wide:/整個拉開|直接拉開/},n3o:{stairs:/逃生門/,elev:/電梯/},
  n4o:{down:/往下|硬闖/,back:/退回/,up:/頂樓/},n3s:{call:/119/,wait:/先等等/},n4s:{test:/測溫/,open:/拆掉毛巾/},n5s:{close:/關上落地窗|靠近欄杆/,open:/不關窗/}};
 var AUTO={on:false,route:null,queue:[],res:[],step:0,next:0,prog:0,ms:1200,endSeen:false,got:'',err:0,warn:[],skip:{},sig:''};
 function E(id){return document.getElementById(id)}
@@ -5292,8 +5318,8 @@ setInterval(function(){var st=el('stage');if(!st)return;var h=el('opHint');if(!h
 /* 結尾兩頁不在 #stage 裡，另放一個固定在左上角（板子狀態列下方）的提示與遮孔進度 */
 setInterval(function(){var on=(mode==='summap'||mode==='summary')&&HN.m===mode,h=el('hnHint');
  if(!h){h=document.createElement('div');h.id='hnHint';h.style.cssText='position:fixed;left:12px;top:56px;z-index:60;padding:5px 14px;background:rgba(14,10,8,.85);border:1.5px solid #f2c14e;border-radius:12px;color:#f3e6cf;font-size:clamp(14px,1.45vw,19px);font-weight:700;pointer-events:none;white-space:nowrap;display:none';
-  h.innerHTML='<b style="color:#f2c14e">同時遮住左右兩孔 3 秒</b>＝下一頁<span style="display:inline-block;vertical-align:middle;width:90px;height:8px;margin-left:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden"><i id="hnbar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#8fc7e8,#dff2ff)"></i></span>';document.body.appendChild(h)}
- h.style.display=on?'block':'none'},200);
+document.body.appendChild(h)}
+ if(on){var ht=HN.left+' 秒後到下一頁';if(h.textContent!==ht)h.textContent=ht}h.style.display=on?'block':'none'},200);
 function opPill(o){var st=el('stage');if(!st)return;var p=el('opPill');if(!p){p=document.createElement('div');p.id='opPill';p.innerHTML='<span class="op-h" data-s="L">●</span><span class="op-h" data-s="R">●</span><span class="op-t"></span><span class="op-b"><i></i></span>';st.appendChild(p)}
  var pct=Math.max(0,Math.min(1,o.pct||0)),done=pct>=1;p.querySelector('.op-t').textContent=o.wait?'先把手從感光孔移開':(done?'完成！':(o.name||'保持不動'));p.querySelector('.op-b i').style.width=Math.round(pct*100)+'%';
  p.querySelector('[data-s="L"]').classList.toggle('on',!o.wait&&!!o.L);p.querySelector('[data-s="R"]').classList.toggle('on',!o.wait&&!!o.R);p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},350)}
@@ -5325,15 +5351,16 @@ function lcRender(ind,o){holdRender(ind,{wait:o.wait,name:o.name?(o.name+'・保
 <style>
 /* ===== 擺攤外框模式：畫面填滿紙板開口（12/23）=====
    板子狀態與選單預設隱藏（L 鍵切換）；K 鍵對框微調（方向鍵移動、＋－縮放），存在這台電腦 */
-/* 預設值依 12/23 紙板實拍：右側約 2.6% 會被遮住，所以縮到 95%、往左 1.3% */
-:root{--fz:.86;--fx:-1.3vw;--fy:0vw}
+/* 12/23 22:05 紙板實拍量出來的開口：左緣 1.7%、右緣 96.4%（寬 94.7vw），上下是整個螢幕高。
+   畫面直接填滿開口；場景圖維持原比例，左右各裁掉一點，不拉伸 */
+:root{--fz:1;--fx:-.95vw;--fy:0vw}
 body:not(.ui) #boardMenu,body:not(.ui) #boardMenuR{display:none!important}
 body:not(.ui)[data-view=stage]{background:#000}
-body:not(.ui) #app{padding:5vh 8.5vw 5vh 6vw}
-#hnHint{left:6vw!important;top:4.2vh!important}
+body:not(.ui) #app{padding:3vh 6.5vw 3vh 4.5vw}
+#hnHint{left:49vw!important;transform:translateX(-50%);top:auto!important;bottom:2.4vh!important}
 #app{padding-bottom:14px}
 body:not(.ui)[data-view=stage] #app{padding:0}
-body:not(.ui)[data-view=stage] #stage{width:calc(min(100vw,100dvh*16/9)*var(--fz))!important;max-width:none!important;max-height:none!important;left:var(--fx);top:var(--fy);border:0}
+body:not(.ui)[data-view=stage] #stage{width:calc(94.7vw*var(--fz))!important;height:calc(100dvh*var(--fz))!important;aspect-ratio:auto!important;max-width:none!important;max-height:none!important;left:var(--fx);top:var(--fy);border:0}
 /* 標題畫面沒有熱點，直接鋪滿整個螢幕 */
 body[data-view=stage] #csel.ti{position:fixed;inset:0}
 #csel.ti>*:not(.fx){translate:var(--fx) var(--fy)}
@@ -5342,9 +5369,12 @@ body[data-view=stage] #csel.ti{position:fixed;inset:0}
 #amb img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.5)}
 #fitBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;padding:16px 26px;border-radius:12px;border:2px solid #f2c14e;background:rgba(14,10,8,.94);color:#f3e6cf;font-size:20px;line-height:1.7;text-align:center;pointer-events:none}
 /* 三選一：目前選到的亮起來，其他淡一點 */
-#chips.tri .chip{opacity:.62}#chips.tri .chip.tsel{opacity:1}
+#chips.tri .chip.tsel .dl::before{content:'遮孔｜'}#chips.tri .chip{opacity:.62}#chips.tri .chip.tsel{opacity:1}
 #chips.dec.tri .chip.tsel .dl{background:#0d5f9e!important;border:2px solid #dff4ff!important;color:#fff!important;font-size:25px!important;box-shadow:0 0 22px rgba(120,205,255,.95)!important}
 /* 麥克風提示卡 */
+#vt{height:82%!important}   /* 片尾框變窄高：縮小一點，揮手才不會被切掉 */
+#waitBar{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:30;padding:12px 28px;border-radius:18px;background:rgba(14,10,8,.88);border:2px solid #f2c14e;color:#f3e6cf;font-size:24px;font-weight:700;text-align:center}
+#waitBar i{display:block;width:260px;height:10px;margin-top:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}#waitBar u{display:block;height:100%;width:0;background:#f2c14e}
 #micCue{position:absolute;left:50%;top:9%;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:30px;padding:18px 40px 18px 34px;border-radius:26px;background:rgba(8,18,30,.93);border:3px solid #6cc6ff;box-shadow:0 0 34px rgba(87,183,255,.55);color:#fff;pointer-events:none;white-space:nowrap}
 #micCue .mc-i{position:relative;width:96px;height:96px;border-radius:50%;background:#1b7fd0;display:grid;place-items:center;flex:none}#micCue svg{width:56px;height:56px;position:relative}
 #micCue .mc-r{position:absolute;inset:0;border-radius:50%;border:5px solid #8fd6ff;transform:scale(calc(1 + var(--lv,0)*.55));opacity:.85;transition:transform .08s;animation:mcP 1.3s ease-in-out infinite}
@@ -5356,11 +5386,18 @@ body[data-view=stage] #csel.ti{position:fixed;inset:0}
 body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
 </style>
 <script>
+/* 熱點座標是「場景圖的百分比」：舞台不是 16:9 時，讓熱點層和場景圖一樣大（左右超出的部分被裁掉），圖示才會貼在物件上；太靠邊的往內收 */
+(function(){var c=document.getElementById('chips'),st=document.getElementById('stage');function f(){var W=st.clientWidth,H=st.clientHeight;if(!W||!H)return;var w=Math.max(W,H*16/9),h=Math.max(H,W*9/16),l=(W-w)/2,t=(H-h)/2;
+  c.style.inset='auto';c.style.left=l+'px';c.style.top=t+'px';c.style.width=w+'px';c.style.height=h+'px';
+  c.querySelectorAll('.chip').forEach(function(e){var p=e.dataset.px;if(p==null){p=parseFloat(e.style.left);if(isNaN(p))return;e.dataset.px=p}
+    var x=l+p/100*w,m=W*.085,y=Math.max(m,Math.min(W-m,x)),v=((y-l)/w*100).toFixed(2)+'%';if(e.style.left!==v)e.style.left=v;
+    var d=e.querySelector('.dl');if(d&&d.offsetWidth){var sc=d.getBoundingClientRect().width/d.offsetWidth||1,half=d.offsetWidth*sc/2+8,cx=y,sh=Math.max(half-cx,0)-Math.max(cx+half-W,0);d.style.marginLeft=sh/sc+'px'}})}
+ f();setInterval(f,120);new MutationObserver(f).observe(c,{childList:true});window.addEventListener('resize',f)})();
 (function(){var A=document.createElement('div');A.id='amb';A.innerHTML='<img alt="">';document.body.insertBefore(A,document.body.firstChild);var ai=A.firstChild,cur='';
  setInterval(function(){var v=document.body.getAttribute('data-view')==='stage',u=v&&mode!=='credits'&&!TITLE_ON&&getComputedStyle(sImg).display!=='none'&&sImg.getAttribute('src')||'';
   if(v&&!u&&mode!=='credits'&&!TITLE_ON&&getComputedStyle(sVid).display!=='none')u=cur;   /* 播轉場影片時沿用上一張 */
   if(u&&u!==cur){cur=u;ai.src=u}A.style.display=u?'block':'none'},200);
- var F={z:.86,x:-1.3,y:0};try{var o=JSON.parse(localStorage.getItem('fire_fit3')||'null');if(o&&o.z)F=o}catch(e){}
+ var F={z:1,x:-.95,y:0};try{var o=JSON.parse(localStorage.getItem('fire_fit4')||'null');if(o&&o.z)F=o}catch(e){}
  var R=document.documentElement.style,box=null;
  function ap(){R.setProperty('--fz',F.z);R.setProperty('--fx',F.x+'vw');R.setProperty('--fy',F.y+'vw');try{window.dispatchEvent(new Event('resize'))}catch(e){}}
  function tip(){if(box)box.innerHTML='<b style="color:#f2c14e">對框調整</b><br>方向鍵移動　＋／－ 縮放　0 還原<br>大小 '+Math.round(F.z*100)+'%　左右 '+F.x+'　上下 '+F.y+'<br>按 K 完成並儲存'}
@@ -5368,13 +5405,13 @@ body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
  window.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyL'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();document.body.classList.toggle('ui');ap();return}
   if(e.code==='KeyK'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();
-   if(box){box.remove();box=null;document.body.classList.remove('fit');try{localStorage.setItem('fire_fit3',JSON.stringify(F))}catch(x){}}
+   if(box){box.remove();box=null;document.body.classList.remove('fit');try{localStorage.setItem('fire_fit4',JSON.stringify(F))}catch(x){}}
    else{box=document.createElement('div');box.id='fitBox';document.body.appendChild(box);document.body.classList.add('fit');tip()}return}
   if(!box)return;var c=e.code,k=e.key,hit=true;
   if(c==='ArrowLeft')F.x=+(F.x-.2).toFixed(1);else if(c==='ArrowRight')F.x=+(F.x+.2).toFixed(1);else if(c==='ArrowUp')F.y=+(F.y-.2).toFixed(1);else if(c==='ArrowDown')F.y=+(F.y+.2).toFixed(1);
   else if(c==='Equal'||c==='NumpadAdd'||k==='+')F.z=Math.min(1.1,+(F.z+.01).toFixed(2));
   else if(c==='Minus'||c==='NumpadSubtract'||k==='-')F.z=Math.max(.6,+(F.z-.01).toFixed(2));
-  else if(c==='Digit0'||c==='Numpad0')F={z:.86,x:-1.3,y:0};else hit=false;
+  else if(c==='Digit0'||c==='Numpad0')F={z:1,x:-.95,y:0};else hit=false;
   e.preventDefault();e.stopImmediatePropagation();if(hit){ap();tip()}},true)})();
 </script>
 <style>
@@ -5387,7 +5424,7 @@ body.turnCue #bbd .pp g,body.turnCue #bbd .pp .fr,body.turnCue #bbd .mk{visibili
 body.turnCue #chips .chip{opacity:0!important}
 </style>
 <script>
-(function(){var LATE=8000,d=document.createElement('div'),ns='',key='',t0=0,last='',cur=0;d.id='turnCue';
+(function(){var LATE=900,d=document.createElement('div'),ns='',key='',t0=0,last='',cur=0;d.id='turnCue';
  function pt(a,r){a=a*Math.PI/180;return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1)}
  d.innerHTML='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="rgba(8,20,34,.55)" stroke="rgba(190,232,255,.85)" stroke-width="3"/>'
   +'<path d="M'+pt(0,78)+' A78 78 0 0 1 '+pt(62,78)+'" fill="none" stroke="rgba(160,220,255,.35)" stroke-width="11" stroke-linecap="round"/>'
@@ -5406,12 +5443,12 @@ body.turnCue #chips .chip{opacity:0!important}
   if(key!==s.k){key=s.k;lv.innerHTML=LV[s.k];t0=now;last='';cur=0}
   d.style.display='block';d.style.left=(s.r.left+s.r.width/2)+'px';d.style.top=(s.r.top+s.r.height/2)+'px';
   var tx=(el('scap')||{}).textContent||'',on=FLIP.on&&FLIP.g0,a=on?Math.max(0,FLIP.ang||0):0,hand=a>=3;
-  if(tx!==last||hand){last=tx;t0=now}          /* 換台詞、或玩家正在轉，就重新計時 */
+  
   var p;if(hand)p=Math.min(1,a/FLIP_TH);else{var u=(now%2200)/2200;p=u<.45?.62*(1-Math.pow(1-u/.45,3)):u<.6?.62:u<.85?.62*(1-(u-.6)/.25):0}
   cur+=(p-cur)*(hand?.35:.5);var g=Math.max(1,cur*62);
   lv.setAttribute('transform','rotate('+(cur*62).toFixed(1)+' 100 100)');go.setAttribute('d','M'+pt(0,78)+' A78 78 0 0 1 '+pt(g,78));go.setAttribute('stroke',cur>.95?'#eaf7ff':'#6cc6ff');
   hd.setAttribute('transform','translate('+pt(66,78)+') rotate(66)');
-  d.classList.toggle('late',now-t0>LATE+tx.length*70)}   /* 台詞逐字跑完後再等 8 秒 */
+  d.classList.toggle('late',now-t0>LATE)}   /* 12/23 晚：一開始就顯示「右轉門把」 */
  frame()})();
 </script>
 </body>
