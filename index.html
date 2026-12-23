@@ -1409,6 +1409,13 @@ function PRoom(p){var k=Math.round(p[0])+','+Math.round(p[1]);if(PIN[k])return P
 function PM(p){if(!p)return p;var q=PRoom(p);return[q[0],q[1]]}
 function PRoute(a,b){if(a===b)return[];var nb={};Object.keys(PDOOR).forEach(function(k){var s=k.split('|');(nb[s[0]]=nb[s[0]]||[]).push(s[1]);(nb[s[1]]=nb[s[1]]||[]).push(s[0])});var prev={},q=[a];prev[a]=a;while(q.length){var c=q.shift();if(c===b)break;(nb[c]||[]).forEach(function(n){if(!(n in prev)){prev[n]=c;q.push(n)}})}if(!(b in prev))return[];var rooms=[b];while(rooms[0]!==a)rooms.unshift(prev[rooms[0]]);var out=[];for(var i=1;i<rooms.length;i++){var d=PDOOR[rooms[i-1]+'|'+rooms[i]]||PDOOR[rooms[i]+'|'+rooms[i-1]];if(d)out.push(d)}return out}
 function PMs(a){var out=[],last=null;(a||[]).forEach(function(p){var q=PRoom(p);if(last)PRoute(last[2],q[2]).forEach(function(d){out.push(d)});var pt=[q[0],q[1]],o=out[out.length-1];if(!o||Math.abs(o[0]-pt[0])>0.5||Math.abs(o[1]-pt[1])>0.5)out.push(pt);last=q});return out.length>1?out:(out.length?[out[0],out[0]]:out)}
+/* 同一地點有好幾步時，把數字圓圈推開排好，不互相蓋住；線連回真正的位置（index.html 與 result.html 同一份） */
+function spreadNo(P,x0,y0,x1,y1){var D=24,Q=P.map(function(p,i){var a=i*2.4;return p?[p[0]+Math.cos(a)*.6,p[1]+Math.sin(a)*.6]:null}),t,i,j,dx,dy,d,k;
+ for(t=0;t<400;t++){for(i=0;i<Q.length;i++)for(j=i+1;j<Q.length;j++){if(!Q[i]||!Q[j])continue;dx=Q[j][0]-Q[i][0];dy=Q[j][1]-Q[i][1];d=Math.sqrt(dx*dx+dy*dy)||.01;if(d<D){k=(D-d)/2/d;Q[i][0]-=dx*k;Q[i][1]-=dy*k;Q[j][0]+=dx*k;Q[j][1]+=dy*k}}
+  for(i=0;i<Q.length;i++)if(Q[i]){if(t<300){Q[i][0]+=(P[i][0]-Q[i][0])*.03;Q[i][1]+=(P[i][1]-Q[i][1])*.03}Q[i][0]=Math.max(x0,Math.min(x1,Q[i][0]));Q[i][1]=Math.max(y0,Math.min(y1,Q[i][1]))}}return Q}
+function drawNos(g,P,n,x0,y0,x1,y1,font){var Q=spreadNo(P,x0,y0,x1,y1),i;
+ for(i=0;i<n;i++)if(Q[i]&&Math.hypot(Q[i][0]-P[i][0],Q[i][1]-P[i][1])>9){g.beginPath();g.moveTo(P[i][0],P[i][1]);g.lineTo(Q[i][0],Q[i][1]);g.strokeStyle='rgba(255,226,190,.75)';g.lineWidth=1.2;g.stroke();g.beginPath();g.arc(P[i][0],P[i][1],2.6,0,6.2832);g.fillStyle='#ffe2be';g.fill()}
+ for(i=0;i<n;i++)if(Q[i]){g.beginPath();g.arc(Q[i][0],Q[i][1],10.5,0,6.2832);g.fillStyle='#e0584a';g.fill();g.strokeStyle='#14100c';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.font=font;g.textAlign='center';g.fillText(String(i+1),Q[i][0],Q[i][1]+5)}g.textAlign='left'}
 function drawPlan(){
  g.clearRect(0,0,480,300);g.fillStyle='#14100c';g.fillRect(0,0,480,300);
  if(PLAN_IMG.complete&&PLAN_IMG.naturalWidth)g.drawImage(PLAN_IMG,0,15,480,270);
@@ -1426,8 +1433,8 @@ function drawPlan(){
  if(mode==='summap'&&SM){var e0=performance.now()-SM.t0,nn=hist.length,ix=e0<0?0:Math.min(nn,Math.floor(e0/SM.per)),fr0=(e0<0||ix>=nn)?(ix>=nn?1:0):Math.min(1,(e0-ix*SM.per)/SM.per),ez=fr0<.5?2*fr0*fr0:1-Math.pow(-2*fr0+2,2)/2,k2;
   for(k2=0;k2<ix;k2++)line(hist[k2].path,'rgba(224,88,74,.8)',[],2.5);
   if(ix<nn){var pp=partialPts(PMs(hist[ix].path),ez);if(pp.length>1){g.beginPath();g.moveTo(pp[0][0],pp[0][1]);for(var q=1;q<pp.length;q++)g.lineTo(pp[q][0],pp[q][1]);g.strokeStyle='rgba(224,88,74,.8)';g.lineWidth=2.5;g.stroke()}var lp=pp[pp.length-1];g.beginPath();g.arc(lp[0],lp[1],8,0,6.2832);g.fillStyle='#e0584a';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
-  for(k2=0;k2<ix;k2++){var pm=PM(hist[k2].path[hist[k2].path.length-1]);g.beginPath();g.arc(pm[0],pm[1],11,0,6.2832);g.fillStyle='#e0584a';g.fill();g.fillStyle='#fff';g.font="700 16px 'Noto Sans TC',sans-serif";g.textAlign='center';g.fillText(String(k2+1),pm[0],pm[1]+4.5)}g.textAlign='left';
-  if(ix!==SM.lastI){SM.lastI=ix;var cp=el('smcap');if(cp)cp.textContent=ix<nn?('第 '+(ix+1)+' 步　'+hist[ix].node.title):'紅線是你走過的路，圓圈裡的數字是每一步最後到達的位置。下一頁會列出每一步的選擇和結果。'}}
+  drawNos(g,hist.map(function(h){return PM(h.path[h.path.length-1])}),ix,13,28,467,272,"700 15px 'Noto Serif TC',sans-serif");
+  if(ix!==SM.lastI){SM.lastI=ix;var cp=el('smcap');if(cp)cp.textContent=ix<nn?('第 '+(ix+1)+' 步　'+hist[ix].node.title):'紅線是你走過的路，圓圈裡的數字是第幾步；同一個地點有好幾步時，數字會排在旁邊。下一頁會列出每一步的選擇和結果。'}}
  if(mode!=='summary'&&mode!=='summap'){if(ghostOn&&ghostPos)dot(ghostPos,'#7fb8a4');dot(dotPos,'#e0584a')}}
 var SM=null,SMSEQ=0,SMBUSY=false;
 function partialPts(pts,f){var L=[0],i;for(i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));var d=f*L[L.length-1],r=[pts[0]];for(i=1;i<pts.length;i++){if(d>=L[i])r.push(pts[i]);else{var u=(d-L[i-1])/((L[i]-L[i-1])||1);r.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*u,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*u]);break}}return r}
@@ -1982,7 +1989,7 @@ function invRender(){var b=el('inv');if(!b){b=document.createElement('div');b.id
  b.innerHTML=h+'</div>';b.style.display='block';INV.pop=''}
 function invAdd(id){if(INV.items.indexOf(id)<0)INV.items.push(id);INV.pop=id;invRender();try{fxPlay('pop',(ITEMS[id]||{}).emoji||'✦')}catch(e){}}
 function invDel(id){var k=INV.items.indexOf(id);if(k>=0)INV.items.splice(k,1);invRender()}
-function exInit(){GV.used={};SESSION_ID='';EX={bb:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
+function exInit(){WATER=false;GV.used={};SESSION_ID='';EX={bb:false,rest:null,log:[],d:{},seen:0,noteT:0,note:[]};INV.items=[];INV.cap=3;INV.show=false}
 function exCount(){return EX?(EX.bb?1:0):0}
 function exDone(){return exCount()===2}
 var TITLE_ON=false;
@@ -2086,8 +2093,8 @@ function exDaily(i,pre,rep){var st=DAILY[CH.kind],pf='';rep=rep||0;
  var hk=(rp.need==='cover'&&rp.side)?('cover'+rp.side):rp.need;
  EXHEAD=rp.need?('操作練習　｜　'+HOWTO[hk]+'　（'+(rep+1)+'／'+n+'）'):'';
  exRender('e_room','房間',(pre||'')+pf+s0.q,[
-  {label:rp.t,short:rp.t,need:rp.need,side:rp.side||'',how:HOWTO[hk],key:rp.side?(rp.side==='L'?'遮左孔':'遮右孔'):undefined,go:function(){sfx('shower',0.7,3000);beep(660,0.06,0.03);try{fxPlay('steam')}catch(e){}if(rep+1<n)exDaily(i,'第 '+(rep+1)+' 次完成。',rep+1);else{EX.d[s0.id]=true;EXHEAD='';locked=true;chipsEl.innerHTML='';sCap.textContent=s0.r;setTimeout(function(){locked=false;exDaily(i+1,s0.r)},3600)}}}])}
-function exGoodnight(){INV.show=INV.show;EXHEAD='操作練習　｜　對著筆電麥克風，大聲說「我愛你媽媽～」';micInit();facePhaseSet('pajama');faceSet('normal');
+  {label:rp.t,short:rp.t,need:rp.need,side:rp.side||'',how:HOWTO[hk],key:rp.side?(rp.side==='L'?'遮左孔':'遮右孔'):undefined,go:function(){WATER=true;sceneSwap();sfx('shower',0.7,3000);beep(660,0.06,0.03);try{fxPlay('steam')}catch(e){}if(rep+1<n)exDaily(i,'第 '+(rep+1)+' 次完成。',rep+1);else{EX.d[s0.id]=true;EXHEAD='';locked=true;chipsEl.innerHTML='';sCap.textContent=s0.r;setTimeout(function(){locked=false;exDaily(i+1,s0.r)},3600)}}}])}
+function exGoodnight(){WATER=false;INV.show=INV.show;EXHEAD='操作練習　｜　對著筆電麥克風，大聲說「我愛你媽媽～」';micInit();facePhaseSet('pajama');faceSet('normal');
  exRender('e_msg','睡前訊息','洗好澡，突然有點想家。錄一段語音給媽媽好了：「我愛你媽媽～」',[{label:'錄語音：我愛你媽媽～',short:'錄語音給媽媽',go:function(){}}]);
  mode='body';chipsEl.innerHTML='';
  sCap.textContent='洗好澡，突然有點想家。錄一段語音給媽媽好了。';
@@ -2115,9 +2122,10 @@ function exStage3(){EXHEAD='';
  NODES.n0s.scene='鑰匙都固定放在玄關櫃上，得快點走。';
  facePhaseReset('pajama');faceSet('surprised');startAlarm()}
 var curScene='';
-var SCENE_IMG={e0:'img/e0.jpg',e1:'img/e1.jpg',e_elev:'img/e_elev.jpg',e2:'img/e2.jpg',e_msg:'img/e_msg.jpg',P1:'img/P1.jpg',P1b:'img/P1b.jpg',P1b_lit:'img/P1b_lit.jpg',P2:'img/P2.jpg',P2k:'img/P2k.jpg',P2b:'img/P2b.jpg',P3:'img/P3.jpg',P4:'img/P4.jpg',P5:'img/P5.jpg',P6:'img/P6.jpg',P6_light:'img/P6_light.jpg',P6_heavy:'img/P6_heavy.jpg',P7:'img/P7.jpg',P7a:'img/P7a.jpg',P8:'img/P8.jpg',P9:'img/P9.jpg',P9b:'img/P9b.jpg',P10:'img/P10.jpg',B1:'img/B1.jpg',B2:'img/B2.jpg',B3:'img/B3.jpg',B4:'img/B4.jpg',B5:'img/B5.jpg',B5b:'img/B5b.jpg',B9:'img/B9.jpg',B10:'img/B10.jpg',B11:'img/B11.jpg',B6:'img/B6.jpg',e_room:'img/e_room.jpg',end_E1:'img/end_E1.jpg',end_E3:'img/end_E3.jpg',end_E2:'img/end_E2.jpg',end_E4:'img/end_E4.jpg',P1_light:'img/P1_light.jpg',P1_heavy:'img/P1_heavy.jpg',B7:'img/B7.jpg',B8:'img/B8.jpg'};
+var SCENE_IMG={e0:'img/e0.jpg',e1:'img/e1.jpg',e_elev:'img/e_elev.jpg',e2:'img/e2.jpg',e_msg:'img/e_msg.jpg',P1:'img/P1.jpg',P1b:'img/P1b.jpg',P1b_lit:'img/P1b_lit.jpg',P2:'img/P2.jpg',P2k:'img/P2k.jpg',P2b:'img/P2b.jpg',P3:'img/P3.jpg',P4:'img/P4.jpg',P5:'img/P5.jpg',P6:'img/P6.jpg',P6_light:'img/P6_light.jpg',P6_heavy:'img/P6_heavy.jpg',P7:'img/P7.jpg',P7a:'img/P7a.jpg',P8:'img/P8.jpg',P9:'img/P9.jpg',P9b:'img/P9b.jpg',P10:'img/P10.jpg',B1:'img/B1.jpg',B2:'img/B2.jpg',B3:'img/B3.jpg',B4:'img/B4.jpg',B5:'img/B5.jpg',B5b:'img/B5b.jpg',B9:'img/B9.jpg',B10:'img/B10.jpg',B11:'img/B11.jpg',B6:'img/B6.jpg',e_room:'img/e_room.jpg',e_room_on:'img/e_room_on.jpg',end_E1:'img/end_E1.jpg',end_E3:'img/end_E3.jpg',end_E2:'img/end_E2.jpg',end_E4:'img/end_E4.jpg',P1_light:'img/P1_light.jpg',P1_heavy:'img/P1_heavy.jpg',B7:'img/B7.jpg',B8:'img/B8.jpg'};
 /* 同一場景依進度換圖：鑰匙拿走後小碗是空的（P2k）；門縫塞好之前先顯示沒有毛巾的門（P7a） */
-function sceneVar(id){if(id==='P2'&&INV.items.indexOf('key')>=0)return 'P2k';if(id==='P7'&&curId==='n3t'&&!SR.done.seal_all)return 'P7a';return id}
+var WATER=false;   /* 右轉水龍頭後換成出水的浴室 */
+function sceneVar(id){if(id==='e_room'&&WATER)return 'e_room_on';if(id==='P2'&&INV.items.indexOf('key')>=0)return 'P2k';if(id==='P7'&&curId==='n3t'&&!SR.done.seal_all)return 'P7a';return id}
 function sceneSwap(){var f=SCENE_IMG[sceneVar(curScene)];if(f&&sImg.style.display!=='none')sImg.src=AS(f)}
 function setScene(id,title){var dt0=el('dlgTip');if(dt0)dt0.classList.remove('on');curScene=id;var dm0=el('enddim');if(dm0)dm0.remove();var et0=el('endtxt');if(et0)et0.remove();
  try{sVid.onended=null;sVid.onloadeddata=null;sVid.onerror=null;sVid.pause();sVid.style.display='none';sVid.loop=false;sVid.muted=true;
