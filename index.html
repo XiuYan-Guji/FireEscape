@@ -1567,7 +1567,7 @@ var CREDITS=[
  ['互動裝置',['Web:Bit 旋轉板・光感測板','筆電麥克風']],
  ['字體',['思源宋體 Noto Serif TC（SIL OFL）','WD-XL Lubrifont TC（SIL OFL）']],
  ['火場逃生知識參考',['消防署宣導資料（引自媒體與政府文宣）','聯合新聞網：火場逃生避難流程','健康醫療網：消防署逃生避難原則','TVBS：火災逃生判斷']],
- ['課程',['教學軟體設計']]];
+ ['課程',['1151 教學軟體設計與評鑑']]];
 /* ===== 片尾 Vtuber（林筱安）整頭連動版 =====
    1) 每格先在 2D 畫布合成：底圖＋眼睛／嘴巴貼片＋腮紅（揮手時底圖換成 body2.png，手臂 arm.png 另外疊在最上層）
    2) 再貼到網格上變形：下巴以上整顆頭是剛體（只旋轉＋平移，五官完全不拉伸），彎曲只發生在脖子和長髮；整張圖沒有切開，所以不會露縫
@@ -1711,8 +1711,7 @@ function exCredits(){try{gvStop()}catch(e){}csClear();bgmStop();endStop();alarmO
   var h='<div id="crl"><p class="crt">火場逃生</p>';
   CREW.forEach(function(p){h+='<div class="crw"><p class="crm">'+p[0]+'<small>'+p[1]+'</small></p>'+p[2].map(function(r){return '<p class="crr">'+r+'</p>'}).join('')+(p[3]?'<p class="crx">'+p[3]+'</p>':'')+'</div>'});
   CREDITS.forEach(function(g){h+='<p class="crh">'+g[0]+'</p>';g[1].forEach(function(n){h+='<p class="crn">'+n+'</p>'})});
-  h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crg">各位同學，晚安</div><div id="crc"></div></div><div id="crv"></div><div id="crk">門把右轉＝加速　遮任一邊感光孔＝回到主畫面</div>';
-  h=h.replace('門把右轉＝加速　遮任一邊感光孔＝回到主畫面','門把右轉＝加速<br>遮任一邊感光孔＝回到主畫面');
+  h+='<div id="crp"></div><p class="crs">本遊戲情節為虛構<br>真實火場請以消防人員的指示為準</p></div><div id="crf">謝謝你的遊玩<div id="crg">各位同學，晚安</div><div id="crc"></div></div><div id="crv"></div><div id="crk">遮任一邊感光孔＝回到主畫面</div>';
   h='<div id="cra"><div class="cro"></div><div class="cro"></div><div id="crpa"><img class="crbg" src="'+AS('img/vt/bg.jpg')+'" alt="">'+VT_HTML()+'</div></div>'+h;
   d.innerHTML=h;stage.appendChild(d);
   (function(){var L=d.querySelectorAll('.cro'),k=0,cur=0,vidOK=false,v=el('crvid');
@@ -1725,9 +1724,9 @@ function exCredits(){try{gvStop()}catch(e){}csClear();bgmStop();endStop();alarmO
     if(vidOK&&CRED&&CRED.pos&&CRED.pos()>0.72){if(!v.classList.contains('on')){v.classList.add('on');L[0].classList.remove('on');L[1].classList.remove('on');try{v.play()}catch(e){}}return}
     k=(k+1)%CRART.length;var nx=1-cur;put(L[nx],CRART[k]);L[nx].classList.add('on');L[cur].classList.remove('on');cur=nx},6500)})();
   var noAudio=false,hd=audFile(['Sunrise Rescue-lacuna_無傷','end_safe','end_E2'],0.8,false,function(){noAudio=true});
-  var tl=performance.now(),pos=0,fin=false,raf=0,T=70,nShots=0,KS=1.5,fdone=false,t0=performance.now(),tlast=0;
+  var tl=performance.now(),pos=0,fin=false,raf=0,T=70,nShots=0,KS=0.5,fdone=false,t0=performance.now(),tlast=0;
   CRED={pos:function(){return pos},skip:function(){fin=true;fdone=true;cancelAnimationFrame(raf);if(hd)hd.pause();var c=el('credits');if(c)c.remove();CRED=null;exTitle()},
-        step:function(k){KS=KS>=4?1.5:Math.min(4,KS*1.5);var v=el('crv');if(v){v.style.opacity=.8;v.textContent='▶▶ '+(Math.round(KS*10)/10)+' 倍速';clearTimeout(CRVT);CRVT=setTimeout(function(){var v2=el('crv');if(v2)v2.textContent=''},1500)}}};
+        step:function(){}};   /* 片尾固定 0.5 倍速，不能加速 */
   el('crk').onclick=function(){CRED&&CRED.skip()};
   var CSPD=3.0,armedBack=false,backT=0,fR=true;
   function speed(){return CSPD*KS}
@@ -2286,7 +2285,7 @@ function endBrk(t){function sp(q){if(q.length<=26)return q;var b=-1;for(var i=0;
 function searchCap(extra){sCap.textContent=extra||''}
 function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
 function searchRender(){firstHint();if(chipsEl)chipsEl.classList.remove('dec');var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'拿起鑰匙準備開門':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],tc=o.id==='_leave'&&i===SR.cur&&leaveReady(),pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(tc?' tcR':'')+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+((o.nav||o.hide||o.bath)?' navc':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span>'+(i===SR.cur?'<span class="dl sdl">'+srchLab(o)+'</span>':'')+'</div>';
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],tc=o.id==='_leave'&&i===SR.cur&&leaveReady(),pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(tc?' tcR':'')+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span>'+(i===SR.cur?'<span class="dl sdl">'+srchLab(o)+'</span>':'')+'</div>';
   h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
  var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;searchAct()},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}

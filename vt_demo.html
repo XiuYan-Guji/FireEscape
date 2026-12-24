@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>林筱安 Vtuber 動作展示</title><link rel="stylesheet" href="fonts/fonts.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1c1714;font-family:'Noto Sans TC',sans-serif;color:#f4ece0}
+#w{height:100%;display:flex;gap:14px;padding:14px}
+#st{position:relative;height:100%;aspect-ratio:535/602;border-radius:12px;overflow:hidden;background:#000;flex:none}
+#st .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vt{position:absolute;left:50%;bottom:-2%;height:82%;aspect-ratio:560/611;translate:-50% 0;transform-origin:50% 100%;filter:drop-shadow(0 0 16px rgba(0,0,0,.7))}
+#vt .vc,#vt .va,#vt .ms{position:absolute;inset:0;width:100%;height:100%}#vt .va{transform-origin:89% 96%;visibility:hidden}#vt .ms{pointer-events:none}
+#vtb{position:absolute;left:5%;top:7%;z-index:3;padding:.5em .8em;border-radius:1.1em;background:#fffaf0;color:#3a2418;border:3px solid #3a2418;font-weight:900;font-size:18px;opacity:0;scale:.7;transition:.2s}#vtb.on{opacity:1;scale:1}
+#bt{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;overflow:auto}
+#bt p{margin:0 0 2px;font-size:14px;color:#cdbfae;line-height:1.6}
+#bt .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+button{font:inherit;font-size:15px;font-weight:600;padding:10px 8px;border-radius:10px;border:1px solid #6a5745;background:#33291f;color:#f8eedd;cursor:pointer}
+button:hover{background:#46382a}button:focus-visible{outline:3px solid #7fc4e8}button:disabled{opacity:.42;cursor:default}button.on{background:#C85A32;border-color:#C85A32}
+#ms{background:#22333d;border-color:#4b7389}#ms.on{background:#3D6B8C}
+#lg{display:none;font-size:13.5px;line-height:1.7;color:#cdbfae}#lg.on{display:block}#lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:620px){#w{flex-direction:column;height:auto}#st{width:100%;height:auto}}
+</style></head><body><div id="w"><div id="st"><img class="bg" src="img/vt/bg.jpg" alt=""><div id="hold"></div></div>
+<div id="bt"><p>點一個動作，她會當場做給你看（有聲音）。</p><div class="g" id="ac"></div><button id="ms" aria-pressed="false">顯示變形網格</button><div id="lg"><i style="background:#ff9a4d"></i>橘色：整顆頭一起轉，不變形<br><i style="background:#58c4ff"></i>藍色：脖子、長髮、身體跟著彎</div></div></div>
+<script>
+var mode='credits',soundOn=true;function AS(u){return u}function el(i){return document.getElementById(i)}
+var VT_W=560,VT_H=611;
+var VT_POS={eyeC:[35.0,27.82,27.86,8.02],eyeL:[34.64,27.17,28.57,8.67],eyeS:[34.29,26.51,29.29,9.98],eyeB:[35.0,27.82,27.86,8.02],mT:[41.61,38.46,16.96,8.35],mO:[41.61,38.46,16.96,9.0],mL:[41.25,37.97,17.68,9.33]};
+function VT_HTML(){return '<div id="vt"><canvas class="vc" width="'+VT_W+'" height="'+VT_H+'"></canvas><img class="va" src="'+AS('img/vt/arm.png')+'" alt=""></div><div id="vtb"></div>'}
+/* 配音：audio/voice/檔名.mp3／.m4a／.wav 依序嘗試，同一個檔只載入一次；能讀到檔就算出音量包絡對口型 */
+var VT_VO={};
+function vtVoice(name,cb){if(typeof soundOn!=='undefined'&&!soundOn)return cb(null);
+ var c=VT_VO[name];if(c){if(c.done)cb(c.v);else c.wait.push(cb);return}
+ c=VT_VO[name]={done:false,v:null,wait:[cb]};function fin(v){c.done=true;c.v=v;c.wait.forEach(function(f){f(v)});c.wait=[]}
+ var ex=['mp3','m4a','wav'],i=0;
+ (function next(){if(i>=ex.length)return fin(null);var url=AS('audio/voice/'+name+'.'+ex[i++]),a=new Audio(url),ok=false;a.preload='auto';
+  a.addEventListener('error',function(){if(!ok)next()},{once:true});
+  a.addEventListener('canplaythrough',function(){if(ok)return;ok=true;var v={a:a,env:null};
+   try{fetch(url).then(function(r){return r.arrayBuffer()}).then(function(b){var C=window.AudioContext||window.webkitAudioContext;return new C().decodeAudioData(b)}).then(function(buf){
+    var d=buf.getChannelData(0),n=Math.floor(buf.sampleRate/60),env=[],mx=1e-4;
+    for(var s=0;s<d.length;s+=n){var q=0;for(var j=s;j<Math.min(d.length,s+n);j++)q+=d[j]*d[j];q=Math.sqrt(q/n);env.push(q);if(q>mx)mx=q}
+    v.env=env.map(function(x){return Math.min(1,x/mx*1.25)})}).catch(function(){})}catch(e){}
+   fin(v)},{once:true});a.load()})()}
+function vtSm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*x*(x*(x*6-15)+10)}
+/* 網格頂點的位置：P＝{roll 歪頭弧度, x,y 頭部平移px, lean 身體傾斜, br 呼吸px, hx 髮尾落後px} */
+var VT_PIV=[300,350];
+function vtWarp(x,y,P,o){
+ var b=1-vtSm(230,611,y),bx=P.lean*b,by=-P.br*(1-vtSm(380,600,y));            /* 身體：腰部固定，越往上晃越多 */
+ var h=1-vtSm(306,452,y),c=Math.cos(P.roll),s=Math.sin(P.roll),dx=x-VT_PIV[0],dy=y-VT_PIV[1];
+ var pb=1-vtSm(230,611,VT_PIV[1]),hx=VT_PIV[0]+c*dx-s*dy+P.x+P.lean*pb,hy=VT_PIV[1]+s*dx+c*dy+P.y-P.br;  /* 頭：剛體 */
+ var w=(vtSm(385,455,x)*vtSm(110,320,y)+(1-vtSm(165,206,x))*vtSm(190,320,y))*(1-vtSm(335,430,y));          /* 兩側長髮 */
+ o[0]=(x+bx)*(1-h)+hx*h+P.hx*w;o[1]=(y+by)*(1-h)+hy*h;return o}
+function vtGL(cv,src){var gl=null,K=2;cv.width=VT_W*K;cv.height=VT_H*K;try{gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true})}catch(e){}if(!gl){cv.width=VT_W;cv.height=VT_H;return null}
+ function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+ var pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p,t;varying vec2 v;void main(){v=t;gl_Position=vec4(p,0.,1.);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D T;void main(){gl_FragColor=texture2D(T,v);}'));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ var NX=40,NY=44,n=(NX+1)*(NY+1),uv=new Float32Array(n*2),ps=new Float32Array(n*2),ix=[],i,j,k=0;
+ for(j=0;j<=NY;j++)for(i=0;i<=NX;i++){uv[k++]=i/NX;uv[k++]=j/NY;if(i<NX&&j<NY){var q=j*(NX+1)+i;ix.push(q,q+1,q+NX+1,q+1,q+NX+2,q+NX+1)}}
+ function at(name,data){var b=gl.createBuffer(),l=gl.getAttribLocation(pr,name);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);return b}
+ at('t',uv);var pb=at('p',ps);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)});
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.viewport(0,0,VT_W*K,VT_H*K);gl.clearColor(0,0,0,0);
+ var o=[0,0];
+ return function(P){for(var a=0;a<n;a++){vtWarp(uv[a*2]*VT_W,uv[a*2+1]*VT_H,P,o);ps[a*2]=o[0]/VT_W*2-1;ps[a*2+1]=1-o[1]/VT_H*2}
+  gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,ps);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}}
+function vtStart(V,getHd){if(!V)return null;
+ var cv=V.querySelector('.vc'),arm=V.querySelector('.va'),src=document.createElement('canvas');src.width=VT_W;src.height=VT_H;var cx=src.getContext('2d');
+ var IM={},need=['base','body2','body3','hand'].concat(Object.keys(VT_POS)),left=need.length,gl=null,flat=false;
+ need.forEach(function(k){var im=new Image();im.onload=im.onerror=function(){if(--left===0)ready()};im.src=AS('img/vt/'+k+'.png');IM[k]=im});
+ function ready(){try{gl=vtGL(cv,src)}catch(e){gl=null}if(!gl){flat=true;try{var n2=cv.cloneNode(false);n2.width=VT_W;n2.height=VT_H;cv.parentNode.replaceChild(n2,cv);cv=n2}catch(e){}cv.getContext('2d')}}
+ var t0=performance.now(),cur={},playing=0,ended=false;
+ /* 狀態：表情、揮手；姿勢目標值（tg）與目前值（ps）用彈簧平滑 */
+ var st={expr:'',exprUntil:0,eyesShut:0,mouth:'',wave:0,talk:null,blinkAt:t0+1800,blinkT:-1e9,hopUntil:0,shrinkUntil:0,swayUntil:0,lookT:0};
+ var tg={roll:0,x:0,y:0,lean:0},ps={roll:0,x:0,y:0,lean:0,hx:0},vl={roll:0,x:0,y:0,lean:0,hx:0},hold=null;
+ function alive(){return mode==='credits'&&document.body.contains(V)}
+ function duck(){try{var h=getHd&&getHd(),a=h&&h.audio&&h.audio();if(a)a.volume=playing>0?0.28:0.8}catch(e){}}
+ /* 換表情時順便眨一下眼，切換就看不出來 */
+ function face(e,sec){if(e!==st.expr)st.blinkT=performance.now();st.expr=e;st.exprUntil=performance.now()+sec*1000}
+ /* 姿勢：r 歪頭（正＝往畫面右、負＝往左）、x／y 頭部平移、lean 身體傾斜，sec 秒後回正 */
+ function pose(r,x,y,lean,sec){tg.roll=r;tg.x=x;tg.y=y;tg.lean=lean;clearTimeout(hold);if(sec)hold=setTimeout(function(){tg.roll=tg.x=tg.y=tg.lean=0},sec*1000)}
+ var once={};function play(name,o,done){o=o||{};vtVoice(name,function(v){if(!alive()){done&&done();return}if(!v){done&&done();return}
+   var a=v.a;try{a.pause();a.currentTime=0;a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=o.rate||1.2}catch(e){}playing++;duck();if(o.talk){st.talk=v;if(o.expr)face(o.expr,99)}
+   var fin=false;function end(){if(fin)return;fin=true;playing=Math.max(0,playing-1);duck();if(st.talk===v){st.talk=null;face(o.expr==='laugh'?'laugh':'',1.2)}done&&done()}
+   a.onended=end;var p=a.play();if(p&&p.catch)p.catch(end)})}
+ function after(ms,f){setTimeout(function(){if(alive()&&!ended)f()},ms)}
+ function say(t,ms){var b=el('vtb');if(!b)return;b.textContent=t;b.classList.add('on');setTimeout(function(){b.classList.remove('on')},ms)}
+ /* ---- 動作 ---- */
+ var L=[-.125,-9,3,-6],R=[.085,6,2,5];  /* 往左靠、往右靠 */
+ function lean(d,sec,k){k=k||1;pose(d[0]*k,d[1]*k,d[2]*k,d[3]*k,sec)}
+ var ACT={
+  wave:function(n){st.wave=performance.now()+3000;lean(L,2.9,.7);after(3600,n)},
+  laugh:function(n){face('laugh',2.4);st.hopUntil=performance.now()+850;lean(R,2.2,.7);play('voice_laugh');after(3000,n)},
+  /* 倒抽一口氣 → 笑出來 →「嚇到你了吧！」；羽補錄後放 audio/voice/voice_scare.mp3（或 m4a、wav）就會自動出聲，沒有檔案時只顯示對話框 */
+  scare:function(n){vtVoice('voice_scare',function(){});face('surp',1.4);pose(0,2,-5,2,1.1);play('voice_gasp');
+   after(1250,function(){face('laugh',4);st.hopUntil=performance.now()+850;lean(R,3.8,.8);play('voice_laugh',{},function(){if(!alive()||ended)return;
+    say('嚇到你了吧！',2600);play('voice_scare',{talk:true,expr:'laugh'})})});after(5600,n)},
+  blush:function(n){face('blush',3.4);lean(L,3.2);after(4200,n)},
+  look:function(n){lean(L,0,.8);after(2300,function(){lean(R,0,.9);after(2300,function(){lean(R,0,0);after(900,n)})})},
+  tilt:function(n){lean(L,3);after(4000,n)},
+  relief:function(n){st.eyesShut=performance.now()+1400;pose(.03,1,7,1,1.5);play('voice_sigh_relief');after(2600,n)},
+  /* 兩句連著講：我們是第七組… → 現在播放的是片尾名單…（中間只停一口氣） */
+  intro:function(n){vtVoice('voice_thanks',function(){});lean(R,0,.6);play('voice_promo',{talk:true,expr:'laugh'},function(){setTimeout(function(){if(!alive()||ended)return;lean(L,3.6,.6);play('voice_thanks',{talk:true},function(){after(1600,n)})},180)})}};
+ /* 自動播放腳本：揮手 → 自我介紹＋說明片尾（連著講） → 歪頭 → 害羞 → 倒抽一口氣再笑「嚇到你了吧！」 → 之後隨機（不連續重複） */
+ var Q=['wave','intro','scare','tilt','blush'],qi=0,last='',pool=['tilt','look','blush','tilt','laugh','relief','look','wave'];
+ function step(){if(!alive()||ended)return;var k;if(qi<Q.length)k=Q[qi++];else{do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last)}last=k;
+   after(k==='wave'&&qi===1?800:600+Math.random()*1200,function(){ACT[k](step)})}
+ /* 片尾字卡出現：揮手道別。有 audio/voice/voice_bye（mp3／m4a／wav）就說「各位同學再見，掰掰！」，沒有就說「晚安」（voice_goodnight_class.mp3），字幕跟著換 */
+ function end(){if(ended)return;if(st.talk&&alive()&&!end.w){end.w=1;var e0=performance.now(),ew=setInterval(function(){if(!st.talk||!alive()||performance.now()-e0>4500){clearInterval(ew);end()}},60);return}ended=true;clearTimeout(hold);if(st.talk){try{st.talk.a.pause()}catch(e){}st.talk=null;playing=0}st.eyesShut=0;st.hopUntil=0;var vb=el('vtb');if(vb)vb.classList.remove('on');
+   st.wave=performance.now()+7500;lean(L,7.3,.8);face('laugh',7.5);
+   vtVoice('voice_bye',function(){});
+   setTimeout(function(){vtVoice('voice_bye',function(v){if(!alive())return;var g=el('crg');if(g){g.textContent=v?'各位同學再見，掰掰！':'各位同學，晚安';g.style.opacity=1}
+    if(v)play('voice_bye',{rate:1,talk:true,expr:'laugh'},function(){face('laugh',3)});else play('voice_goodnight_class',{rate:1})})},900)}
+ /* ---- 每格繪製 ---- */
+ function drawP(k,o,dx,dy){if(o<=0)return;var p=VT_POS[k],im=IM[k];if(!im||!im.width)return;cx.globalAlpha=o;cx.drawImage(im,p[0]/100*VT_W+dx,p[1]/100*VT_H+dy,p[2]/100*VT_W,p[3]/100*VT_H)}
+ function blushDraw(o,dx,dy){if(o<=0)return;[[228,228],[334,218]].forEach(function(c){var g=cx.createRadialGradient(c[0]+dx,c[1]+dy,0,c[0]+dx,c[1]+dy,34);
+   g.addColorStop(0,'rgba(255,110,130,'+(.5*o)+')');g.addColorStop(1,'rgba(255,110,130,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.save();cx.translate(c[0]+dx,c[1]+dy);cx.scale(1,.55);cx.translate(-c[0]-dx,-c[1]-dy);cx.beginPath();cx.arc(c[0]+dx,c[1]+dy,34,0,7);cx.fill();cx.restore()})}
+ var av=0,avv=0,dn=0,lastT=t0;
+ (function fr(){if(!alive()){Object.keys(VT_VO).forEach(function(k){var c=VT_VO[k];if(c.v)try{c.v.a.pause()}catch(e){}});playing=0;duck();return}requestAnimationFrame(fr);
+  var now=performance.now(),s=(now-t0)/1000,dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(!IM.base.width)return;
+  if(st.exprUntil&&now>st.exprUntil&&!st.talk){st.expr='';st.exprUntil=0}
+  /* 揮手：dn 胸前的手放下（0→1）→ av 手臂從下方舉起（0→1）→ 左右揮；結束時倒著做回去 */
+  var waving=now<st.wave,rdy=IM.body2.width&&IM.body3.width&&IM.hand.width&&arm&&arm.naturalWidth;
+  dn=!rdy?0:waving?Math.min(1,dn+dt/.26):av>.25?dn:Math.max(0,dn-dt/.34);
+  var ri=waving&&dn>.55;avv+=(((ri?1:0)-av)*(ri?150:210)-avv*(ri?19:28))*dt;av=Math.max(0,av+avv*dt);if(!ri&&av<.03){av=0;avv=0}var up=av>0;
+  /* 姿勢：彈簧追目標＋待機微動＋說話點頭 */
+  var lv=0;if(st.talk){var a=st.talk.a;if(st.talk.env&&isFinite(a.currentTime))lv=st.talk.env[Math.floor(a.currentTime*60)]||0;else lv=a.paused?0:(.25+.5*Math.abs(Math.sin(s*15))*Math.abs(Math.sin(s*4.3)))}
+  var sway=now<st.swayUntil?Math.sin(s*2.4):0;
+  var T={roll:tg.roll+Math.sin(s*.62)*.014+sway*.085+lv*.012,x:tg.x+Math.sin(s*.62)*1+sway*6,y:tg.y+lv*2.6,lean:tg.lean+Math.sin(s*.5)*1.4+sway*4};
+  ['roll','x','y','lean'].forEach(function(k){var f=k==='y'?70:26,c=k==='y'?14:8.8;vl[k]+=((T[k]-ps[k])*f-vl[k]*c)*dt;ps[k]+=vl[k]*dt});
+  /* 髮尾：頭動得越快，髮尾落後越多，停下後再盪回來 */
+  var hv=-(vl.roll*150+vl.x+vl.lean)*.16;hv=Math.max(-9,Math.min(9,hv));vl.hx+=((hv-ps.hx)*42-vl.hx*5)*dt;ps.hx+=vl.hx*dt;
+  ps.br=Math.sin(s*1.6)*1.5+1.5;
+  var hop=now<st.hopUntil?-Math.abs(Math.sin((st.hopUntil-now)/1000*7.4))*7:0;
+  V.style.transform='translateY('+hop+'px)'+(flat?' rotate('+(ps.roll*.25)+'rad)':'');
+  if(arm){arm.style.visibility=up?'visible':'hidden';if(up)arm.style.transform='translate('+(1-av)*4+'%,'+(1-av)*78+'%) rotate('+((1-av)*22+av*(Math.sin(s*8.5)*4.5-1))+'deg)'}
+  /* 合成 2D 畫布 */
+  cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.clearRect(0,0,VT_W,VT_H);
+  if(dn>0){cx.drawImage(av>.88?IM.body2:IM.body3,0,0);
+   if(dn<1){var de=dn*dn*(3-2*dn);cx.save();cx.translate(520,640);cx.rotate(-1.25*de);cx.translate(-520,-640+18*de);cx.drawImage(IM.hand,0,0);cx.restore()}}
+  else cx.drawImage(IM.base,0,0);
+  if(now>st.blinkAt){st.blinkT=now;st.blinkAt=now+2300+Math.random()*2800+(Math.random()<.15?-2100:0)}
+  var bt=now-st.blinkT,bl=bt<130?1:0;if(now<st.eyesShut)bl=1;
+  var ex=st.expr,eye=ex==='laugh'?'eyeL':ex==='surp'?'eyeS':ex==='blush'?'eyeB':'';
+   if(eye==='eyeL')drawP('eyeL',1,0,0);else{if(eye)drawP(eye,1,0,0);drawP('eyeC',bl,0,0)}
+   var m='';if(st.talk)m=lv>.6?(ex==='laugh'?'mL':'mO'):lv>.2?'mT':'';else m=ex==='laugh'?'mL':ex==='surp'?'mO':'';
+   if(m)drawP(m,1,0,0);
+  blushDraw(ex==='blush'?1:ex==='laugh'?.5:0,0,0);
+  if(gl)gl(ps);else if(flat){var c2=cv.getContext('2d');c2.clearRect(0,0,VT_W,VT_H);c2.drawImage(src,0,0)}})();
+ return {act:function(k,n){ACT[k](n)},bye:function(n){st.wave=performance.now()+3600;lean(L,3.4,.8);face('laugh',4);play('voice_bye',{rate:1,talk:true,expr:'laugh'},function(){after(1200,n)})},ps:ps}}
+
+el('hold').outerHTML=VT_HTML();
+var V=el('vt'),C=vtStart(V,function(){return null}),busy=false;
+[['wave','揮手'],['intro','自我介紹'],['scare','嚇一跳'],['laugh','大笑'],['blush','害羞'],['tilt','歪頭'],['look','左右看'],['relief','鬆一口氣'],['bye','說再見']].forEach(function(a){
+ var b=document.createElement('button');b.textContent=a[1];b.onclick=function(){if(busy)return;busy=true;b.classList.add('on');
+  [].forEach.call(document.querySelectorAll('#ac button'),function(x){x.disabled=x!==b});
+  var fin=false,end=function(){if(fin)return;fin=true;busy=false;b.classList.remove('on');[].forEach.call(document.querySelectorAll('#ac button'),function(x){x.disabled=false})};
+  if(a[0]==='bye')C.bye(end);else C.act(a[0],end);setTimeout(end,16000)};el('ac').appendChild(b)});
+/* 變形網格：用和畫面同一個 vtWarp 計算 */
+var M=document.createElement('canvas');M.className='ms';M.width=VT_W;M.height=VT_H;V.appendChild(M);var mon=false,mx=M.getContext('2d');
+el('ms').onclick=function(){mon=!mon;this.classList.toggle('on',mon);this.setAttribute('aria-pressed',mon);this.textContent=mon?'隱藏變形網格':'顯示變形網格';el('lg').classList.toggle('on',mon);if(mon)draw();else mx.clearRect(0,0,VT_W,VT_H)};
+function draw(){if(!mon)return;requestAnimationFrame(draw);mx.clearRect(0,0,VT_W,VT_H);mx.lineWidth=1.3;var NX=20,NY=22,o=[0,0],P=[],i,j;
+ for(j=0;j<=NY;j++){P[j]=[];for(i=0;i<=NX;i++){vtWarp(i/NX*VT_W,j/NY*VT_H,C.ps,o);P[j][i]=[o[0],o[1]]}}
+ for(j=0;j<=NY;j++){var h=1-vtSm(306,452,j/NY*VT_H);mx.strokeStyle=h>.97?'rgba(255,154,77,.85)':'rgba(88,196,255,.75)';
+  mx.beginPath();for(i=0;i<=NX;i++)mx[i?'lineTo':'moveTo'](P[j][i][0],P[j][i][1]);if(j<NY)for(i=0;i<=NX;i++){mx.moveTo(P[j][i][0],P[j][i][1]);mx.lineTo(P[j+1][i][0],P[j+1][i][1])}mx.stroke()}}
+</script></body></html>
