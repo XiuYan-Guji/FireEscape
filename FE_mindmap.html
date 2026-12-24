@@ -932,6 +932,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </div></div></section><section class="sheet scroll" id="sh-char"><div class="page" id="pg-char"></div></section>
   <section class="sheet scroll" id="sh-vtuber"><div class="page" id="pg-vtuber"></div></section>
   <section class="sheet scroll" id="sh-prep"><div class="page" id="pg-prep"></div></section>
+  <section class="sheet scroll" id="sh-live"><div class="page" id="pg-live"></div></section>
   <section class="sheet scroll" id="sh-author"><div class="page" id="pg-author"></div></section>
   <section class="sheet scroll" id="sh-art"><div class="page" id="pg-art"></div></section>
   <section class="sheet scroll" id="sh-audio"><div class="page" id="pg-audio"></div></section>
@@ -1689,7 +1690,7 @@ function renderProg() {
 let curTab = 'map';
 function store(k, v) { try { localStorage.setItem('fe_book_' + k, v); } catch (e) { } }
 function load(k) { try { return localStorage.getItem('fe_book_' + k); } catch (e) { return null; } }
-const PAGE_RENDER = { map: () => renderMap(), char: () => renderChar(), art: () => renderArt(), audio: () => renderAudio(), voice: () => renderVoice(), check: () => renderCheck(), review: () => renderReview(), booth: () => renderBooth(), promo: () => renderPromo(), guide: () => renderGuide(), vtuber: () => renderVtuber(), prep: () => renderPrep(), author: () => renderAuthor(), spec: () => renderSpec(), opmap: () => renderOpmap(), table: () => renderTable(), game: () => initGameTab(), records: () => renderRecords() };
+const PAGE_RENDER = { map: () => renderMap(), char: () => renderChar(), art: () => renderArt(), audio: () => renderAudio(), voice: () => renderVoice(), check: () => renderCheck(), review: () => renderReview(), booth: () => renderBooth(), promo: () => renderPromo(), guide: () => renderGuide(), vtuber: () => renderVtuber(), prep: () => renderPrep(), author: () => renderAuthor(), live: () => renderLive(), spec: () => renderSpec(), opmap: () => renderOpmap(), table: () => renderTable(), game: () => initGameTab(), records: () => renderRecords() };
 function renderPage(t) { const fn = PAGE_RENDER[t || curTab]; if (fn) fn(); hydrate(); }
 
 function applyPager(){var g=window.__grp||[];if(g.length<2){var p=document.getElementById('pager');if(p)p.remove();return}
@@ -1698,11 +1699,11 @@ function applyPager(){var g=window.__grp||[];if(g.length<2){var p=document.getEl
  p.innerHTML='<button id="pgPrev" style="font-size:20px;border:none;background:none;cursor:pointer">◀</button><span id="pgLab"></span><button id="pgNext" style="font-size:20px;border:none;background:none;cursor:pointer">▶</button>';document.body.appendChild(p);
  document.getElementById('pgPrev').onclick=function(){window.__gi=(window.__gi-1+window.__grp.length)%window.__grp.length;applyPager();try{fbCollapseAll()}catch(e){}var a=document.querySelector('.sheet.active');if(a)a.scrollTop=0};
  document.getElementById('pgNext').onclick=function(){window.__gi=(window.__gi+1)%window.__grp.length;applyPager();try{fbCollapseAll()}catch(e){}var a=document.querySelector('.sheet.active');if(a)a.scrollTop=0};}
- var names={map:'劇情心智圖',story:'故事背景・劇情心智圖',tech:'技術架構',play:'實際遊玩模式',learn:'帶著走的學習',art:'場景美術',audio:'音樂・音效',voice:'角色配音',booth:'實體美工',promo:'宣傳海報與影片',guide:'遊戲攻略',char:'角色設定',vtuber:'Vtuber 設計過程',hist:'專案歷程',prep:'擺攤前準備',author:'作者的話',records:'遊戲紀錄',game:'遊戲實機預覽',spec:'互動規格',opmap:'目前遊戲操作對照'};
+ var names={map:'劇情心智圖',story:'故事背景・劇情心智圖',tech:'技術架構',play:'實際遊玩模式',learn:'帶著走的學習',art:'場景美術',audio:'音樂・音效',voice:'角色配音',booth:'實體美工',promo:'宣傳海報與影片',guide:'遊戲攻略',char:'角色設定',vtuber:'Vtuber 設計過程',hist:'專案歷程',prep:'擺攤前準備',live:'正式擺攤',author:'作者的話',records:'遊戲紀錄',game:'遊戲實機預覽',spec:'互動規格',opmap:'目前遊戲操作對照'};
  document.getElementById('pgLab').textContent=(names[g[window.__gi]]||g[window.__gi])+' '+(window.__gi+1)+'/'+g.length;}
 
 function showTab(t) {
-  curTab = t; var G={map:['map','story'],art:['booth','promo','art','audio','voice'],game:['game','spec','opmap'],tech:['tech','play'],learn:['learn','records'],char:['char','vtuber'],hist:['hist','prep','author']}; var grp=G[t]||[t]; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', grp.indexOf(s.id.slice(3))>=0));
+  curTab = t; var G={map:['map','story'],art:['booth','promo','art','audio','voice'],game:['game','spec','opmap'],tech:['tech','play'],learn:['learn','records'],char:['char','vtuber'],hist:['hist','prep','live','author']}; var grp=G[t]||[t]; document.querySelectorAll('.sheet').forEach(s => s.classList.toggle('active', grp.indexOf(s.id.slice(3))>=0));
   document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
   grp.forEach(function(x){renderPage(x)});window.__grp=grp;window.__gi=0;applyPager();
   if (t !== 'map') closeDrawer(); else requestAnimationFrame(drawWires);
@@ -2041,11 +2042,7 @@ function renderPrep() {
   <circle cx="450" cy="318" r="20" fill="#8fa893"/><path d="M416 362q34-46 68 0z" fill="#8fa893"/>${T(560, 340, '玩家站在這裡', { f: '#7A6A52' })}${T(195, 296, '播放劇情', { s: 15, f: '#7A6A52' })}${T(756, 296, '照亮指示牌選路', { s: 15, f: '#7A6A52' })}</svg><div class="lg-d" style="margin-top:6px">依當時的提案重畫，指示牌為舉例</div>`;
   const names = [['img/prep/n1.jpg', '12/5《火場倒數》', '第一次放上網路的版本。打開就是操作說明和故事文字，一看就知道是防災遊戲。'], ['img/prep/n2.jpg', '12/6《晚安》', '改成一個普通的夜晚，讓玩家一開始猜不到會失火。'], ['img/prep/n3.jpg', '12/17《火場逃生》', '最後定案的名稱，標題畫面也換成火焰。']];
   const early = [['img/prep/n1b.jpg', '開場先播一則模擬新聞', '後來拿掉，因為玩家會先猜到後面的劇情。'], ['img/prep/n1c.jpg', '左邊畫面、右邊四個選項', '場景圖還沒畫，先用文字佔位。當時還有「跳窗逃生」。'], ['img/prep/n2b.jpg', '選角畫面', '原本可以選男主角陳柏宇，還養一隻貓。後來改成只有林筱安一個人住。']];
-  const pins = [[60.5, 3.8, '主標題板', '板上印的是舊名《火場倒數》，遊戲正式名稱是《火場逃生》。'], [34, 28.5, '中央結構框', '套在筆電前面，遊戲畫面對齊開口。'], [80, 72, '逃生地圖鍵盤板', '蓋住鍵盤，印著公寓平面圖。'], [20, 64.5, '感光孔平台', '兩個孔下面藏著一塊 Web:bit。'], [89, 47, '門把盒', '玩家正在右轉門把，盒子裡是另一塊 Web:bit。'], [3.5, 41, '操作與逃生卡', '兩個動作和三個逃生重點。'], [28.8, 32.5, 'QR Code 卡', '掃了可以看遊戲設定集。']];
   p.innerHTML = LOG_CSS + `<div class="lg"><div class="page-h"><h2>擺攤前準備</h2></div>
-  <div class="ptitle">${ic('flame')}12/24 攤位實際的樣子</div>
-  <div class="lg-booth"><img src="img/prep/booth_1224.jpg" alt="12/24 擺攤現場，玩家正在轉門把">${pins.map((x, i) => `<span class="lg-pin" style="left:${x[0]}%;top:${x[1]}%" aria-hidden="true">${i + 1}</span>`).join('')}</div>
-  <ol class="lg-key">${pins.map((x, i) => `<li><b class="n">${i + 1}</b><span><b>${x[2]}</b>：${x[3]}</span></li>`).join('')}</ol>
   <div class="ptitle">${ic('route')}第一個提案〈封印的盒子〉</div>
   <p style="max-width:46em">11 月中，規則怪談加密室逃脫。玩家坐在桌前讀一張守則，決定要相信哪一條，再打開盒子、走出迷宮。做錯會扣「理智值」，時間到就被活埋，一輪 10 到 15 分鐘。</p>
   ${box}
@@ -2063,6 +2060,20 @@ function renderPrep() {
   <table>${[['垃圾袋煙層', '由組員從筆電上方降下黑色垃圾袋，讓玩家彎腰才看得到螢幕。'], ['門縫紅光', '讓板子的燈從門縫透出來，代表門外有火。'], ['像素風封面', '做過一張像素風的老公寓封面，後來美術統一成韓漫風。'], ['NFC 紀錄卡', '玩完感應卡片帶走紀錄。後來改用結算頁的 QR Code。'], ['3D 行動軌跡', '結算時用立體房子重播路線。試做過，最後維持平面圖。'], ['雙語版', '時間不夠，先把中文版做好。']].map(r => `<tr><td style="width:8em;font-weight:700">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;
 }
 
+function renderLive() {
+  const p = document.getElementById('pg-live'); if (p.dataset.done) return; p.dataset.done = 1;
+  const pins = [[60.5, 3.8, '主標題板', '板上印的是舊名《火場倒數》，遊戲正式名稱是《火場逃生》。'], [34, 28.5, '中央結構框', '套在筆電前面，遊戲畫面對齊開口。'], [80, 72, '逃生地圖鍵盤板', '蓋住鍵盤，印著公寓平面圖。'], [20, 64.5, '感光孔平台', '兩個孔下面藏著一塊 Web:bit。'], [89, 47, '門把盒', '玩家正在右轉門把，盒子裡是另一塊 Web:bit。'], [3.5, 41, '操作與逃生卡', '兩個動作和三個逃生重點。'], [28.8, 32.5, 'QR Code 卡', '掃了可以看遊戲設定集。']];
+  const seg = [['0:07', '序章', '右轉門把開一樓大門、遮孔看公布欄、進浴室、對媽媽說話。'], ['0:27', '火警', '先看住戶群組，再找逃生要帶的東西；門一打開，濃煙灌進來。'], ['0:42', '塞門縫', '拿起濕毛巾卡，蓋住感光孔。'], ['0:51', '待援', '警報停了先隔門測溫，再退到陽台等救援。'], ['1:00', '結局與紀錄', '看結局、平面圖路線和每一步的結果，最後掃 QR Code 帶走。']];
+  p.innerHTML = LOG_CSS + `<div class="lg"><div class="page-h"><h2>正式擺攤</h2></div>
+  <div class="ptitle">${ic('gamepad-2')}介紹影片：玩家遊玩側錄</div>
+  <div><video src="video/booth_live.mp4" poster="video/booth_live.jpg" controls playsinline preload="none" style="width:100%;max-width:960px;border-radius:14px;display:block;background:#14100d"></video>
+  <p style="margin:12px 0 0;max-width:960px">2026/12/24 擺攤現場，一位同學從標題畫面玩到片尾。原始錄影 6 分 40 秒，剪成一分半，現場聲音換成字幕和遊戲音樂。</p>
+  <table style="max-width:960px;margin-top:10px">${seg.map(r => `<tr><td style="width:4em;font-variant-numeric:tabular-nums">${r[0]}</td><td style="width:7em;font-weight:700">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+  <div class="ptitle">${ic('flame')}12/24 攤位實際的樣子</div>
+  <div class="lg-booth"><img src="img/prep/booth_1224.jpg" alt="12/24 擺攤現場，玩家正在轉門把">${pins.map((x, i) => `<span class="lg-pin" style="left:${x[0]}%;top:${x[1]}%" aria-hidden="true">${i + 1}</span>`).join('')}</div>
+  <ol class="lg-key">${pins.map((x, i) => `<li><b class="n">${i + 1}</b><span><b>${x[2]}</b>：${x[3]}</span></li>`).join('')}</ol>
+</div>`;
+}
 function renderAuthor() {
   const p = document.getElementById('pg-author'); if (p.dataset.done) return; p.dataset.done = 1;
   const C = '#2f7fb8', K = '#b0711c';
