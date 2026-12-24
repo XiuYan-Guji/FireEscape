@@ -682,11 +682,6 @@ html,body{max-width:100%;overflow-x:hidden}
       <div class="sec">
         <h4>素材進度</h4>
         <div id="sideProg"></div>
-        <div class="legend" style="margin-top:6px">
-          <div><span class="dot d-repo"></span>已放入 repo</div>
-          <div><span class="dot d-cloud"></span>已通過審核（尚未放入 repo）</div>
-          <div><span class="dot d-none"></span>尚缺</div>
-        </div>
       </div>
       <div class="sec legend">
         <h4>圖例</h4>
@@ -1212,10 +1207,7 @@ function revBlock(a, opt = {}) {
   h += `<div class="erow edit-block rvctl"><span class="rvl">素材負責人</span><select class="sbtn g" aria-label="${esc(a.file)} 負責人" onchange="setOwner('${a.file}',this.value)">${TEAM.map(t => `<option ${t === ownerOf(a) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><span class="rvl">審核狀態請到 AI 驗收中心處理</span></div>`;
   return h;
 }
-function statePill(a) { const inRepo = ST[a.file] === 'repo', cloudOk = CLOUD[ckey(a.file)] && finalStatusOf(a) === 'approved';
-  const lab = inRepo && cloudOk ? 'repo 已有・雲端定案' : inRepo ? '已放入 repo' : cloudOk ? '雲端定案・未進 repo' : CLOUD[ckey(a.file)] ? '雲端上傳' : ST[a.file] === 'wait' ? '檢查中' : '尚缺';
-  const s = inRepo ? 'repo' : cloudOk || CLOUD[ckey(a.file)] ? 'cloud' : ST[a.file] === 'wait' ? 'wait' : 'none';
-  return `<span class="pill st-${s}"><span class="dot d-${s}"></span>${lab}</span>`; }
+function statePill(a) { return ''; }   /* 對外版不顯示檔案狀態 */
 function phHtml(a, iconName) {
   if (false) return `<label class="ph up">${ic('upload')}<span class="mono">${esc(a.file)}</span><span>點這裡丟圖預覽</span><input type="file" accept="image/*" onchange="uploadImg(event,'${ckey(a.file)}')"></label>`;
   return `<div class="ph">${ic(iconName || 'circle-dashed')}<span class="mono">${esc(a.file)}</span><span>${stateOf(a) === 'wait' ? '檢查中…' : '尚未放入'}</span></div>`; }
@@ -1228,7 +1220,7 @@ function assetCard(a, opt = {}) {
   let fig;
   if (a.kind === 'video') fig = s ? `<video src="${s}" controls preload="metadata" playsinline aria-label="${esc(a.title)}"></video>` : (opt.readonly ? readonlyPh : phHtml(a, 'film'));
   else if (a.kind === 'audio') fig = '';
-  else fig = s ? `<img loading="lazy" decoding="async" src="${s}" alt="${esc(a.title)}" onclick="lightbox('${a.file}')" onerror="this.outerHTML='<div class=&quot;ph&quot;><span class=&quot;mono&quot;>${esc(a.file)}</span><span>尚未放入 repo／雲端</span></div>'">` : (opt.readonly ? readonlyPh : phHtml(a, 'image'));
+  else fig = s ? `<img loading="lazy" decoding="async" src="${s}" alt="${esc(a.title)}" onclick="lightbox('${a.file}')" onerror="this.outerHTML='<div class=&quot;ph&quot;><span class=&quot;mono&quot;>${esc(a.file)}</span><span>圖片載入中</span></div>'">` : (opt.readonly ? readonlyPh : phHtml(a, 'image'));
   const node = a.node && nodeById(a.node);
   const refs = a.ref ? `<span class="pill">${ic(a.kind === 'video' ? 'play' : 'layers')}${a.kind === 'video' ? '起始圖' : '參考圖'}：${esc(a.ref)}</span>` : '';
   const sm = a.smoke != null ? `<span class="pill">${ic('flame')}煙霧 ${a.smoke}</span>` : '';
@@ -1400,7 +1392,7 @@ function renderChar() {
     <div class="box"><b style="font-size:13px">繪製規則</b><ul class="rules" style="margin-top:6px"><li>場景圖：第一人稱視角，視線高約 160 公分，24mm 廣角，16:9，畫面不出現人臉</li><li>劇情插畫：第三人稱電影感鏡頭，16:9</li><li>表情頭像與立繪：純白背景，完成後去背存成透明 PNG</li><li>不出現文字、商標、浮水印；每隻手五根自然手指；不畫血腥傷口</li><li>避免：照片寫實感、3D 渲染、厚塗油畫、粗黑線條、日系賽璐珞平塗、魚眼變形</li></ul></div>
   </div>
   <div class="ptitle">${ic('user')}三套造型<span class="n">依劇情階段更換</span></div>
-  <div class="grid g4 look" style="max-width:860px">${looks.map(([f, n, when, d]) => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;><span>尚未放入 repo／雲端</span></div>'">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">${n}<span class="pill">${when}</span></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${d}</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div><div class="erow edit-block">${editButtons(a)}</div></div></div>`; }).join('')}</div>
+  <div class="grid g4 look" style="max-width:860px">${looks.map(([f, n, when, d]) => { const a = A[f], s = srcOf(a); return `<div class="asset"><div class="fig sq">${s ? `<img loading="lazy" src="${s}" onclick="lightbox('${f}')" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;><span>圖片載入中</span></div>'">` : phHtml(a, 'user')}</div><div class="ab"><div class="at">${n}<span class="pill">${when}</span></div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">${d}</div><div class="am"><span class="pill mono">${f}</span>${statePill(a)}</div><div class="erow edit-block">${editButtons(a)}</div></div></div>`; }).join('')}</div>
   <div class="ptitle">${ic('user')}表情頭像<span class="n"></span></div>
   <div class="grid g5 face">${faces.map(a => assetCard(a, { noNode: true })).join('')}</div>
   

@@ -385,6 +385,7 @@ body[data-view=stage] #hdr{grid-column:1}
 #crl .crh{font-size:21px;color:#a99876;letter-spacing:.35em;margin:64px 0 16px}
 #crl .crn{font-size:31px;margin:0 0 8px;letter-spacing:.08em}
 #crl .crx{font-size:19px;line-height:1.7;color:#ffd9a0;margin:12px 0 0;padding:8px 18px;border:1px solid rgba(255,190,110,.45);border-radius:10px;width:max-content;max-width:94%}
+#scap,#endtxt{white-space:pre-line}
 .vsch{font-style:normal;opacity:0;transition:opacity .09s}.vsch.on{opacity:1}
 #crl .crs{font-size:19px;color:#8d826c;margin:90px 0 0;line-height:1.7}
 #crg{margin-top:.7em;font-size:.55em;letter-spacing:.2em;color:#ffd9a0;opacity:0;transition:opacity .8s}
@@ -1445,7 +1446,7 @@ function drawPlan(){
   for(k2=0;k2<ix;k2++)line(hist[k2].path,'rgba(224,88,74,.8)',[],2.5);
   if(ix<nn){var pp=partialPts(PMs(hist[ix].path),ez);if(pp.length>1){g.beginPath();g.moveTo(pp[0][0],pp[0][1]);for(var q=1;q<pp.length;q++)g.lineTo(pp[q][0],pp[q][1]);g.strokeStyle='rgba(224,88,74,.8)';g.lineWidth=2.5;g.stroke()}var lp=pp[pp.length-1];g.beginPath();g.arc(lp[0],lp[1],8,0,6.2832);g.fillStyle='#e0584a';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}
   drawNos(g,hist.map(function(h){return PM(h.path[h.path.length-1])}),ix,13,28,467,272,"700 15px 'Noto Serif TC',sans-serif");
-  if(ix!==SM.lastI){SM.lastI=ix;var cp=el('smcap');if(cp)cp.textContent=ix<nn?('第 '+(ix+1)+' 步　'+hist[ix].node.title):'紅線是你走過的路，圓圈裡的數字是第幾步；同一個地點有好幾步時，數字會排在旁邊。下一頁會列出每一步的選擇和結果。'}}
+  if(ix!==SM.lastI){SM.lastI=ix;var cp=el('smcap');if(cp)cp.textContent=ix<nn?('第 '+(ix+1)+' 步　'+hist[ix].node.title):'紅線是你走過的路，圓圈裡的數字是第幾步。\n同一個地點有好幾步時，數字會排在旁邊。\n下一頁會列出每一步的選擇和結果。'}}
  if(mode!=='summary'&&mode!=='summap'){if(ghostOn&&ghostPos)dot(ghostPos,'#7fb8a4');dot(dotPos,'#e0584a')}}
 var SM=null,SMSEQ=0,SMBUSY=false;
 function partialPts(pts,f){var L=[0],i;for(i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));var d=f*L[L.length-1],r=[pts[0]];for(i=1;i<pts.length;i++){if(d>=L[i])r.push(pts[i]);else{var u=(d-L[i-1])/((L[i]-L[i-1])||1);r.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*u,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*u]);break}}return r}
@@ -1455,7 +1456,7 @@ function pageTrans(fn){var d=document.createElement('div');d.style.cssText='posi
 function goSummary(){if(mode!=='summap'||SMBUSY)return;SMBUSY=true;var seq=SMSEQ;pageTrans(function(){if(mode==='summap'&&seq===SMSEQ)summary()})}
 function summaryMap(){mode='summap';SMBUSY=false;var seq=++SMSEQ,n=hist.length;view('plan');document.body.setAttribute('data-sm','1');ghostOn=false;ghostPos=null;anim=null;gAnim=null;selStep=-1;
  SM={t0:performance.now()+600,per:Math.max(450,Math.min(1000,9000/Math.max(1,n))),lastI:-2};
- show('<div class="rp1 c"><h2 style="margin:0 0 4px">你的移動路線</h2><p class="muted" id="smcap" style="margin:0 0 12px;min-height:1.6em">　</p></div>');
+ show('<div class="rp1 c"><h2 style="margin:0 0 4px">你的移動路線</h2><p class="muted" id="smcap" style="margin:0 0 12px;min-height:1.6em;white-space:pre-line">　</p></div>');
  
  SM.dur=600+n*SM.per;holdNext('summap',function(){return mode==='summap'&&seq===SMSEQ&&!SMBUSY},goSummary)}
 /* 結尾兩頁（移動路線、行動軌跡）：自動倒數 15 秒到下一頁，按方向鍵直接跳過；不再用遮孔換頁 */
@@ -2108,7 +2109,7 @@ function exDaily(i,pre,rep){var st=DAILY[CH.kind],pf='';rep=rep||0;
 function exGoodnight(){WATER=false;INV.show=INV.show;EXHEAD='操作練習　｜　對著筆電麥克風，大聲說「我愛你媽媽～」';micInit();facePhaseSet('pajama');faceSet('normal');
  exRender('e_msg','睡前訊息','洗好澡，突然有點想家。錄一段語音給媽媽好了：「我愛你媽媽～」',[]);
  mode='body';chipsEl.innerHTML='';
- sCap.textContent='洗好澡，突然有點想家。錄一段語音給媽媽好了。';
+ sCap.textContent=brk('洗好澡，突然有點想家。錄一段語音給媽媽好了。');
  show('<div class="meta">操作練習</div>'
   +'<div style="display:none;height:14px;background:#2a211c;border-radius:7px;overflow:hidden;margin:12px 0"><i id="gnb" style="display:block;height:100%;width:0;background:#4caf50"></i></div><p class="muted" id="gns"></p>'
   +'');
@@ -2276,6 +2277,12 @@ document.addEventListener('keydown',function(e){
 
 var SR={hT:performance.now(),cur:0,acts:0,smokeOn:false,mis:0,cat:false,took:[],done:{},hold:null};
 function sealN(){return SR.done.seal_all?2:0}
+/* 字幕一句一行：整段排得進對話框（最多 4 行）才換行，引號裡的句子不拆 */
+function brk(t){t=t||'';var L=[],c='',d=0;for(var i=0;i<t.length;i++){var x=t[i];c+=x;if(x==='「')d++;if(x==='」')d--;if(!d&&/[。！？]/.test(x)&&!/[。！？」]/.test(t[i+1]||'')){L.push(c);c=''}}if(c)L.push(c);
+ var n=L.reduce(function(a,q){return a+Math.ceil(q.length/24)},0);return L.length>1&&n<=4?L.join('\n'):t}
+/* 結局文字：一句一行；一句超過 26 字，從最靠近中間的逗號再分一行 */
+function endBrk(t){function sp(q){if(q.length<=26)return q;var b=-1;for(var i=0;i<q.length-1;i++)if(q[i]==='，'&&(b<0||Math.abs(i+1-q.length/2)<Math.abs(b+1-q.length/2)))b=i;return b<0?q:sp(q.slice(0,b+1))+'\n'+sp(q.slice(b+1))}
+ return t.replace(/([。；])(?=.)/g,'$1\n').split('\n').map(sp).join('\n')}
 function searchCap(extra){sCap.textContent=extra||''}
 function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
 function searchRender(){firstHint();if(chipsEl)chipsEl.classList.remove('dec');var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'拿起鑰匙準備開門':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
@@ -2342,7 +2349,7 @@ function finishSearch(n,o,dt,timeout){var q=o.q;sfxResult(o);mode='result';var f
  if(o.bimg){setScene(o.bimg,n.title);cgUnlock(o.bimg)}
  hist.push({dt:dt,node:n,opt:o,hes:!!timeout,from:from,path:path,best:n.opts[0],bestPath:[from].concat(n.opts[0].via||[],[n.opts[0].to])});
  addSmoke(({good:3,delay:9,bad:13})[q]);cur=o.to.slice();smokeT=o.sm;chipsEl.innerHTML='';
- faceSet(faceAfterChoice(o));if(q!=='good')doShake();stage.classList.add('zoom');sCap.textContent=o.res;
+ faceSet(faceAfterChoice(o));if(q!=='good')doShake();stage.classList.add('zoom');sCap.textContent=brk(o.res);
  show('<div class="meta">'+n.title+'</div>');
  anim=mk(path,1600,function(){setTimeout(function(){after(o)},readMs(o.res))})}
 
@@ -2387,7 +2394,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);if(!dlgStart(id))sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':x==='W'?'⏳ 不動作':(n.kind==='cover3'&&n!==NODES.n0w?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(n.opts.length===3&&n!==NODES.n0w?'':(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜')+dd[0],dd[1]];ch+='<div class="chip key-act'+(mm[i]==='R'&&n.kind!=='cover3'||n===NODES.n0w&&i===0?' tcR':'')+(mm[i]==='W'?' wt':'')+(mv&&mm[i]!=='W'?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');chipsEl.classList.remove('tri');if(triOn()){DSEL=0;triShow()}
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':x==='W'?'⏳ 不動作':(n.kind==='cover3'&&n!==NODES.n0w?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(n.opts.length===3&&n!==NODES.n0w?'':(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜')+dd[0],dd[1]];ch+='<div class="chip key-act'+(mm[i]==='R'&&n.kind!=='cover3'||n===NODES.n0w&&i===0?' tcR':'')+(mm[i]==='W'?' wt':'')+(mv&&n.opts.length===3&&n!==NODES.n0w?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');chipsEl.classList.remove('tri');if(triOn()){DSEL=0;triShow()}
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -2525,7 +2532,7 @@ function choose(i){if(locked||mode!=='decide'||(cfgOpen()&&i!=='hes'))return;try
  addSmoke(({good:3,delay:9,bad:13,fatal:20})[o.q]+(i==='hes'?4:0)+(o.xs||0));
  function resolve(){if(dying)return;sfxResult(o);cur=o.to.slice();smokeT=o.sm;faceSet(faceAfterChoice(o));
   if(o.q==='bad'||o.q==='fatal'||o.q==='delay'){doShake()}
-  if(o.bimg){setScene(o.bimg,n.title);cgUnlock(o.bimg)}stage.classList.add('zoom');sCap.textContent=(i==='hes'?'我愣住了，什麼都沒做。':'')+o.res;
+  if(o.bimg){setScene(o.bimg,n.title);cgUnlock(o.bimg)}stage.classList.add('zoom');sCap.textContent=brk((i==='hes'?'我愣住了，什麼都沒做。':'')+o.res);
   show('<div class="meta">'+n.title+'</div>');
   playTrans(tname,function(){setTimeout(function(){after(o)},readMs(sCap.textContent))},function(){window.TRANS_PLAYING=true;anim=mk(path,1600,function(){setTimeout(function(){window.TRANS_PLAYING=false;after(o)},Math.max(2400,readMs(sCap.textContent)))})},o.label,o.q==='bad'||o.q==='fatal'||o.q==='delay')}
  if(o.door&&o.q!=='fatal')doorGate(o.door,nodeT0,resolve);else resolve()}
@@ -2540,7 +2547,7 @@ set(1,{short:'退回',label:'立刻轉身，退回 5 樓住處，關門塞縫',q
 if(EX&&EX.bb){var cr=n.all[n.good];n.kind='where';n.q='';n.opts=[cr];n.good=0;cr.at=[50,38]}
  /* 一路都沒有拖延或選錯：煙還沒追上來，樓梯間只有薄煙，可以直接往下逃出，或往上跑 */
  var e1ok=(!sawGroup()||INV.items.indexOf('phone')<0)&&hist.some(function(h){return ((h.node===NODES.n1&&h.opt.timed)||(h.node===NODES.n2c&&/^直接拉開/.test(h.opt.label)))&&h.opt.next==='n3o'});   /* 沒有耽誤、直接把門打開衝出來 */
- if(e1ok){n.e1=true;n.img='P6_light';n.kind='';n.scene='煙還不多，現在往下應該還來得及。';var dn={short:'往下',label:'沿著樓梯往下，衝出一樓大門',q:'good',f:0.97,next:'E1',nav:'down',rot:90,via:[],to:[440,255],sm:120,at:[46,66],res:'壓低身子，沿著樓梯一路往下——衝出一樓大門了！',why:'煙還不濃時，往下、往外逃是最好的選擇。動作快、不帶多餘東西，才來得及。'};var up=n.all[2];up.at=[66,40];n.opts=(EX&&EX.bb)?[dn]:[dn,up];n.good=0}}
+ if(e1ok){n.e1=true;n.img='P6_light';n.kind='';n.scene='煙還不多，現在往下應該還來得及。';var dn={short:'往下',label:'沿著樓梯往下，衝出一樓大門',q:'good',f:0.97,next:'E1',nav:'down',rot:90,via:[],to:[440,255],sm:120,at:[82,60],res:'壓低身子，沿著樓梯一路往下——衝出一樓大門了！',why:'煙還不濃時，往下、往外逃是最好的選擇。動作快、不帶多餘東西，才來得及。'};var up=n.all[2];up.at=[66,40];n.opts=(EX&&EX.bb)?[dn]:[dn,up];n.good=0}}
 /* 第 8 頁：沒帶手機就沒辦法撥 119 */
 function prepP8(){var n=NODES.n3s,o=n.opts.filter(function(x){return x.shout||/119/.test(x.label)})[0]||n.opts[0];n.good=n.opts.indexOf(o);
  if(INV.items.indexOf('phone')<0){o.label='想撥 119，但手機沒帶在身上';o.q='bad';o.f=0.70;o.res='要打 119……手機呢？還在臥室的床頭櫃上！現在沒辦法打電話了，只能守在門邊，先等外面的動靜。';o.why='手機是求救的必備工具。起床逃生時要順手帶上，之後才能撥打 119。';o.short='撥打119'}
@@ -2604,7 +2611,7 @@ function ending(kind){ESC_SEC=Math.round((performance.now()-ALARM_T0)/1000);var 
  function go2(){document.removeEventListener('pointerdown',endSkip,true);if(!alive())return;try{gvStop()}catch(e){}var dm=el('enddim');if(dm)dm.remove();var et=el('endtxt');if(et)et.remove();P.style.visibility='';P.classList.remove('ovend');endStage=2;summaryMap()}
  function txt(dim){if(!alive())return;sCap.textContent='';
   if(dim){var dm=el('enddim');if(!dm){dm=document.createElement('div');dm.id='enddim';stage.appendChild(dm)}requestAnimationFrame(function(){requestAnimationFrame(function(){dm.style.opacity=1})})}
-  setTimeout(function(){if(!alive())return;var et=el('endtxt');if(!et){et=document.createElement('div');et.id='endtxt';stage.appendChild(et)}et.textContent=t;if(gvNarr(END,NARR,et,go2)){var nh=GV.line;setTimeout(function(){if(!nh.ok)setTimeout(go2,ENDREAD+t.length*110)},1500);setTimeout(go2,32000)}else{try{twPlay('endt',[et])}catch(e){}setTimeout(go2,ENDREAD+t.length*110)}},dim?900:0)}
+  setTimeout(function(){if(!alive())return;var et=el('endtxt');if(!et){et=document.createElement('div');et.id='endtxt';stage.appendChild(et)}et.textContent=endBrk(t);if(gvNarr(END,NARR,et,go2)){var nh=GV.line;setTimeout(function(){if(!nh.ok)setTimeout(go2,ENDREAD+t.length*110)},1500);setTimeout(go2,32000)}else{try{twPlay('endt',[et])}catch(e){}setTimeout(go2,ENDREAD+t.length*110)}},dim?900:0)}
  var endStage=0;window.END_SKIP=function(){endSkip()};function endSkip(){if(!alive())return;if(endStage===0){endStage=1;txt(true)}else if(endStage===1){endStage=2;go2()}}document.addEventListener('pointerdown',endSkip,true);
  hasScene((END==='E4'&&BEDE?BED_IMG.end:'end_'+END),function(has){if(!alive())return;
   if(has){var sb2=el('stbar');if(sb2)sb2.style.visibility='hidden';view('stage');stage.classList.remove('zoom');setScene(END==='E4'&&BEDE?BED_IMG.end:'end_'+END,title);sVid.loop=false;sCap.textContent='';P.classList.add('ovend');P.style.visibility='hidden';show('');var vDone=false;function vGo(){if(vDone||!alive())return;vDone=true;txt(true)}sVid.onended=vGo;var cg0=performance.now();(function w(){var e=performance.now()-cg0,h=GV.react;if(e>=3200||(e>=2200&&(!h||h.done)))vGo();else setTimeout(w,60)})()}   /* 圖先單獨出現 2.2～3.2 秒（等反應聲結束），再變暗出文字 */
