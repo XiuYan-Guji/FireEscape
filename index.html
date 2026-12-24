@@ -360,6 +360,9 @@ body[data-view=stage] #hdr{grid-column:1}
 #vtb.on{opacity:1;scale:1}
 #vtb:after{content:'';position:absolute;right:16%;bottom:-13px;width:20px;height:20px;background:#fffaf0;border:solid #3a2418;border-width:0 3px 3px 0;transform:rotate(45deg) skew(12deg,12deg)}
 #csel .tmenu button.lk{opacity:.55}
+#csel .kbgo{position:relative;z-index:3;margin-top:14px;display:inline-flex;align-items:center;gap:14px;padding:9px 22px;border-radius:999px;border:1.5px solid rgba(255,214,140,.6);background:rgba(20,10,4,.72);color:#ffe9c4;font:inherit;font-size:20px;cursor:pointer}
+#csel .kbgo b{color:#ffcf5c}#csel .kbgo:hover,#csel .kbgo:focus-visible{background:rgba(80,42,8,.9);outline:none;border-color:#ffcf5c}
+#kbb i{font-style:normal;display:inline-block;min-width:1.7em;padding:0 .5em;margin-right:4px;text-align:center;border-radius:6px;background:#f3e6cf;color:#2b1c10;font-weight:800;box-shadow:0 2px 0 #a08a68}
 #csel.ti .tmenu button{width:min(400px,86vw);align-items:center}
 #csel.ti .tmenu button:first-child small{font-size:26px;font-weight:700;opacity:1;color:#dff2ff}
 #csel .tmenu button.lkshake{animation:lkShake .45s}
@@ -1042,22 +1045,37 @@ setInterval(function(){
 var KEYMODE=(function(){var q=new URLSearchParams(location.search).get('kb');return q==='1'})(),VSIM=null,GSKIP=null,MIC_ON=((new URLSearchParams(location.search)).get('mic')!=='0');   // 麥克風預設開啟；網址加 ?mic=0 關閉（改用鍵盤 V 代替呼救）
 function kbHelp(){var e=el('kbh');if(e)e.innerHTML=KEYMODE?'<b>鍵盤模式已開啟</b>（不使用板子）：<b>A</b>＝門把右轉、<b>S</b>＝遮孔；三選一和找東西時 <b>A／S</b> 換選項、<b>D</b> 確定；塞門縫按住 <b>U</b>；也可以直接點選項；呼救按 <b>V</b>'+(MIC_ON?'（或對麥克風大聲喊）':'')+'。需要板子的關卡想直接略過，按 <b>S</b>。':''}
 function kbBadge(){var b=el('kbb');if(!b){b=document.createElement('div');b.id='kbb';b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.7);color:#f2c14e;padding:4px 12px;border-radius:99px;font-size:17.5px';b.textContent='鍵盤模式';document.body.appendChild(b)}b.style.display=KEYMODE?'block':'none'}
-/* 鍵盤模式的按鍵提示：跟著目前這一步換（只有鍵盤模式才看得到） */
-setInterval(function(){if(!KEYMODE)return;kbBadge();var b=el('kbb'),t='';
- if(mode==='body')t='V 呼救／送出　S 跳過';
- else if(mode==='search'){var o=NODES[curId].items[SR.cur];t=o&&o.hold?'按住 U 塞門縫':'A／S 換目標　D 確定'}
- else if(typeof BBMODE!=='undefined'&&BBMODE&&BB)t=BB.zoom?'空白鍵 離開':'A／S 換目標　空白鍵 確定';
- else if(triOn())t='A／S 換選項　D 確定';
- else if(mode==='decide'&&curId==='n0w')t='A 起身　S 看群組　D 繼續睡';
- else if(mode==='decide')t=NODES[curId].opts.length>1?'A 門把右轉　S 遮孔':'A 確定';
- else if(mode==='explore')t='A 確定';
- else if(mode==='summap'||mode==='summary'||mode==='qr'||mode==='end')t='→ 下一頁';
- t='鍵盤模式'+(t?'｜'+t:'');if(b.textContent!==t)b.textContent=t},200);
-function setKeyMode(on){KEYMODE=!!on;kbHelp();kbBadge()}
+/* 鍵盤版（12/24）：→＝右轉門把、空白鍵＝遮孔（塞門縫要按住），和實體板子的兩隻手一一對應。
+   從標題按空白鍵或點「鍵盤版」進入；回到標題就恢復板子模式（網址 ?kb=1 則一直是鍵盤版） */
+var KB_URL=KEYMODE,IDLE_MS0=0;
+function kbTxt(t){return t.replace(/(?:把門把往右轉|門把右轉|右轉門把)換選項/g,'按 → 換選項').replace(/濕毛巾卡蓋住(?:左右)?兩孔/g,'按住空白鍵').replace(/把濕毛巾卡蓋住左右兩孔/g,'按住空白鍵').replace(/手機卡蓋孔/g,'按空白鍵')
+ .replace(/把門把往右轉|門把往右轉|門把右轉|右轉門把/g,'按 →').replace(/遮住感光孔|遮住任一孔|遮任一孔|遮住雙孔|遮孔/g,'按空白鍵')}
+function kbWalk(r){if(!KEYMODE||!r)return;if(r.nodeType===3){var pe=r.parentElement;if(!pe||pe.closest('#cfg,#kbb,#bm,#bmBody,script,style,.kbgo'))return;var v=kbTxt(r.data);if(v!==r.data)r.data=v;return}
+ if(r.nodeType!==1||/^(SCRIPT|STYLE)$/.test(r.tagName))return;var w=document.createTreeWalker(r,4),q;while(q=w.nextNode())kbWalk(q)}
+new MutationObserver(function(L){if(KEYMODE)L.forEach(function(m){if(m.type==='characterData')kbWalk(m.target);else m.addedNodes.forEach(kbWalk)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function kbTurn(){if(locked||CHKMODE)return;if(mode==='search'){searchTurn(1);return}var n=NODES[curId];
+ if(mode==='decide'){if(n.opts.length>1&&mOf(n).indexOf('R')<0)return;if(triOn()){DSEL=(DSEL+1)%3;beep(520,0.05,0.025);triShow();return}}
+ else if(BBMODE){bbMove(1);return}
+ choiceT=performance.now();PICKSRC='flip';pick(mode==='decide'?Math.max(0,mOf(n).indexOf('R')):1);PICKSRC=''}
+function kbCover(){if(mode==='body'){if(VSIM)VSIM();return}
+ if((mode==='summap'||mode==='summary')&&HN.go){HN.go();return}if(mode==='end'&&window.END_SKIP){END_SKIP();return}
+ if(locked||CHKMODE)return;if(mode==='search'){var o=NODES[curId].items[SR.cur];if(o&&o.hold&&!SR.done[o.id]){HELD.ku=1;if(!SR.hold){PICKSRC='cover';PICKSIDE='B';searchAct();PICKSRC='';PICKSIDE=''}return}}
+ else if(mode!=='decide'&&mode!=='explore')return;if(mode==='decide'&&!cIdx(NODES[curId]).length)return;
+ choiceT=performance.now();PICKSRC='cover';PICKSIDE='B';pick(mode==='decide'?(triOn()?DSEL:cIdx(NODES[curId])[0]):0);PICKSRC='';PICKSIDE=''}
+function kbStart(){if(!TITLE_ON||mode!=='explore'||locked||cfgOpen())return;if(!FE_LOAD.ready){beep(220,0.1,0.03);return}setKeyMode(true);audioInit();expPick(0)}
+window.addEventListener('keydown',function(e){var sp=e.code==='Space',rt=e.key==='ArrowRight';if(!sp&&!rt||cfgOpen()||document.body.classList.contains('fit')||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(TITLE_ON&&sp&&!KEYMODE){if(FLIP.on||BT.on)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){actTouch();kbStart()}return}
+ if(!KEYMODE||mode==='qr'||mode==='credits'||(rt&&/^(summap|summary|end)$/.test(mode)))return;
+ if(sp&&!e.repeat&&dlgPending()&&mode!=='body'&&!(mode==='search'&&(NODES[curId].items[SR.cur]||{}).hold))return;   /* 台詞還沒講完：空白鍵先往下翻 */
+ e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;actTouch();if(mode==='decide'||mode==='search'||BBMODE)idleArm();if(sp)kbCover();else kbTurn()},true);
+window.addEventListener('keyup',function(e){if(e.code==='Space')HELD.ku=0},true);window.addEventListener('blur',function(){HELD.ku=0});
+setInterval(function(){var b=el('kbb'),on=KEYMODE&&!TITLE_ON&&/^(explore|decide|search|body)$/.test(mode);if(on&&!b){kbBadge();b=el('kbb');b.innerHTML='<i>→</i> 右轉門把　<i>空白鍵</i> 遮孔'}if(b)b.style.display=on?'block':'none';
+ var g=document.querySelector('.kbgo');if(g)g.style.display=(FLIP.on||BT.on||KEYMODE)?'none':''},200);
+function setKeyMode(on){KEYMODE=!!on;kbHelp();if(typeof IDLE_MS!=='undefined'){if(!IDLE_MS0)IDLE_MS0=IDLE_MS;IDLE_MS=KEYMODE?180000:IDLE_MS0}if(KEYMODE)kbWalk(document.body)}
 (function(){var p=document.createElement('button');p.id='kpad';p.type='button';p.textContent='按住＝蓋住面板（C）';p.style.cssText='display:none;position:fixed;right:18px;bottom:18px;z-index:60;padding:22px 26px;font-size:25px;border-radius:14px;border:2px solid #f2c14e;background:#3a2a10;color:#f2c14e;touch-action:none;user-select:none';
  function dn(e){e.preventDefault();BK=true;p.style.background='#f2c14e';p.style.color='#3a2a10'}function up(){BK=false;p.style.background='#3a2a10';p.style.color='#f2c14e'}
  p.addEventListener('pointerdown',dn);['pointerup','pointerleave','pointercancel'].forEach(function(n){p.addEventListener(n,up)});document.body.appendChild(p);
- setInterval(function(){p.style.display=(KEYMODE&&mode==='body')?'block':'none'},150)})();
+ setInterval(function(){p.style.display=(KEYMODE&&mode==='body'&&!VSIM)?'block':'none'},150)})();
 var BT={L:null,R:null,n:0,on:false},BK=false;
 /* 蓋住面板的判斷：手完全蓋住時，光敏會掉到接近 0（實測約 0.00）。所以要求「亮度 ≤ 0.05，而且 ≤ 這顆光敏環境亮度的 35%」，
    且這顆光敏的環境亮度要 ≥ 0.12（太暗的環境沒辦法分辨，不採用）。環境亮度會隨光線慢慢更新；
@@ -1217,7 +1235,7 @@ function micCue(say,stId){var o=el('micCue');if(o)o.remove();o=document.createEl
 /* 麥克風備案：12 秒還沒聽到（麥克風沒開時 4 秒），提示改用遮住感光孔過關；提示出現前就蓋著的不算，要重新遮一次 */
 function micBackup(alive,fin,msg){var t0=performance.now(),shown=false,base=0,st=null,iv=setInterval(function(){if(!alive()){clearInterval(iv);return}
   var now=performance.now(),c=BT.on?(sideCov('L')?1:0)+(sideCov('R')?1:0):0;if(cfgOpen()){st=null;return}
-  if(!shown){if(now-t0<((!MIC_ON||(!MIC.ok&&!MIC.trying))?4000:12000))return;shown=true;base=c;var o=el('micCue');if(o){var f=document.createElement('em');f.className='mc-f';f.innerHTML=msg;o.querySelector('.mc-t').appendChild(f)}return}
+  if(!shown){if(now-t0<(KEYMODE?1200:(!MIC_ON||(!MIC.ok&&!MIC.trying))?4000:12000))return;shown=true;base=c;var o=el('micCue');if(o){var f=document.createElement('em');f.className='mc-f';f.innerHTML=msg;o.querySelector('.mc-t').appendChild(f)}return}
   if(c<base)base=c;if(c<=base){st=null;return}if(st==null)st=now;if(now-st>=LIGHT_HOLD){clearInterval(iv);fin()}},50)}
 function voiceStop(){MIC.on=false;MIC.cb=null;try{MIC.rec&&MIC.rec.stop()}catch(e){}}
 /* 沒打 119 的那一局：消防員還不知道 5 樓有人，陽台畫面換成他們背對這裡 */
@@ -1519,7 +1537,7 @@ function tick(){
 function loop(){requestAnimationFrame(loop);tick();if(vis==='plan')drawPlan();else if(vis==='stage'){drawFx();applySmokeFx()}else if(lastFilter){lastFilter='';sImg.style.filter='';sVid.style.filter=''}}
 /* ===== 畫面 ===== */
 function kbh(t){return KEYMODE?t:''}
-function nokb(h){if(KEYMODE)return h;return h.replace(/<small>鍵盤[^<]*<\/small>/g,'').replace(/｜鍵盤[^<｜）]*/g,'').replace(/（鍵盤[^）<]*）/g,'')}
+function nokb(h){return h.replace(/<small>鍵盤[^<]*<\/small>/g,'').replace(/｜鍵盤[^<｜）]*/g,'').replace(/（鍵盤[^）<]*）/g,'')}
 function show(h){P.innerHTML=nokb(h);Array.prototype.forEach.call(P.querySelectorAll('.meta'),function(m){if(!m.textContent.replace(/[\s\u3000]/g,''))m.style.display='none'})}
 function intro(){mode='intro';endStop();var q=(new URLSearchParams(location.search)).get('device');if(q){el('dev').value=q;connectBit(q)}
  exInit();CHKDONE=true;exTitle()}
@@ -1781,8 +1799,8 @@ function coverFx(){var W=1600,H=400,L=[['#4a0706',0.75,14,80],['#8f1109',0.7,18,
  var man='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#ffe9dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="22" height="22" rx="3"/><path d="M9 11h12M9 15h12M9 19h7"/></svg>';
  return '<div class="fx"><div class="alm"></div>'+h+e+'</div>'}
 setInterval(function(){if(!TITLE_ON)return;var q=document.querySelector('#csel.ti [data-i="0"] small');if(!q)return;var t=FE_LOAD.ready?'遮住感光孔':'載入中 '+FE_LOAD.pct+'%';if(q.textContent!==t)q.textContent=t},200);
-function exTitle(){csClear();bgmTitleStart();INV.show=false;EXHEAD='　';exRender('title','火場逃生','',[{label:'開始遊戲',short:'開始遊戲',go:function(){DONE_S=false;bgmStop();audioInit();micInit();exInit();CHOSEN=false;FACE_E='';introPlay(exChar)}}].concat([{label:'製作人員名單',short:'製作人員名單',go:function(){if(!doneAny()){var b=document.querySelector('#csel [data-i="1"]');if(b){b.classList.remove('sel');b.classList.add('lkshake');setTimeout(function(){b.classList.remove('lkshake')},450)}beep(220,0.12,0.04);return}audioInit();exCredits()}}]));
- var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"'+(i===1&&!doneAny()?' class="lk"':'')+'><b>'+it.short+'</b><small>'+['遮住感光孔','右轉門把'][i]+(i===1&&!doneAny()?'<br>🔒 完成一輪遊戲後解鎖':'')+'</small></button>'}).join('')+'</div>';chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
+function exTitle(){if(KEYMODE&&!KB_URL)setKeyMode(false);csClear();bgmTitleStart();INV.show=false;EXHEAD='　';exRender('title','火場逃生','',[{label:'開始遊戲',short:'開始遊戲',go:function(){DONE_S=false;bgmStop();audioInit();micInit();exInit();CHOSEN=false;FACE_E='';introPlay(exChar)}}].concat([{label:'製作人員名單',short:'製作人員名單',go:function(){if(!doneAny()){var b=document.querySelector('#csel [data-i="1"]');if(b){b.classList.remove('sel');b.classList.add('lkshake');setTimeout(function(){b.classList.remove('lkshake')},450)}beep(220,0.12,0.04);return}audioInit();exCredits()}}]));
+ var o=document.createElement('div');o.id='csel';TITLE_ON=true;o.className='ti';o.innerHTML=coverFx()+'<h2>火場逃生</h2><div class="tmenu">'+exItems.slice(0,2).map(function(it,i){return '<button data-i="'+i+'"'+(i===1&&!doneAny()?' class="lk"':'')+'><b>'+it.short+'</b><small>'+['遮住感光孔','右轉門把'][i]+(i===1&&!doneAny()?'<br>🔒 完成一輪遊戲後解鎖':'')+'</small></button>'}).join('')+'</div><button type="button" class="kbgo"'+(KEYMODE||FLIP.on||BT.on?' style="display:none"':'')+'><b>鍵盤版</b><span>沒有板子？按空白鍵開始</span></button>';o.querySelector('.kbgo').onclick=function(e){e.stopPropagation();kbStart()};chipsEl.innerHTML='';stage.appendChild(o);stage.classList.add('cs');Array.prototype.forEach.call(o.querySelectorAll('.tmenu button'),function(b){b.onclick=function(){expPick(+b.getAttribute('data-i'))}})}
 /* 連線設定浮層：只建立一次，任何時候按右上角「⚙ 板子連線」都能打開 */
 function cfgInit(){
  el('dev').value=(lsGet('fire_dev')[0]||BOARD1_ID);el('dev2').value=dv2();
@@ -2045,7 +2063,7 @@ function exHot(L,head,opt){
  var EXI=L.filter(function(q){return q.ex})[0];L=L.filter(function(q){return !q.ex});BBMODE=true;BB={sel:0,rd:{},list:L,exit:EXI||null,zoom:null};if(head){P.insertAdjacentHTML('afterbegin','<div class="meta">'+head+'</div>')}
  var h='<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">';/* 與場景圖 object-fit:cover 置中完全對齊：熱點座標＝1920×1080 原圖座標 */
  L.forEach(function(p,i){{var x0=p.x,y0=p.y,W=p.w,H=p.h,cx=p.dx||(p.x+p.w/2),cy=p.dy||(p.y+p.h/2);h+='<g class="pp" data-i="'+i+'"><rect class="fr" x="'+x0+'" y="'+y0+'" width="'+W+'" height="'+H+'"/><g transform="translate('+(cx-30)+' '+(cy-30)+') scale(.6)"><circle class="ring" cx="50" cy="50" r="44"/><path class="tri" d="M42 12L58 12L50 26ZM42 88L58 88L50 74ZM12 42L12 58L26 50ZM88 42L88 58L74 50Z"/></g></g>';
-  var lb=(curScene==='e1'||curScene==='e2'?'遮孔｜':'')+(p.label||''),tw=lb?Math.min(900,lb.length*44+56):0,below=cy<170,my=below?(cy+52):(cy-52);
+  var lb=(curScene==='e1'||curScene==='e2'?'遮孔｜':'')+(p.label||''),kl=KEYMODE?lb=kbTxt(lb):0,tw=lb?Math.min(900,lb.length*44+56):0,below=cy<170,my=below?(cy+52):(cy-52);
   h+='<g class="mk" data-i="'+i+'" transform="translate('+cx+' '+my+')"><g class="mkb">'+(lb?'<rect x="'+(-tw/2)+'" y="'+(below?18:-96)+'" width="'+tw+'" height="78" rx="39"/><text x="0" y="'+(below?72:-42)+'" text-anchor="middle" font-size="42">'+lb+'</text>':'')+'<path d="'+(below?'M0 0L-24 22H24Z':'M0 0L-24 -24H24Z')+'"/></g></g>'}});
  if(EXI)h+='<g class="exbtn"><rect x="690" y="936" width="540" height="92" rx="46"/><text x="760" y="995" font-size="54" fill="#f2ece0">↩</text><text x="830" y="994" font-size="40" fill="#f2ece0" letter-spacing="4">遮住兩孔　退出</text></g>';
  h+='</svg>';
@@ -2284,20 +2302,24 @@ function endBrk(t){function sp(q){if(q.length<=26)return q;var b=-1;for(var i=0;
  return t.replace(/([。；])(?=.)/g,'$1\n').split('\n').map(sp).join('\n')}
 function searchCap(extra){sCap.textContent=extra||''}
 function searchLeave(n){return n.rooms?(SR.room==='living'):(n.seal?!!SR.done.seal_all:true)}
+var MOUSE_ACT=false;
 function searchRender(){firstHint();if(chipsEl)chipsEl.classList.remove('dec');var n=NODES[curId],its=n.items.concat(searchLeave(n)?[{id:'_leave',label:n.mustKey?(INV.items.indexOf('key')>=0?'拿起鑰匙準備開門':'大門（要有鑰匙才打得開）'):'塞好了，繼續'}]:[]);var at=[[28,28],[72,28],[28,43],[72,43],[28,58],[72,58]],ch='',h='<div class="meta">'+n.title+'</div>';
- its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],tc=o.id==='_leave'&&i===SR.cur&&leaveReady(),pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(tc?' tcR':'')+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span>'+(i===SR.cur?'<span class="dl sdl">'+srchLab(o)+'</span>':'')+'</div>';
+ its.forEach(function(o,i){var held=INV.items.indexOf(o.id)>=0||!!SR.done[o.id],bd=bedReady(),tc=o.id==='_leave'&&i===SR.cur&&leaveReady()||bd&&o.nav==='living',pr=(SR.hold&&SR.hold.id===o.id)?Math.round(SR.hold.p/SR.hold.need*100):0,ka=(o.id==='phone'||o.id==='key'||o.id==='_leave'||o.seal||o.hold||keyAct(o.label))&&!held;ch+='<div class="chip'+(tc?' tcR':'')+(ka?' key-act':'')+(i===SR.cur?' cur':'')+(held&&!o.nav?' held done1':'')+'" data-label="'+o.label+'" data-i="'+i+'" style="left:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0])+'%;top:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[1])+'%;--r:'+(chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]<35?180:chipAt(curId+':'+(SR.room?SR.room+':':'')+(o.nav?'nav:'+o.nav:o.id),at[i])[0]>65?0:-90)+'deg">'+'<span class="lb">'+o.label+'</span>'+(i===SR.cur||bd&&o.nav?'<span class="dl sdl">'+tkLab(srchLab(o))+'</span>':'')+'</div>';
   h+='<button class="opt'+(ka?' key-act':'')+'" data-i="'+i+'"'+(i===SR.cur?' style="outline:2px solid #f2c14e"':'')+'>'+(ka?'<span class="keymark">◆</span>':'')+'<span class="k">'+(i===SR.cur?'目前選中':'　')+'</span><span>'+(held?'已完成　':'')+o.label+'</span></button>'});
  show(h);ch+='<div class="swp">🔄 門把右轉換選項</div>';chipsEl.innerHTML=nokb(ch);invRender();
- var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;searchAct()}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;searchAct()},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}
+ var cs=chipsEl.querySelectorAll('.chip'),bs=P.querySelectorAll('.opt');for(var j=0;j<cs.length;j++){cs[j].style.pointerEvents='auto';cs[j].style.cursor='pointer';bs[j].onclick=(function(k){return function(){SR.cur=k;MOUSE_ACT=true;searchAct();MOUSE_ACT=false}})(j);cs[j].onclick=(function(k){return function(){mousePick('search'+curId,k,function(){SR.cur=k;MOUSE_ACT=true;searchAct();MOUSE_ACT=false},function(){SR.cur=k;searchRender()})}})(j)}document.body.dataset.gmode='search';idleArm()}
 function nodeSearch(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='search';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id];cgUnlock(n.rooms?'P1':n.img);saveGame();/* 選「起身」：順手帶上床頭的手機，直接到客廳 */var r0=(n.rooms&&hist.length&&hist[hist.length-1].opt&&hist[hist.length-1].opt.start&&n.rooms[hist[hist.length-1].opt.start])?hist[hist.length-1].opt.start:'bed';
  SR={hT:performance.now(),cur:0,acts:0,smokeOn:!!n.smokeOn,mis:0,cat:false,took:[],done:{},hold:null,room:n.rooms?r0:''};if(n.rooms&&r0!=='bed'&&INV.items.indexOf('phone')<0&&INV.items.length<INV.cap){INV.items.push('phone');try{invRender()}catch(e){}}if(n.rooms){n.items=roomItems(n.rooms[r0]);n.title=n.rooms[r0].title}
  bgmTitleStart();var sb=el('stbar');if(sb)sb.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene((n.rooms?n.rooms[SR.room].img:null)||n.img||id,n.title);if(id==='n3t'){facePhaseSet('soot');faceSet('cough')}else{facePhaseSet('pajama');faceSet('surprised')}searchRender();if(!dlgStart(id))searchCap(n.scene);alarmOn()}
 function searchMove(d){if(mode!=='search'||locked||cfgOpen())return;sealRing(null);stage.classList.remove('sealing');var n=NODES[curId].items.length+(searchLeave(NODES[curId])?1:0);SR.hold=null;var c0=SR.cur,its=NODES[curId].items;do{SR.cur=(SR.cur+d+n)%n;var q=its[SR.cur]}while(q&&!q.nav&&(INV.items.indexOf(q.id)>=0||SR.done[q.id])&&SR.cur!==c0);beep(520,0.04,0.02);searchRender()}
 /* 拿到鑰匙、選中大門時，右轉門把＝開門出去（和第一關一樣）；其他時候右轉＝切換目標 */
 function leaveReady(){var n=NODES[curId];return !!(mode==='search'&&n&&n.mustKey&&SR.room==='living'&&SR.cur===n.items.length&&INV.items.indexOf('key')>=0&&!n.items.some(function(o){return o.nav}))}
-function searchTurn(d){if(leaveReady())searchAct();else searchMove(d)}
+function searchTurn(d){if(leaveReady()||bedReady())searchAct();else searchMove(d)}
+/* 臥室：選到「走出房間」時變成二選一，右轉門把＝走出房間（那是一扇門），遮孔＝到浴室 */
+function bedReady(){var n=NODES[curId],o;if(mode!=='search'||curId!=='n0s'||!n||SR.room!=='bed')return false;o=n.items[SR.cur];return !!o&&(o.nav==='living'||o.nav==='bath')}
 function roomItems(rm){return rm.items.filter(function(o){return !(o.ifNoPhone&&INV.items.indexOf('phone')>=0)})}   /* 手機沒帶時，客廳才會出現「回臥室拿手機」 */
 function searchAct(){if(mode!=='search'||locked||cfgOpen())return;if(performance.now()<SEARCH_LOCK_UNTIL)return;SEARCH_LOCK_UNTIL=performance.now()+250;var n=NODES[curId],its=n.items,o=its[SR.cur];
+ if(bedReady()&&(PICKSRC==='cover'||o.nav!=='living')&&!MOUSE_ACT){var wn=PICKSRC==='cover'?'bath':'living';its.forEach(function(q,i){if(q.nav===wn)SR.cur=i});o=its[SR.cur]}
  if(!o){if(n.mustKey&&INV.items.indexOf('key')<0){beep(220,0.15,0.04);searchCap('大門鎖著，需要鑰匙才打得開。');return}searchDone(false);return}
  if(PICKSRC==='cover'&&PICKSIDE==='R'&&!o.nav&&!o.hold&&!o.seal&&ITEMS[o.id]){beep(440,0.05,0.025);searchMove(1);searchCap(ITEMS[o.id].name+'先不拿了。');return}
  if(o.nav){TRANS_LOCK_UNTIL=performance.now()+450;var rm=n.rooms[o.nav];t0-=(o.t||0)*1000;SR.room=o.nav;SR.cur=0;SR.hold=null;n.items=roomItems(rm);n.title=rm.title;while(SR.cur<n.items.length&&!n.items[SR.cur].nav&&INV.items.indexOf(n.items[SR.cur].id)>=0)SR.cur++;setScene(rm.img||curId,rm.title);if(rm.img==='P2')cgUnlock('P2');beep(520,0.05,0.025);searchRender();searchCap('我走到'+rm.title+'。');return}
@@ -2358,6 +2380,17 @@ function ghintEl(){var g=el('ghint');if(!g){g=document.createElement('div');g.id
 function idleDisarm(){clearTimeout(IDLE_T1);clearTimeout(IDLE_T2);if(chipsEl)chipsEl.classList.remove('hint1');stage.classList.remove('hint1');var g=el('ghint');if(g)g.classList.remove('on')}
 function dlgTip(html,ms){var st=el('stage'),c=el('scap');if(!st||!c)return;var d=el('dlgTip');if(!d){d=document.createElement('div');d.id='dlgTip';st.appendChild(d);setInterval(function(){var cc=el('scap');if(!cc||!d.classList.contains('on'))return;d.style.left=(cc.offsetLeft+cc.offsetWidth-(parseFloat(getComputedStyle(cc).paddingRight)||180)-d.offsetWidth-6)+'px';d.style.top=(cc.offsetTop+cc.offsetHeight-d.offsetHeight-Math.round(cc.offsetHeight*0.16))+'px'},120)}d.innerHTML=html;d.classList.add('on');clearTimeout(d._t);if(ms)d._t=setTimeout(function(){d.classList.remove('on')},ms)}
 function firstHint(){return;var d=document.createElement('div');d.id='fhint';d.style.cssText='position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:40;background:rgba(20,14,10,.88);color:#ffe9b8;border:2px solid #aee6ff;border-radius:14px;padding:12px 26px;font-size:26px;font-weight:700;pointer-events:none;transition:opacity .6s';d.innerHTML='右轉門把：切換目標<br>遮住任一孔：確定';d.style.textAlign='left';stage.appendChild(d);setTimeout(function(){d.style.opacity=0;setTimeout(function(){d.remove()},700)},6000)}
+/* 12/24 擺攤回饋：猶豫時跳出的補充說明不能蓋到別的選項。先放下方，撞到就左右移，再不行就移到標籤上方 */
+function dscFit(){if(mode!=='decide'||!chipsEl)return;var ds=[].slice.call(chipsEl.querySelectorAll('.chip .dsc'));if(!ds.length||ds.every(function(d){return d.dataset.fit}))return;
+ var st=stage.getBoundingClientRect(),box=sCap.getBoundingClientRect(),used=[];if(!st.width)return;
+ function hit(a,b,m){return Math.min(a.right,b.right)-Math.max(a.left,b.left)>-m&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>-m}
+ ds.forEach(function(d){var me=d.closest('.chip'),lb=me.querySelector('.dl'),obs=used.slice(),ok=false;if(box.height)obs.push(box);
+  chipsEl.querySelectorAll('.chip').forEach(function(c){if(c===me)return;obs.push(c.getBoundingClientRect());var l=c.querySelector('.dl');if(l)obs.push(l.getBoundingClientRect())});
+  function put(up,dx){d.style.setProperty('transform','translateX(calc(-50% + '+dx+'px))','important');d.style.setProperty('top',up?'auto':'','important');d.style.setProperty('bottom',up?'calc(100% + '+((lb?lb.offsetHeight:34)+16)+'px)':'','important');
+   var r=d.getBoundingClientRect();return r.left>=st.left+4&&r.right<=st.right-4&&r.top>=st.top+4&&!obs.some(function(o){return hit(r,o,5)})}
+  [0,1].some(function(up){for(var i=0;i<=8;i++){if(put(up,i*22)||(i&&put(up,-i*22))){ok=true;return true}}return false});
+  if(!ok)put(0,0);d.dataset.fit=ok?'1':'0';used.push(d.getBoundingClientRect())})}
+setInterval(dscFit,300);
 function idleArm(){idleDisarm();IDLE_T1=setTimeout(function(){if(chipsEl)chipsEl.classList.add('hint1');stage.classList.add('hint1')},6000);IDLE_T2=null}
 document.addEventListener('pointerdown',function(){if(mode==='decide'||mode==='search'||BBMODE)idleArm()});
 document.addEventListener('keydown',function(){if(mode==='decide'||mode==='search'||BBMODE)idleArm()});
@@ -2372,7 +2405,8 @@ var DECLAB=[[/回臥室拿手機/,'回臥室拿手機','門縫塞好了，快去
  [/手機沒帶/,'到陽台呼救','手機不在身上，改到陽台用喊的求救。'],[/119/,'撥打 119','用手機撥 119，說清楚地址和樓層。'],[/先等等/,'先等等看','先不打電話，留在原地觀察。'],
  [/門板測溫/,'隔門測溫','隔著門板用手背測溫，燙就不開門。'],[/拆掉毛巾/,'拆毛巾開門','拆掉門縫的毛巾，開門出去看看。'],
  [/欄杆/,'靠近欄杆','抓穩欄杆，等雲梯靠過來。'],[/拍門/,'拍門求救','在上鎖的門前拍門大喊，等人來開門。']];
-function srchLab(o){var nm=o.label.replace(/（.*?）/g,'');if(o.seal)return '濕毛巾卡蓋住兩孔｜'+nm;if(o.id==='_leave'&&leaveReady())return '門把右轉｜用鑰匙開門';if(o.nav||!ITEMS[o.id])return '遮孔｜'+nm;return '遮孔｜拿'+nm}
+function tkLab(t){return t.replace(/^門把右轉/,'<i class="tk">門把右轉</i>')}
+function srchLab(o){if(bedReady())return o.nav==='living'?'門把右轉｜走出房間':o.nav==='bath'?'遮孔｜到浴室':'遮孔｜拿'+o.label.replace(/（.*?）/g,'');var nm=o.label.replace(/（.*?）/g,'');if(o.seal)return '濕毛巾卡蓋住兩孔｜'+nm;if(o.id==='_leave'&&leaveReady())return '門把右轉｜用鑰匙開門';if(o.nav||!ITEMS[o.id])return '遮孔｜'+nm;return '遮孔｜拿'+nm}
 function decLab(o){var L=o.label||'';for(var i=0;i<DECLAB.length;i++)if(DECLAB[i][0].test(L))return [DECLAB[i][1],DECLAB[i][2]];return [o.short||L,L]}
 /* 動作固定（12/23 定案，取代每局隨機）：開門、推門＝門把右轉；手背測溫、按電梯、拍門＝遮孔。
    n2c 兩個都是開門：圖示在門把上的「細縫」＝右轉，在門板上的「整個拉開」＝遮孔。
@@ -2393,7 +2427,7 @@ function branchRate(){var total=0;Object.keys(NODES).forEach(function(id){var n=
  var seen=branchSeen().length;return{seen:seen,total:total,pct:total?Math.round(seen/total*100):0}}
 function node(id){MOUSE_SEL={key:'',i:-1};LIMIT=DIFFS[diff].limit+(hist.length<2?30:0);mode='decide';locked=false;curId=id;t0=performance.now();lastSec=99;var n=NODES[id],step=hist.length+1;cgUnlock(n.img);saveGame();
  var sb1=el('stbar');if(sb1)sb1.style.visibility='visible';view('stage');stage.classList.remove('zoom');setScene(n.img||id,n.title);faceNode(id);if(!dlgStart(id))sCap.textContent=sceneText(id);
- shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':x==='W'?'⏳ 不動作':(n.kind==='cover3'&&n!==NODES.n0w?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(n.opts.length===3&&n!==NODES.n0w?'':(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜')+dd[0],dd[1]];ch+='<div class="chip key-act'+(mm[i]==='R'&&n.kind!=='cover3'||n===NODES.n0w&&i===0?' tcR':'')+(mm[i]==='W'?' wt':'')+(mv&&n.opts.length===3&&n!==NODES.n0w?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+dd[0]+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');chipsEl.classList.remove('tri');if(triOn()){DSEL=0;triShow()}
+ shuffleOpts(n);var mm=mOf(n),ci=0,keys=mm.map(function(x){return x==='R'?'🔄 門把右轉':x==='W'?'⏳ 不動作':(n.kind==='cover3'&&n!==NODES.n0w?['✋ 遮左孔','✋ 遮右孔'][ci++]:'✋ 遮孔')}),ch='',kk=['A','S','D'];n.opts.forEach(function(o,i){var mv=o.navc!=null?o.navc:(o.nav||/躲進浴室|到浴室|回客廳|到陽台|往樓上|往下衝|退回/.test(o.label));var dd=decLab(o);dd=[(n.opts.length===3&&n!==NODES.n0w?'':(/119/.test(o.label)&&!/沒帶/.test(o.label)&&mm[i]==='C'?'手機卡蓋孔':String(keys[i]||'').replace(/^[^\u4e00-\u9fff]+/,''))+'｜')+dd[0],dd[1]];ch+='<div class="chip key-act'+(mm[i]==='R'&&n.kind!=='cover3'||n===NODES.n0w&&i===0?' tcR':'')+(mm[i]==='W'?' wt':'')+(mv&&n.opts.length===3&&n!==NODES.n0w?' navc':'')+'" data-label="'+dd[0]+'" data-i="'+i+'" style="left:'+chipAt(curId+':'+o.label,o.at)[0]+'%;top:'+chipAt(curId+':'+o.label,o.at)[1]+'%;--r:'+(o.rot||0)+'deg"><b>'+keys[i]+'</b><small>鍵盤 '+kk[i]+'</small><span class="lb">'+o.label+'</span><span class="dl">'+tkLab(dd[0])+'</span><span class="dsc">'+dd[1]+'</span></div>'});chipsEl.innerHTML=nokb(ch);chipsEl.classList.add('dec');chipsEl.classList.remove('tri');if(triOn()){DSEL=0;triShow()}
  var h='<div class="meta">'+n.title+'</div>';
  n.opts.forEach(function(o,i){h+='<button class="opt key-act" data-i="'+i+'"><span class="keymark">◆</span><span class="k '+(mm[i]==='R'?'kr':'kc')+'">'+keys[i]+'<small>鍵盤 '+kk[i]+'</small></span><span>'+o.label+'</span></button>'});
  show(h);invRender();var bs=P.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(k){return function(){choose(k)}})(i);
@@ -5431,12 +5465,13 @@ setInterval(function(){var st=el('stage');if(!st)return;var h=el('opHint');if(!h
  else if(typeof BBMODE!=='undefined'&&BBMODE&&el('bbd'))t=(curScene==='e0'||curScene==='e2')?'':(BB.list.filter(function(q,i){return !BB.rd[i]}).length>1?TURN:'')+'<b>遮住感光孔</b>＝確定';   /* 只剩一個目標就不寫「切換目標」 */
  else if(mode==='search'&&typeof SR!=='undefined'){var n=NODES[curId],o=n&&n.items&&n.items[SR.cur],many=n&&n.items&&(n.items.filter(function(q){return q.nav||!(INV.items.indexOf(q.id)>=0||SR.done[q.id])}).length+(searchLeave(n)?1:0))>1;
   if(!many)TURN='';
-  if(leaveReady())t='';else if(o&&o.seal)t=many?TURN+'<b>濕毛巾卡</b>蓋住兩孔＝確定':'<b>濕毛巾卡</b>蓋住兩孔，保持 '+o.hold+' 秒＝塞門縫';else if(o&&!o.nav&&ITEMS[o.id])t=TURN+'<b>遮住感光孔</b>＝拿起';else t=TURN+'<b>遮住感光孔</b>＝前往'}
+  if(leaveReady()||bedReady())t='';else if(o&&o.seal)t=many?TURN+'<b>濕毛巾卡</b>蓋住兩孔＝確定':'<b>濕毛巾卡</b>蓋住兩孔，保持 '+o.hold+' 秒＝塞門縫';else if(o&&!o.nav&&ITEMS[o.id])t=TURN+'<b>遮住感光孔</b>＝拿起';else t=TURN+'<b>遮住感光孔</b>＝前往'}
  else if(triOn()&&!locked)t=TURN+'<b>遮住感光孔</b>＝確定';
  else if(mode==='decide'&&curId==='n3s')t='<b>手機卡</b>蓋孔＝撥 119';
 
  if(mode==='search'&&!locked&&NODES[curId].seal&&SR.done.seal_all)t='';
  else if(mode==='search'&&!locked&&NODES[curId].seal&&LIMIT<600){var sl=Math.max(0,Math.ceil(LIMIT-(performance.now()-t0)/1000));t+='　<b'+(sl<=15?' style="color:#ff7a66"':'')+'>剩 '+sl+' 秒</b>'}
+ if(KEYMODE)t=t.replace(/<b>濕毛巾卡<\/b>蓋住兩孔/,'<b>按住空白鍵</b>').replace(/<b>手機卡<\/b>蓋孔/,'<b>按空白鍵</b>');
  if(h._t!==t){h._t=t;h.innerHTML=t}h.style.display=t?'block':'none';st.classList.toggle('hasHint',!!t)},200);
 /* 結尾兩頁不在 #stage 裡，另放一個固定在左上角（板子狀態列下方）的提示與遮孔進度 */
 setInterval(function(){var on=(mode==='summap'||mode==='summary')&&HN.m===mode,h=el('hnHint');
@@ -5540,13 +5575,18 @@ body.fit #stage{outline:4px dashed #f2c14e;outline-offset:-4px}
 </script>
 <style>
 /* 轉動提示圖示（12/23）：第一關大門、浴室水龍頭。平常不出文字，圖示自己示範右轉，並跟著實體門把同步 */
-.tcue{position:fixed;width:clamp(76px,7.3vw,120px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:29;pointer-events:none;display:none}
-.tcue svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 12px rgba(87,183,255,.75)) drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-.tcue .tip{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;padding:5px 20px;border-radius:999px;border:2px solid #57b7ff;background:rgba(6,18,32,.9);color:#eaf7ff;font-size:24px;font-weight:700;opacity:0;transition:opacity .8s}
+.tcue{position:fixed;width:clamp(90px,8.7vw,142px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:29;pointer-events:none;display:none}
+.tcue svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,190,60,.85)) drop-shadow(0 3px 6px rgba(0,0,0,.6));animation:tcPulse 1.1s ease-in-out infinite}
+@keyframes tcPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.tcue svg{animation:none}}
+.tcue .tip{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;padding:5px 20px;border-radius:999px;border:2px solid #ffc23d;background:rgba(36,22,4,.94);color:#ffe3a0;font-size:26px;font-weight:700;opacity:0;transition:opacity .5s}
+/* 前兩次要轉門把（一樓大門、玄關）：字放大、馬上出現 */
+.tcue.first .tip{font-size:clamp(28px,2.9vw,46px);padding:6px 28px;opacity:1}
+#chips .tk{font-style:normal;color:#ffcf5c}
 .tcue.late .tip{opacity:1}
 body.turnCue #bbd .pp g,body.turnCue #bbd .pp .fr,body.turnCue #bbd .mk{visibility:hidden}
 body.turnCue #chips .chip{opacity:0!important}
-#chips .chip.tcR,#chips .chip.tcR.navc{background:none!important;border-color:transparent!important;box-shadow:none!important;width:clamp(70px,6.6vw,108px)!important;height:clamp(70px,6.6vw,108px)!important}#chips .chip.tcR::before{content:none!important}
+#chips .chip.tcR,#chips .chip.tcR.navc{background:none!important;border-color:transparent!important;box-shadow:none!important;width:clamp(84px,8vw,130px)!important;height:clamp(84px,8vw,130px)!important}#chips .chip.tcR::before{content:none!important}
 #chips .chip.wt{background:rgba(6,18,32,.55)!important;border:2px dashed rgba(207,234,255,.7)!important;box-shadow:none!important}
 </style>
 <script>
@@ -5555,18 +5595,18 @@ body.turnCue #chips .chip{opacity:0!important}
  var LV={door:'<rect x="90" y="87" width="80" height="26" rx="13" fill="#e3bf7c" stroke="#fff1cf" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="#c9954a" stroke="#fff1cf" stroke-width="4"/><circle cx="93" cy="92" r="6" fill="#fff7e0"/>',
   tap:'<g fill="#cfd8df" stroke="#fff" stroke-width="3"><rect x="90" y="42" width="20" height="116" rx="10"/><rect x="42" y="90" width="116" height="20" rx="10"/><circle cx="100" cy="100" r="22"/></g><circle cx="100" cy="100" r="9" fill="#4aa8e8"/>'};
  function mk(){var d=document.createElement('div'),key='',t0=0;d.className='tcue';
- d.innerHTML='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="rgba(8,20,34,.55)" stroke="rgba(190,232,255,.85)" stroke-width="3"/>'
-  +'<path d="M'+pt(0,78)+' A78 78 0 0 1 '+pt(62,78)+'" fill="none" stroke="rgba(160,220,255,.35)" stroke-width="11" stroke-linecap="round"/>'
-  +'<path class="go" d="" fill="none" stroke="#6cc6ff" stroke-width="11" stroke-linecap="round"/>'
-  +'<path class="hd" d="M-15 -4L15 -4L0 20Z" fill="#6cc6ff"/>'
+ d.innerHTML='<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="rgba(30,18,4,.62)" stroke="rgba(255,222,150,.9)" stroke-width="3"/>'
+  +'<path d="M'+pt(0,78)+' A78 78 0 0 1 '+pt(62,78)+'" fill="none" stroke="rgba(255,205,110,.4)" stroke-width="16" stroke-linecap="round"/>'
+  +'<path class="go" d="" fill="none" stroke="#ffc23d" stroke-width="16" stroke-linecap="round"/>'
+  +'<path class="hd" d="M-23 -6L23 -6L0 26Z" fill="#ffc23d" stroke="#3a2404" stroke-width="2"/>'
   +'<g class="lv"></g></svg><div class="tip">右轉門把</div>';
  document.body.appendChild(d);
  var go=d.querySelector('.go'),hd=d.querySelector('.hd'),lv=d.querySelector('.lv'),tip=d.querySelector('.tip');
   return function(s,now){if(!s){d.style.display='none';key='';return}
    if(key!==s.k+s.tip){key=s.k+s.tip;lv.innerHTML=LV[s.k];tip.textContent=s.tip;tip.style.display=s.tip?'':'none';t0=now}
    d.style.display='block';d.style.left=(s.r.left+s.r.width/2)+'px';d.style.top=(s.r.top+s.r.height/2)+'px';var g=Math.max(1,cur*62);
-   lv.setAttribute('transform','rotate('+(cur*62).toFixed(1)+' 100 100)');go.setAttribute('d','M'+pt(0,78)+' A78 78 0 0 1 '+pt(g,78));go.setAttribute('stroke',cur>.95?'#eaf7ff':'#6cc6ff');
-   hd.setAttribute('transform','translate('+pt(66,78)+') rotate(66)');d.classList.toggle('late',now-t0>LATE)}}
+   lv.setAttribute('transform','rotate('+(cur*62).toFixed(1)+' 100 100)');go.setAttribute('d','M'+pt(0,78)+' A78 78 0 0 1 '+pt(g,78));go.setAttribute('stroke',cur>.95?'#fff3cf':'#ffc23d');
+   hd.setAttribute('transform','translate('+pt(66,78)+') rotate(66)');d.classList.toggle('late',now-t0>LATE);d.classList.toggle('first',s.k==='door'&&!!s.tip)}}
  /* 一個畫面可以有不只一個：第一關大門、玄關去洗澡、水龍頭、所有「門把右轉」的選項 */
  function spots(){var L=[];try{if(cfgOpen()||CHKMODE||locked)return L;
    if(mode==='explore'){if((curScene==='e0'||curScene==='e2')&&BBMODE){var a=document.querySelector('#bbd .pp .ring');if(a)L.push({k:'door',tip:curScene==='e2'?'門把右轉｜去洗澡':'右轉門把',r:a.getBoundingClientRect(),ex:1})}
