@@ -111,7 +111,7 @@ function stepRes(s,all,bed){var k=s.k,i=s.i,x=s.x||'',n=all[all.indexOf(s)+1],f=
  if(k==='n0w')return i===0?'立刻動身，搶到逃生時間':i===1?'滑手機的時候，火已經燒到三樓':'一開房門濃煙就灌進來，只能退回臥室';
  if(k==='n0s')return x.indexOf('t')>=0?'花時間找水，門縫已經冒出黑煙':x.indexOf('p')>=0?'手機帶在身上，等一下可以求救':'手機忘在臥室，受困時沒辦法求救';
  if(k==='n1')return i===0?'門把不燙，才放心開門':i===1?(n&&n.k==='n3o'?(all.some(function(t){return t.k==='n4o'&&t.fv&&t.i===0})?'走廊還只有薄煙，這次是運氣好':'沒測溫就開門，吸進了走廊的煙'):'濃煙灌進來，嗆得退回客廳'):'門縫已經開始滲煙';
- if(k==='n2c')return i===1?'看清楚走廊只有薄煙，才出門':i===0?'濃煙瞬間灌進客廳，退回屋內':'走廊的煙變濃了';
+ if(k==='n2c')return i===1?'看清楚走廊只有薄煙，才出門':i===0?(n&&n.k==='n3o'?'走廊還只有薄煙，這次是運氣好':'濃煙瞬間灌進客廳，退回屋內'):'走廊的煙變濃了';
  if(k==='n3o')return i===0?'停電卡在 3 樓，濃煙灌進電梯':i===1?'避開電梯，走進逃生樓梯':'愣在原地，被濃煙包圍';
  if(k==='n4o')return i===0?(f?'趁煙還淺，衝出一樓大門':'才下兩階就嗆得受不了，退回 5 樓'):i===1?'避開濃煙，回到家裡關上門':i===2?'頂樓的門鎖住，濃煙追上來':'站著不動，被濃煙包圍';
  if(k==='n4r')return i===0?'趕回 5 樓，煙也跟著進了樓梯間':'門打不開，被濃煙追上';
@@ -143,6 +143,9 @@ function stepInfo(s,d){var q=QN[s.q]||'b',good=q==='g',t=tbl(s.k,s.i,q,d.fv),tit
   else{lab=bf(lab);why=bf(why);best=bf(best)}}
  return{title:title,lab:lab,why:why,best:best,good:good,search:search,hes:s.i===-2}}
 var D=parse(),RSS=[],KST=-1,INFO=[],ST={n:0,ok:0,avg:0,hes:0,val:0};if(D)D.bed=D.steps.some(function(s){return s.k==='n0w'&&(s.i===2||s.i===-2)});
+/* E1 結局文字跟遊戲裡的旁白一致：測過溫就不再提醒測溫，有帶手機就不再提醒帶手機 */
+function endTxt(){var t=ENDS[D.end][1];if(D.end!=='E1')return t;if(D.steps.some(function(s){return s.k==='n1'&&s.q==='g'}))return t.split('；')[0]+'。';
+ return D.steps.some(function(s){return s.k==='n0s'&&s.x.indexOf('p')>=0})?t.replace('，也要帶上手機',''):t}
 if(D){var sum=0,cn=0;D.steps.forEach(function(s){var f=stepInfo(s,D);INFO.push(f);ST.n++;if(f.good)ST.ok++;if(!f.search){sum+=s.dt;cn++}if(f.hes)ST.hes++;if(/[lc]/.test(s.x)&&s.k==='n0s')ST.val=1});ST.avg=cn?sum/cn:0;D.steps.forEach(function(s){s.fv=D.fv});RSS=D.steps.map(function(s){return stepRes(s,D.steps,D.bed)});KST=keyStep(D.steps,D.end,D.bed)}
 /* ===== 應變傾向九宮格（2026-12-18）：只看本局 QR 紀錄。橫軸＝決策依據（守序／中立／隨性：關鍵抉擇符合防災原則的比例），縱軸＝行動節奏（果斷／沉著／謹慎：起步＋抉擇停留＋猶豫）。本結果是本次模擬的階段傾向，不是人格測驗 ===== */
 var KD={n0w:['半夜醒來','警報一響就起身查看','警報一響立刻起身，不要先滑手機','警報響，先起身'],
@@ -216,7 +219,7 @@ function S(html,o){slides.push({h:html,o:o||{}})}
  var dt=(D&&D.t)?new Date(D.t*60000):null,ds=dt?(dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)):'';
  if(D&&ENDS[D.end]){
   S('<div class="rv"><p class="kick">《火場逃生》教學互動遊戲</p><h1 class="big">'+nm('你的','的')+'<br>火場紀錄</h1><p class="txt">接下來，一段一段慢慢看看<br>你在這個夜晚做了什麼。</p><div class="nmbox"><label for="nmi">你的名字（可以不填）</label><input id="nmi" type="text" maxlength="10" placeholder="輸入名字或暱稱" autocomplete="off" autocapitalize="off"><small>只會顯示在你的手機上，不會傳給任何人。</small></div>'+(ds?'<p class="mut">'+ds+'</p>':'')+(D.sid?'<p class="mut" style="font-size:13px">紀錄編號 '+esc(D.sid)+'</p>':'')+'<p class="mut">用手指往上滑，一段一段解鎖你的紀錄</p></div>',{});
-  S('<div class="rv"><p class="kick">'+nm('你的結局','的結局')+'</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+ENDS[D.end][1]+'</p></div>',{ending:D.end});
+  S('<div class="rv"><p class="kick">'+nm('你的結局','的結局')+'</p><h2 class="big '+(D.end==='E1'?'good':D.end==='E2'?'gold':'red')+'">'+ENDS[D.end][0]+'</h2><p class="txt">'+endTxt()+'</p></div>',{ending:D.end});
   S('<div class="rv"><p class="kick">這個夜晚，你一共</p><div class="nums"><div><b data-n="'+ST.n+'">0</b><span>個選擇</span></div><div><b>'+escTxt(D.esc)+'</b><span>逃生花了</span></div><div><b data-n="'+ST.avg.toFixed(1)+'" data-d="1">0</b><span>平均判斷秒數</span></div></div><p class="txt" style="margin-top:16px">逃生時間從半夜被警報吵醒開始算。</p></div>',{count:1});
   if(D.route&&D.route.some(function(p){return p.length}))S('<div class="rv"><p class="kick">你的移動路線</p><canvas id="rmap" width="960" height="600" style="width:100%;height:auto;border-radius:12px;background:#0f0d0c"></canvas><p class="mut" style="margin-top:10px">紅線是你走過的路，圓圈裡的數字是第幾步；同一個地點有好幾步時，數字會排在旁邊。</p></div>',{map:1});
   S('<div class="rv"><p class="kick">每一步的結果</p>'+(KST>=0?'<div class="why" style="border-left-color:'+(D.end==='E1'||D.end==='E2'?'var(--good)':'var(--bad)')+'"><small style="color:'+(D.end==='E1'||D.end==='E2'?'var(--good)':'var(--bad)')+'">關鍵的一步</small>'+esc(INFO[KST].title)+'：'+esc(RSS[KST])+'</div>':'')+'<ol class="rsl">'+INFO.map(function(f,n){return '<li'+(n===KST?' class="k"':'')+'><small>'+esc(f.title)+'｜'+esc(f.lab)+'</small>'+esc(RSS[n])+'</li>'}).join('')+'</ol></div>',{});
@@ -262,7 +265,7 @@ function drawPoster(H){var W=1080,rows=Math.min(INFO.length,12),cv=document.crea
  c.textAlign='left';c.fillStyle='#f2c14e';c.font='700 34px '+F;c.fillText('《火場逃生》教學互動遊戲',72,110);
  c.fillStyle='#f4eee3';var ttl=NAME?NAME+'的火場紀錄':'我的火場紀錄',fs=78;c.font='900 '+fs+'px '+F;while(c.measureText(ttl).width>W-144&&fs>36){fs-=4;c.font='900 '+fs+'px '+F}c.fillText(ttl,72,215);
  c.fillStyle=D.end==='E1'?'#74d49a':D.end==='E2'?'#f2c14e':'#ff7a66';c.font='900 64px '+F;var y=wrapText(c,ENDS[D.end][0],72,330,W-144,80,2);
- c.fillStyle='#e6dccb';c.font='500 34px '+F;y=wrapText(c,ENDS[D.end][1],72,y+10,W-144,52,5);
+ c.fillStyle='#e6dccb';c.font='500 34px '+F;y=wrapText(c,endTxt(),72,y+10,W-144,52,5);
  y+=24;var bw=(W-144-40)/3;[[ST.n,'個選擇'],[escTxt(D.esc),'逃生花了'],[ST.avg.toFixed(1),'平均判斷秒數']].forEach(function(a,i){var x=72+i*(bw+20);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x,y,bw,170);c.strokeStyle='rgba(255,255,255,.2)';c.strokeRect(x,y,bw,170);c.textAlign='center';c.fillStyle='#f2c14e';c.font='900 76px '+F;c.fillText(String(a[0]),x+bw/2,y+95);c.fillStyle='#b9a98f';c.font='500 28px '+F;c.fillText(a[1],x+bw/2,y+142)});
  c.textAlign='left';y+=250;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('本次模擬的應變傾向',72,y);y+=70;c.fillStyle='#f2c14e';c.font='900 56px '+F;c.fillText(T.e+' '+T.n,72,y);y+=58;c.fillStyle='#e6dccb';c.font='500 32px '+F;y=wrapText(c,T.tag,72,y,W-144,48,2);
  y+=30;c.fillStyle='#b9a98f';c.font='500 30px '+F;c.fillText('我的每一步',72,y);y+=34;
@@ -273,7 +276,7 @@ function drawPoster(H){var W=1080,rows=Math.min(INFO.length,12),cv=document.crea
  var ds=(D.t?new Date(D.t*60000):new Date());c.textAlign='right';c.fillText(ds.getFullYear()+'/'+(ds.getMonth()+1)+'/'+ds.getDate(),W-72,H-50);
  return {cv:cv,end:y+44}}
 function poster(){var a=drawPoster(6000);return drawPoster(Math.ceil(a.end+130)).cv}
-function makePoster(cb){var txt=ENDS[D.end][0]+ENDS[D.end][1]+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步逃生花了分秒從半夜被警報吵醒開始算說明也可以這樣做判斷記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
+function makePoster(cb){var txt=ENDS[D.end][0]+endTxt()+T.n+T.tag+'我的火場紀錄《火場逃生》教學互動遊戲在火場裡的你是個選擇最佳解平均判斷秒數我的每一步逃生花了分秒從半夜被警報吵醒開始算說明也可以這樣做判斷記住聽到警報就行動開門先測溫不搭電梯遇煙退回室內撥打遊戲為教學模擬真實火場請以消防人員的指示為準還有步'+INFO.map(function(f){return f.lab}).join('');var done=false;function run(){if(done)return;done=true;try{cb(poster())}catch(e){cb(null)}}
  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('900 60px "Noto Serif TC"',txt),document.fonts.load('500 30px "Noto Serif TC"',txt)]).then(run,run);setTimeout(run,3500)}else run()}catch(e){run()}}
 var posterBlob=null;function fname(){var n=NAME.replace(/[\\\/:*?"<>|.]/g,'');return (n?n+'的':'')+'火場逃生紀錄.png'}
 function openPoster(){var b=document.getElementById('dl');b.textContent='產生中⋯';makePoster(function(cv){b.textContent='下載我的火場紀錄（圖片）';if(!cv){alert('產生圖片失敗，請重新整理後再試。');return}
