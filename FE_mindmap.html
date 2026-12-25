@@ -2063,11 +2063,12 @@ function renderPrep() {
 function renderLive() {
   const p = document.getElementById('pg-live'); if (p.dataset.done) return; p.dataset.done = 1;
   const pins = [[60.5, 3.8, '主標題板', '板上印的是舊名《火場倒數》，遊戲正式名稱是《火場逃生》。'], [34, 28.5, '中央結構框', '套在筆電前面，遊戲畫面對齊開口。'], [80, 72, '逃生地圖鍵盤板', '蓋住鍵盤，印著公寓平面圖。'], [20, 64.5, '感光孔平台', '兩個孔下面藏著一塊 Web:bit。'], [89, 47, '門把盒', '玩家正在右轉門把，盒子裡是另一塊 Web:bit。'], [3.5, 41, '操作與逃生卡', '兩個動作和三個逃生重點。'], [28.8, 32.5, 'QR Code 卡', '掃了可以看遊戲設定集。']];
-  const seg = [['0:07', '序章', '右轉門把開一樓大門、遮孔看公布欄、進浴室、對媽媽說話。'], ['0:27', '火警', '先看住戶群組，再找逃生要帶的東西；門一打開，濃煙灌進來。'], ['0:42', '塞門縫', '拿起濕毛巾卡，蓋住感光孔。'], ['0:51', '待援', '警報停了先隔門測溫，再退到陽台等救援。'], ['1:00', '結局與紀錄', '看結局、平面圖路線和每一步的結果，最後掃 QR Code 帶走。']];
+  const seg = [['0:08', '序章', '右轉門把開一樓大門、遮孔看公布欄、進浴室、對媽媽說話。'], ['0:28', '火警', '先看住戶群組，再找逃生要帶的東西；門一打開，濃煙灌進來。'], ['0:43', '塞門縫', '拿起濕毛巾卡，蓋住感光孔。'], ['0:52', '待援', '警報停了先隔門測溫，再退到陽台等救援。'], ['1:01', '結局與紀錄', '看結局、平面圖路線和每一步的結果，最後掃 QR Code 帶走。']];
   p.innerHTML = LOG_CSS + `<div class="lg"><div class="page-h"><h2>正式擺攤</h2></div>
   <div class="ptitle">${ic('gamepad-2')}介紹影片：玩家遊玩側錄</div>
   <div><video src="video/booth_live.mp4" poster="video/booth_live.jpg" controls playsinline preload="none" style="width:100%;max-width:960px;border-radius:14px;display:block;background:#14100d"></video>
-  <p style="margin:12px 0 0;max-width:960px">2026/12/24 擺攤現場，一位同學從標題畫面玩到片尾。原始錄影 6 分 40 秒，剪成一分半，現場聲音換成字幕和遊戲音樂。</p>
+  <p style="margin:12px 0 0;max-width:960px">2026/12/24 擺攤現場，一位同學從標題畫面玩到片尾。原始錄影 6 分 40 秒，剪成一分半，現場聲音換成字幕和遊戲音樂。<br>遊玩：參與試玩的同學｜現場說明：組長黃佳宜（黃色衣袖）｜攝影：張依帆</p>
+  <a href="https://youtu.be/9hhcsnOI_Ls" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:9px;margin:12px 0 4px;padding:10px 18px;border-radius:999px;background:#2b211a;color:#fff;font-weight:700;text-decoration:none"><svg width="24" height="17" viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="4.5" fill="#f03"/><path d="M9.6 4.6v7.8l6.6-3.9z" fill="#fff"/></svg>在 YouTube 觀看</a>
   <table style="max-width:960px;margin-top:10px">${seg.map(r => `<tr><td style="width:4em;font-variant-numeric:tabular-nums">${r[0]}</td><td style="width:7em;font-weight:700">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
   <div class="ptitle">${ic('flame')}12/24 攤位實際的樣子</div>
   <div class="lg-booth"><img src="img/prep/booth_1224.jpg" alt="12/24 擺攤現場，玩家正在轉門把">${pins.map((x, i) => `<span class="lg-pin" style="left:${x[0]}%;top:${x[1]}%" aria-hidden="true">${i + 1}</span>`).join('')}</div>
